@@ -4882,7 +4882,7 @@ var ar=a.getBoundingClientRect(),rr=r.getBoundingClientRect();if(ar.left<rr.left
   /* (a click anywhere else on the contact card presses Copy: owner, 2026-11-28, "when you click the contact card, make it
      select the copy to clipboard button" - not on its own buttons or the address link, nor when words are being selected) */
   var card = document.getElementById('contact');
-  if (card) { card.classList.add('contact-clickcopy'); card.addEventListener('click', function(e) {
+  if (false && card) { card.classList.add('contact-clickcopy'); card.addEventListener('click', function(e) {   /* (retired: owner, 2026-11-28, a click in the open card closes it instead) */
     if (e.target.closest('a, button, input, textarea, select, label, form') || !e.target.closest('#contact-body') || !card.classList.contains('sec-open')) return;
     var sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return;
     b.click();
@@ -4936,7 +4936,9 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
       /* (open: the same part - the header, above the tray's hairline - shuts it again; owner, 2026-11-28, "if clicking
          expands a section, make that same part of the card upon click close the expansion". A click in the tray never does.) */
       var h = parseFloat(sec.style.getPropertyValue('--head-h'));
-      if (h && e.clientY - sec.getBoundingClientRect().top < h) set(sec, false);
+      /* (Contact: a click anywhere in it that isn't on a field, a button or a link closes it - owner, 2026-11-28, "clicking
+         anywhere in the expanded area of the contact card should close it, rather than copying the email") */
+      if (sec.id === 'contact' ? !e.target.closest('label, form .cf-field, .cf-foot') : (h && e.clientY - sec.getBoundingClientRect().top < h)) set(sec, false);
     });
   });
   /* going there: a link to #section (the toolbar's, the Tools menu presses those same links) */
