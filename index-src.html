@@ -2133,6 +2133,7 @@ var _deepDone = false, _deepAt = 0;
 function openDeepSong() {
 if (_deepDone) return;
 var m = document.querySelector('meta[name="deep-song"]');
+if (m && m.content && window.openSection) openSection('music');   /* (a song's own page: Music opens first, so its album is there to land on) */
 if (!m || !m.content) return;
 var key = m.content, rIdx = -1, tIdx = -1, upcoming = false;
 RELEASE_LIST.forEach(function(rel, ri) {
@@ -2189,6 +2190,7 @@ if (!m || !m.content) return;
 var rIdx = -1;
 RELEASE_LIST.forEach(function(rel, ri) { if (rel.name === m.content) rIdx = ri; });
 if (rIdx < 0) return;
+  if (window.openSection) openSection('music');   /* (its section opens first: sections start shut - a shared link lands on what it names, open) */
 var card = document.querySelector('.rel-card[data-release="' + rIdx + '"]');
 if (!card) return;
 var first = !_albumAt;
@@ -2218,6 +2220,7 @@ var m = document.querySelector('meta[name="deep-video"]');
 if (!m || !m.content || !VIDEO_LIST.length) return;
 var v = VIDEO_LIST.filter(function(x) { return x.title === m.content; })[0];
 if (!v) return;
+  if (window.openSection) openSection('videos');   /* (its section opens first: sections start shut - a shared link lands on what it names, open) */
 var card = document.querySelectorAll('.vid-card-wrap')[VIDEO_LIST.indexOf(v)];
 _videoDone = true;
 if (card) {
@@ -2238,6 +2241,7 @@ if (!_lbOpen) openLightbox(v);
   var t = (m && m.content && document.getElementById(m.content)) || (location.hash === '#contact' ? document.getElementById('contact') : null);   /* (#contact: the contact line inside Press Kit & Contact; land on the section's heading) */
   if (t && t.closest('section')) t = t.closest('section');   /* (/contact/ names the contact line, inside Press Kit & Contact: land on the section) */
   if (!t) return;
+  if (window.openSection && t.id) openSection(t.id);   /* (the section named opens: the press kit opens its kit; Music and Videos unfold) */
   var moved = false;
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function(ev) { addEventListener(ev, function() { moved = true; }, { once: true, passive: true }); });
   function land() {
@@ -4024,20 +4028,28 @@ function kkTick() {
   var hOf = function(dt) { return Math.max(12, Math.min(46, 16 + dt * 30)); };
   if (kkStill()) {   // (still: the ball rests on the word being sung)
     var cur = pts.filter(function(p) { return t >= p.t; }).pop() || first0; x = cur.x; y = cur.y;
-  } else if (t < first0.t) {   // arriving from the left
-    var dur = Math.min(ENTER, first0.t - (t - 0)), start = { x: -24, y: first0.y - 10, t: first0.t - ENTER };
-    var s = Math.max(0, Math.min(1, (t - start.t) / ENTER)), pnt = arc(start, first0, s, hOf(ENTER) * .8); x = pnt.x; y = pnt.y; op = Math.min(1, s * 3);
   } else {
-    var LD = _kk.lands.length ? _kk.lands : [{ t: first0.t, i: 0 }], lastL = LD[LD.length - 1], exitAt = Math.max(lastP.t, lastL.t);
-    var lp = function(l) { var p = pts[l.i]; return { x: p.x, y: p.y, t: l.t }; };
-    if (t >= exitAt) {   // off to the right, fading
-      var from2 = lp(lastL), s2 = Math.min(1, (t - exitAt) / EXIT), endP = { x: br.width + 30, y: from2.y + 6 }, p2 = arc(from2, endP, s2, hOf(EXIT));
-      x = p2.x; y = p2.y; op = 1 - s2 * s2;
-    } else {
+    /* The classic follow-the-bouncing-ball (Fleischer's Screen Songs, 1920s: a ball on a stick, bounced by hand over the
+       lyrics in time with the song; owner, 2026-11-28, "possibly the same as the classic versions"): it touches down on each
+       syllable at the instant it is sung, and the word lights as it is touched. Between syllables it does not drift: it sits
+       on the syllable being sung and hops to the next just before it, every hop the same short, even arc (never longer than
+       HOP), so a held note is a rest and the rhythm stays steady instead of the ball floating slowly over a long note and
+       darting over a quick one. In from the left before a line, off to the right after it. */
+    var HOP = .38, LD = _kk.lands.length ? _kk.lands : [{ t: first0.t, i: 0 }], lastL = LD[LD.length - 1], exitAt = Math.max(lastP.t, lastL.t);
+    var P = function(q) { return pts[Math.max(0, Math.min(pts.length - 1, q))]; };
+    var hop = function(a, b, ta, tb, hk) { var s = Math.max(0, Math.min(1, (t - ta) / Math.max(.001, tb - ta))); return { x: a.x + (b.x - a.x) * s, y: a.y + (b.y - a.y) * s - 4 * 22 * (hk || 1) * s * (1 - s) }; };
+    var q;
+    if (t < first0.t) { var ta0 = first0.t - ENTER; q = hop({ x: -24, y: first0.y - 10 }, first0, ta0, first0.t, 1.1); op = Math.min(1, (t - ta0) / ENTER * 3); }
+    else if (t >= exitAt) { var s2 = Math.min(1, (t - exitAt) / EXIT), lp2 = P(lastL.i); q = hop(lp2, { x: br.width + 30, y: lp2.y + 6 }, exitAt, exitAt + EXIT, 1.1); op = 1 - s2 * s2; }
+    else {
       for (var k = 0; k < LD.length - 1; k++) if (t >= LD[k].t && t < LD[k + 1].t) break;
-      if (k >= LD.length - 1) { var rest = lp(lastL); x = rest.x; y = rest.y; }   // (landed for the last time: waits there until the line's last word, then away)
-      else { var a = lp(LD[k]), b = lp(LD[k + 1]), s3 = (t - a.t) / Math.max(.001, b.t - a.t), p3 = arc(a, b, s3, hOf(b.t - a.t) * (a.x === b.x ? .55 : 1)); x = p3.x; y = p3.y; }
+      if (k >= LD.length - 1) q = P(lastL.i);
+      else {
+        var a = P(LD[k].i), b = P(LD[k + 1].i), d = Math.min(HOP, LD[k + 1].t - LD[k].t), go = LD[k + 1].t - d;
+        q = t < go ? a : hop(a, b, go, LD[k + 1].t, a.x === b.x ? .6 : 1);   // (sits on the sung syllable, then one even hop onto the next)
+      }
     }
+    x = q.x; y = q.y;
   }
   // a quick squash just as it lands (on the beat)
   var since = Math.min.apply(null, (_kk.lands.length ? _kk.lands : pts).map(function(p) { return t >= p.t ? t - p.t : 9; }));
@@ -4949,6 +4961,12 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     var id = a.getAttribute('href').slice(1); if (id) window.openSection(id);
   }, true);
   addEventListener('hashchange', function() { if (location.hash) window.openSection(decodeURIComponent(location.hash.slice(1))); });
+  /* (a shared page - an album's, a song's, a video's, a section's - opens the section it is about, ready before it lands there) */
+  (function() {
+    var q = function(n) { var m = document.querySelector('meta[name="' + n + '"]'); return m && m.content; };
+    var id = q('deep-album') || q('deep-song') ? 'music' : q('deep-video') ? 'videos' : q('deep-section');
+    if (id) window.openSection(id);
+  })();
   if (location.hash) window.openSection(decodeURIComponent(location.hash.slice(1)));
   /* A shut section shows what is inside on one line (owner, 2026-11-28: "if a section is closed like music or videos, on one
      line showcase the thumbnails and animate changing through them if there are many"): the album covers, the video
