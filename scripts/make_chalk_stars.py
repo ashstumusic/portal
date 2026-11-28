@@ -18,6 +18,11 @@ from scipy import ndimage as ndi
 CELL, FRAMES, SS = 384, 3, 4            # cell px, boil frames, supersampling (drawn at 1536px, kept at 384px: sharp at the largest star, about 107px, on 3x screens; was 256, so the
                                          # largest stars stay sharp on 3x screens; was 128px, which went soft)
 N = CELL * SS
+# (owner, 2026-11-28: "make all of the animations ultra high resolution and high quality, preserving the original image
+# but just upscaling it, for each frame": UP draws every frame UP times larger. Every random draw - the hand's wobble,
+# the pressure, the dust, and the board's grain - is still made at the original size, in the same order, so each frame
+# is the same drawing as before, only finer: the strokes are stamped UP times larger and the grain is enlarged smoothly.)
+UP = 4 / 3; OC = round(CELL * UP); NN = round(N * UP)   # each frame now OC px (was CELL), drawn on an NN px canvas
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Images', 'chalk-stars.webp')
 
 # ── the designs, in unit coordinates (-1..1, y down); each is a list of strokes ──
@@ -97,11 +102,10 @@ def resample(pts, step):
         out += [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) for i in range(n)]
     out.append(pts[-1]); return out
 def draw(strokes, rng):
-    stroke = np.zeros((N, N), np.float32); dust = np.zeros((N, N), np.float32)
+    stroke = np.zeros((NN, NN), np.float32); dust = np.zeros((NN, NN), np.float32)
     scale = N * .44; cx = cy = N / 2
     # the whole drawing sits a little differently each time it's redrawn
     g_rot = rng.uniform(-.06, .06); g_dx, g_dy = rng.uniform(-.02, .02), rng.uniform(-.02, .02)
-    yy, xx = np.mgrid[0:N, 0:N]
     for s in strokes:
         pts = resample(s, .02)
         # hand wobble: a smooth random walk across the line
@@ -116,30 +120,32 @@ def draw(strokes, rng):
             px, py = cx + x * scale, cy + y * scale
             t = i / max(1, len(pts) - 1)
             r = width * (0.75 + 0.35 * math.sin(math.pi * t) + rng.uniform(-.08, .08))   # pressure: lighter at the ends
-            x0, x1, y0, y1 = int(px - r - 2), int(px + r + 3), int(py - r - 2), int(py + r + 3)
-            sub = (xx[y0:y1, x0:x1] - px) ** 2 + (yy[y0:y1, x0:x1] - py) ** 2 <= r * r
+            P, Q, RR = px * UP, py * UP, r * UP   # (on the larger canvas)
+            x0, x1, y0, y1 = int(P - RR - 2), int(P + RR + 3), int(Q - RR - 2), int(Q + RR + 3)
+            yy, xx = np.ogrid[y0:y1, x0:x1]
+            sub = (xx - P) ** 2 + (yy - Q) ** 2 <= RR * RR
             stroke[y0:y1, x0:x1] = np.maximum(stroke[y0:y1, x0:x1], sub * rng.uniform(.75, 1))
             if rng.random() < .35:   # chalk dust shed along the stroke
                 dx, dy = rng.normal(0, r * 1.6, 2)
-                if 0 <= int(py + dy) < N and 0 <= int(px + dx) < N: dust[int(py + dy), int(px + dx)] = rng.uniform(.3, .7)
+                if 0 <= int(py + dy) < N and 0 <= int(px + dx) < N: dust[min(NN - 1, int((py + dy) * UP)), min(NN - 1, int((px + dx) * UP))] = rng.uniform(.3, .7)
     # the board's grain breaks the line up: the middle of the line is laid down solid, and the chalk skips more and
     # more toward its edges (where it only grazes the board), with faint streaks along the board
     k = N / 512   # (grain sizes are set for a 512px drawing and scale with it)
     grain = ndi.gaussian_filter(rng.random((N, N)).astype(np.float32), 1.4 * k)
-    grain = (grain - grain.mean()) / grain.std()
-    streak = ndi.gaussian_filter(rng.random((N, N)).astype(np.float32), (0.6 * k, 5 * k)); streak = (streak - streak.mean()) / streak.std()
-    core = ndi.gaussian_filter((stroke > 0).astype(np.float32), 2.2 * k)   # 1 deep inside the line, falling to ~.5 at its edge
+    grain = ndi.zoom((grain - grain.mean()) / grain.std(), UP, order=3)
+    streak = ndi.gaussian_filter(rng.random((N, N)).astype(np.float32), (0.6 * k, 5 * k)); streak = ndi.zoom((streak - streak.mean()) / streak.std(), UP, order=3)
+    core = ndi.gaussian_filter((stroke > 0).astype(np.float32), 2.2 * k * UP)   # 1 deep inside the line, falling to ~.5 at its edge
     edge = np.clip((1 - core) * 2, 0, 1)
     a = stroke * np.clip(1.02 + (0.14 + 0.55 * edge) * grain + 0.12 * streak - 0.35 * edge, 0, 1)
-    a = np.maximum(a, ndi.gaussian_filter(dust, 1.2 * k) * 2.2)
-    img = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((CELL, CELL), Image.LANCZOS)
+    a = np.maximum(a, ndi.gaussian_filter(dust, 1.2 * k * UP) * 2.2 * UP * UP)
+    img = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((OC, OC), Image.LANCZOS)
     return np.asarray(img)
 
-sheet = np.zeros((len(DESIGNS) * CELL, FRAMES * CELL, 4), np.uint8)
+sheet = np.zeros((len(DESIGNS) * OC, FRAMES * OC, 4), np.uint8)
 for d, strokes in enumerate(DESIGNS):
     for f in range(FRAMES):
         a = draw(strokes, np.random.default_rng(1000 + d * 10 + f))
-        cell = sheet[d * CELL:(d + 1) * CELL, f * CELL:(f + 1) * CELL]
+        cell = sheet[d * OC:(d + 1) * OC, f * OC:(f + 1) * OC]
         cell[..., 0], cell[..., 1], cell[..., 2] = 246, 243, 234   # warm chalk white
         cell[..., 3] = a
 Image.fromarray(sheet, 'RGBA').save(OUT, 'WEBP', quality=92, alpha_quality=95, method=6)
