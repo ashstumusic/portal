@@ -1,5 +1,45 @@
 [
   {
+    "title": "VCR",
+    "file": "Video Files/VCR.mp4",
+    "youtube": "https://youtu.be/QfRGP06VvE8",
+    "year": 2026,
+    "captions": "Video Files/Captions/VCR.vtt",
+    "thumb": "Video Files/Thumbnails/VCR.webp",
+    "thumb2x": "Video Files/Thumbnails/VCR-1280.webp",
+    "tint": "#736a59"
+  },
+  {
+    "title": "The Helpful Raven",
+    "file": "Video Files/The Helpful Raven.mp4",
+    "youtube": "https://youtu.be/hhjA5XBQCOU",
+    "year": 2026,
+    "captions": "Video Files/Captions/The Helpful Raven.vtt",
+    "thumb": "Video Files/Thumbnails/The Helpful Raven.webp",
+    "thumb2x": "Video Files/Thumbnails/The Helpful Raven-1280.webp",
+    "tint": "#9ca6ab"
+  },
+  {
+    "title": "The Cloud for the Desert",
+    "file": "Video Files/The Cloud for the Desert.mp4",
+    "youtube": "https://youtu.be/hyWst3-CvFo",
+    "year": 2026,
+    "captions": "Video Files/Captions/The Cloud for the Desert.vtt",
+    "thumb": "Video Files/Thumbnails/The Cloud for the Desert.webp",
+    "thumb2x": "Video Files/Thumbnails/The Cloud for the Desert-1280.webp",
+    "tint": "#80816d"
+  },
+  {
+    "title": "Why Have Eyes",
+    "file": "Video Files/Why Have Eyes.mp4",
+    "youtube": "https://youtu.be/YB-GkZ3C-6U",
+    "year": 2026,
+    "captions": "Video Files/Captions/Why Have Eyes.vtt",
+    "thumb": "Video Files/Thumbnails/Why Have Eyes.webp",
+    "thumb2x": "Video Files/Thumbnails/Why Have Eyes-1280.webp",
+    "tint": "#837b73"
+  },
+  {
     "title": "Brain Dead Corollary",
     "file": "Video Files/Brain Dead Corollary.mp4",
     "youtube": "https://youtu.be/SU1zjY0_skg",
@@ -18,45 +58,5 @@
     "thumb": "Video Files/Thumbnails/Theory of Hope.webp",
     "thumb2x": "Video Files/Thumbnails/Theory of Hope-1280.webp",
     "tint": "#2e2626"
-  },
-  {
-    "title": "VCR",
-    "file": "Video Files/VCR.mp4",
-    "youtube": "https://youtu.be/QfRGP06VvE8",
-    "year": 2026,
-    "captions": "Video Files/Captions/VCR.vtt",
-    "thumb": "Video Files/Thumbnails/VCR.webp",
-    "thumb2x": "Video Files/Thumbnails/VCR-1280.webp",
-    "tint": "#736a59"
-  },
-  {
-    "title": "Why Have Eyes",
-    "file": "Video Files/Why Have Eyes.mp4",
-    "youtube": "https://youtu.be/YB-GkZ3C-6U",
-    "year": 2026,
-    "captions": "Video Files/Captions/Why Have Eyes.vtt",
-    "thumb": "Video Files/Thumbnails/Why Have Eyes.webp",
-    "thumb2x": "Video Files/Thumbnails/Why Have Eyes-1280.webp",
-    "tint": "#837b73"
-  },
-  {
-    "title": "The Cloud for the Desert",
-    "file": "Video Files/The Cloud for the Desert.mp4",
-    "youtube": "https://youtu.be/hyWst3-CvFo",
-    "year": 2026,
-    "captions": "Video Files/Captions/The Cloud for the Desert.vtt",
-    "thumb": "Video Files/Thumbnails/The Cloud for the Desert.webp",
-    "thumb2x": "Video Files/Thumbnails/The Cloud for the Desert-1280.webp",
-    "tint": "#80816d"
-  },
-  {
-    "title": "The Helpful Raven",
-    "file": "Video Files/The Helpful Raven.mp4",
-    "youtube": "https://youtu.be/hhjA5XBQCOU",
-    "year": 2026,
-    "captions": "Video Files/Captions/The Helpful Raven.vtt",
-    "thumb": "Video Files/Thumbnails/The Helpful Raven.webp",
-    "thumb2x": "Video Files/Thumbnails/The Helpful Raven-1280.webp",
-    "tint": "#9ca6ab"
   }
 ]
