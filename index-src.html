@@ -309,9 +309,10 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     </div>
   </div>
 </section>
-<section class="section contact-section" id="contact" aria-labelledby="contact-h">   <!-- (its own section again, with its own panel: owner's request; always open, not folded: owner, 2026-11-28, "keep contact always open") -->
+<section class="section contact-section sec-fold" id="contact" aria-labelledby="contact-h">   <!-- (its own section again, with its own panel: owner's request; always open, not folded: owner, 2026-11-28, "keep contact always open") -->
   <h2 class="section-h" id="contact-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.6 6.4 8.4 6.6 8.4-6.6"/></svg>Contact</h2>
   <p class="sec-desc" data-desc="contact">For shows, press, or just to say hello.</p>   <!-- (a line on what the section holds: owner, 2026-11-28, "add a small description to each section"; the counts are filled in by scripts/prerender.py) -->
+  <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="contact-body" aria-label="Show Contact"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Show</span></button></div>   <!-- (the email and the message form under a Show: owner, 2026-11-28, "add a expansion to the contact card. put the email and the formspree ui under the expansion") -->
   <div class="contact-inner" id="contact-body">
     <!-- (no gold line over the address: owner, 2026-11-25, "remove the yellow line entirely from the contact card"; it read
          "For shows, press, or anything – message directly.") -->
@@ -325,6 +326,22 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
       <span class="btn-word">Send an email</span><span class="sr-only"> to ashstumusic@gmail.com (opens your email app)</span>
     </a>
+    <!-- Message form (owner, 2026-11-28: "add formspree ui to the contact card"). Sends through Formspree once its form ID is set
+         in CONTACT_FORM_ID below; until then Send opens the visitor's email app with the message already written. -->
+    <form class="contact-form" id="contact-form" action="https://formspree.io/f/" method="POST" novalidate>
+      <p class="contact-form-h" id="contact-form-h">Or write it here</p>
+      <div class="cf-row">
+        <label class="cf-field"><span class="cf-label">Name</span><input type="text" name="name" autocomplete="name" required maxlength="120"/></label>
+        <label class="cf-field"><span class="cf-label">Email</span><input type="email" name="email" autocomplete="email" required maxlength="200" inputmode="email"/></label>
+      </div>
+      <label class="cf-field"><span class="cf-label">Message</span><textarea name="message" rows="5" required maxlength="5000"></textarea></label>
+      <input type="text" name="_gotcha" class="cf-trap" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+      <input type="hidden" name="_subject" value="Message from ashstu.art"/>
+      <div class="cf-foot">
+        <button type="submit" class="rel-btn cf-send"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span class="btn-word">Send message</span></button>
+        <p class="cf-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
   </div>
 </section>
 <section class="epk-section" id="epk" aria-labelledby="epk-h"><script>document.currentScript.parentNode.classList.add('epk-merged')</script>   <!-- (the card layout from the first paint, only with JavaScript: the pre-built card needs it, see render_kit_shell) -->
@@ -2873,7 +2890,8 @@ function kitPhoto(shots, at, opener) {
       '<button type="button" class="rel-lyrics-toggle kp-next" aria-label="Next photo">' + arrow('M9 5l7 7-7 7') + '</button>' +
       '<a class="rel-lyrics-toggle epk-file-dl kp-dl" download><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>' +
       '<button type="button" class="rel-lyrics-toggle kd-close kp-close" aria-label="Close"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
-      '<div class="kp-stage"><span class="kp-frame"><img class="kp-img" alt="" decoding="async"/></span></div>';   /* (the photographer's bubble lands on the photo's corner: the frame is the photo's size) */
+      '<div class="kp-stage"><span class="kp-frame"><img class="kp-img" alt="" decoding="async"/></span></div>' +
+      '<p class="kp-meta" aria-live="polite"></p>';   /* (the photo's size under it, as under its tile: owner, 2026-11-28, "on ipad/mobile the two new images still do not show resolution below the image") */   /* (the photographer's bubble lands on the photo's corner: the frame is the photo's size) */
     document.body.appendChild(_kpdlg);
     // (Previous and Next sit on the photo's sides, as they sit on the video's in the video player: owner, 2026-11-25, "make
     // the media player more standardized across the mediums")
@@ -2912,7 +2930,8 @@ function kitPhotoShow(i) {
   var shot = _kpList[_kpAt], view = shot.querySelector('.epk-shot-view'), small = shot.querySelector('.epk-shot-img img'), dl = shot.querySelector('.epk-shot-dl');
   var name = (shot.querySelector('.epk-shot-name') || {}).textContent || '';
   var img = _kpdlg.querySelector('.kp-img'), full = view.getAttribute('data-view') || view.getAttribute('href');   // (the light full-size WebP, so the sharp photo arrives quickly on a phone: owner, 2026-11-25; Download still gives the PNG)
-  var kt = _kpdlg.querySelector('.kp-title'); kt.textContent = name;   // (the count beside the name, quieter: "3 of 6")
+  var kt = _kpdlg.querySelector('.kp-title'); kt.textContent = name;
+  var km = _kpdlg.querySelector('.kp-meta'), sm = shot.querySelector('.epk-shot-meta'); if (km) km.textContent = sm ? sm.textContent : '';   // (the count beside the name, quieter: "3 of 6")
   if (n > 1) { var kc = document.createElement('span'); kc.className = 'kp-count'; kc.textContent = (_kpAt + 1) + ' of ' + n; kt.appendChild(document.createTextNode(' ')); kt.appendChild(kc); }
   img.alt = (small && small.getAttribute('data-alt')) || 'Ash Stu - ' + name;
   img.src = small ? small.currentSrc || small.src : full;
@@ -3645,6 +3664,16 @@ card.addEventListener('click', function(e) {
   var sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return;
   setMore(card.classList.contains('kit-collapsed'));
 });
+// Each part of the open kit has its kind's picture before its name, the same gold disc as on its tile (owner, 2026-11-28:
+// "in the epk expanded put the logo next to each categories header"); the bio, a person.
+(function() {
+  var pic = function(k) { var t = card.querySelector('.epk-kind[data-kind="' + k + '"] .kit-type-ico'); return t ? t.outerHTML : ''; };
+  var PERSON = '<svg class="kit-type-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-4 4.1-6 7.5-6s6.3 2 7.5 6"/></svg>';
+  [['#epk-bio-h', PERSON], ['#epk-sampler-h', pic('song')], ['.epk-videos .epk-group', pic('video')], ['#epk-photos-h', pic('photo')], ['#epk-sheet-h', pic('text')]].forEach(function(x) {
+    var h = card.querySelector(x[0]); if (!h || !x[1] || h.querySelector('.kit-type-ico')) return;
+    h.insertAdjacentHTML('afterbegin', x[1]); h.classList.add('epk-group--ico');
+  });
+})();
 // (a kind tile: the kit opens and goes to that part - its heading just under the toolbar)
 card.addEventListener('click', function(e) {
   var t = e.target.closest('.epk-kind'); if (!t) return;
@@ -4854,7 +4883,7 @@ var ar=a.getBoundingClientRect(),rr=r.getBoundingClientRect();if(ar.left<rr.left
      select the copy to clipboard button" - not on its own buttons or the address link, nor when words are being selected) */
   var card = document.getElementById('contact');
   if (card) { card.classList.add('contact-clickcopy'); card.addEventListener('click', function(e) {
-    if (e.target.closest('a, button, input, textarea, select')) return;
+    if (e.target.closest('a, button, input, textarea, select, label, form') || !e.target.closest('#contact-body') || !card.classList.contains('sec-open')) return;
     var sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return;
     b.click();
   }); }
@@ -5035,6 +5064,32 @@ plain icon, still. */
     svg.classList.add('ib-ready');
   }
   [].slice.call(document.querySelectorAll('.section-h .section-ico')).forEach(function(svg) { try { frames(svg); } catch (e) {} });
+})();</script>
+<script>/* The contact form: sends through Formspree without leaving the page; says so, or what went wrong, in the line beside
+Send. Until CONTACT_FORM_ID is set it opens the visitor's email app with the message written out instead. */
+(function() {
+  var CONTACT_FORM_ID = '';   /* (the ID from formspree.io: the part after /f/ in the form's address) */
+  var f = document.getElementById('contact-form'); if (!f) return;
+  var st = f.querySelector('.cf-status'), btn = f.querySelector('.cf-send'), word = btn.querySelector('.btn-word');
+  var say = function(t, kind) { st.textContent = t; st.className = 'cf-status' + (kind ? ' cf-status--' + kind : ''); };
+  f.addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (f.elements._gotcha.value) return;
+    var bad = [].slice.call(f.querySelectorAll('input[required], textarea[required]')).filter(function(i) { return !i.checkValidity() || !i.value.trim(); });
+    [].slice.call(f.querySelectorAll('.cf-field')).forEach(function(l) { l.classList.toggle('cf-bad', bad.indexOf(l.querySelector('input, textarea')) >= 0); });
+    if (bad.length) { say(bad[0].type === 'email' && bad[0].value ? 'That email address doesn’t look right.' : 'Please fill in your name, email and message.', 'err'); bad[0].focus(); return; }
+    var name = f.elements.name.value.trim(), from = f.elements.email.value.trim(), msg = f.elements.message.value.trim();
+    if (!CONTACT_FORM_ID) {
+      location.href = 'mailto:ashstumusic@gmail.com?subject=' + encodeURIComponent('Message from ' + name) + '&body=' + encodeURIComponent(msg + '\n\n' + name + '\n' + from);
+      say('Your email app is opening with the message written out.', 'ok'); return;
+    }
+    btn.disabled = true; word.textContent = 'Sending…'; say('');
+    fetch('https://formspree.io/f/' + CONTACT_FORM_ID, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
+      .then(function(r) { if (!r.ok) throw 0; f.reset(); say('Thanks, ' + name.split(' ')[0] + ' — your message is sent.', 'ok'); })
+      .catch(function() { say('It didn’t send. Please try again, or email ashstumusic@gmail.com.', 'err'); })
+      .then(function() { btn.disabled = false; word.textContent = 'Send message'; });
+  });
+  f.addEventListener('input', function(e) { var l = e.target.closest('.cf-field'); if (l) l.classList.remove('cf-bad'); });
 })();</script>
 </body>
 </html>
