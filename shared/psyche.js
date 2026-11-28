@@ -421,7 +421,7 @@
     // When things settle: drop any star now sitting on content, top up gaps.
     let grew = false;   // the page got taller since the last repair (something opened)
     function repair() {
-      rt = 0; grew = false;
+      rt = 0; const opened = grew; grew = false;
       const map = measure(), keep = [];
       // (owner, 2026-11-28: "the stars appear overlapping each other and too often sometimes": since stars in open space
       // stay put when the page grows or shrinks while the rest move with their sections, a moving star could land on or
@@ -439,7 +439,9 @@
       // owner, 2026-11-28, "this part of the page is bare of stars", of a section opened further up: the space a section
       // opens gets its stars too, but only where it is out of sight at the time, so none pops in. It fills in before you
       // scroll to it.)
-      fill(map, true);
+      // (owner, 2026-11-28: "the stars dissapear when the music section expands": the open section's new margins on screen
+      // now get their stars too, fading in softly, as they do once you scroll on)
+      fill(map, opened ? 'fade' : true);
       partner(map);
     }
 
