@@ -4983,7 +4983,7 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     var imgs = [].slice.call(sec.querySelectorAll(sec.id === 'videos' ? '.vid-thumb img' : '.rel-card .rel-art'));
     var box = sec.querySelector('.sec-peek');
     if (!imgs.length) return false;
-    if (!box) { box = document.createElement('div'); box.className = 'sec-peek' + (sec.id === 'videos' ? ' sec-peek--wide' : ''); box.setAttribute('aria-hidden', 'true'); var at = sec.querySelector('.sec-btns'); sec.insertBefore(box, at); }
+    if (!box) { box = document.createElement('div'); box.className = 'sec-peek' + (sec.id === 'videos' ? ' sec-peek--wide' : ''); box.setAttribute('aria-hidden', 'true'); var at = sec.querySelector('.sec-btns'); sec.insertBefore(box, at ? at.nextSibling : null); }   /* (under the Show button: it gives way to the section's contents as it opens, and the button does not move - owner, 2026-11-28, "things still shift around when expanding") */
     var track = document.createElement('div'); track.className = 'sec-peek-track';
     imgs.forEach(function(im) { var t = document.createElement('img'); t.src = im.currentSrc || im.src; t.alt = ''; t.decoding = 'async'; t.loading = 'lazy'; if (im.style.backgroundColor) t.style.backgroundColor = im.style.backgroundColor; track.appendChild(t); });
     box.textContent = ''; box.appendChild(track);
