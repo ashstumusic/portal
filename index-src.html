@@ -309,9 +309,9 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     </div>
   </div>
 </section>
-<section class="section contact-section sec-fold" id="contact" aria-labelledby="contact-h">   <!-- (its own section again, with its own panel: owner's request) -->
+<section class="section contact-section" id="contact" aria-labelledby="contact-h">   <!-- (its own section again, with its own panel: owner's request; always open, not folded: owner, 2026-11-28, "keep contact always open") -->
   <h2 class="section-h" id="contact-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.6 6.4 8.4 6.6 8.4-6.6"/></svg>Contact</h2>
-  <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="contact-body" aria-label="Show Contact"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Show</span></button></div>   <!-- (owner, 2026-11-28: "make each section collapsable beneath a dropdown button, collapsed by default") -->
+  <p class="sec-desc" data-desc="contact">For shows, press, or just to say hello.</p>   <!-- (a line on what the section holds: owner, 2026-11-28, "add a small description to each section"; the counts are filled in by scripts/prerender.py) -->
   <div class="contact-inner" id="contact-body">
     <!-- (no gold line over the address: owner, 2026-11-25, "remove the yellow line entirely from the contact card"; it read
          "For shows, press, or anything – message directly.") -->
@@ -357,6 +357,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
 </section>
 <section class="section releases-section sec-fold" id="music" aria-labelledby="music-h">
   <h2 class="section-h" id="music-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music</h2>   <!-- ("Music" again: owner, 2026-11-28, "rename the audio tracks section back to music"; the press kit still says Audio Tracks) -->
+  <p class="sec-desc" data-desc="music"></p>
   <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="music-body" aria-label="Show Music"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Show</span></button></div>   <!-- (owner, 2026-11-28: "make each section collapsable beneath a dropdown button, collapsed by default") -->
   <div class="section-inner" id="music-body">
     <div id="releases-grid" class="releases-grid" aria-label="Discography">
@@ -419,6 +420,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
 </section>
 <section class="section videos-section sec-fold" id="videos" aria-labelledby="videos-h">
   <h2 class="section-h" id="videos-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.4 21.5 7v10l-6-3.4"/></svg>Videos</h2>
+  <p class="sec-desc" data-desc="videos"></p>
   <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="videos-body" aria-label="Show Videos"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Show</span></button></div>   <!-- (owner, 2026-11-28: "make each section collapsable beneath a dropdown button, collapsed by default") -->
   <div class="section-inner" id="videos-body">
     <div id="video-grid" class="video-grid" aria-label="Videos by Ash Stu">
@@ -4835,7 +4837,7 @@ l.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'||e.poin
 l.addEventListener('pointerleave',function(){l.classList.remove('mouse-hover');});
 l.addEventListener('pointerdown',function(e){if(e.pointerType==='touch')l.classList.remove('mouse-hover');});})();</script>
 <script>/* Sections that fold (owner, 2026-11-28: "make each section collapsable beneath a dropdown button, collapsed by
-default. if you press a tools nav button than expand the selected section after the page navigates there"). Contact, Music
+default. if you press a tools nav button than expand the selected section after the page navigates there"). Music
 and Videos each open and close under their Show / Hide button, shut at first; the Press Kit already folds under its own
 Show. Going to a section - its toolbar or Tools-menu button, any link to it, the address's #section - opens it; so does
 anything that scrolls to something inside a shut one (a search result, a lyric). About has no heading to fold under (it
@@ -4871,6 +4873,38 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
   }, true);
   addEventListener('hashchange', function() { if (location.hash) window.openSection(decodeURIComponent(location.hash.slice(1))); });
   if (location.hash) window.openSection(decodeURIComponent(location.hash.slice(1)));
+  /* A shut section shows what is inside on one line (owner, 2026-11-28: "if a section is closed like music or videos, on one
+     line showcase the thumbnails and animate changing through them if there are many"): the album covers, the video
+     stills. When there are more than the line holds they roll slowly past, round and round (still under reduced motion
+     or with effects off, when the line can be scrolled by hand instead). Pictures only - the heading and its line say
+     what they are - so screen readers skip it; a click on it opens the section, as anywhere on the shut box does. */
+  function peek(sec) {
+    var imgs = [].slice.call(sec.querySelectorAll(sec.id === 'videos' ? '.vid-thumb img' : '.rel-card .rel-art'));
+    var box = sec.querySelector('.sec-peek');
+    if (!imgs.length) return false;
+    if (!box) { box = document.createElement('div'); box.className = 'sec-peek' + (sec.id === 'videos' ? ' sec-peek--wide' : ''); box.setAttribute('aria-hidden', 'true'); var at = sec.querySelector('.sec-btns'); sec.insertBefore(box, at); }
+    var track = document.createElement('div'); track.className = 'sec-peek-track';
+    imgs.forEach(function(im) { var t = document.createElement('img'); t.src = im.currentSrc || im.src; t.alt = ''; t.decoding = 'async'; t.loading = 'lazy'; if (im.style.backgroundColor) t.style.backgroundColor = im.style.backgroundColor; track.appendChild(t); });
+    box.textContent = ''; box.appendChild(track);
+    var fit = function() {
+      if (sec.classList.contains('sec-open') || !box.clientWidth) return;
+      /* (the width of one copy of the pictures; nothing is redone unless it, or the room for it, has changed - redoing it
+         restarts the roll, and the page reports resizes often) */
+      var orig = [].slice.call(track.children).filter(function(im) { return !im.classList.contains('sec-peek-dup'); });
+      var last = orig[orig.length - 1], w = last.offsetLeft + last.offsetWidth - orig[0].offsetLeft, key = w + 'x' + box.clientWidth;
+      if (box._key === key) return; box._key = key;
+      box.classList.remove('sec-peek--roll'); [].slice.call(track.querySelectorAll('.sec-peek-dup')).forEach(function(d) { d.remove(); });
+      if (w <= box.clientWidth + 1) return;
+      [].slice.call(track.children).forEach(function(im) { var d = im.cloneNode(); d.className = 'sec-peek-dup'; track.appendChild(d); });   /* (a second copy, so the roll comes round without a seam) */
+      track.style.setProperty('--peek-dist', -(w + parseFloat(getComputedStyle(track).columnGap || 0)) + 'px');
+      track.style.setProperty('--peek-time', Math.max(12, w / 28) + 's');   /* (about 28 pixels a second: an unhurried drift) */
+      box.classList.add('sec-peek--roll');
+    };
+    fit(); addEventListener('resize', function() { clearTimeout(box._t); box._t = setTimeout(fit, 150); });
+    track.addEventListener('load', function() { clearTimeout(box._t); box._t = setTimeout(fit, 50); }, true);
+    return true;
+  }
+  secs.forEach(function(sec) { if (!peek(sec)) addEventListener('load', function() { peek(sec); }); });
   /* anything scrolled to inside a shut section opens it first */
   var siv = Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView = function() {

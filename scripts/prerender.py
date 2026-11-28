@@ -428,6 +428,17 @@ def main():
         idx = page.index(_ld) if _ld in page else page.index('<script src="main.')
     page = page[:idx] + blocks + page[idx:]
 
+    # Each section's line on what it holds (owner, 2026-11-28: "add a small description to each section"), counted from
+    # the same data as the cards, so it never falls out of step with them.
+    n_rel = len(releases); kinds = {}
+    for r in releases: kinds[(r.get('type') or 'Release').lower()] = kinds.get((r.get('type') or 'Release').lower(), 0) + 1
+    word = lambda k, n: f"{n} {k}{'' if n == 1 else 's'}"
+    rel_words = ' and '.join(word(k, n) for k, n in kinds.items())
+    n_out = sum(len(r.get('tracks') or []) for r in releases); n_soon = sum(len(r.get('upcoming') or []) for r in releases)
+    music_desc = f"{rel_words[0].upper() + rel_words[1:]}: {word('song', n_out)} out now" + (f", {n_soon} more on the way" if n_soon else '') + '.'   # (no "Play any of them here.": owner, 2026-11-28)
+    video_desc = f"{word('video', len(videos))}, to watch here or on YouTube."
+    for key, text in (('music', music_desc), ('videos', video_desc)):
+        page = re.sub(r'(<p class="sec-desc" data-desc="' + key + r'">)[^<]*(</p>)', lambda m: m.group(1) + esc(text) + m.group(2), page, count=1)
     with open('index.html', 'w', encoding='utf-8') as f:
         f.write(page)
     print(f'Prerendered {len(releases)} release(s), {len(videos)} video(s) '
