@@ -421,7 +421,7 @@
     // When things settle: drop any star now sitting on content, top up gaps.
     let grew = false;   // the page got taller since the last repair (something opened)
     function repair() {
-      rt = 0; const fade = grew; grew = false;
+      rt = 0; grew = false;
       const map = measure(), keep = [];
       // (owner, 2026-11-28: "the stars appear overlapping each other and too often sometimes": since stars in open space
       // stay put when the page grows or shrinks while the rest move with their sections, a moving star could land on or
@@ -435,9 +435,11 @@
         if (!crowded && map.free(o.cx - o.R - pad, o.cy - o.R - pad, o.cx + o.R + pad, o.cy + o.R + pad)) keep.push(o); else o.el.remove();
       }
       placed = keep;
-      // (owner, 2026-11-24: "dont add stars when the epk expands" - space opened by a press kit or tracklist gets no new
-      // stars; the stars already there move with their sections. Before, it was filled with stars that faded in.)
-      if (!fade) fill(map, true);
+      // (owner, 2026-11-24: "dont add stars when the epk expands" - no star ever appears where you are looking; and
+      // owner, 2026-11-28, "this part of the page is bare of stars", of a section opened further up: the space a section
+      // opens gets its stars too, but only where it is out of sight at the time, so none pops in. It fills in before you
+      // scroll to it.)
+      fill(map, true);
       partner(map);
     }
 
