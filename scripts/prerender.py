@@ -141,9 +141,9 @@ def render_release_card(rel, r_idx):
                      f'<ol aria-label="Tracklist for {esc(rel["name"])}">{items}</ol></div>')
     # (aria-label: the visible words, "10 tracks", plus which album - three buttons that differ only by a number tell a
     # screen-reader user nothing about what each one opens)
-    tl_toggle = (f'<button type="button" class="rel-tl-toggle" aria-expanded="false" aria-controls="tracklist-{r_idx}" aria-label="{len(rel["tracks"]) + len(upcoming)} tracks on {esc(rel["name"])}">'
+    tl_toggle = (f'<button type="button" class="rel-tl-toggle" aria-expanded="false" aria-controls="tracklist-{r_idx}" aria-label="Tracklist for {esc(rel["name"])}">'
                  '<svg class="rel-tl-ico" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>'
-                 f'<span class="rel-tl-label">{len(rel["tracks"]) + len(upcoming)} tracks</span>'
+                 '<span class="rel-tl-label">Tracklist</span>'
                  '<svg class="rel-tl-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                  'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>') if tracklist else ''
     return (f'<article class="rel-card" aria-label="{esc(rel["name"])} - {esc(rel["type"])} by Ash Stu" '
@@ -439,7 +439,7 @@ def main():
     word = lambda k, n: f"{n} {k}{'' if n == 1 else 's'}"
     rel_words = ' and '.join(word(k, n) for k, n in kinds.items())
     n_out = sum(len(r.get('tracks') or []) for r in releases); n_soon = sum(len(r.get('upcoming') or []) for r in releases)
-    music_desc = f"{rel_words[0].upper() + rel_words[1:]}: {word('song', n_out)} out now" + (f", {n_soon} more on the way" if n_soon else '') + '.'   # (no "Play any of them here.": owner, 2026-11-28)
+    music_desc = f"{rel_words[0].upper() + rel_words[1:]}."   # (no song counts: owner, 2026-11-28)   # (no "Play any of them here.": owner, 2026-11-28)
     video_desc = f"{word('video', len(videos))}."   # (no "to watch here or on YouTube.": owner, 2026-11-28)
     for key, text in (('music', music_desc), ('videos', video_desc)):
         page = re.sub(r'(<p class="sec-desc" data-desc="' + key + r'">)[^<]*(</p>)', lambda m: m.group(1) + esc(text) + m.group(2), page, count=1)
