@@ -2523,7 +2523,7 @@ cardLyricsKick();
     /* (a section's own fold - its Show / Hide, or a click on its header - holds the section's heading still, not the button:
        the button rises as the picture strip above it goes, and holding it scrolled the whole page by the strip's height.
        Owner, 2026-11-28: "make all of the cards expand as smoothly as the epk, without shifting or moving the page") */
-    if (e.target.closest('.epk-kind')) return;   /* (a press kit tile scrolls to its part on purpose) */
+    if (e.target.closest('.epk-kind, .sec-peek')) return;   /* (a press kit tile, or a cover in a shut section's strip, scrolls to what it names on purpose) */
     var fold = e.target.closest('section.sec-fold, #epk');
     if (fold && !e.target.closest('.section-inner, .rel-tracklist, .epk-gallery, .epk-videos, .epk-sheet-row, .epk-bio')) el = fold.querySelector('.section-h, #epk-h') || el;
     var r = el.getBoundingClientRect(); if (!r.height && !r.width) return;
@@ -4985,7 +4985,7 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     if (!imgs.length) return false;
     if (!box) { box = document.createElement('div'); box.className = 'sec-peek' + (sec.id === 'videos' ? ' sec-peek--wide' : ''); box.setAttribute('aria-hidden', 'true'); var at = sec.querySelector('.sec-btns'); sec.insertBefore(box, at ? at.nextSibling : null); }   /* (under the Show button: it gives way to the section's contents as it opens, and the button does not move - owner, 2026-11-28, "things still shift around when expanding") */
     var track = document.createElement('div'); track.className = 'sec-peek-track';
-    imgs.forEach(function(im) { var t = document.createElement('img'); t.src = im.currentSrc || im.src; t.alt = ''; t.decoding = 'async'; t.loading = 'lazy'; if (im.style.backgroundColor) t.style.backgroundColor = im.style.backgroundColor; track.appendChild(t); });
+    imgs.forEach(function(im, q) { var t = document.createElement('img'); t.dataset.at = q; t.src = im.currentSrc || im.src; t.alt = ''; t.decoding = 'async'; t.loading = 'lazy'; if (im.style.backgroundColor) t.style.backgroundColor = im.style.backgroundColor; track.appendChild(t); });
     box.textContent = ''; box.appendChild(track);
     var fit = function() {
       if (sec.classList.contains('sec-open') || !box.clientWidth) return;
@@ -5006,6 +5006,21 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     return true;
   }
   secs.forEach(function(sec) { if (!peek(sec)) addEventListener('load', function() { peek(sec); }); });
+  /* a cover or still in a shut section's strip opens the section straight to that album or video (owner, 2026-11-28) */
+  document.addEventListener('click', function(e) {
+    var im = e.target.closest && e.target.closest('.sec-peek img'); if (!im) return;
+    var sec = im.closest('section.sec-fold'); if (!sec) return;
+    e.stopPropagation(); e.preventDefault();
+    var q = +im.dataset.at; set(sec, true);
+    requestAnimationFrame(function() { requestAnimationFrame(function() {
+      var card = sec.id === 'videos' ? document.querySelectorAll('#videos .vid-card-wrap')[q] : document.querySelectorAll('#music .rel-card')[q];
+      if (!card) return;
+      var b = document.documentElement.style.scrollBehavior; document.documentElement.style.scrollBehavior = 'auto';
+      scrollTo({ top: typeof arriveTop === 'function' ? arriveTop(card) : card.getBoundingClientRect().top + scrollY - 80 });
+      document.documentElement.style.scrollBehavior = b;
+      card.classList.add('album-arrived'); setTimeout(function() { card.classList.remove('album-arrived'); }, 2600);
+    }); });
+  }, true);
   /* Header and contents told apart (owner, 2026-11-28: "act as a graphic designer and web ui designer. make a visual
      distinction between the header and the lower bit, the collapsed bit and the expanded bit"). An open section is two
      surfaces: its header - the heading, its line, the buttons - stays the card's face, and what opened sits below it in a
