@@ -2491,6 +2491,11 @@ cardLyricsKick();
     var el = e.target && e.target.closest ? e.target : null;
     if (!el || !el.closest('main') || el.closest('a[href], dialog, .vid-lightbox, nav, .nav, #player-bar')) return;
     el = el.closest('button, [role="button"], .rel-card, .vid-card-wrap, .rel-track-wrap') || el;
+    /* (a section's own fold - its Show / Hide, or a click on its header - holds the section's heading still, not the button:
+       the button rises as the picture strip above it goes, and holding it scrolled the whole page by the strip's height.
+       Owner, 2026-11-28: "make all of the cards expand as smoothly as the epk, without shifting or moving the page") */
+    var fold = e.target.closest('section.sec-fold, #epk');
+    if (fold && !e.target.closest('.section-inner, .rel-tracklist, .epk-gallery, .epk-videos, .epk-sheet-row, .epk-bio')) el = fold.querySelector('.section-h, #epk-h') || el;
     var r = el.getBoundingClientRect(); if (!r.height && !r.width) return;
     stop(); pin = { el: el, top: r.top }; until = performance.now() + 800; raf = requestAnimationFrame(hold);
   }, true);
@@ -4765,7 +4770,7 @@ setup();setTimeout(setup,1500);})();</script>
    itself a link (then the bubble is plain words: one link cannot sit inside another). Pictures too small to carry it (the
    player's little cover) are left alone. The hero photo and the About portrait have theirs written in the page. */
 (function(){
-var WHO={'Emma Evans':'https://www.facebook.com/profile.php?id=100018702414515'};
+var WHO={'Emma Evans':'https://www.linkedin.com/in/emma-evans-13835a245/'};
 var BY=[[/epk-ash-stu-performing|epk-ash-stu-singing|Headshot-2|Live%20at%20the%20Keyboard|Live at the Keyboard/,'Emma Evans']];
 function who(src){src=src||'';for(var i=0;i<BY.length;i++)if(BY[i][0].test(src))return BY[i][1];return '';}
 function mark(im){
@@ -4776,7 +4781,7 @@ function mark(im){
   if(old&&old.dataset.who===name)return;if(old)old.remove();
   var link=host.closest('a,button'),b=document.createElement('a');
   b.className='photo-credit auto-credit';b.dataset.who=name;b.textContent='Photo: '+name;
-  b.href=WHO[name];b.target='_blank';b.rel='noopener noreferrer';b.setAttribute('aria-label','Photo: '+name+' (her Facebook page)');   /* (starts with the words on the label, so voice control users can say what they see) */
+  b.href=WHO[name];b.target='_blank';b.rel='noopener noreferrer';b.setAttribute('aria-label','Photo: '+name+(/linkedin/.test(WHO[name])?' (her LinkedIn page)':' (her Facebook page)'));   /* (Emma Evans's link is her LinkedIn: owner, 2026-11-28) */   /* (starts with the words on the label, so voice control users can say what they see) */
   if(link){   if(window.ResizeObserver){if(!window._credRO)window._credRO=new ResizeObserver(function(es){es.forEach(function(e){var l=e.target,c=l.nextElementSibling;if(c&&c.classList.contains('credit-beside')){c.style.top=(l.offsetTop+l.offsetHeight-8)+'px';c.style.right=(c.parentElement.clientWidth-l.offsetLeft-l.offsetWidth+8)+'px';}});});window._credRO.observe(link);}
     // (one link cannot sit inside another: the bubble goes just after the photo's link, placed over its bottom right corner)
     var box=link.parentElement;if(getComputedStyle(box).position==='static')box.style.position='relative';
@@ -4854,7 +4859,15 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
   var secs = [].slice.call(document.querySelectorAll('section.sec-fold'));
   function set(sec, open) {
     if (sec.classList.contains('sec-open') === open) return;
+    /* (nothing on screen moves: the heading stays exactly where it was, as the press kit's does. The browser's scroll
+       anchoring had held on to the Show button, which rises as the picture strip goes, and scrolled the page by the
+       strip's height - owner, 2026-11-28, "make all of the cards expand as smoothly as the epk, without shifting or
+       moving the page or anything") */
+    var head = sec.querySelector('.section-h') || sec, before = head.getBoundingClientRect().top, root = document.documentElement;
+    root.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none';
     sec.classList.toggle('sec-open', open);
+    var moved = head.getBoundingClientRect().top - before; if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
+    requestAnimationFrame(function() { requestAnimationFrame(function() { root.style.overflowAnchor = ''; document.body.style.overflowAnchor = ''; }); });
     var b = sec.querySelector('.sec-toggle'), name = (sec.querySelector('.section-h') || {}).textContent || '';
     if (b) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', (open ? 'Hide ' : 'Show ') + name.trim()); var w = b.querySelector('.btn-word'); if (w) w.textContent = open ? 'Hide' : 'Show'; }
     if (open) setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 0);   /* (what measures itself - tracklists, marquees - measures again now it shows) */
@@ -4946,6 +4959,63 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     if (sec && sec !== this) set(sec, true);
     return siv.apply(this, arguments);
   };
+})();</script>
+<script>/* The section icons' hand-drawn boil, drawn as vectors (owner, 2026-11-28: "the icons are not as high resolution as
+i'd like them to be. ensure every animation is high resolution for every frame"). The wobble used to be an SVG filter that
+pushed the icon's pixels about after it was drawn, so every frame came out with stair-stepped, softened edges, worse the
+sharper the screen. Now each icon is redrawn four times here with its lines themselves gently bent - the same kind of slow
+wave the filter made, about half a pixel - and the four drawings take turns, six a second, in step with the jiggle the
+stylesheet already gives it. Every frame is a crisp vector line at any size or zoom. Effects off or reduced motion: the
+plain icon, still. */
+(function() {
+  var NS = 'http://www.w3.org/2000/svg';
+  function subpaths(el) {   /* (a shape as one or more separate runs of line, each with whether it closes on itself) */
+    var tag = el.tagName.toLowerCase();
+    if (tag !== 'path') return [{ el: el, closed: tag === 'circle' || tag === 'rect' || tag === 'ellipse' || tag === 'polygon' }];
+    var d = el.getAttribute('d') || '', parts = d.match(/[Mm][^Mm]*/g) || [], out = [], cur = [0, 0], start = [0, 0];
+    parts.forEach(function(part, i) {
+      var nums = (part.slice(1).match(/-?\d*\.?\d+(?:e-?\d+)?/gi) || []).map(Number);
+      if (part[0] === 'm' && i > 0) { part = 'M' + (cur[0] + nums[0]) + ' ' + (cur[1] + nums[1]) + part.slice(1).replace(/^\s*-?\d*\.?\d+(?:e-?\d+)?[\s,]*-?\d*\.?\d+(?:e-?\d+)?/, ' l0 0 '); }
+      var t = document.createElementNS(NS, 'path'); t.setAttribute('d', part);   /* (a leading m is a move to that point, its later pairs lines relative to it: as written) */
+      el.parentNode.appendChild(t);
+      var L = t.getTotalLength(), a = t.getPointAtLength(0), b = t.getPointAtLength(L);
+      start = [a.x, a.y]; cur = /[zZ]\s*$/.test(part) ? start : [b.x, b.y];
+      out.push({ el: t, closed: /[zZ]\s*$/.test(part), temp: true });
+    });
+    return out;
+  }
+  function frames(svg) {
+    if (svg.querySelector('.ib-f')) return;
+    var shapes = [].slice.call(svg.querySelectorAll('path, circle, rect, line, polyline, polygon, ellipse'));
+    if (!shapes.length) return;
+    var runs = [];
+    shapes.forEach(function(sh) { subpaths(sh).forEach(function(r) {
+      var L = r.el.getTotalLength(), n = Math.max(8, Math.ceil(L / .2)), pts = [];
+      for (var i = 0; i <= n; i++) { var q = r.el.getPointAtLength(L * i / n); pts.push([q.x, q.y]); }
+      runs.push({ pts: pts, closed: r.closed });
+      if (r.temp) r.el.remove();
+    }); });
+    var orig = document.createElementNS(NS, 'g'); orig.setAttribute('class', 'ib-orig');
+    shapes.forEach(function(sh) { orig.appendChild(sh); }); svg.appendChild(orig);
+    var seeds = [[.31, .17, 1.3, .27, -.21, 4.1], [-.24, .29, 2.6, .33, .12, .7], [.19, -.33, 5.2, -.28, .25, 3.3], [.35, .08, .4, .14, -.34, 2.2]];
+    seeds.forEach(function(k, f) {
+      var g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'ib-f ib-f' + f);
+      runs.forEach(function(r) {
+        var d = r.pts.map(function(p, i) {
+          var x = p[0], y = p[1];
+          /* (a slow wave across the drawing, about a whole icon long, different on each of the four frames; up to about .4 of
+             the 24-unit drawing, half a pixel on screen) */
+          var dx = .3 * Math.sin(k[0] * x + k[1] * y + k[2]) + .12 * Math.sin(.9 * y - .5 * x + k[5]);
+          var dy = .3 * Math.sin(k[3] * x + k[4] * y + k[5]) + .12 * Math.sin(.8 * x + .6 * y + k[2]);
+          return (i ? 'L' : 'M') + (x + dx).toFixed(2) + ' ' + (y + dy).toFixed(2);
+        }).join('') + (r.closed ? 'Z' : '');
+        var path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); g.appendChild(path);
+      });
+      svg.appendChild(g);
+    });
+    svg.classList.add('ib-ready');
+  }
+  [].slice.call(document.querySelectorAll('.section-h .section-ico')).forEach(function(svg) { try { frames(svg); } catch (e) {} });
 })();</script>
 </body>
 </html>
