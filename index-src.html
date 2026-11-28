@@ -328,7 +328,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     </a>
     <!-- Message form (owner, 2026-11-28: "add formspree ui to the contact card"). Sends through Formspree once its form ID is set
          in CONTACT_FORM_ID below; until then Send opens the visitor's email app with the message already written. -->
-    <form class="contact-form" id="contact-form" action="https://formspree.io/f/" method="POST" novalidate>
+    <form class="contact-form" id="contact-form" action="https://formspree.io/f/xjgqwpzj" method="POST" novalidate>
       <p class="contact-form-h" id="contact-form-h">Or write it here</p>
       <div class="cf-row">
         <label class="cf-field"><span class="cf-label">Name</span><input type="text" name="name" autocomplete="name" required maxlength="120"/></label>
@@ -5068,7 +5068,7 @@ plain icon, still. */
 <script>/* The contact form: sends through Formspree without leaving the page; says so, or what went wrong, in the line beside
 Send. Until CONTACT_FORM_ID is set it opens the visitor's email app with the message written out instead. */
 (function() {
-  var CONTACT_FORM_ID = '';   /* (the ID from formspree.io: the part after /f/ in the form's address) */
+  var CONTACT_FORM_ID = 'xjgqwpzj';   /* (the ID from formspree.io: the part after /f/ in the form's address) */
   var f = document.getElementById('contact-form'); if (!f) return;
   var st = f.querySelector('.cf-status'), btn = f.querySelector('.cf-send'), word = btn.querySelector('.btn-word');
   var say = function(t, kind) { st.textContent = t; st.className = 'cf-status' + (kind ? ' cf-status--' + kind : ''); };
