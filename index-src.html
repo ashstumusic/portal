@@ -4826,6 +4826,14 @@ var ar=a.getBoundingClientRect(),rr=r.getBoundingClientRect();if(ar.left<rr.left
     var old = function() { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, old); else old();
   });
+  /* (a click anywhere else on the contact card presses Copy: owner, 2026-11-28, "when you click the contact card, make it
+     select the copy to clipboard button" - not on its own buttons or the address link, nor when words are being selected) */
+  var card = document.getElementById('contact');
+  if (card) { card.classList.add('contact-clickcopy'); card.addEventListener('click', function(e) {
+    if (e.target.closest('a, button, input, textarea, select')) return;
+    var sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return;
+    b.click();
+  }); }
 })();
 </script>
 <script>/* The Home button's gold lights only under a real mouse or trackpad pointer (owner, 2026-11-25: "sometimes on ipad i will
@@ -4861,9 +4869,13 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     if (b) b.addEventListener('click', function(e) { e.stopPropagation(); set(sec, !sec.classList.contains('sec-open')); });
     /* (a shut section's whole box opens it, as the press kit's does) */
     sec.addEventListener('click', function(e) {
-      if (sec.classList.contains('sec-open') || e.target.closest('a, button, input, textarea, select')) return;
+      if (e.target.closest('a, button, input, textarea, select')) return;
       var sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return;
-      set(sec, true);
+      if (!sec.classList.contains('sec-open')) { set(sec, true); return; }
+      /* (open: the same part - the header, above the tray's hairline - shuts it again; owner, 2026-11-28, "if clicking
+         expands a section, make that same part of the card upon click close the expansion". A click in the tray never does.) */
+      var h = parseFloat(sec.style.getPropertyValue('--head-h'));
+      if (h && e.clientY - sec.getBoundingClientRect().top < h) set(sec, false);
     });
   });
   /* going there: a link to #section (the toolbar's, the Tools menu presses those same links) */
@@ -4905,6 +4917,28 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     return true;
   }
   secs.forEach(function(sec) { if (!peek(sec)) addEventListener('load', function() { peek(sec); }); });
+  /* Header and contents told apart (owner, 2026-11-28: "act as a graphic designer and web ui designer. make a visual
+     distinction between the header and the lower bit, the collapsed bit and the expanded bit"). An open section is two
+     surfaces: its header - the heading, its line, the buttons - stays the card's face, and what opened sits below it in a
+     darker tray, sunk under a hairline, as if the lid had lifted. The stylesheet draws both from --head-h, the header's
+     height, measured here; a shut section is all header. Covers Music, Videos and the press kit. */
+  function headH(sec) {
+    var top = sec.getBoundingClientRect().top, edge = 0, open = false;
+    if (sec.id === 'epk') {
+      var card = sec.querySelector('.epk-card'), g = card && !card.classList.contains('kit-collapsed') && card.querySelector('.epk-group');
+      if (g) { open = true; edge = g.getBoundingClientRect().top - top; }
+    } else if (sec.classList.contains('sec-open')) {
+      var btn = sec.querySelector('.sec-btns'), body = btn && btn.nextElementSibling;
+      while (body && !body.getClientRects().length) body = body.nextElementSibling;
+      if (btn && body) { open = true; edge = (btn.getBoundingClientRect().bottom + body.getBoundingClientRect().top) / 2 - top; }
+    }
+    sec.classList.toggle('has-tray', open);
+    if (open) sec.style.setProperty('--head-h', Math.round(edge) + 'px'); else sec.style.removeProperty('--head-h');
+  }
+  var trayed = secs.concat([document.getElementById('epk')]).filter(Boolean);
+  var reTray = function() { trayed.forEach(headH); };
+  if ('ResizeObserver' in window) { var ro = new ResizeObserver(function() { requestAnimationFrame(reTray); }); trayed.forEach(function(x) { ro.observe(x); }); }
+  addEventListener('resize', reTray); reTray();
   /* anything scrolled to inside a shut section opens it first */
   var siv = Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView = function() {

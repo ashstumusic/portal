@@ -436,7 +436,7 @@ def main():
     rel_words = ' and '.join(word(k, n) for k, n in kinds.items())
     n_out = sum(len(r.get('tracks') or []) for r in releases); n_soon = sum(len(r.get('upcoming') or []) for r in releases)
     music_desc = f"{rel_words[0].upper() + rel_words[1:]}: {word('song', n_out)} out now" + (f", {n_soon} more on the way" if n_soon else '') + '.'   # (no "Play any of them here.": owner, 2026-11-28)
-    video_desc = f"{word('video', len(videos))}, to watch here or on YouTube."
+    video_desc = f"{word('video', len(videos))}."   # (no "to watch here or on YouTube.": owner, 2026-11-28)
     for key, text in (('music', music_desc), ('videos', video_desc)):
         page = re.sub(r'(<p class="sec-desc" data-desc="' + key + r'">)[^<]*(</p>)', lambda m: m.group(1) + esc(text) + m.group(2), page, count=1)
     with open('index.html', 'w', encoding='utf-8') as f:
