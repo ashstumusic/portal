@@ -358,6 +358,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
 <section class="section releases-section sec-fold" id="music" aria-labelledby="music-h">
   <h2 class="section-h" id="music-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music</h2>   <!-- ("Music" again: owner, 2026-11-28, "rename the audio tracks section back to music"; the press kit still says Audio Tracks) -->
   <p class="sec-desc" data-desc="music"></p>
+  <div class="sec-listen"><span class="sec-listen-label" id="music-listen">Listen on</span><span class="sec-stores" role="group" aria-labelledby="music-listen"><a href="https://music.apple.com/us/artist/ash-stu/1868592370" target="_blank" rel="noopener noreferrer" class="sec-store" aria-label="Ash Stu on Apple Music"><span class="pt pt--apple" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Apple Music</span></a><a href="https://open.spotify.com/artist/40zDWDI2vFYwdqn80M3odx" target="_blank" rel="noopener noreferrer" class="sec-store" aria-label="Ash Stu on Spotify"><span class="pt pt--spotify" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Spotify</span></a><a href="https://music.youtube.com/@ash_stu" target="_blank" rel="noopener noreferrer" class="sec-store" aria-label="Ash Stu on YouTube Music"><span class="pt pt--ytmusic" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">YouTube Music</span></a><a href="https://www.deezer.com/artist/367203012" target="_blank" rel="noopener noreferrer" class="sec-store" aria-label="Ash Stu on Deezer"><span class="pt pt--deezer" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Deezer</span></a></span></div>   <!-- (the artist pages from the toolbar, at the top of Music: owner, 2026-11-28) -->
   <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="music-body" aria-label="Show Music"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Show</span></button></div>   <!-- (owner, 2026-11-28: "make each section collapsable beneath a dropdown button, collapsed by default") -->
   <div class="section-inner" id="music-body">
     <div id="releases-grid" class="releases-grid" aria-label="Discography">
@@ -421,6 +422,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
 <section class="section videos-section sec-fold" id="videos" aria-labelledby="videos-h">
   <h2 class="section-h" id="videos-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.4 21.5 7v10l-6-3.4"/></svg>Videos</h2>
   <p class="sec-desc" data-desc="videos"></p>
+  <div class="sec-listen sec-listen--one"><span class="sec-listen-label" id="videos-watch">Watch on</span><span class="sec-stores" role="group" aria-labelledby="videos-watch"><a href="https://youtube.com/@ash_stu" target="_blank" rel="noopener noreferrer" class="sec-store" aria-label="Ash Stu on YouTube"><span class="pt pt--youtube" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">YouTube</span></a></span></div>   <!-- (the YouTube channel at the top of Videos: owner, 2026-11-28) -->
   <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="videos-body" aria-label="Show Videos"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Show</span></button></div>   <!-- (owner, 2026-11-28: "make each section collapsable beneath a dropdown button, collapsed by default") -->
   <div class="section-inner" id="videos-body">
     <div id="video-grid" class="video-grid" aria-label="Videos by Ash Stu">
@@ -2494,6 +2496,7 @@ cardLyricsKick();
     /* (a section's own fold - its Show / Hide, or a click on its header - holds the section's heading still, not the button:
        the button rises as the picture strip above it goes, and holding it scrolled the whole page by the strip's height.
        Owner, 2026-11-28: "make all of the cards expand as smoothly as the epk, without shifting or moving the page") */
+    if (e.target.closest('.epk-kind')) return;   /* (a press kit tile scrolls to its part on purpose) */
     var fold = e.target.closest('section.sec-fold, #epk');
     if (fold && !e.target.closest('.section-inner, .rel-tracklist, .epk-gallery, .epk-videos, .epk-sheet-row, .epk-bio')) el = fold.querySelector('.section-h, #epk-h') || el;
     var r = el.getBoundingClientRect(); if (!r.height && !r.width) return;
@@ -3546,6 +3549,16 @@ var facts = '<p class="epk-summary">' + inKitHtml.charAt(0).toUpperCase() + inKi
 /* The kinds of file in the kit, as tags on the photo while the kit is shut (owner, 2026-11-23: "add all of the filetypes
    included in the kit onto the press kit thumbnail photo in the unexpanded press kit"): read from the kit itself, so a
    new kind of file shows up by itself. (keep in step with render_kit_shell in scripts/prerender.py) */
+/* What the kit holds, as four tiles under the summary in place of the photo (owner, 2026-11-28: "remove my image from the top of the press kit. just do a 2x2 grid on mobile of the file types, and then as the page expands allow one row of 4"): Audio Tracks, Videos, Photos,
+   Documents, each its picture and its word; two by two on phones, one row of four where there is room. Each tile opens
+   the kit at that part. */
+function kitKinds() {
+  var t = kitTypes(); if (!t) return '';
+  return '<div class="epk-kinds"><span class="epk-kinds-label" id="epk-kinds-l">In the press kit</span><div class="epk-kinds-grid" role="group" aria-labelledby="epk-kinds-l">' +
+    t.replace(/^<p class="kit-types"><span class="sr-only">In the kit: <\/span>/, '').replace(/<\/p>$/, '')
+     .replace(/<span class="kit-type kit-type--(\w+)">/g, function(m, k) { return '<button type="button" class="epk-kind" data-kind="' + k + '">'; })
+     .replace(/<\/span><\/span>/g, '</span></button>') + '</div></div>';
+}
 function kitTypes() {
   /* (kinds of thing, in plain words - Songs, Videos, Photos, Text - not file formats: owner, 2026-11-23, "its not
      necessarily file types but file categories") */
@@ -3560,8 +3573,7 @@ var kitInfo = '';   /* (no "Updated" date on the press kit card: owner, 2026-11-
 var MAIL = '<svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.6 6.4 8.4 6.6 8.4-6.6"/></svg>';
 slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-label="Ash Stu press kit">' +
   kitInfo +
-  '<div class="rel-avail epk-about">' + '<div class="epk-facts">' + facts + '</div></div>' +   /* (no streaming links here: owner's request; they are in the toolbar) */
-  (lead && lead.thumb ? '<div class="rel-art-wrap"><img src="' + escHtml(encodeURI(lead.thumb)) + '" alt="Ash Stu, lead press photo" class="rel-art" width="481" height="481" loading="lazy" decoding="async"/>' + kitTypes() + '</div>' : '') +
+  '<div class="rel-avail epk-about">' + '<div class="epk-facts">' + facts + '</div>' + kitKinds() + '</div>' +   /* (no streaming links here: owner's request; they are in the toolbar) */
   '<div class="rel-btns"><a href="Images/press-kit/Ash%20Stu%20-%20Fact%20Sheet.txt" data-kit-zip class="rel-btn rel-dl epk-zip" aria-label="' + escHtml(dlName) + '" title="' + escHtml(dlName) + '"><svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>' +
   '<p class="epk-progress" role="status" aria-live="polite"></p></div>' +   /* (no Email button here: the section's contact line, right above the card, is the email) */
   '<p class="epk-group epk-photos-h" id="epk-photos-h">Photos</p><div class="epk-gallery" role="list" aria-labelledby="epk-photos-h">' + KIT.files.filter(function(f) { return f.type === 'photo' && f.thumb; }).map(function(f) {
@@ -3632,6 +3644,13 @@ card.addEventListener('click', function(e) {
   if (e.target.closest('a, button, .rel-tracklist, .epk-gallery, .epk-videos, .epk-sheet-row')) return;
   var sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return;
   setMore(card.classList.contains('kit-collapsed'));
+});
+// (a kind tile: the kit opens and goes to that part - its heading just under the toolbar)
+card.addEventListener('click', function(e) {
+  var t = e.target.closest('.epk-kind'); if (!t) return;
+  var to = { song: '#epk-sampler-h', video: '.epk-videos .epk-group', photo: '#epk-photos-h', text: '#epk-sheet-h' }[t.getAttribute('data-kind')];
+  if (card.classList.contains('kit-collapsed')) setMore(true);
+  requestAnimationFrame(function() { var h = to && card.querySelector(to); if (h) h.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
 });
 // (owner, 2026-11-27: "clicking on the press kit card should expand it": the box round the card - the "Press Kit" heading
 // and the margins - looks like one card with it, so a click there opens it too; when open, only a click above the
