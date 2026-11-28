@@ -404,8 +404,16 @@
             o.sec = sec.el; o.off = o.cy - sec.top; continue;
           }
         }
-        o.cy = cy; o.el.style.top = (cy - o.R).toFixed(1) + 'px';
+        o.cy = cy; o.el.style.top = (cy - o.R).toFixed(1) + 'px'; o.moved = true;
       }
+      if (map) {   // (a star that moved onto or right beside one that stayed goes at once, not a second later: see repair)
+        const keep = [];
+        for (const o of placed.filter((q) => !q.moved).concat(placed.filter((q) => q.moved))) {
+          if (o.moved && keep.some((q) => Math.hypot(q.cx - o.cx, q.cy - o.cy) < q.R + o.R + Math.min(q.R, o.R) * 1.4 + 12)) o.el.remove(); else keep.push(o);
+        }
+        placed = keep;
+      }
+      for (const o of placed) o.moved = false;
       unpartner();
       layer.style.height = '0px';
       layer.style.height = doc.documentElement.scrollHeight + 'px';   // the page's real height, without the layer
@@ -415,9 +423,16 @@
     function repair() {
       rt = 0; const fade = grew; grew = false;
       const map = measure(), keep = [];
-      for (const o of placed) {
+      // (owner, 2026-11-28: "the stars appear overlapping each other and too often sometimes": since stars in open space
+      // stay put when the page grows or shrinks while the rest move with their sections, a moving star could land on or
+      // right beside one that stayed. Now no two stars are ever left that close: the ones on screen are kept first, so
+      // a star you are looking at never vanishes; the crowding one, usually off screen, is dropped.)
+      const vt = scrollY, vb = scrollY + innerHeight, seen = (o) => o.cy + o.R > vt && o.cy - o.R < vb;
+      const order = placed.filter(seen).concat(placed.filter((o) => !seen(o)));
+      for (const o of order) {
         const pad = o.R * 0.2 + 4;
-        if (map.free(o.cx - o.R - pad, o.cy - o.R - pad, o.cx + o.R + pad, o.cy + o.R + pad)) keep.push(o); else o.el.remove();
+        const crowded = keep.some((q) => Math.hypot(q.cx - o.cx, q.cy - o.cy) < q.R + o.R + Math.min(q.R, o.R) * 1.4 + 12);
+        if (!crowded && map.free(o.cx - o.R - pad, o.cy - o.R - pad, o.cx + o.R + pad, o.cy + o.R + pad)) keep.push(o); else o.el.remove();
       }
       placed = keep;
       // (owner, 2026-11-24: "dont add stars when the epk expands" - space opened by a press kit or tracklist gets no new
@@ -519,7 +534,7 @@
         const cls = Math.random() < 0.13 ? 0 : Math.random() < 0.42 ? 1 : 2, [lo, hi] = SIZES[cls];
         const size = (lo + Math.random() * (hi - lo)) * s, R = size / 2, [x, y] = pick();
         if (clear(x, y, R)) continue;                               // open space already has its stars
-        if (taken.some(([tx, ty, tR]) => Math.hypot(tx - x, ty - y) < R + tR + 12)) continue;
+        if (taken.some(([tx, ty, tR]) => Math.hypot(tx - x, ty - y) < R + tR + Math.min(R, tR) * 1.4 + 18)) continue;   // (as far apart as resting stars are kept: owner, 2026-11-28, "the stars appear overlapping each other" - while a song played the turning sky's extra stars could sit almost touching another)
         const base = Math.floor((Math.random() - 0.5) * 50), el = doc.createElement('i');
         el.className = 'chalk-star';
         el.style.cssText = `left:${(x - R).toFixed(1)}px;top:${(y - R).toFixed(1)}px;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;opacity:0;transform:rotate(${base}deg);background-color:${COLORS[Math.floor(Math.random() * COLORS.length)]}`;
@@ -569,7 +584,10 @@
         if (turning) {
           // A hidden star that was looked at a moment ago and had no reason to come out is not looked at again on
           // every frame (there are some three hundred of them): it waits about a fifth of a second. See o.look below.
-          if (o.el.style.opacity === '0' && turn < (o.look || 0)) continue;
+          // (and one still fading out keeps turning with the sky until it has gone: frozen mid-fade, the others slid right over
+          // it - owner, 2026-11-28, "the stars appear overlapping each other")
+          const fading = t - (o.hidT || 0) < 520;
+          if (o.el.style.opacity === '0' && !fading && turn < (o.look || 0)) continue;
           const px = mx + dx * cs - dy * sn, py = my + dx * sn + dy * cs, h = o.R * 1.15 + 3;
           ox = px - o.cx; oy = py - vy;
           // Only ever seen in open space (px, py are on the screen; the map is of the page, so add the scroll).
@@ -588,7 +606,7 @@
           // And only while fewer are in view than when the sky is still, so it is never busier than at rest.
           if (show && flock.map && hid) {
             // Nor beside a star that is already out (the sky turns as one piece, so two that start apart stay apart): no clusters.
-            if (turn < (o.look || 0) || flock.seen >= flock.target || flock.vis.some((v) => v !== o && Math.hypot(v.cx - o.cx, v.cy - o.cy) < apart)) show = false;
+            if (turn < (o.look || 0) || flock.seen >= flock.target || flock.vis.some((v) => v !== o && Math.hypot(v.cx - o.cx, v.cy - o.cy) < Math.max(apart, v.R + o.R + Math.min(v.R, o.R) * 1.4 + 12))) show = false;
             else {
               const r = Math.hypot(dx, dy), n = Math.max(3, Math.min(24, Math.ceil(r * RUN / (h * 1.5))));
               for (let i = 1; i <= n && show; i++) {
@@ -601,7 +619,7 @@
         }
         if (turning && !show && flock.map && o.el.style.opacity === '0') o.look = Math.max(o.look || 0, turn + 0.012 + Math.random() * 0.008);   // still hidden: look again shortly, not next frame
         if (o.extra && !turning) show = false;
-        const want = show ? '' : '0', was = o.el.style.opacity; if (was !== want) o.el.style.opacity = want;
+        const want = show ? '' : '0', was = o.el.style.opacity; if (was !== want) { o.el.style.opacity = want; if (want) o.hidT = t; }
         // A star that is out and travelling gets a layer of its own for as long as it travels, so the graphics card
         // slides it along without the page being redrawn round it on every frame. Given back when it hides or stops.
         const lift = turning && show && !under;
@@ -610,7 +628,7 @@
         // nobody can see was half of all the work done on each frame. It is put back in place before it shows again.
         if (show && under) { if (!o.cv) { o.cv = 1; o.el.style.visibility = 'hidden'; } continue; }
         if (o.cv) { o.cv = 0; o.el.style.visibility = ''; }
-        if (!show && was === '0') continue;   // out of sight: nothing to move
+        if (!show && was === '0' && t - (o.hidT || 0) >= 520) continue;   // out of sight (and done fading): nothing to move
         const sc = 1 + Math.sin(sy0 * 0.006 + o.ph) * 0.1 * (1 - music.amp) + music.amp * music.sm[o.cls] * 0.07;
         o.el.style.transform = `translate(${ox.toFixed(2)}px,${oy.toFixed(2)}px) rotate(${(rot0 + (turning ? turn * 57.2958 : 0)).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
       }

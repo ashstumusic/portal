@@ -497,7 +497,7 @@ a { color: inherit; }
 .pt--spotify { background-image: url('Icons/Spotify.svg'); }
 .pt--youtube { background-image: url('Icons/Youtube.svg'); }
 .pt--ytmusic { background-image: url('Icons/YouTube_Music.svg'); }
-.pt--deezer { background-image: url('Icons/Deezer.svg'); }
+.pt--deezer { background-image: url('Icons/Deezer.svg?v=2'); }
 
 .btn-epk { height: 50px;; padding: 0 2.4rem;; font-weight: 600;; }
 

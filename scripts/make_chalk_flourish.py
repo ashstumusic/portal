@@ -26,6 +26,10 @@ from scipy import ndimage as ndi
 
 CW, CH, FRAMES, SS = 1800, 480, 3, 3   # each cell 1800 x 480 (3.75:1), drawn at three times that: the flourish is at most 520px wide, so even on 3x screens (1560px) every frame is shown smaller than it was drawn (owner, 2026-11-27: "ensure each frame of each animation is in the highest clarity and resolution"; it was 1500 x 400, a touch short of that)
 W, H = CW * SS, CH * SS
+# (owner, 2026-11-28: "make all of the animations ultra high resolution ... preserving the original image but just upscaling
+# it, for each frame": every random draw is still made at the size above, in the same order, so each frame is the same
+# drawing; it is stamped UP times larger and the grain enlarged smoothly, and each frame kept at OW x OH.)
+UP = 4 / 3; OW, OH = round(CW * UP), round(CH * UP); WW, HH = round(W * UP), round(H * UP)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Images', 'chalk-flourish.webp')
 
 
@@ -95,9 +99,8 @@ def smooth(rng, n, sd, sigma):
 
 
 def draw(flip, rng):   # flip: the one under the quote (turned over, with the drops)
-    ink = np.zeros((H, W), np.float32); dust = np.zeros((H, W), np.float32)
+    ink = np.zeros((HH, WW), np.float32); dust = np.zeros((HH, WW), np.float32)
     scale = min(W * .47 / 1.4, H * .47 / .47); cx, cy = W / 2, H / 2   # (as large as the cell allows)
-    yy, xx = np.mgrid[0:H, 0:W]
     # (owner, 2026-11-27: "the jittering on the top and bottom flourish is jacked". Each frame used to draw its own
     # random-walk wobble, so the long bars drifted 5-8px between frames and the whole figure tilted and jumped. Now the
     # hand's wobble is the same in all three frames (seeded by the stroke, not the frame); a frame only adds a shiver of
@@ -130,27 +133,30 @@ def draw(flip, rng):   # flip: the one under the quote (turned over, with the dr
             if kind == 'iron+ball' and i == n - 1: r = width * 1.55   # the ball the scroll closes on
             x0, x1, y0, y1 = int(px - r - 2), int(px + r + 3), int(py - r - 2), int(py + r + 3)
             if x0 < 0 or y0 < 0 or x1 > W or y1 > H: continue
-            sub = ((xx[y0:y1, x0:x1] - px) ** 2 + (yy[y0:y1, x0:x1] - py) ** 2 <= r * r) * rng.uniform(.82, 1)
+            P, Q, RR = px * UP, py * UP, r * UP   # (on the larger canvas)
+            x0, x1, y0, y1 = int(P - RR - 2), int(P + RR + 3), int(Q - RR - 2), int(Q + RR + 3)
+            yy, xx = np.ogrid[y0:y1, x0:x1]
+            sub = ((xx - P) ** 2 + (yy - Q) ** 2 <= RR * RR) * rng.uniform(.82, 1)
             ink[y0:y1, x0:x1] = np.maximum(ink[y0:y1, x0:x1], sub)
             if rng.random() < .35 / k_w:   # chalk dust shed along the stroke (as often per length as before)
                 dx, dy = rng.normal(0, r * 1.4, 2)
-                if 0 <= int(py + dy) < H and 0 <= int(px + dx) < W: dust[int(py + dy), int(px + dx)] = rng.uniform(.3, .7)
+                if 0 <= int(py + dy) < H and 0 <= int(px + dx) < W: dust[min(HH - 1, int((py + dy) * UP)), min(WW - 1, int((px + dx) * UP))] = rng.uniform(.3, .7)
     # the board's grain and streaks, as on the stars and the quote marks
     k = H / 768 * 2.2
-    grain = ndi.gaussian_filter(rng.random((H, W)).astype(np.float32), 1.4 * k); grain = (grain - grain.mean()) / grain.std()
-    streak = ndi.gaussian_filter(rng.random((H, W)).astype(np.float32), (0.6 * k, 5 * k)); streak = (streak - streak.mean()) / streak.std()
-    core = ndi.gaussian_filter((ink > 0).astype(np.float32), 2.2 * k)
+    grain = ndi.gaussian_filter(rng.random((H, W)).astype(np.float32), 1.4 * k); grain = ndi.zoom((grain - grain.mean()) / grain.std(), UP, order=3)
+    streak = ndi.gaussian_filter(rng.random((H, W)).astype(np.float32), (0.6 * k, 5 * k)); streak = ndi.zoom((streak - streak.mean()) / streak.std(), UP, order=3)
+    core = ndi.gaussian_filter((ink > 0).astype(np.float32), 2.2 * k * UP)
     edge = np.clip((1 - core) * 2, 0, 1)
     a = ink * np.clip(1.02 + (0.12 + 0.5 * edge) * grain + 0.1 * streak - 0.3 * edge, 0, 1)
-    a = np.maximum(a, ndi.gaussian_filter(dust, 1.1 * k) * 2.0)
-    return np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((CW, CH), Image.LANCZOS))
+    a = np.maximum(a, ndi.gaussian_filter(dust, 1.1 * k * UP) * 2.0 * UP * UP)
+    return np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((OW, OH), Image.LANCZOS))
 
 
-sheet = np.zeros((2 * CH, FRAMES * CW, 4), np.uint8)
+sheet = np.zeros((2 * OH, FRAMES * OW, 4), np.uint8)
 for row, flip in enumerate((False, True)):
     for f in range(FRAMES):
         a = draw(flip, np.random.default_rng(9100 + row * 10 + f))
-        cell = sheet[row * CH:(row + 1) * CH, f * CW:(f + 1) * CW]
+        cell = sheet[row * OH:(row + 1) * OH, f * OW:(f + 1) * OW]
         cell[..., 0], cell[..., 1], cell[..., 2] = 246, 243, 234
         cell[..., 3] = a
 Image.fromarray(sheet, 'RGBA').save(OUT, 'WEBP', quality=92, alpha_quality=100, method=6)   # (the picture is all in the alpha - the stencil - and alpha_quality 100 keeps it lossless)
