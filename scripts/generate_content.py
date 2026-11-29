@@ -204,7 +204,7 @@ def gen_releases():
             else:
                 print(f'  WARNING: "{name}" links.txt type "{links["type"]}" is not Album, EP or Single - ignoring', file=sys.stderr)
         releases.append({
-            'name': name,
+            'name': name.replace('Ash Stu', 'ash stu'),   # (the name lowercase wherever it is shown: owner, 2026-11-28; the folders keep theirs)
             'type': rtype,
             'art': art,
             # A sharper copy of the cover for high-resolution screens, if one has been made

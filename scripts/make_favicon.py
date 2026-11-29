@@ -1,14 +1,12 @@
-"""Make the site icon: the "A" of the Ash Stu wordmark (the same lettering, Boiled Pasta, drawn as a vector outline so no
-font is needed), in the name's colours (pink, orange, gold, sky blue) with the wordmark's red offset shadow, on a
-near-black rounded tile. The tile fills the whole icon, so it is as large as an icon can be and reads on light and dark
-browser tabs alike. Shown small (a browser tab) the shadow is dropped and the letter is a little larger.
+"""Make the site icon: "as" - the name's first two letters, both lowercase, as an element's symbol on its tile (owner,
+2026-11-28: "make the favicon be As ... like an element. with the stripes"; "make both favicon letters be lowercase").
+The letters are Righteous (a 70s face whose a reads plainly; drawn as vector outlines so no font is needed), set at the font's own
+spacing, and coloured as the old rainbow Apple was but upright: six flat bands side by side across the pair, hard edges,
+no gradient, in bold retro tones of the site's own. A rounded tile of the toolbar's grey glass (made solid: an icon cannot see through), its sheen, fine white ring
+and brighter top edge as the toolbar buttons have.
 
-Writes
-  favicon.svg            vector, for browsers that take SVG icons
-  favicon.ico            16, 32 and 48px, each drawn at its own size (not shrunk from a big one)
-  favicon.png / .webp    512px / 192px, rounded tile on transparent
-  apple-touch-icon.png   180px, square and opaque (iOS rounds the corners itself)
-  icon-192.png, icon-512.png   square and opaque with the letter inside the safe zone ("maskable"), for site.webmanifest
+Writes favicon.svg, favicon.ico (16/32/48, each drawn at its size), favicon.png (512) / .webp (192), apple-touch-icon.png
+(180, square, opaque), icon-192.png and icon-512.png (letters inside the middle 80%, for maskable icons).
 Needs fonttools, playwright (Chrome) and pillow.
 """
 import io, os
@@ -18,29 +16,41 @@ from fontTools.pens.boundsPen import BoundsPen
 from playwright.sync_api import sync_playwright
 from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-TILE, SHADOW = '#10161d', '#DF2B2C'
-STOPS = (('0', '#FF8AC8'), ('.36', '#FFA36B'), ('.68', '#F7C549'), ('1', '#8FE6FF'))
-font = TTFont(os.path.join(ROOT, 'Fonts', 'xperimental', 'Boiled-Pasta.ttf')); gs = font.getGlyphSet(); name = font.getBestCmap()[ord('A')]
-pen = SVGPathPen(gs); gs[name].draw(pen); D = pen.getCommands()
-bp = BoundsPen(gs); gs[name].draw(bp); GX0, GY0, GX1, GY1 = bp.bounds
+TILE = '#2B2D34'   # (the toolbar's glass, made solid: its buttons' white 10% over the bar's rgb(20 22 29) - owner, 2026-11-28)
+BANDS = ('#5EB547', '#F9B92E', '#F07F24', '#D9383F', '#94449A', '#1A9AD6')   # leaf, sunflower, tangerine, brick, plum, cerulean
+# (Righteous: a clean, plainly-read a, in a 70s face that suits the retro bands: owner, 2026-11-28, "the letter must actually resemble the letter")
+font = TTFont(os.path.join(ROOT, 'Fonts', 'righteous', 'Righteous-Regular.ttf')); gs = font.getGlyphSet(); cmap = font.getBestCmap()
+hmtx = font['hmtx']
+# the pair, set at the font's own advance: one path, in font units (y up)
+parts, x, bounds = [], 0, [1e9, 1e9, -1e9, -1e9]
+for ch in 'as':
+    g = cmap[ord(ch)]
+    pen = SVGPathPen(gs); gs[g].draw(pen)
+    parts.append((pen.getCommands(), x))
+    bp = BoundsPen(gs); gs[g].draw(bp); b = bp.bounds
+    bounds = [min(bounds[0], b[0] + x), min(bounds[1], b[1]), max(bounds[2], b[2] + x), max(bounds[3], b[3])]
+    x += hmtx[g][0]
+GX0, GY0, GX1, GY1 = bounds
 
-def letter(size, fill, dx=0, dy=0, extra=''):
-    """The A, `size` units tall-or-wide (whichever is larger), centred on the 1000-unit square, moved by dx, dy."""
-    k = size / max(GX1 - GX0, GY1 - GY0)
-    tx = 500 - (GX0 + GX1) / 2 * k + dx; ty = 500 + (GY0 + GY1) / 2 * k + dy
-    return '<path d="%s" transform="translate(%.1f %.1f) scale(%.4f -%.4f)" fill="%s"%s/>' % (D, tx, ty, k, k, fill, extra)
-
-def icon(size=690, shadow=True, radius=225, responsive=False):
-    """size: the letter's size in the 1000-unit square. radius: tile corner (0 = square, full bleed)."""
-    h = size / 2
-    grad = ('<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="%.0f" y1="%.0f" x2="%.0f" y2="%.0f">' % (500 - h * .8, 500 + h, 500 + h * .8, 500 - h)
-            + ''.join('<stop offset="%s" stop-color="%s"/>' % s for s in STOPS) + '</linearGradient>')
-    style = '<style>@media (max-width:48px){.s{display:none}.a{transform:scale(1.09);transform-origin:500px 500px}}</style>' if responsive else ''
-    off = size * .045
-    body = '<rect width="1000" height="1000" rx="%d" fill="%s"/>' % (radius, TILE)
-    if shadow: body += letter(size, SHADOW, off - off * .45, off - off * .45, ' class="s"')
-    body += '<g class="a">' + letter(size, 'url(#g)', -off * .45 if shadow else 0, -off * .45 if shadow else 0) + '</g>'
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs>' + grad + style + '</defs>' + body + '</svg>'
+def icon(size=780, radius=200, edge=True, bold=0):
+    """size: the pair's width in the 1000-unit square. radius: tile corner (0 = square, full bleed)."""
+    k = min(size / (GX1 - GX0), size * .9 / (GY1 - GY0))
+    w, h = (GX1 - GX0) * k, (GY1 - GY0) * k
+    tx = 500 - (GX0 + GX1) / 2 * k; ty = 500 + (GY0 + GY1) / 2 * k
+    x0 = 500 - w / 2; bw = w / len(BANDS)
+    # (the outer bands run on to the tile's edges, so heavier letters never run out of colour)
+    edges = [0] + [x0 + i * bw for i in range(1, len(BANDS))] + [1000]
+    bands = ''.join('<rect x="%.1f" y="0" width="%.1f" height="1000" fill="%s"/>' % (edges[i], edges[i + 1] - edges[i] + (.8 if i < len(BANDS) - 1 else 0), c) for i, c in enumerate(BANDS))
+    # (a clip path takes shapes only, not a group: each letter carries the whole placement itself)
+    # (a mask, not a clip: the letters can be drawn heavier - bold, in tile units - so they still read as a tab icon)
+    clip = '<mask id="as" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">' + ''.join('<path d="%s" transform="translate(%.1f %.1f) scale(%.4f -%.4f) translate(%d 0)" fill="#fff" stroke="#fff" stroke-width="%.1f" stroke-linejoin="round"/>' % (d, tx, ty, k, k, dx, bold / k) for d, dx in parts) + '</mask>'
+    # the glass: the grey, a soft sheen falling from the top, the toolbar buttons' fine white ring and brighter top edge
+    sheen = '<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".55" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    tile = '<rect width="1000" height="1000" rx="%d" fill="%s"/><rect width="1000" height="1000" rx="%d" fill="url(#sh)"/>' % (radius, TILE, radius)
+    if edge and radius:
+        tile += '<rect x="7" y="7" width="986" height="986" rx="%d" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="14"/>' % (radius - 7)
+        tile += '<path d="M%d 21 H%d" stroke="#fff" stroke-opacity=".22" stroke-width="14" stroke-linecap="round"/>' % (radius, 1000 - radius)
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs>' + clip + sheen + '</defs>' + tile + '<g mask="url(#as)">' + bands + '</g></svg>'
 
 with sync_playwright() as p:
     br = p.chromium.launch(channel="chrome")
@@ -49,13 +59,15 @@ with sync_playwright() as p:
         pg.set_content("<!doctype html><html><body style='margin:0;background:transparent'>" + svg.replace("<svg ", "<svg width='%d' height='%d' style='display:block' " % (px, px)) + "</body></html>")
         im = Image.open(io.BytesIO(pg.screenshot(omit_background=True, clip={"x": 0, "y": 0, "width": px, "height": px}))).convert("RGBA"); pg.close(); return im
     out = lambda n: os.path.join(ROOT, n)
-    open(out('favicon.svg'), 'w', encoding='utf-8').write(icon(responsive=True))
-    small = [shot(icon(size=750, shadow=False), s) for s in (16, 32, 48)]          # tab sizes: no shadow, larger letter
+    open(out('favicon.svg'), 'w', encoding='utf-8').write(icon())
+    small = [shot(icon(size=900, radius=170, edge=False, bold=22), s) for s in (16, 32, 48)]   # tab sizes: the letters edge to edge and heavier, no ring (owner, 2026-11-28: "more visible from a distance")
     small[-1].save(out('favicon.ico'), format='ICO', append_images=small[:-1], sizes=[(48, 48), (32, 32), (16, 16)])
     shot(icon(), 512).save(out('favicon.png'), optimize=True)
     shot(icon(), 192).save(out('favicon.webp'), 'WEBP', lossless=True, method=6)
     shot(icon(radius=0), 180).convert('RGB').save(out('apple-touch-icon.png'), optimize=True)
-    for s in (192, 512): shot(icon(size=560, radius=0), s).convert('RGB').save(out('icon-%d.png' % s), optimize=True)   # letter within the middle 80%: safe under any mask shape
+    # the email signature's tile (shown at 72px, drawn at 144 for sharp screens): the glass with its ring, letters a little larger
+    shot(icon(size=860, bold=12), 144).save(out('Images/email/as-tile.png'), optimize=True)
+    for s in (192, 512): shot(icon(size=600, radius=0), s).convert('RGB').save(out('icon-%d.png' % s), optimize=True)   # letter within the middle 80%: safe under any mask shape
     br.close()
 for n in ('favicon.svg', 'favicon.ico', 'favicon.png', 'favicon.webp', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'):
     print('%-22s %6d bytes' % (n, os.path.getsize(out(n))))

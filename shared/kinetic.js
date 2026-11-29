@@ -260,7 +260,7 @@
     if (mail && navigator.clipboard) items.push({ group: 'Actions', title: 'Copy booking email address', sub: mail.href.slice(7).split('?')[0], run: () => navigator.clipboard.writeText(mail.href.slice(7).split('?')[0]).then(() => announce('Email address copied')) });
     const kit = $('[data-kit-zip]');   // (the press kit's Download: its ZIP is made in the browser, so it is no .zip link)
     if (kit) items.push({ group: 'Actions', title: 'Download the press kit', sub: 'ZIP', run: () => kit.click() });
-    // Streaming services (the toolbar's links): each opens Ash Stu's page there.
+    // Streaming services (the toolbar's links): each opens ash stu's page there.
     const seenP = new Set();
     for (const a of $$('.nav-platforms a.nav-platform')) { const name = a.getAttribute('title') || textOf(a); if (!name || seenP.has(name)) continue; seenP.add(name); items.push({ group: 'Streaming', tag: 'Streaming', title: name, sub: 'Opens in a new tab', run: () => a.click() }); }
     for (const i of items) if (!i.tag) i.tag = 'Action';

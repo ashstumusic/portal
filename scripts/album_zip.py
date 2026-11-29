@@ -28,7 +28,7 @@ STAMP = (2020, 1, 1, 0, 0, 0)          # a fixed date inside the ZIP: the same s
 def _safe(n): return re.sub(r'\s+', ' ', re.sub(r'[\\/:*?"<>|]+', ' ', str(n))).strip()
 def asset_name(release_name):
     """The file's name on the Release: plain letters, digits and hyphens (GitHub rewrites anything else)."""
-    base = release_name if 'ash stu' in release_name.lower() else release_name + ' Ash Stu'
+    base = release_name if 'ash stu' in release_name.lower() else release_name + ' ash stu'
     base = unicodedata.normalize('NFKD', base).encode('ascii', 'ignore').decode()
     return re.sub(r'[^A-Za-z0-9]+', '-', base).strip('-') + '.zip'
 
@@ -37,7 +37,7 @@ def asset_name(release_name):
 # Written by hand (ID3 version 2.3, the one every player reads) so that this needs nothing installed and the same
 # songs always give the same bytes. An MP3 is [label][sound][old-style label]: the label at the front (ID3v2) and the
 # 128-byte one some files have at the end (ID3v1) are dropped and a fresh front label is written in their place.
-ARTIST, GENRE = 'Ash Stu', 'Outsider'
+ARTIST, GENRE = 'ash stu', 'Outsider'
 def _audio_span(path):
     """(start, end) of the sound itself inside the file, without its labels."""
     size = os.path.getsize(path); start = 0
@@ -84,7 +84,7 @@ def plan(rel):
     or None if the release has no songs."""
     tracks = rel.get('tracks') or []
     if not tracks: return None
-    folder = _safe(rel['name'] + ' - Ash Stu'); entries = [(folder + '/' + _safe(os.path.basename(t['file'])), t['file']) for t in tracks]
+    folder = _safe(rel['name'] + ' - ash stu'); entries = [(folder + '/' + _safe(os.path.basename(t['file'])), t['file']) for t in tracks]
     if rel.get('art') and os.path.isfile(os.path.join(ROOT, rel['art'])): entries.append((folder + '/cover.' + rel['art'].rsplit('.', 1)[-1], rel['art']))
     ly = os.path.dirname(tracks[0]['file']) + '/lyrics.txt'
     if os.path.isfile(os.path.join(ROOT, ly)): entries.append((folder + '/lyrics.txt', ly))
@@ -106,7 +106,7 @@ def live_plan(rel):
     index-src.html); the sound is the site's own file, unchanged."""
     tracks = rel.get('tracks') or []
     if not tracks: return None
-    base = rel['name'] if 'ash stu' in rel['name'].lower() else 'Ash Stu - ' + rel['name']
+    base = rel['name'] if 'ash stu' in rel['name'].lower() else 'ash stu - ' + rel['name']
     folder = _safe(base) + '/'
     total = len(tracks) + len(rel.get('upcoming') or [])
     cj = _cover_jpeg(rel); cover = os.path.relpath(cj, ROOT).replace(os.sep, '/') if cj else ''

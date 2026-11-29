@@ -1,6 +1,6 @@
-# Ash Stu
+# ash stu
 
-> Official site of Ash Stu (Ashton Stubblefield), outsider singer-songwriter from Guthrie, Oklahoma. Every song's full lyrics are published here by the artist as plain HTML, one page per song.
+> Official site of ash stu (Ashton Stubblefield), outsider singer-songwriter from Guthrie, Oklahoma. Every song's full lyrics are published here by the artist as plain HTML, one page per song.
 
 Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashstu.art/<word> opens that song.
 
@@ -20,7 +20,7 @@ Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashst
 - [Lucky to Grieve](https://ashstu.art/lyrics/lucky-to-grieve/): one-word lookup "lucky" (https://ashstu.art/lucky/) (not released yet)
 - [Somewhere, Sometime](https://ashstu.art/lyrics/somewhere-sometime/): one-word lookup "somewhere" (https://ashstu.art/somewhere/)
 
-### Ash Stu, Vol. II
+### ash stu, Vol. II
 
 - [Cool Cat Can't Comprehend](https://ashstu.art/lyrics/cool-cat-cant-comprehend/): one-word lookup "cat" (https://ashstu.art/cat/)
 - [Dirge for Ducklings](https://ashstu.art/lyrics/dirge-for-ducklings/): one-word lookup "ducklings" (https://ashstu.art/ducklings/)
@@ -32,7 +32,7 @@ Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashst
 - [Peacekeepers](https://ashstu.art/lyrics/peacekeepers/): one-word lookup "peacekeepers" (https://ashstu.art/peacekeepers/)
 - [The Wandering Jerk](https://ashstu.art/lyrics/the-wandering-jerk/): one-word lookup "jerk" (https://ashstu.art/jerk/)
 
-### Ash Stu, Vol. I
+### ash stu, Vol. I
 
 - [The Cosmos Is Alive](https://ashstu.art/lyrics/the-cosmos-is-alive/): one-word lookup "cosmos" (https://ashstu.art/cosmos/)
 - [There Used To Be a Brighter Boy](https://ashstu.art/lyrics/there-used-to-be-a-brighter-boy/): one-word lookup "brighter" (https://ashstu.art/brighter/)
@@ -49,6 +49,29 @@ Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashst
 - [Future Lives](https://ashstu.art/lyrics/future-lives/): one-word lookup "future" (https://ashstu.art/future/)
 - [Don't Wish Your Life Away](https://ashstu.art/lyrics/dont-wish-your-life-away/): one-word lookup "wish" (https://ashstu.art/wish/)
 - [Anybody Still Awake?](https://ashstu.art/lyrics/anybody-still-awake/): one-word lookup "awake" (https://ashstu.art/awake/)
+
+## Albums
+
+- [My Anima](https://ashstu.art/albums/my-anima/): track list, with each song linking to its lyrics
+- [ash stu, Vol. II](https://ashstu.art/albums/ash-stu-vol-ii/): track list, with each song linking to its lyrics
+- [ash stu, Vol. I](https://ashstu.art/albums/ash-stu-vol-i/): track list, with each song linking to its lyrics
+
+## Videos
+
+- [VCR](https://ashstu.art/videos/vcr/): the video, with its words
+- [The Helpful Raven](https://ashstu.art/videos/the-helpful-raven/): the video, with its words
+- [The Cloud for the Desert](https://ashstu.art/videos/the-cloud-for-the-desert/): the video, with its words
+- [Why Have Eyes](https://ashstu.art/videos/why-have-eyes/): the video, with its words
+- [Brain Dead Corollary](https://ashstu.art/videos/brain-dead-corollary/): the video, with its words
+- [Theory of Hope](https://ashstu.art/videos/theory-of-hope/): the video, with its words
+
+## Sections
+
+- [Electronic Press Kit (EPK)](https://ashstu.art/press-kit/)
+- [Contact](https://ashstu.art/contact/)
+- [Music](https://ashstu.art/music/)
+- [Videos](https://ashstu.art/videos/)
+- [About](https://ashstu.art/about/)
 
 ## Site
 

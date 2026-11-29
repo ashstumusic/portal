@@ -146,7 +146,7 @@ def render_release_card(rel, r_idx):
                  '<span class="rel-tl-label">Tracklist</span>'
                  '<span class="rel-tl-more" aria-hidden="true"><svg class="rel-tl-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                  'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="rel-tl-word rel-tl-word--show">Show tracklist</span><span class="rel-tl-word rel-tl-word--hide">Hide tracklist</span></span></button>') if tracklist else ''
-    return (f'<article class="rel-card" aria-label="{esc(rel["name"])} - {esc(rel["type"])} by Ash Stu" '
+    return (f'<article class="rel-card" aria-label="{esc(rel["name"])} - {esc(rel["type"])} by ash stu" '
             f'itemscope itemtype="https://schema.org/MusicAlbum">'
             f'<div class="rel-info"><p class="rel-cat"><span class="rel-cat-main">{esc(rel["type"])}'
             + (f'<span class="rel-year"><span class="rel-sep"> · </span><time itemprop="datePublished" datetime="{rel["date"]}">{full_date(rel["date"])}</time></span>' if rel.get("date")
@@ -185,7 +185,7 @@ def render_video_card(v, v_idx):
                   f'<span class="pt pt--youtube" aria-hidden="true"></span><span class="btn-word">YouTube</span></a>')
     if v.get('thumb'):
         srcset = (f' srcset="{esc(v["thumb"].replace(" ", "%20"))} 576w, {esc(v["thumb2x"].replace(" ", "%20"))} 1280w" sizes="(max-width: 767px) 160px, 400px"' if v.get('thumb2x') else '')
-        thumb_el = f'<img src="{esc(v["thumb"])}"{srcset} alt="Video: {esc(v["title"])} by Ash Stu" width="576" height="324" loading="lazy" decoding="async"/>'
+        thumb_el = f'<img src="{esc(v["thumb"])}"{srcset} alt="Video: {esc(v["title"])} by ash stu" width="576" height="324" loading="lazy" decoding="async"/>'
     else:
         thumb_el = f'<video src="{enc_path(v["file"])}" preload="metadata" muted playsinline aria-label="Video thumbnail" alt="Video thumbnail"></video>'
     # Laid out like an album card: the title (and the album it is from), then one row of two buttons - Play, and YouTube,
@@ -245,7 +245,7 @@ def render_kit_shell(page):
     facts_html = f'<p class="epk-summary">{in_kit_html[:1].upper() + in_kit_html[1:]}.</p>'
     # the card's heading, as an album card's: the update date in the gold line, the name as the title
     upd = f'<span class="rel-year"> <time datetime="{esc(kit["updated"])}">{full_date(kit["updated"])}</time></span>' if kit.get('updated') else ''
-    info = ''   # (no "Updated" date: owner, 2026-11-25, "remove the date updated on the epk"; no "Ash Stu" title: owner, 2026-11-23)
+    info = ''   # (no "Updated" date: owner, 2026-11-25, "remove the date updated on the epk"; no "ash stu" title: owner, 2026-11-23)
     art = ''; kit_types = ''
     kinds = ''
     if lead and lead.get('thumb'):
@@ -263,7 +263,7 @@ def render_kit_shell(page):
             '<a href="Images/press-kit/Ash%20Stu%20-%20Fact%20Sheet.txt" class="rel-btn rel-dl epk-zip" aria-label="Download the Press Kit" title="Download the Press Kit">'
             '<svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span class="btn-word" aria-hidden="true">Download</span></a>'
             '<p class="epk-progress" role="status" aria-live="polite"></p></div>')
-    return ('<article class="rel-card epk-card kit-collapsed kit-shell" data-release="-1" aria-label="Ash Stu press kit">'
+    return ('<article class="rel-card epk-card kit-collapsed kit-shell" data-release="-1" aria-label="ash stu press kit">'
             + info +
             '<div class="rel-avail epk-about">' + f'<div class="epk-facts">{facts_html}</div>{kinds}</div>'
             + art + btns + '</article>')
