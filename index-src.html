@@ -32,8 +32,8 @@
     {
       "@type": "ImageObject",
       "@id": "https://ashstu.art/#primary-photo",
-      "url": "https://ashstu.art/Images/ash-stu-headshot.webp?v=studio9",
-      "contentUrl": "https://ashstu.art/Images/ash-stu-headshot.webp?v=studio9",
+      "url": "https://ashstu.art/Images/ash-stu-headshot.webp?v=color1",
+      "contentUrl": "https://ashstu.art/Images/ash-stu-headshot.webp?v=color1",
       "name": "ash stu - Official Artist Photo",
       "description": "Official press photo of ash stu, Outsider singer-songwriter from Guthrie, Oklahoma.",
       "caption": "ash stu, singer-songwriter from Guthrie, Oklahoma",
@@ -364,7 +364,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   </div>
   <noscript>
   <div class="epk-photos epk-photos-top">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=studio9" alt="ash stu smiling, in black and white, against a plain light studio backdrop"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=color1" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
     <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-singing.webp?v=5" alt="ash stu singing into a microphone on stage"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-2.png</span></span>
   </div>
   <div class="epk-photos epk-photos-bottom">
@@ -419,7 +419,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
         </template>
       </div>
       <div class="bio-card-media">
-        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=studio9" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
+        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=color1" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-portrait.webp" alt="ash stu singing at the piano under a red light" width="481" height="481"/></span>
       </div>
@@ -792,7 +792,7 @@ if (!rel || !rel.art || !rel.art2x) return '';
 return ' srcset="' + escHtml(encodeURI(rel.art)) + ' 504w, ' + escHtml(encodeURI(rel.art2x)) + ' 800w" sizes="' + sizes + '"';
 }
 function npGetArt() {
-if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=studio9';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
+if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=color1';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx]) return RELEASE_LIST[pState.releaseIdx].art;
 return '';
 }
@@ -4724,6 +4724,10 @@ window.inkPop=function(el,o){o=o||{};
       fr[k]+='<path d="M'+f(sx)+' '+f(sy)+'Q'+f((sx+ex)/2+rnd(-1,1))+' '+f((sy+ey)/2+rnd(-1,1))+' '+f(ex)+' '+f(ey)+'" stroke-width="'+([2.5,2][k]*rnd(.85,1.15)).toFixed(2)+'"/>';}}
   box.innerHTML='<svg width="100%" height="100%" fill="currentColor" stroke="currentColor" stroke-linecap="round" style="display:block;overflow:visible">'+fr.map(function(g,k){return '<g'+(k?' style="display:none"':'')+'>'+g+'</g>';}).join('')+'</svg>';
   document.documentElement.appendChild(box);   /* (a child of the page itself: placed in page coordinates, whatever the body does) */
+  /* (never wider than the page: a burst at the right edge must not let the page scroll sideways, even for a moment - its
+     strokes past the edge are off screen anyway; WCAG 1.4.10 reflow) */
+  var bl=parseFloat(box.style.left),room=document.documentElement.clientWidth+scrollX-bl;
+  if(parseFloat(box.style.width)>room){box.style.width=Math.max(0,room)+'px';box.style.overflow='hidden';}
   var gs=box.querySelectorAll('g'),an=null;
   // (the settle: only on things small enough to read as one object, and never over a transform of their own)
   if(o.settle===true&&el.animate&&r.height<560&&r.width<1100&&getComputedStyle(el).transform==='none')
@@ -4905,7 +4909,7 @@ var P='Images/embedded/';
 // written from the ZIP by build-fast.py). Photos show the site's small copy; songs show their album's cover.
 var COVER={'ash stu, Vol. II':'Images/Releases/Ash%20Stu%2C%20Vol.%20II.webp','My Anima':'Images/Releases/My%20Anima.webp'};
 var ALBUM={'Dirge for Ducklings':'ash stu, Vol. II','Summertime Even on the Moon':'ash stu, Vol. II','Still Sad':'My Anima','Worship Song':'My Anima','You Are What You Love':'My Anima'};
-var ALT={'Ash Stu - Headshot-1.png':'ash stu smiling, in black and white, against a plain light studio backdrop','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Alley Portrait.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
+var ALT={'Ash Stu - Headshot-1.png':'ash stu smiling on an outdoor staircase','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Alley Portrait.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
 var _kd=null;try{_kd=JSON.parse(document.getElementById('kit-data').textContent);}catch(e){}
 var items=[];
 ((_kd&&_kd.files)||[]).forEach(function(f){
