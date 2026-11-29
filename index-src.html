@@ -2831,6 +2831,11 @@ function kitDocHtml(txt, title) {
   return out.join('');
 }
 var _kdlg = null;
+/* any link to the privacy promise opens it in the viewer (a plain click: Ctrl/Cmd-click or a middle click still opens the page) */
+document.addEventListener('click', function(e) {
+  var a = e.target.closest && e.target.closest('a[href^="/privacy/"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); kitDoc('#privacy', 'My privacy promise', a);
+});
 function kitDoc(src, name, opener) {
   if (!_kdlg) {
     _kdlg = document.createElement('dialog'); _kdlg.className = 'kit-doc'; _kdlg.setAttribute('aria-labelledby', 'kd-bar-title');
@@ -2847,6 +2852,21 @@ function kitDoc(src, name, opener) {
   }
   var page = _kdlg.querySelector('.kd-page'), dl = _kdlg.querySelector('.kd-dl');
   _kdlg._opener = opener;
+  /* (the privacy promise opens here too, on its own: the letter read from its page, no Download - owner, 2026-11-29) */
+  dl.hidden = src === '#privacy'; page.classList.toggle('kd-privacy', src === '#privacy');
+  if (src === '#privacy') {
+    _kdlg.querySelector('.kd-bar-title').textContent = name; page.classList.remove('kd-lyrics');
+    page.innerHTML = '<p class="kd-loading">Opening ' + escHtml(name) + '\u2026</p>';
+    if (!_kdlg.open) { _kdlg.showModal(); document.documentElement.classList.add('kd-open'); }
+    fetch(opener && opener.getAttribute('href') || '/privacy/').then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
+      var a = new DOMParser().parseFromString(t, 'text/html').querySelector('article.privacy'); if (!a) throw 0;
+      var h = a.querySelector('h1'), by = a.querySelector('.byline'), body = [].slice.call(a.children).filter(function(e) { return e.tagName !== 'HEADER'; });
+      page.innerHTML = '<h2 class="kd-title" id="kd-title">' + escHtml(h ? h.textContent : name) + '</h2>' + (by ? '<p class="kd-from">' + escHtml(by.textContent) + '</p>' : '') +
+        body.map(function(e) { return e.outerHTML; }).join('');
+      page.scrollTop = 0; page.focus({ preventScroll: true });
+    }).catch(function() { page.innerHTML = '<p class="kd-loading">It could not be opened here. <a href="/privacy/">Open the page</a> instead.</p>'; });
+    return;
+  }
   dl.href = kitUrl(src); dl.setAttribute('download', name); dl.setAttribute('aria-label', 'Download ' + name); dl.title = 'Download ' + name;
   page.classList.toggle('kd-lyrics', /lyrics/i.test(name));
   _kdlg.querySelector('.kd-bar-title').textContent = name.replace(/\.[a-z0-9]+$/i, '');
