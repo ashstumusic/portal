@@ -326,7 +326,7 @@ def inject_featured(page, rel, rel_idx=0):
     # class is rewritten along with the text so the static snapshot always
     # matches what the JS render would produce.
     has_links = bool(rel.get('apple') or rel.get('spotify'))
-    badge = ('<span aria-hidden="true">\u2605</span> Latest Release'
+    badge = ('<span class="party-dot" aria-hidden="true"></span> Latest Release'   # (the same red siren dot the script draws: a star flashed here before it - owner, 2026-11-28)
              if has_links else 'Coming soon to streaming')
     badge_cls = 'featured-badge' if has_links else 'featured-badge soon'
     page = re.sub(
