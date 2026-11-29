@@ -16,7 +16,8 @@ from fontTools.pens.boundsPen import BoundsPen
 from playwright.sync_api import sync_playwright
 from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-TILE = '#2B2D34'   # (the toolbar's glass, made solid: its buttons' white 10% over the bar's rgb(20 22 29) - owner, 2026-11-28)
+TILE = '#FFFFFF'   # (white, with a black outline round the letters: owner, 2026-11-28; was the toolbar's glass grey)
+OUTLINE = '#111111'   # (the toolbar's glass, made solid: its buttons' white 10% over the bar's rgb(20 22 29) - owner, 2026-11-28)
 BANDS = ('#5EB547', '#F9B92E', '#F07F24', '#D9383F', '#94449A', '#1A9AD6')   # leaf, sunflower, tangerine, brick, plum, cerulean
 # (the wordmark's own lettering, Boiled Pasta, so the icon looks like the name: owner, 2026-11-28, "make the favicon look more like this")
 font = TTFont(os.path.join(ROOT, 'Fonts', 'xperimental', 'Boiled-Pasta.ttf')); gs = font.getGlyphSet(); cmap = font.getBestCmap()
@@ -32,28 +33,36 @@ for ch in 'as':
     x += hmtx[g][0]
 GX0, GY0, GX1, GY1 = bounds
 
-def icon(size=780, radius=200, edge=True, bold=0):
+def icon(size=780, radius=200, edge=True, bold=0, animate=False, full=False):
     """size: the pair's width in the 1000-unit square. radius: tile corner (0 = square, full bleed)."""
     k = min(size / (GX1 - GX0), size * .9 / (GY1 - GY0))
+    if full:   # (edge to edge: the pair and its black outline fill the tile's width, a hair's margin left - owner, 2026-11-28)
+        k = (992 - bold) / ((GX1 - GX0) + .09 * (GY1 - GY0))
     w, h = (GX1 - GX0) * k, (GY1 - GY0) * k
     tx = 500 - (GX0 + GX1) / 2 * k; ty = 500 + (GY0 + GY1) / 2 * k
     x0 = 500 - w / 2
     # as the name: hard upright stripes of the retro colours, six across the pair
-    grad = ('<linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="%.1f" y1="500" x2="%.1f" y2="500">' % (x0, x0 + w)
-            + ''.join('<stop offset="%.4f" stop-color="%s"/><stop offset="%.4f" stop-color="%s"/>' % (i / len(BANDS), c, (i + 1) / len(BANDS), c) for i, c in enumerate(BANDS)) + '</linearGradient>')   # (hard upright stripes, as the name now has)
+    # as the name: the retro spectrum as one smooth gradient, a whole spectrum across the pair; in the SVG it scrolls
+    # sideways one spectrum every 9 s, as the name does (browsers that animate SVG icons play it; the rest show it still)
+    grad = ('<linearGradient id="gr" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="%.1f" y1="500" x2="%.1f" y2="500">' % (x0, x0 + w)
+            + ''.join('<stop offset="%.3f" stop-color="%s"/>' % (i / len(BANDS), c) for i, c in enumerate(BANDS)) + '<stop offset="1" stop-color="%s"/>' % BANDS[0]
+            + ('<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="%.1f 0" dur="9s" repeatCount="indefinite"/>' % w if animate else '')
+            + '</linearGradient>')
     off = h * .045   # the wordmark's red shadow, down and to the right (3px at its 128px letters)
     # (a clip path takes shapes only, not a group: each letter carries the whole placement itself)
     # (a mask, not a clip: the letters can be drawn heavier - bold, in tile units - so they still read as a tab icon)
     def mask(mid, dx0, dy0):
         return ('<mask id="%s" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">' % mid + ''.join('<path d="%s" transform="translate(%.1f %.1f) scale(%.4f -%.4f) translate(%d 0)" fill="#fff" stroke="#fff" stroke-width="%.1f" stroke-linejoin="round"/>' % (d, tx + dx0, ty + dy0, k, k, dx, bold / k) for d, dx in parts) + '</mask>')
-    clip = mask('as', -off * .4, -off * .4) + mask('sh2', off * .6, off * .6) + grad
+    clip = mask('as', 0, 0) + grad
+    # the black outline: the same letters drawn heavier, behind the coloured ones (about 4.5% of the letters' height each side)
+    ow = h * .09 + bold
+    clip += ('<mask id="ol" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">' + ''.join('<path d="%s" transform="translate(%.1f %.1f) scale(%.4f -%.4f) translate(%d 0)" fill="#fff" stroke="#fff" stroke-width="%.1f" stroke-linejoin="round"/>' % (d, tx, ty, k, k, dx, ow / k) for d, dx in parts) + '</mask>')
     # the glass: the grey, a soft sheen falling from the top, the toolbar buttons' fine white ring and brighter top edge
-    sheen = '<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".55" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    sheen = '<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
     tile = '<rect width="1000" height="1000" rx="%d" fill="%s"/><rect width="1000" height="1000" rx="%d" fill="url(#sh)"/>' % (radius, TILE, radius)
     if edge and radius:
-        tile += '<rect x="7" y="7" width="986" height="986" rx="%d" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="14"/>' % (radius - 7)
-        tile += '<path d="M%d 21 H%d" stroke="#fff" stroke-opacity=".22" stroke-width="14" stroke-linecap="round"/>' % (radius, 1000 - radius)
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs>' + clip + sheen + '</defs>' + tile + '<rect width="1000" height="1000" fill="#DF2B2C" fill-opacity=".62" mask="url(#sh2)"/><rect width="1000" height="1000" fill="url(#gr)" mask="url(#as)"/></svg>'
+        tile += '<rect x="7" y="7" width="986" height="986" rx="%d" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="14"/>' % (radius - 7)
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs>' + clip + sheen + '</defs>' + tile + '<rect width="1000" height="1000" fill="%s" mask="url(#ol)"/><rect width="1000" height="1000" fill="url(#gr)" mask="url(#as)"/></svg>' % OUTLINE
 
 with sync_playwright() as p:
     br = p.chromium.launch(channel="chrome")
@@ -62,12 +71,12 @@ with sync_playwright() as p:
         pg.set_content("<!doctype html><html><body style='margin:0;background:transparent'>" + svg.replace("<svg ", "<svg width='%d' height='%d' style='display:block' " % (px, px)) + "</body></html>")
         im = Image.open(io.BytesIO(pg.screenshot(omit_background=True, clip={"x": 0, "y": 0, "width": px, "height": px}))).convert("RGBA"); pg.close(); return im
     out = lambda n: os.path.join(ROOT, n)
-    open(out('favicon.svg'), 'w', encoding='utf-8').write(icon())
-    small = [shot(icon(size=900, radius=170, edge=False, bold=14), s) for s in (16, 32, 48)]   # tab sizes: the letters edge to edge and heavier, no ring (owner, 2026-11-28: "more visible from a distance")
+    open(out('favicon.svg'), 'w', encoding='utf-8').write(icon(animate=True, full=True, radius=0, edge=False))
+    small = [shot(icon(full=True, radius=0, edge=False, bold=14), s) for s in (16, 32, 48)]   # tab sizes: the letters edge to edge and heavier, no ring (owner, 2026-11-28: "more visible from a distance")
     small[-1].save(out('favicon.ico'), format='ICO', append_images=small[:-1], sizes=[(48, 48), (32, 32), (16, 16)])
-    shot(icon(), 512).save(out('favicon.png'), optimize=True)
-    shot(icon(), 192).save(out('favicon.webp'), 'WEBP', lossless=True, method=6)
-    shot(icon(radius=0), 180).convert('RGB').save(out('apple-touch-icon.png'), optimize=True)
+    shot(icon(full=True, radius=0, edge=False), 512).save(out('favicon.png'), optimize=True)
+    shot(icon(full=True, radius=0, edge=False), 192).save(out('favicon.webp'), 'WEBP', lossless=True, method=6)
+    shot(icon(full=True, radius=0, edge=False), 180).convert('RGB').save(out('apple-touch-icon.png'), optimize=True)
     # the email signature's tile (shown at 72px, drawn at 144 for sharp screens): the glass with its ring, letters a little larger
     shot(icon(size=840, bold=6), 144).save(out('Images/email/as-tile.png'), optimize=True)
     for s in (192, 512): shot(icon(size=600, radius=0), s).convert('RGB').save(out('icon-%d.png' % s), optimize=True)   # letter within the middle 80%: safe under any mask shape

@@ -89,7 +89,7 @@
 * `Reach.png`
 * `Profile-1.png`
 * `Profile-2.png`
-* `Profile-3.png` / `.webp`
+* `ash-stu-headshot.png` / `.webp` (the new close crop, 2026-11-28)
 * `Profile-4.png` / `.webp`
 * `Profile-6.png` / `.webp`
 * `Profile-7.jpg`
