@@ -4778,7 +4778,8 @@ function makeHi(){var _tg=bot&&bot.querySelector('.bio-tagline');if(!_tg||_tg.cl
 /* (each verbatim from its source, in quotation marks: owner, 2026-11-28. Geffen - PBS American Masters, "Inventing David
    Geffen" (2012); Jobs - interview with Steven Levy, late November 1983, transcript in Levy's "Insanely Great"; Johnston -
    "Story of an Artist", 1982) */
-var TAGLINES=[{t:"I don't believe in Beatles, I just believe in me.", by:'John Lennon'},   /* ("God", 1970: owner, 2026-11-28) */
+var TAGLINES=[{t:"I can only make direct statements, only \u2018tell stories.\u2019 Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung'},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
+  {t:"I don't believe in Beatles, I just believe in me.", by:'John Lennon'},   /* ("God", 1970: owner, 2026-11-28) */
   {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
   {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen'},
   {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience.", by:'Steve Jobs'}];
@@ -4796,10 +4797,10 @@ var TAGLINES=[{t:"I don't believe in Beatles, I just believe in me.", by:'John L
   wall.style.position='relative';wall.style.display='flex';wall.style.alignItems='center';wall.style.justifyContent='center';
   fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   var still=function(){return matchMedia('(prefers-reduced-motion: reduce)').matches;};
-  setInterval(function(){if(document.hidden||tg.classList.contains('is-hi'))return;at=(at+1)%TAGLINES.length;var q=TAGLINES[at];
-    if(still()||!tg.animate){put(tg,q);return;}
+  setInterval(function(){if(document.hidden||tg.classList.contains('is-hi'))return;var seen=document.documentElement.classList.contains('at-end');at=(at+1)%TAGLINES.length;var q=TAGLINES[at];
+    if(!seen||still()||!tg.animate){put(tg,q);return;}   /* (out of sight: the next quote is simply set, no fade or ink) */
     /* (the old quote fades; the new one pops into existence with the ink pop, as everything that appears does: owner, 2026-11-28) */
-    var out=tg.animate([{opacity:1},{opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'});
+    var out=tg.animate([{opacity:1},{opacity:0}],{duration:250,easing:'ease-in',fill:'forwards'});
     out.finished.then(function(){put(tg,q);out.cancel();if(window.inkPop)window.inkPop(tg);}).catch(function(){});
   },14000);
 })();
