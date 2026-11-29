@@ -1121,7 +1121,7 @@ def main():
     with open(os.path.join(ROOT, 'privacy', 'index.html'), 'w', encoding='utf-8') as fp:
         fp.write(page('My privacy promise | ' + ARTIST, 'My promise about your information on ashstu.art: no ads, no analytics, no tracking cookies, nothing sold or shared - only the messages you choose to send me.',
                       SITE + '/privacy/', 'website', SITE + '/Images/social-card.jpg', ARTIST, priv_body, priv_ld)
-                 .replace(f'<footer><p>Lyrics © {ARTIST} ({ARTIST_FULL}). Published', f'<footer><p>© {ARTIST} ({ARTIST_FULL}). Published')
+                 .replace(f'<footer><p>Lyrics © {ARTIST} ({ARTIST_FULL}). Published by the artist at <a href="{SITE}/">ashstu.art</a>.</p></footer>\n', '')   # (no copyright line on the privacy promise: owner, 2026-11-29)
                  .replace('</head>', PRIVACY_STYLE, 1)
                  .replace('<a href="/">ash stu</a>', PRIVACY_HOME, 1))
     print(f'Lyrics pages: {len(written)} songs -> lyrics/ (no public index page); album pages: {len(albums_written)} -> albums/; video pages: {len(videos_written)} -> videos/; section pages: {len(sections_written)}; sitemap, robots.txt and llms.txt updated')
