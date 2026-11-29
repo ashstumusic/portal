@@ -88,28 +88,44 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 </style>
 
 <style id="privacy-look">
-/* The privacy promise, simple (owner, 2026-11-29: "make the privacy promise page more simple"): the site's dark ground, one
-   quiet reading column, plain headings, gold only on links and focus. Nothing else. */
-:root { color-scheme: dark; }
-html, body { background: #11131A; }
-body { max-width: 640px; margin: 0 auto; padding: 48px 24px 96px; color: rgb(235 235 245 / .78); font: 400 17px/1.65 'Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
-.site { padding: 0 0 48px; border: 0; }
+/* The privacy promise, from scratch (owner, 2026-11-29): a letter on one sheet of glass. The site's dark ground with a faint
+   glow of the logo's spectrum behind; the letter alone on a frosted card in the middle - one squircle radius, one soft
+   ambient shadow, one hairline; the system typeface, a strict scale (34 / 17 / 15 / 13), an 8 px grid; gold only for links
+   and focus. It rises in once, gently, and holds still for reduced motion. */
+:root { color-scheme: dark; --ink: #F5F5F7; --body: rgb(235 235 245 / .8); --dim: rgb(235 235 245 / .62); --gold: #F7C549;
+  --sf: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --sfd: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Text', system-ui, 'Segoe UI', Roboto, sans-serif; }
+html { background: #0B0C11; }
+body { max-width: none; margin: 0; min-height: 100vh; padding: 24px 16px 96px; color: var(--body); font: 400 17px/1.6 var(--sf); letter-spacing: -.01em;
+  -webkit-font-smoothing: antialiased; background:
+    radial-gradient(60vw 40vw at 18% 0%, rgb(94 181 71 / .16), transparent 70%),
+    radial-gradient(55vw 40vw at 82% 4%, rgb(26 154 214 / .16), transparent 70%),
+    radial-gradient(50vw 36vw at 50% 0%, rgb(240 127 36 / .12), transparent 70%), #0B0C11; background-attachment: fixed; }
+.site { max-width: 640px; margin: 0 auto; padding: 0 0 32px; border: 0; display: flex; justify-content: flex-start; }
 .site nav { display: none; }
-.site a.home-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 13px 0 10px; border-radius: 12px;
-  background: rgb(255 255 255 / .1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .26), 0 1px 0 rgb(255 255 255 / .22); color: #F5F5F7;
-  font: 600 16px/1 UI, 'Text', system-ui, sans-serif; text-decoration: none; transition: background-color .2s cubic-bezier(.4,0,.2,1), color .2s cubic-bezier(.4,0,.2,1); }
-.site a.home-btn:hover, .site a.home-btn:focus-visible { background: #F7C549; color: #111; text-decoration: none; }
-.site a.home-btn svg { flex: none; }
-.privacy header { padding: 0 0 32px; }
-.privacy h1 { font-family: 'Headline', Georgia, serif; font-size: clamp(36px, 6vw, 48px); line-height: 1.1; color: #F5F5F7; }
-.privacy .byline { margin: 8px 0 0; font-size: 15px; color: rgb(235 235 245 / .66); }
-.privacy h2 { font-family: 'Text', system-ui, sans-serif; font-size: 17px; font-weight: 600; color: #F5F5F7; margin: 32px 0 8px; }
-.privacy p { margin: 0 0 16px; max-width: none; }
-.privacy a, footer a { color: #F5F5F7; text-decoration: underline; text-decoration-color: rgb(247 197 73 / .7); text-underline-offset: 3px; }
-.privacy a:hover { color: #F7C549; }
-a:focus-visible { outline: 2px solid #F7C549; outline-offset: 3px; border-radius: 4px; }
-.privacy .sign { margin-top: 40px; color: rgb(235 235 245 / .72); }
-footer { margin-top: 48px; font-size: 13px; color: rgb(235 235 245 / .64); }
+.site a.home-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 14px;
+  background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  color: var(--ink); font: 600 15px/1 var(--sf); text-decoration: none; transition: background-color .25s cubic-bezier(.32,.72,0,1), color .25s cubic-bezier(.32,.72,0,1), transform .25s cubic-bezier(.32,.72,0,1); }
+.site a.home-btn:hover, .site a.home-btn:focus-visible { background: var(--gold); color: #111; }
+.site a.home-btn:active { transform: scale(.97); }
+main { max-width: 640px; margin: 0 auto; }
+.privacy { padding: 48px 48px 40px; border-radius: 28px; background: rgb(28 30 38 / .62); -webkit-backdrop-filter: blur(40px) saturate(1.5); backdrop-filter: blur(40px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .08), 0 24px 64px rgb(0 0 0 / .45), 0 2px 8px rgb(0 0 0 / .25);
+  animation: rise .7s cubic-bezier(.32,.72,0,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+.privacy header { padding: 0 0 32px; margin: 0 0 32px; border-bottom: 1px solid rgb(255 255 255 / .08); }
+.privacy h1 { font: 700 34px/1.12 var(--sfd); letter-spacing: -.022em; color: var(--ink); }
+.privacy .byline { margin: 8px 0 0; font: 400 15px/1.4 var(--sf); color: var(--dim); letter-spacing: -.005em; }
+.privacy p { margin: 0 0 24px; max-width: none; }
+.privacy > p:first-of-type { color: var(--ink); font-weight: 600; margin-bottom: 16px; }
+.privacy a { color: var(--ink); text-decoration: underline; text-decoration-color: rgb(247 197 73 / .7); text-decoration-thickness: 1px; text-underline-offset: 3px;
+  transition: color .2s cubic-bezier(.32,.72,0,1); }
+.privacy a:hover { color: var(--gold); }
+a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+.privacy .sign { margin: 40px 0 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .08); color: var(--ink); font: 400 17px/1.6 var(--sf); }
+@media (max-width: 600px) { body { padding: 16px 12px 64px; } .privacy { padding: 32px 24px 24px; border-radius: 24px; } .privacy h1 { font-size: 28px; } .site { padding-bottom: 24px; } }
+@media (prefers-reduced-motion: reduce) { .privacy { animation: none; } * { transition: none !important; } }
+@media (prefers-reduced-transparency: reduce) { .privacy { background: #1C1E26; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 </style>
 </head>
 <body>
