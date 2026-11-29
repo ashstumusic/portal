@@ -889,7 +889,7 @@ var label = track;   // (the title alone: the track number is list information, 
 _npTrackEl.dataset.label = label;
 // The bar's main button says what it does AND what is playing: its visible words (song, album) are replaced by its
 // aria-label for screen-reader users, who would otherwise find a button called only "Open full-screen player".
-(function() { var b = document.getElementById('np-expand'); if (b) b.setAttribute('aria-label', 'Open full-screen player. Playing: ' + track + (album ? ', from ' + album : '')); })();
+(function() { var b = document.getElementById('np-expand'); if (b) b.setAttribute('aria-label', track + (album ? ' ' + album : '') + ': open the full-screen player');   /* (its visible words first, in order - "Still Sad My Anima" - so voice control matches what is shown: WCAG 2.5.3) */ })();
 _npAlbumEl.textContent = album || '';
 npMarquee(_npTrackEl);
 var _srStatus = document.getElementById('sr-status'); if (_srStatus) _srStatus.textContent = 'Now playing: ' + track + (album ? ' from ' + album : '');
