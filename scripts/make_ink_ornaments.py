@@ -42,7 +42,7 @@ for flip, name in ((False, 'top'), (True, 'bottom')):
         pts = np.array(pts, float)
         if flip: pts[:, 1] *= -1
         pts = np.stack([cx + pts[:, 0] * scale, cy + pts[:, 1] * scale], 1)
-        width = scale * .017 * weight
+        width = scale * .0135 * weight   # (a finer pen than the chalk's, so the flourish frames the words without outweighing them)
         if kind == 'ball': paths.append(circle(pts[0], width * 1.5)); continue
         pts = resample(pts, 1.5); n = len(pts); t = np.linspace(0, 1, n)
         if kind.startswith('iron'):
@@ -56,7 +56,7 @@ for flip, name in ((False, 'top'), (True, 'bottom')):
 
 # ── the quote marks ──
 Q = load('make_chalk_quotes.py', 'def draw(')
-C = 384; qs = C * .44; qc = C / 2; qw = (C / 192) * 5.8
+C = 384; qs = C * .44; qc = C / 2; qw = (C / 192) * 5.2
 for d, name in zip(Q['DESIGNS'], ('open', 'close')):
     paths = []
     for pts, kind in d:
