@@ -320,7 +320,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <div class="contact-addr-row">   <!-- (owner's request: Copy right beside the address; Send an email on its own line under them) -->
       <p class="contact-address"><span class="sr-only">Email address: </span>ashstumusic@gmail.com</p>
       <!-- Copy (for visitors whose computer has no mail app set up: the email button then does nothing; copying works for everyone) -->
-      <button type="button" class="contact-copy" data-copy="ashstumusic@gmail.com" aria-label="Copy the email address to the clipboard"><svg class="cc-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span class="btn-word">Copy to clipboard</span></button>
+      <button type="button" class="contact-copy" data-copy="ashstumusic@gmail.com" aria-label="Copy to clipboard: the email address"><svg class="cc-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span class="btn-word">Copy to clipboard</span></button>
     </div>
     <!-- (owner's request: a clear, accessible email button - a solid button with a picture and a word that says what it does) -->
     <a href="mailto:ashstumusic@gmail.com" class="contact-email-link">
@@ -2644,10 +2644,10 @@ function tlToggle(rel, rIdx) {
 // you what opening it gets you; the chevron on the right shows it opens.
 var n = (rel.tracks || []).length + (rel.upcoming || []).length;
 // (aria-label: the visible words plus which album, e.g. "10 tracks on My Anima": the three buttons otherwise differ only by a number)
-return '<button type="button" class="rel-tl-toggle" aria-expanded="false" aria-controls="tracklist-' + rIdx + '" aria-label="Tracklist for ' + String(rel.name || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '">' +
+return '<button type="button" class="rel-tl-toggle" aria-expanded="false" aria-controls="tracklist-' + rIdx + '">' +
 '<svg class="rel-tl-ico" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>' +
 '<span class="rel-tl-label">Tracklist</span>' +   /* (no count: owner, 2026-11-28, "remove the songs counter(s) from the music card") */
-'<span class="rel-tl-more" aria-hidden="true"><svg class="rel-tl-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="rel-tl-word rel-tl-word--show">Show tracklist</span><span class="rel-tl-word rel-tl-word--hide">Hide tracklist</span></span></button>';
+'<span class="rel-tl-more"><svg class="rel-tl-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="rel-tl-word rel-tl-word--show">Show tracklist</span><span class="rel-tl-word rel-tl-word--hide">Hide tracklist</span><span class="sr-only"> for ' + escHtml(rel.name) + '</span></span></button>';   /* (named by its own visible words - "Show tracklist for My Anima" - so voice control and the eye agree) */
 }
 var SOON_ICON = '<svg class="soon-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 // "2026-06-12" -> "June 12, 2026" (read as a calendar date, never shifted by the visitor's time zone)
