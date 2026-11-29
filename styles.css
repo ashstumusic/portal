@@ -2711,7 +2711,7 @@ body, button, input, select, textarea, .bio-tagline, .disc-quote, .disc-quote ci
   letter-spacing: .01em; font-weight: normal; padding-bottom: .08em;
 }
 :root[data-theme="dark"] .section-h {
-  background-image: linear-gradient(100deg, #F7C549 0%, #FF8AC8 38%, #FFA36B 66%, #8FE6FF 100%);
+  background-image: linear-gradient(100deg, #5EB547 0%, #F9B92E 20%, #F07F24 40%, #D9383F 60%, #94449A 80%, #1A9AD6 100%);
   color: #F7C549;
   filter: drop-shadow(3px 3px 0 rgb(223 43 44 / .55));
 }

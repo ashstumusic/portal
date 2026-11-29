@@ -28,7 +28,7 @@ import song_keys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://ashstu.art'
-ARTIST = 'Ash Stu'
+ARTIST = 'ash stu'
 ARTIST_FULL = 'Ashton Stubblefield'
 GENRE = 'Outsider'
 OUT = os.path.join(ROOT, 'lyrics')
@@ -175,7 +175,7 @@ def page(title, description, canonical, og_type, image, image_alt, body, jsonld,
 </head>
 <body>
 <header class="site">
-  <a href="/">Ash Stu</a>
+  <a href="/">ash stu</a>
   <nav aria-label="Site"><a href="/#music">Listen</a></nav>
 </header>
 {body}
@@ -296,7 +296,7 @@ def clone_page(title, description, url, art, alt, jsonld, extra, deep_key, song_
         _home = re.search(r'<script type="application/ld\+json">(.*?)</script>', HOME_HTML, flags=re.S)
         if _home:
             h = h.replace(_home.group(0), _trim(_home), 1)
-        h, n1 = re.subn(r'<h1 class="hero-name">(.*?)</h1>', lambda m: '<p class="hero-name">' + m.group(1) + '</p>', h, count=1, flags=re.S)
+        h, n1 = re.subn(r'<h1 class="hero-name"([^>]*)>(.*?)</h1>', lambda m: '<p class="hero-name"' + m.group(1) + '>' + m.group(2) + '</p>', h, count=1, flags=re.S)   # (any attributes the heading carries are kept)
         h, n2 = re.subn(r'(<section[^>]*\bid="music"[^>]*>)', lambda m: m.group(1) + '\n' + article, h, count=1)
         if not (n1 and n2):
             return None

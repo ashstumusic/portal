@@ -84,7 +84,8 @@
     const ctx = cv.getContext('2d', { alpha: false });
     const soft = 'filter' in ctx, src = soft ? doc.createElement('canvas') : null, sctx = soft ? src.getContext('2d') : null;
     if (!soft) cv.classList.add('psy-field--cssblur');   // a browser whose canvas cannot blur keeps the CSS blur
-    const STOPS = [[44, 6, 120], [91, 33, 255], [255, 31, 168], [236, 232, 255], [198, 255, 0], [20, 210, 200], [44, 6, 120]];
+    // (only the retro spectrum - leaf, sunflower, tangerine, brick, plum, cerulean - round and back: owner, 2026-11-28)
+    const STOPS = [[94, 181, 71], [249, 185, 46], [240, 127, 36], [217, 56, 63], [148, 68, 154], [26, 154, 214], [94, 181, 71]];
     const LUT = new Uint8ClampedArray(256 * 3);
     for (let i = 0; i < 256; i++) {
       const f = (i / 255) * (STOPS.length - 1), k = Math.min(STOPS.length - 2, Math.floor(f)), u = f - k;
@@ -117,7 +118,7 @@
           const L = idx * 3;
           // specular bands: where the fold of the field is steepest, flash chrome
           const spec = sin((q1 + q2) * 2.4 + t);
-          const k = spec > 0.88 ? (spec - 0.88) * 3 : 0;
+          const k = 0 * spec;   // (no white chrome flashes: the haze keeps to the spectrum's own colours)
           d[o] = LUT[L] + (250 - LUT[L]) * k;
           d[o + 1] = LUT[L + 1] + (248 - LUT[L + 1]) * k;
           d[o + 2] = LUT[L + 2] + (255 - LUT[L + 2]) * k;
@@ -214,8 +215,8 @@
   const stars = STARS_PINNED ? { redraw() {} } : (() => {
     const FRAMES = 3, DESIGNS = 6;   // six hand-drawn hollow stars
     // Each star is chalked in a faint version of one of these colours
-    // (#FBB669 #F88FA8 #F37C78 #E7AD8B #E1D0C4 #A9CBC4 #6B2222, each 40% of the way to white).
-    const COLORS = ['#FDD3A5', '#FBBCCB', '#F8B0AE', '#F1CEB9', '#EDE3DC', '#CBE0DC', '#A67A7A'];
+    // (#5EB547 #F9B92E #F07F24 #D9383F #94449A #1A9AD6 #6B2222, each 40% of the way to white).
+    const COLORS = ['#9ED391', '#FBD582', '#F6B27C', '#E8888C', '#BF8FC2', '#76C2E6', '#A67A7A'];   // (the retro colours, faint: owner, 2026-11-28)
     let seed = 11;   // fixed seed: the same sky on every visit
     const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const snap = (v, s) => Math.round(v / s) * s;
