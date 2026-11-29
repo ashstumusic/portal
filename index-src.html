@@ -32,8 +32,8 @@
     {
       "@type": "ImageObject",
       "@id": "https://ashstu.art/#primary-photo",
-      "url": "https://ashstu.art/Images/Profile-3.webp",
-      "contentUrl": "https://ashstu.art/Images/Profile-3.webp",
+      "url": "https://ashstu.art/Images/ash-stu-headshot.webp",
+      "contentUrl": "https://ashstu.art/Images/ash-stu-headshot.webp",
       "name": "ash stu - Official Artist Photo",
       "description": "Official press photo of ash stu, Outsider singer-songwriter from Guthrie, Oklahoma.",
       "caption": "ash stu, singer-songwriter from Guthrie, Oklahoma",
@@ -363,7 +363,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   </div>
   <noscript>
   <div class="epk-photos epk-photos-top">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-stairs.webp" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
     <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-singing.webp?v=5" alt="ash stu singing into a microphone on stage"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-2.png</span></span>
   </div>
   <div class="epk-photos epk-photos-bottom">
@@ -386,60 +386,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   <div class="section-inner" id="music-body">
     <div id="releases-grid" class="releases-grid" aria-label="Discography">
     </div>
-    <blockquote class="disc-quote">
-      <!-- a hand-drawn chalk flourish over the quote and another under it (owner, 2026-11-25: "put a little handdrawn simple
-           western flourish above and below the quote"); drawn by scripts/make_chalk_flourish.py; decorative -->
-      <span class="dq-flourish dq-flourish--top" aria-hidden="true"></span>
-      <!-- (two sets of line breaks, both an upside-down triangle, each line shorter than the one above: the plain <br/>s are
-           its four set lines, used wherever they can be read; the class="dq-ph" ones are nine lines, used only where four would
-           make the words too small (a phone; the script beside the quote measures and picks) (owner, 2026-11-23: "preserve the triangle shape"). Breaks chosen by measuring the words in
-           the quote's own font: no phrase like "Sing it." is split.) -->
-      <p class="dq-text"><span class="dq-nb"><span class="dq-mark dq-mark--open" aria-hidden="true"></span>Anybody</span> caught singin’ these songs<br class="dq-ph"/> without our permission, will be <br/><br class="dq-ph"/>mighty good friends of ourn,<br class="dq-ph"/> cause we don’t give a dern. <br/><br class="dq-ph"/>Publish it. Write it. Sing it.<br class="dq-ph"/> Swing to it. Yodel it. <br/><br class="dq-ph"/>We wrote it, that’s<br class="dq-ph"/> all we <span class="dq-nb">wanted<br class="dq-ph"/> to do.<span class="dq-mark dq-mark--close" aria-hidden="true"></span></span></p>
-      <cite>Woody Guthrie</cite>
-      <span class="dq-flourish dq-flourish--bottom" aria-hidden="true"></span>
-    </blockquote>
-    <script>
-    /* The Woody Guthrie quote is always its four set lines (each shorter than the one above: an upside-down triangle),
-       and always as large as the space allows: the type is sized so the first, longest line runs exactly from one
-       margin to the other. Measured on a hidden copy at 100px, then scaled; redone when the fonts arrive or the space changes. */
-    (function(){
-    var q=document.querySelector('.disc-quote'); if(!q) return;
-    var last='', lastKey='', queued=0;
-    /* Measuring forces the browser to lay the page out, so it is done at most once per frame, never before the
-       first paint (the stylesheet's starting size is a close guess), and only when something it depends on has
-       changed: the width available, or the quote's own fonts arriving. */
-    function fit(){
-    queued=0;
-    var cs=getComputedStyle(q), room=q.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-    if(!(room>0)) return;
-    var key=room+'|'+(document.fonts&&document.fonts.check?document.fonts.check("italic 500 100px QuoteText")+'|'+document.fonts.check("100px QuoteName"):'');
-    if(key===lastKey) return; lastKey=key;
-    /* Its width at 100px, set as the four lines (narrow: false) or as the nine (narrow: true) */
-    function width(narrow){
-    var c=q.cloneNode(true); c.removeAttribute('id'); c.setAttribute('aria-hidden','true'); c.classList.toggle('dq-narrow',narrow);
-    c.style.cssText='position:absolute!important;visibility:hidden!important;left:-99999px!important;top:0!important;width:max-content!important;max-width:none!important;padding:0!important;margin:0!important;border:0!important;font-size:100px!important;white-space:nowrap!important;';
-    q.parentNode.appendChild(c); var w=c.getBoundingClientRect().width; c.remove(); return w;
-    }
-    /* The four set lines wherever they can be read (owner, 2026-11-23: "preserve the triangle shape", pointing at the four
-       lines); only where they would come out under 14px (a phone) is it set as the nine-line triangle instead. */
-    var w=width(false); if(!(w>0)) return;
-    var n=Math.floor(room/w*100*100*.998)/100, narrow=n<14;
-    if(narrow){ w=width(true); if(!(w>0)) return; n=Math.floor(room/w*100*100*.998)/100; }
-    if(narrow!==q.classList.contains('dq-narrow')){ q.classList.toggle('dq-narrow',narrow); last=''; lastKey=''; }
-    /* The side padding is in em, so a new size nudges the room, which asked for a new size again: it flipped between
-       two sizes 0.01px apart several times a second for ever, and every flip changed the page's height, which made the
-       stars re-scatter and the photos below shake. A change under a tenth of a pixel is not worth making. */
-    if(Math.abs(n-(parseFloat(last)||0))<.1) return;
-    var fs=n+'px'; last=fs; q.style.setProperty('--q-fs',fs);
-    }
-    function ask(){ if(!queued){ queued=1; requestAnimationFrame(function(){ setTimeout(fit,0); }); } }
-    ask();
-    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(ask);
-    if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',ask);
-    window.addEventListener('load',ask);
-    if('ResizeObserver' in window) new ResizeObserver(ask).observe(q.parentNode); else window.addEventListener('resize',ask,{passive:true});
-    })();
-    </script>
+    <!-- (the Woody Guthrie quote and its flourishes have moved to the footer, still: owner, 2026-11-28) -->
   </div>
 </section>
 <section class="section videos-section sec-fold" id="videos" aria-labelledby="videos-h">
@@ -466,15 +413,12 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
              To bring them back, take the <div class="bio-head"> back out of the <template>. -->
         <!-- (owner, 2026-11-25: "add "a figment of my own imagination" back to the bottom of the footer": the tagline is back,
              with its 1-in-100 "HI, HOW ARE YOU"; the duck line stays pinned in the template below) -->
-        <div class="bio-head">
-          <div class="bio-wall bio-wall--bottom"><p class="bio-tagline">A figment of my own imagination.</p></div>
-        </div>
         <template id="pinned-bio-head">
           <div class="bio-stroke" aria-hidden="true"><span class="duck-letters"></span><span class="duck-notes"></span></div>
         </template>
       </div>
       <div class="bio-card-media">
-        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/Profile-3.webp" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
+        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-portrait.webp" alt="ash stu singing at the piano under a red light" width="481" height="481"/></span>
       </div>
@@ -482,6 +426,11 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   </div>
 </section>
 </main>
+<!-- (the quote at the foot of the page, in a footer of its own - the toolbar's dark glass - set apart from the cream photo
+     section above: owner, 2026-11-28. One of the TAGLINES below is chosen on each visit) -->
+<footer class="site-foot" aria-label="A quote">
+  <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen</span></p></div>
+</footer>
 <div id="player-bar" role="region" aria-label="Now playing">
   <div id="np-bar-progress">
     <span id="np-cur" class="np-time">0:00</span>
@@ -842,7 +791,7 @@ if (!rel || !rel.art || !rel.art2x) return '';
 return ' srcset="' + escHtml(encodeURI(rel.art)) + ' 504w, ' + escHtml(encodeURI(rel.art2x)) + ' 800w" sizes="' + sizes + '"';
 }
 function npGetArt() {
-if (pState.kit) return 'Images/embedded/epk-ash-stu-stairs.webp';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
+if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx]) return RELEASE_LIST[pState.releaseIdx].art;
 return '';
 }
@@ -4795,14 +4744,46 @@ if('MutationObserver' in window)new MutationObserver(function(ms){ms.forEach(fun
    column beside it); the description follows. Both gradients run in step.
    (n below can repeat each line in extra decorative rows, hidden from
    screen readers; it is 1, so there are none.) */
-(function(){var card=document.querySelector('.bio-card'),text=card&&card.querySelector('.bio-card-text'),top=card&&card.querySelector('.bio-wall--top'),bot=card&&card.querySelector('.bio-wall--bottom');
+(function(){var card=document.querySelector('.bio-card'),text=card&&card.querySelector('.bio-card-text'),top=card&&card.querySelector('.bio-wall--top'),bot=document.querySelector('.site-foot .bio-wall--bottom')||(card&&card.querySelector('.bio-wall--bottom'));
 if(!bot)return;   /* (the duck line and tagline are pinned - see #pinned-bio-head - so there is nothing to lay out) */
 /* one visit in a hundred (owner's request; it replaces the old "Quack, Quack."): the tagline says "HI, HOW ARE YOU"
    instead, in the same handwriting, each letter boiling like a hand-drawn flipbook (a few drawn poses, flipped through
    a few times a second; still with reduced motion or Effects off). Screen readers hear the words once, plainly. */
-function makeHi(){var _tg=bot&&bot.querySelector('.bio-tagline');if(!_tg||_tg.classList.contains('is-hi'))return false;var _hi='HI, HOW ARE YOU';_tg.dataset.measure=_tg.textContent;_tg.classList.add('is-hi');
-  _tg.innerHTML='<span class="sr-only">'+_hi+'</span><span class="hi-ink" aria-hidden="true">'+_hi.split('').map(function(ch,i){return ch===' '?' ':'<span class="hi-l" style="--i:'+i+'">'+ch+'</span>';}).join('')+'</span>';return true;}
+function makeHi(){var _tg=bot&&bot.querySelector('.bio-tagline');if(!_tg||_tg.classList.contains('is-hi'))return false;
+  /* (one visit in a hundred: Daniel Johnston's two lines in place of "HI, HOW ARE YOU" - owner, 2026-11-28) */
+  _tg.dataset.measure=_tg.textContent;_tg.classList.add('is-hi','is-long');
+  _tg.innerHTML='\u201CThe best things in life are truly free<br>Singing birds and laughing bees\u201D<span class="bio-tagline-by">\u2014 Daniel Johnston</span>';return true;}
+/* (the line at the foot of the page is one of these, each as likely as the others: owner, 2026-11-28. A long one wraps
+   onto a few balanced lines at a reading size instead of being shrunk onto one) */
+/* (each verbatim from its source, in quotation marks: owner, 2026-11-28. Geffen - PBS American Masters, "Inventing David
+   Geffen" (2012); Jobs - interview with Steven Levy, late November 1983, transcript in Levy's "Insanely Great"; Johnston -
+   "Story of an Artist", 1982) */
+var TAGLINES=[{t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
+  {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen'},
+  {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience.", by:'Steve Jobs'}];
+(function(){var tg=bot&&bot.querySelector('.bio-tagline');if(!tg)return;
+  function put(el,q){el.textContent='\u201C'+q.t+'\u201D';el.classList.toggle('is-long',q.t.length>48);
+    if(q.by){var c=document.createElement('span');c.className='bio-tagline-by';c.textContent='\u2014 '+q.by;el.appendChild(c);}}   /* (a quote carries its speaker: owner, 2026-11-28) */
+  var at=Math.floor(Math.random()*TAGLINES.length);put(tg,TAGLINES[at]);
+  /* (after a while the footer fades on to the next quote, and so on round: owner, 2026-11-28. It keeps the height of its
+     tallest quote, so nothing below or around it moves as they change; it waits while the page is hidden, and for reduced
+     motion the words change without the fade. The rare Daniel Johnston lines, once shown, stay) */
+  var foot=tg.closest('.site-foot');if(!foot||TAGLINES.length<2)return;
+  var wall=tg.parentNode;
+  function fit(){var tall=0;TAGLINES.forEach(function(q){var c=tg.cloneNode(false);c.className=tg.className;c.style.cssText='position:absolute;visibility:hidden;left:0;right:0';put(c,q);wall.appendChild(c);tall=Math.max(tall,c.offsetHeight);c.remove();});
+    wall.style.minHeight=tall+'px';}
+  wall.style.position='relative';wall.style.display='flex';wall.style.alignItems='center';wall.style.justifyContent='center';
+  fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  var still=function(){return matchMedia('(prefers-reduced-motion: reduce)').matches;};
+  setInterval(function(){if(document.hidden||tg.classList.contains('is-hi'))return;at=(at+1)%TAGLINES.length;var q=TAGLINES[at];
+    if(still()||!tg.animate){put(tg,q);return;}
+    /* (the old quote fades; the new one pops into existence with the ink pop, as everything that appears does: owner, 2026-11-28) */
+    var out=tg.animate([{opacity:1},{opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'});
+    out.finished.then(function(){put(tg,q);out.cancel();if(window.inkPop)window.inkPop(tg);}).catch(function(){});
+  },14000);
+})();
 if(bot&&Math.random()<.01)makeHi();
+if(bot.closest('.site-foot'))return;   /* (in the footer it is set by its own styles, not fitted to the About card) */
 if(!card||!text||!bot)return;   /* (no name line any more: the tagline leads, owner's request) */
 if(!top){top=document.createElement('div');}var media=card.querySelector('.bio-card-media'),desc=text.querySelector('.bio-desc');
 function build(){
@@ -4833,6 +4814,7 @@ if(!side&&media&&media.offsetWidth){
   f1=nn?Math.min(col*.78/nn,cap*1.4):0;f2=nn?Math.max(17,f1*nn*.88/nt):Math.max(17,Math.min(col*.82/nt,cap*.9));
   var rest0=text.querySelector('.bio-rest');if(rest0&&nn){rest0.style.setProperty('max-width',Math.round(Math.max(280,f1*nn))+'px');}
 }else{f1=nn?Math.min(inner*.98/nn,cap):0;f2=nn?Math.min(inner*.95/nt,Math.max(17,f1*nn*.97/nt)):Math.max(17,Math.min(inner*.95/nt,cap*.9));}
+if(tag.classList.contains('is-long'))f2=Math.max(17,Math.min(24,(text.clientWidth||inner)*.05));   /* (a long line wraps: a reading size) */
 setSize(top,f1);setSize(bot,f2);
 var above=text.querySelector('.bio-wall--above');if(above)setSize(above,f2);
 if(side&&media){var rest=text.querySelector('.bio-rest'),avail=media.offsetHeight-(rest?rest.offsetHeight:0)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
