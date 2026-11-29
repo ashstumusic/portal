@@ -427,12 +427,16 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
       </div>
     </div>
   </div>
+  <!-- (the quotes, out in the white space under the photo: owner, 2026-11-29) -->
+  <figure class="about-quote" aria-label="A quote">
+    <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen, Inventing David Geffen (2012)</span></p></div>
+  </figure>
 </section>
 </main>
 <!-- (the quote at the foot of the page, in a footer of its own - the toolbar's dark glass - set apart from the cream photo
      section above: owner, 2026-11-28. One of the TAGLINES below is chosen on each visit) -->
-<footer class="site-foot" aria-label="A quote">
-  <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen, Inventing David Geffen (2012)</span></p></div>
+<footer class="site-foot" aria-label="Privacy">
+  <p class="foot-privacy"><a href="/privacy/">My privacy promise</a></p>
 </footer>
 <div id="player-bar" role="region" aria-label="Now playing">
   <div id="np-bar-progress">
@@ -4704,7 +4708,7 @@ function look(){q=0;var end=innerHeight+scrollY>=r.scrollHeight-4;if(end!==on){o
   /* (the two photos coming back pop in with the ink pop, as they start to show: owner, 2026-11-28) */
   if(!end)setTimeout(function(){if(on||!window.inkPop)return;[].forEach.call(document.querySelectorAll('.bio-card-media .bw-shot'),function(e){if(e.getBoundingClientRect().width>20)window.inkPop(e);});},200);
   /* (and the footer's quote, as it comes in at the bottom) */
-  if(end)setTimeout(function(){if(!on||!window.inkPop)return;var t=document.querySelector('.site-foot .bio-tagline');if(t)window.inkPop(t);},200);}}
+  if(end)setTimeout(function(){if(!on||!window.inkPop)return;var t=document.querySelector('.about-quote .bio-tagline');if(t)window.inkPop(t);},200);}}
 addEventListener('scroll',function(){if(!q)q=requestAnimationFrame(look);},{passive:true});addEventListener('resize',look);look();})();</script>
 <script>/* The ink pop (owner, 2026-11-28: "anytime something pops into existence across the page, use the ink pop animation").
    A flipbook of three drawn frames, each held a beat: the thing settles in (small and tilted, a touch over, home), while a
@@ -4839,7 +4843,7 @@ if('MutationObserver' in window)new MutationObserver(function(ms){ms.forEach(fun
    column beside it); the description follows. Both gradients run in step.
    (n below can repeat each line in extra decorative rows, hidden from
    screen readers; it is 1, so there are none.) */
-(function(){var card=document.querySelector('.bio-card'),text=card&&card.querySelector('.bio-card-text'),top=card&&card.querySelector('.bio-wall--top'),bot=document.querySelector('.site-foot .bio-wall--bottom')||(card&&card.querySelector('.bio-wall--bottom'));
+(function(){var card=document.querySelector('.bio-card'),text=card&&card.querySelector('.bio-card-text'),top=card&&card.querySelector('.bio-wall--top'),bot=document.querySelector('.about-quote .bio-wall--bottom')||(card&&card.querySelector('.bio-wall--bottom'));
 if(!bot)return;   /* (the duck line and tagline are pinned - see #pinned-bio-head - so there is nothing to lay out) */
 /* one visit in a hundred (owner's request; it replaces the old "Quack, Quack."): the tagline says "HI, HOW ARE YOU"
    instead, in the same handwriting, each letter boiling like a hand-drawn flipbook (a few drawn poses, flipped through
@@ -4868,7 +4872,7 @@ var TAGLINES=[{t:"One sees clearly only with the heart. Anything essential is in
   /* (after a while the footer fades on to the next quote, and so on round: owner, 2026-11-28. It keeps the height of its
      tallest quote, so nothing below or around it moves as they change; it waits while the page is hidden, and for reduced
      motion the words change without the fade. The rare Daniel Johnston lines, once shown, stay) */
-  var foot=tg.closest('.site-foot');if(!foot||TAGLINES.length<2)return;
+  var foot=tg.closest('.about-quote');if(!foot||TAGLINES.length<2)return;
   var wall=tg.parentNode;
   function fit(){var tall=0;TAGLINES.forEach(function(q){var c=tg.cloneNode(false);c.className=tg.className;c.style.cssText='position:absolute;visibility:hidden;left:0;right:0';put(c,q);wall.appendChild(c);tall=Math.max(tall,c.offsetHeight);c.remove();});
     wall.style.minHeight=tall+'px';}
@@ -4887,7 +4891,7 @@ var TAGLINES=[{t:"One sees clearly only with the heart. Anything essential is in
   tg.style.cursor='pointer';var qLast=0;tg.addEventListener('click',function(){var n=Date.now();if(n-qLast<600)return;qLast=n;clearInterval(qt);qt=setInterval(nextQ,14000);nextQ();});
 })();
 if(bot&&Math.random()<.01)makeHi();
-if(bot.closest('.site-foot'))return;   /* (in the footer it is set by its own styles, not fitted to the About card) */
+if(bot.closest('.about-quote'))return;   /* (in the footer it is set by its own styles, not fitted to the About card) */
 if(!card||!text||!bot)return;   /* (no name line any more: the tagline leads, owner's request) */
 if(!top){top=document.createElement('div');}var media=card.querySelector('.bio-card-media'),desc=text.querySelector('.bio-desc');
 function build(){
