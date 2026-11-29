@@ -337,7 +337,7 @@ KIT_PHOTO_ORDER = ["Ash Stu - Headshot-1.png", "Ash Stu - Headshot-2.png", "Ash 
                    "Ash Stu - Alley Portrait.png"]   # (the last new, 2026-11-24: owner's photo; see scripts/kit_photos.py. The alley at sunset is the home photo only, not in the kit: owner, 2026-11-24)   # (the photos' order on the page, the ZIP's list and the Fact Sheet)
 KIT_VIDEOS = ["The Cloud for the Desert", "Theory of Hope"]   # (owner's choice: live solo acoustic performances, the first leads)
 KIT_VIDEO_NOTE = ""   # (owner's request, 2026-11-23: "remove the live, and solo acoustic")
-KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (Headshot-1 as a JPEG: the picture music apps show for the kit's songs)
+KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the black and white stairway portrait, 2026-11-28)   # (Headshot-1 as a JPEG: the picture music apps show for the kit's songs)
 # The artist's facts, as the site states them (About section, contact line). One place to change them: the Fact Sheet
 # and the press kit card are both written from here.
 KIT_FACTS = {
@@ -350,7 +350,7 @@ KIT_FACTS = {
 # Photo credits: shown on each of these photos on the page and listed in the Fact Sheet.
 PHOTOGRAPHERS = {"Emma Evans": "https://www.linkedin.com/in/emma-evans-13835a245/"}   # (her LinkedIn: owner, 2026-11-28)
 _KIT_CREDIT = {"Ash Stu - Headshot-2.png": "Emma Evans", "Ash Stu - Live at the Keyboard (Wide).png": "Emma Evans"}
-_KIT_THUMB = {"Ash Stu - Headshot-1.png": "epk-ash-stu-headshot.webp", "Ash Stu - Headshot-2.png": "epk-ash-stu-singing.webp?v=5",
+_KIT_THUMB = {"Ash Stu - Headshot-1.png": "epk-ash-stu-headshot.webp?v=studio3", "Ash Stu - Headshot-2.png": "epk-ash-stu-singing.webp?v=5",
               "Ash Stu - Headshot-3.png": "epk-ash-stu-guitar-door.webp?v=2", "Ash Stu - Guitar in Alley (Wide).png": "epk-ash-stu-alley.webp?v=2",
               "Ash Stu - Alley Portrait.png": "epk-ash-stu-alley-portrait.webp",
               "Ash Stu - Live at the Keyboard (Wide).png": "epk-ash-stu-performing.webp?v=5"}
