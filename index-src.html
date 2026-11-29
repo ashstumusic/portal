@@ -185,6 +185,7 @@
 <link rel="manifest" href="site.webmanifest"/>
 
 
+<script>window.whenIdle=function(f,t){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:t||1500});else setTimeout(f,200);};</script>
 <script data-k-init>(function(r){try{localStorage.removeItem("k-theme")}catch(e){}r.setAttribute("data-theme","dark");r.setAttribute("data-theme-lock","dark");r.classList.add("js","psy","k-inline-search","no-hatch");var h=new Image();h.fetchPriority="low";h.crossOrigin="anonymous";h.onload=function(){r.classList.remove("no-hatch")};addEventListener("load",function(){if(document.querySelector("#about .bio-name, #about .bio-tagline"))h.src="/Images/pencil-hatch.webp"})})(document.documentElement)</script><!-- (the pencil texture only shades About's name and tagline, which are pinned for now: it is fetched only when they are on the page, and only after the page has loaded, so it never competes with the stylesheet the first paint waits for) -->
 <link rel="stylesheet" href="styles.css?v=76">
 <link rel="preload" as="image" href="Images/embedded/featured-only-a-baby-vol-2.webp" fetchpriority="high">
@@ -4662,8 +4663,9 @@ function updK(){var card=ek&&ek.querySelector('.epk-card');if(!card)return;
   if(!f||!bt)return;
   var bTop=bt.getBoundingClientRect().top+parseFloat(getComputedStyle(bt).paddingTop),t=Math.min(bTop,kd?kd.getBoundingClientRect().top:bTop);
   ek.style.setProperty('--band-h',Math.max(0,Math.round(S.bottom-(f.getBoundingClientRect().bottom+t)/2))+'px');}
-if(ek){updK();if('ResizeObserver' in window)new ResizeObserver(updK).observe(ek);
-  new MutationObserver(updK).observe(ek,{subtree:true,attributes:true,attributeFilter:['class']});window.addEventListener('load',updK);}
+var updKq=0,updKf=function(){if(!updKq)updKq=requestAnimationFrame(function(){updKq=0;updK();});};
+if(ek){window.whenIdle(updK);if('ResizeObserver' in window)new ResizeObserver(updKf).observe(ek);
+  new MutationObserver(updKf).observe(ek,{subtree:true,attributes:true,attributeFilter:['class']});window.addEventListener('load',updKf);}
 })();</script>
 <script>/* At the very bottom of the page the About card's two swapping photos fade away, back as soon as the page moves up
    (owner, 2026-11-28) */
@@ -4800,7 +4802,8 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   function fit(){var tall=0;TAGLINES.forEach(function(q){var c=tg.cloneNode(false);c.className=tg.className;c.style.cssText='position:absolute;visibility:hidden;left:0;right:0';put(c,q);wall.appendChild(c);tall=Math.max(tall,c.offsetHeight);c.remove();});
     wall.style.minHeight=tall+'px';}
   wall.style.position='relative';wall.style.display='flex';wall.style.alignItems='center';wall.style.justifyContent='center';
-  fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  var fitq=0,fitf=function(){if(!fitq)fitq=requestAnimationFrame(function(){fitq=0;fit();});};
+  window.whenIdle(fit);addEventListener('resize',fitf,{passive:true});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   var still=function(){return matchMedia('(prefers-reduced-motion: reduce)').matches;};
   setInterval(function(){if(document.hidden||tg.classList.contains('is-hi'))return;var seen=document.documentElement.classList.contains('at-end');at=(at+1)%TAGLINES.length;var q=TAGLINES[at];
     if(!seen||still()||!tg.animate){put(tg,q);return;}   /* (out of sight: the next quote is simply set, no fade or ink) */
@@ -5261,7 +5264,8 @@ plain icon, still. */
     });
     svg.classList.add('ib-ready');
   }
-  [].slice.call(document.querySelectorAll('.section-h .section-ico')).forEach(function(svg) { try { frames(svg); } catch (e) {} });
+  /* (made once the browser is idle: they are not needed for the first paint, and the plain icon shows until then) */
+  window.whenIdle(function() { [].slice.call(document.querySelectorAll('.section-h .section-ico')).forEach(function(svg) { try { frames(svg); } catch (e) {} }); });
 })();</script>
 <script>/* The contact form: sends through Formspree without leaving the page; says so, or what went wrong, in the line beside
 Send. Until CONTACT_FORM_ID is set it opens the visitor's email app with the message written out instead. */
