@@ -32,8 +32,8 @@
     {
       "@type": "ImageObject",
       "@id": "https://ashstu.art/#primary-photo",
-      "url": "https://ashstu.art/Images/ash-stu-headshot.webp?v=studio6",
-      "contentUrl": "https://ashstu.art/Images/ash-stu-headshot.webp?v=studio6",
+      "url": "https://ashstu.art/Images/ash-stu-headshot.webp?v=studio9",
+      "contentUrl": "https://ashstu.art/Images/ash-stu-headshot.webp?v=studio9",
       "name": "ash stu - Official Artist Photo",
       "description": "Official press photo of ash stu, Outsider singer-songwriter from Guthrie, Oklahoma.",
       "caption": "ash stu, singer-songwriter from Guthrie, Oklahoma",
@@ -363,7 +363,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   </div>
   <noscript>
   <div class="epk-photos epk-photos-top">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=studio6" alt="ash stu smiling, in black and white, against a plain light studio backdrop"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=studio9" alt="ash stu smiling, in black and white, against a plain light studio backdrop"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
     <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-singing.webp?v=5" alt="ash stu singing into a microphone on stage"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-2.png</span></span>
   </div>
   <div class="epk-photos epk-photos-bottom">
@@ -418,7 +418,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
         </template>
       </div>
       <div class="bio-card-media">
-        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=studio6" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
+        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=studio9" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-portrait.webp" alt="ash stu singing at the piano under a red light" width="481" height="481"/></span>
       </div>
@@ -429,7 +429,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
 <!-- (the quote at the foot of the page, in a footer of its own - the toolbar's dark glass - set apart from the cream photo
      section above: owner, 2026-11-28. One of the TAGLINES below is chosen on each visit) -->
 <footer class="site-foot" aria-label="A quote">
-  <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen</span></p></div>
+  <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen, Inventing David Geffen (2012)</span></p></div>
 </footer>
 <div id="player-bar" role="region" aria-label="Now playing">
   <div id="np-bar-progress">
@@ -791,7 +791,7 @@ if (!rel || !rel.art || !rel.art2x) return '';
 return ' srcset="' + escHtml(encodeURI(rel.art)) + ' 504w, ' + escHtml(encodeURI(rel.art2x)) + ' 800w" sizes="' + sizes + '"';
 }
 function npGetArt() {
-if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=studio6';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
+if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=studio9';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx]) return RELEASE_LIST[pState.releaseIdx].art;
 return '';
 }
@@ -4668,7 +4668,11 @@ if(ek){updK();if('ResizeObserver' in window)new ResizeObserver(updK).observe(ek)
 <script>/* At the very bottom of the page the About card's two swapping photos fade away, back as soon as the page moves up
    (owner, 2026-11-28) */
 (function(){var r=document.documentElement,on=false,q=0;
-function look(){q=0;var end=innerHeight+scrollY>=r.scrollHeight-4;if(end!==on){on=end;r.classList.toggle('at-end',end);}}
+function look(){q=0;var end=innerHeight+scrollY>=r.scrollHeight-4;if(end!==on){on=end;r.classList.toggle('at-end',end);
+  /* (the two photos coming back pop in with the ink pop, as they start to show: owner, 2026-11-28) */
+  if(!end)setTimeout(function(){if(on||!window.inkPop)return;[].forEach.call(document.querySelectorAll('.bio-card-media .bw-shot'),function(e){if(e.getBoundingClientRect().width>20)window.inkPop(e);});},200);
+  /* (and the footer's quote, as it comes in at the bottom) */
+  if(end)setTimeout(function(){if(!on||!window.inkPop)return;var t=document.querySelector('.site-foot .bio-tagline');if(t)window.inkPop(t);},200);}}
 addEventListener('scroll',function(){if(!q)q=requestAnimationFrame(look);},{passive:true});addEventListener('resize',look);look();})();</script>
 <script>/* The ink pop (owner, 2026-11-28: "anytime something pops into existence across the page, use the ink pop animation").
    A flipbook of three drawn frames, each held a beat: the thing settles in (small and tilted, a touch over, home), while a
@@ -4772,18 +4776,18 @@ if(!bot)return;   /* (the duck line and tagline are pinned - see #pinned-bio-hea
 function makeHi(){var _tg=bot&&bot.querySelector('.bio-tagline');if(!_tg||_tg.classList.contains('is-hi'))return false;
   /* (one visit in a hundred: Daniel Johnston's two lines in place of "HI, HOW ARE YOU" - owner, 2026-11-28) */
   _tg.dataset.measure=_tg.textContent;_tg.classList.add('is-hi','is-long');
-  _tg.innerHTML='\u201CThe best things in life are truly free<br>Singing birds and laughing bees\u201D<span class="bio-tagline-by">\u2014 Daniel Johnston</span>';return true;}
+  _tg.innerHTML='\u201CThe best things in life are truly free<br>Singing birds and laughing bees\u201D<span class="bio-tagline-by">\u2014 Daniel Johnston, \u201CStory of an Artist\u201D (1982)</span>';return true;}
 /* (the line at the foot of the page is one of these, each as likely as the others: owner, 2026-11-28. A long one wraps
    onto a few balanced lines at a reading size instead of being shrunk onto one) */
 /* (each verbatim from its source, in quotation marks: owner, 2026-11-28. Geffen - PBS American Masters, "Inventing David
    Geffen" (2012); Jobs - interview with Steven Levy, late November 1983, transcript in Levy's "Insanely Great"; Johnston -
    "Story of an Artist", 1982) */
 var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 Well, for years I was smart. I recommend pleasant. You may quote me.", by:'Elwood P. Dowd, Harvey (1950)'},   /* (James Stewart's Elwood, in Mary Chase's Harvey: owner, 2026-11-28) */
-  {t:"Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung'},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
-  {t:"I don't believe in Beatles, I just believe in me", by:'John Lennon'},   /* ("God", 1970: owner, 2026-11-28) */
-  {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
-  {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen'},
-  {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience", by:'Steve Jobs'}];
+  {t:"Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung, Memories, Dreams, Reflections (1962)'},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
+  {t:"I don't believe in Beatles, I just believe in me", by:'John Lennon, \u201CGod\u201D (1970)'},   /* ("God", 1970: owner, 2026-11-28) */
+  {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie, songbook copyright note'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
+  {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen, Inventing David Geffen (2012)'},
+  {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience", by:'Steve Jobs, interview with Steven Levy (1983)'}];
 (function(){var tg=bot&&bot.querySelector('.bio-tagline');if(!tg)return;
   function put(el,q){el.textContent='\u201C'+q.t+'\u201D';el.classList.toggle('is-long',q.t.length>48);
     if(q.by){var c=document.createElement('span');c.className='bio-tagline-by';c.textContent='\u2014 '+q.by;el.appendChild(c);}}   /* (a quote carries its speaker: owner, 2026-11-28) */
