@@ -146,6 +146,9 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 """
 
 
+PRIVACY_HOME = ('<a class="home-btn" href="/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 11.2 12 4l8.5 7.2"/>'
+                '<path d="M5.8 9.6V19a1 1 0 0 0 1 1h3.4v-5.2h3.6V20h3.4a1 1 0 0 0 1-1V9.6"/></svg><span>Home</span></a>')   # (the toolbar's own Home button: owner, 2026-11-29)
 PRIVACY_STYLE = r'''
 <style id="privacy-look">
 /* The privacy promise, simple (owner, 2026-11-29: "make the privacy promise page more simple"): the site's dark ground, one
@@ -155,7 +158,11 @@ html, body { background: #11131A; }
 body { max-width: 640px; margin: 0 auto; padding: 48px 24px 96px; color: rgb(235 235 245 / .78); font: 400 17px/1.65 'Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
 .site { padding: 0 0 48px; border: 0; }
 .site nav { display: none; }
-.site a { color: #F5F5F7; font-weight: 600; font-size: 15px; }
+.site a.home-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 13px 0 10px; border-radius: 12px;
+  background: rgb(255 255 255 / .1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .26), 0 1px 0 rgb(255 255 255 / .22); color: #F5F5F7;
+  font: 600 16px/1 UI, 'Text', system-ui, sans-serif; text-decoration: none; transition: background-color .2s cubic-bezier(.4,0,.2,1), color .2s cubic-bezier(.4,0,.2,1); }
+.site a.home-btn:hover, .site a.home-btn:focus-visible { background: #F7C549; color: #111; text-decoration: none; }
+.site a.home-btn svg { flex: none; }
 .privacy header { padding: 0 0 32px; }
 .privacy h1 { font-family: 'Headline', Georgia, serif; font-size: clamp(36px, 6vw, 48px); line-height: 1.1; color: #F5F5F7; }
 .privacy .byline { margin: 8px 0 0; font-size: 15px; color: rgb(235 235 245 / .66); }
@@ -1115,7 +1122,8 @@ def main():
         fp.write(page('My privacy promise | ' + ARTIST, 'My promise about your information on ashstu.art: no ads, no analytics, no tracking cookies, nothing sold or shared - only the messages you choose to send me.',
                       SITE + '/privacy/', 'website', SITE + '/Images/social-card.jpg', ARTIST, priv_body, priv_ld)
                  .replace(f'<footer><p>Lyrics © {ARTIST} ({ARTIST_FULL}). Published', f'<footer><p>© {ARTIST} ({ARTIST_FULL}). Published')
-                 .replace('</head>', PRIVACY_STYLE, 1))
+                 .replace('</head>', PRIVACY_STYLE, 1)
+                 .replace('<a href="/">ash stu</a>', PRIVACY_HOME, 1))
     print(f'Lyrics pages: {len(written)} songs -> lyrics/ (no public index page); album pages: {len(albums_written)} -> albums/; video pages: {len(videos_written)} -> videos/; section pages: {len(sections_written)}; sitemap, robots.txt and llms.txt updated')
 
 
