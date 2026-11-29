@@ -4760,7 +4760,7 @@ function whenShown(el,btn){var last=-1,tries=0;
    the same frame as the glides end, so nothing jumps. Every close is caught: any button with aria-expanded, and a section
    shut from its heading or the space round it. Under reduced motion it simply closes. */
 var K_SEL='.rel-card, .epk-card, .vid-card-wrap, .bio-card, section.section';
-function cardOf(b){return b.closest(K_SEL)||b.parentElement;}
+function cardOf(b){return b.closest('#epk')||b.closest(K_SEL)||b.parentElement;}   /* (the press kit's visible box is its section, not the card inside it) */
 function after(el,stop){var out=[],x=el;while(x&&x!==stop&&x!==document.body){var s=x.nextElementSibling;while(s){var cs=getComputedStyle(s);if(cs.position!=='absolute'&&cs.position!=='fixed'&&s.getClientRects().length)out.push(s);s=s.nextElementSibling;}x=x.parentElement;}return out;}
 var flipPrep=null;
 window.inkFlipPrep=function(K,b){if(calm()||!K||K._folding)return null;
@@ -4768,20 +4768,28 @@ window.inkFlipPrep=function(K,b){if(calm()||!K||K._folding)return null;
   flipPrep={K:K,b:b,H:K.getBoundingClientRect().height,inner:inner,outer:after(K,null),t:performance.now()};return flipPrep;};
 window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t>800)return;p.done=true;if(flipPrep===p)flipPrep=null;
   var K=p.K,h=K.getBoundingClientRect().height,d=p.H-h;if(!(d>6)||!K.animate)return;
-  var root=document.documentElement;root.style.overflowAnchor='none';
+  var root=document.documentElement,bod=document.body;root.style.overflowAnchor='none';bod.style.overflowAnchor='none';
   K._folding=true;K.style.setProperty('height',p.H+'px','important');K.style.setProperty('max-height','none','important');
-  var R=getComputedStyle(K).borderTopLeftRadius||'0px',dur=Math.round(Math.min(460,240+d*.12)),ease='cubic-bezier(.32,.72,0,1)',an=[];
-  an.push(K.animate([{clipPath:'inset(0 0 0 0 round '+R+')'},{clipPath:'inset(0 0 '+d+'px 0 round '+R+')'}],{duration:dur,easing:ease,fill:'forwards'}));
+  var moved=[],R=getComputedStyle(K).borderTopLeftRadius||'0px',dur=Math.round(Math.min(560,260+d*.16)),ease='cubic-bezier(.32,.72,0,1)',an=[];
+  /* (the clip is the card's own inline rule, reading one animated length: some cards' stylesheet clips are forced, and a forced
+     rule outranks an animation of clip-path itself) */
+  K.style.setProperty('clip-path','inset(0 0 var(--slide-h, 0px) 0 round '+R+')','important');
+  an.push(K.animate([{'--slide-h':'0px'},{'--slide-h':d+'px'}],{duration:dur,easing:ease,fill:'forwards'}));
   p.inner.forEach(function(x){if(!x[0].isConnected||!x[0].getClientRects().length)return;var dy=x[1]-x[0].getBoundingClientRect().top;if(Math.abs(dy)<1)return;
-    an.push(x[0].animate([{translate:'0 '+dy+'px'},{translate:'0 0'}],{duration:dur,easing:ease}));});
-  p.outer.forEach(function(e){an.push(e.animate([{translate:'0 0'},{translate:'0 '+(-d)+'px'}],{duration:dur,easing:ease,fill:'forwards'}));});
+    x[0].style.setProperty('translate','0 var(--fold-y, 0px)','important');moved.push(x[0]);
+    an.push(x[0].animate([{'--fold-y':dy+'px'},{'--fold-y':'0px'}],{duration:dur,easing:ease,fill:'forwards'}));});
+  /* (everything moves by one animated length read on the main thread - the clip too - so they stay exactly in step) */
+  p.outer.forEach(function(e){e.style.setProperty('translate','0 var(--fold-y, 0px)','important');moved.push(e);
+    an.push(e.animate([{'--fold-y':'0px'},{'--fold-y':(-d)+'px'}],{duration:dur,easing:ease,fill:'forwards'}));});
   var end=function(){if(!K._folding)return;K._folding=false;clearTimeout(K._foldT);
-    K.style.removeProperty('height');K.style.removeProperty('max-height');an.forEach(function(a){try{a.cancel();}catch(e){}});root.style.overflowAnchor='';};
+    K.style.removeProperty('height');K.style.removeProperty('max-height');K.style.removeProperty('clip-path');moved.forEach(function(e){e.style.removeProperty('translate');});an.forEach(function(a){try{a.cancel();}catch(e){}});
+    /* (scroll anchoring stays off until the page has settled at its new height, or it scrolls the page to keep something below in place) */
+    requestAnimationFrame(function(){requestAnimationFrame(function(){root.style.overflowAnchor='';bod.style.overflowAnchor='';});});};
   an[0].onfinish=end;K._foldT=setTimeout(end,dur+300);};
 /* a press on anything open: note where everything is, before the page acts on it */
 window.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[aria-expanded="true"]');if(!b||b.classList.contains('sec-toggle'))return;   /* (sections note their own, below) */
-  if(b.closest('.nav, #fs-player, #vid-lightbox, dialog'))return;
+  if(b.closest('.nav, #fs-player, #vid-lightbox, dialog')||b.classList.contains('rel-lyrics-toggle'))return;   /* (a song's lyrics keep their own close, which holds the row in place) */
   var K=cardOf(b);if(K&&K._folding){e.preventDefault();e.stopImmediatePropagation();return;}   /* (a tap while it folds: ignored) */
   window.inkFlipPrep(K,b);
 },true);
