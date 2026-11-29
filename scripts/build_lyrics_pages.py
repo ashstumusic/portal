@@ -168,21 +168,23 @@ body { max-width: none; margin: 0; min-height: 100vh; padding: 24px 16px 96px; c
 .site nav { display: none; }
 .site a.home-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 14px;
   background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
-  color: var(--ink); font: 600 15px/1 var(--sf); text-decoration: none; transition: background-color .25s cubic-bezier(.32,.72,0,1), color .25s cubic-bezier(.32,.72,0,1), transform .25s cubic-bezier(.32,.72,0,1); }
+  color: var(--ink); font: 600 15px/1 var(--sf); text-decoration: none; touch-action: manipulation; transition: transform .2s cubic-bezier(.4,0,.2,1); }
 .site a.home-btn:hover, .site a.home-btn:focus-visible { background: var(--gold); color: #111; }
 .site a.home-btn:active { transform: scale(.97); }
 main { max-width: 640px; margin: 0 auto; }
 .privacy { padding: 48px 48px 40px; border-radius: 28px; background: rgb(28 30 38 / .62); -webkit-backdrop-filter: blur(40px) saturate(1.5); backdrop-filter: blur(40px) saturate(1.5);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .08), 0 24px 64px rgb(0 0 0 / .45), 0 2px 8px rgb(0 0 0 / .25);
-  animation: rise .7s cubic-bezier(.32,.72,0,1) both; }
+  animation: rise .7s cubic-bezier(.32,.72,0,1) both; contain: layout; }
+/* (the card's one entrance animates transform and opacity only; it is promoted to its own layer just for that moment) */
+.privacy { will-change: transform, opacity; }
+.privacy.settled { will-change: auto; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
 .privacy header { padding: 0 0 32px; margin: 0 0 32px; border-bottom: 1px solid rgb(255 255 255 / .08); }
 .privacy h1 { font: 700 34px/1.12 var(--sfd); letter-spacing: -.022em; color: var(--ink); }
 .privacy .byline { margin: 8px 0 0; font: 400 15px/1.4 var(--sf); color: var(--dim); letter-spacing: -.005em; }
 .privacy p { margin: 0 0 24px; max-width: none; }
 .privacy > p:first-of-type { color: var(--ink); font-weight: 600; margin-bottom: 16px; }
-.privacy a { color: var(--ink); text-decoration: underline; text-decoration-color: rgb(247 197 73 / .7); text-decoration-thickness: 1px; text-underline-offset: 3px;
-  transition: color .2s cubic-bezier(.32,.72,0,1); }
+.privacy a { color: var(--ink); text-decoration: underline; text-decoration-color: rgb(247 197 73 / .7); text-decoration-thickness: 1px; text-underline-offset: 3px; touch-action: manipulation; }
 .privacy a:hover { color: var(--gold); }
 a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
 .privacy .sign { margin: 40px 0 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .08); color: var(--ink); font: 400 17px/1.6 var(--sf); }
@@ -1137,7 +1139,8 @@ def main():
                       SITE + '/privacy/', 'website', SITE + '/Images/social-card.jpg', ARTIST, priv_body, priv_ld)
                  .replace(f'<footer><p>Lyrics © {ARTIST} ({ARTIST_FULL}). Published by the artist at <a href="{SITE}/">ashstu.art</a>.</p></footer>\n', '')   # (no copyright line on the privacy promise: owner, 2026-11-29)
                  .replace('</head>', PRIVACY_STYLE, 1)
-                 .replace('<a href="/">ash stu</a>', PRIVACY_HOME, 1))
+                 .replace('<a href="/">ash stu</a>', PRIVACY_HOME, 1)
+                 .replace('</body>', '<script>document.querySelector(".privacy").addEventListener("animationend",function(e){e.currentTarget.classList.add("settled");},{once:true});</script>\n</body>', 1))
     print(f'Lyrics pages: {len(written)} songs -> lyrics/ (no public index page); album pages: {len(albums_written)} -> albums/; video pages: {len(videos_written)} -> videos/; section pages: {len(sections_written)}; sitemap, robots.txt and llms.txt updated')
 
 
