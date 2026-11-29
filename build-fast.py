@@ -198,6 +198,11 @@ preloads = "\n".join(
     for src, rel in FONT_RELPATHS.items() if src in _PRELOAD_FONTS
 ) + '\n<link rel="preload" as="image" href="Images/embedded/hero-ash-stu-guitar.webp" imagesrcset="Images/embedded/hero-ash-stu-guitar.webp 1400w, Images/embedded/hero-ash-stu-guitar-2000.webp 2000w" imagesizes="(max-width: 767px) 100vw, 80vw" fetchpriority="high">'
 html = html.replace("</head>", f'{preloads}\n<link rel="stylesheet" href="{css_out}"/>\n</head>')
+# the privacy promise's link carries a tag from its text, so a browser holding an older copy fetches the new one when the text
+# changes (GitHub Pages lets browsers keep a page for 10 minutes)
+_pv = open(os.path.join("scripts", "build_lyrics_pages.py"), encoding="utf-8").read()
+_pv = _pv[_pv.find("priv_body = '''"):_pv.find("</main>'''")]
+html = html.replace('href="/privacy/"', 'href="/privacy/?v=' + __import__('hashlib').sha256(_pv.encode()).hexdigest()[:8] + '"')
 
 # icons: cache-bust them when the artwork changes (favicon.ico for old browsers and the bare /favicon.ico request,
 # favicon.svg for browsers that take vector icons, a square opaque PNG for iOS, and the manifest for Android)
