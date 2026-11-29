@@ -20,7 +20,7 @@ Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashst
 - [Lucky to Grieve](https://ashstu.art/lyrics/lucky-to-grieve/): one-word lookup "lucky" (https://ashstu.art/lucky/) (not released yet)
 - [Somewhere, Sometime](https://ashstu.art/lyrics/somewhere-sometime/): one-word lookup "somewhere" (https://ashstu.art/somewhere/)
 
-### Ash Stu, Vol. II
+### ash stu, Vol. II
 
 - [Cool Cat Can't Comprehend](https://ashstu.art/lyrics/cool-cat-cant-comprehend/): one-word lookup "cat" (https://ashstu.art/cat/)
 - [Dirge for Ducklings](https://ashstu.art/lyrics/dirge-for-ducklings/): one-word lookup "ducklings" (https://ashstu.art/ducklings/)
@@ -32,7 +32,7 @@ Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashst
 - [Peacekeepers](https://ashstu.art/lyrics/peacekeepers/): one-word lookup "peacekeepers" (https://ashstu.art/peacekeepers/)
 - [The Wandering Jerk](https://ashstu.art/lyrics/the-wandering-jerk/): one-word lookup "jerk" (https://ashstu.art/jerk/)
 
-### Ash Stu, Vol. I
+### ash stu, Vol. I
 
 - [The Cosmos Is Alive](https://ashstu.art/lyrics/the-cosmos-is-alive/): one-word lookup "cosmos" (https://ashstu.art/cosmos/)
 - [There Used to Be a Brighter Boy](https://ashstu.art/lyrics/there-used-to-be-a-brighter-boy/): one-word lookup "boy" (https://ashstu.art/boy/)
@@ -53,8 +53,8 @@ Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashst
 ## Albums
 
 - [My Anima](https://ashstu.art/albums/my-anima/): track list, with each song linking to its lyrics
-- [Ash Stu, Vol. II](https://ashstu.art/albums/ash-stu-vol-ii/): track list, with each song linking to its lyrics
-- [Ash Stu, Vol. I](https://ashstu.art/albums/ash-stu-vol-i/): track list, with each song linking to its lyrics
+- [ash stu, Vol. II](https://ashstu.art/albums/ash-stu-vol-ii/): track list, with each song linking to its lyrics
+- [ash stu, Vol. I](https://ashstu.art/albums/ash-stu-vol-i/): track list, with each song linking to its lyrics
 
 ## Videos
 
