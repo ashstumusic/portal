@@ -32,8 +32,8 @@
     {
       "@type": "ImageObject",
       "@id": "https://ashstu.art/#primary-photo",
-      "url": "https://ashstu.art/Images/ash-stu-headshot.webp?v=color1",
-      "contentUrl": "https://ashstu.art/Images/ash-stu-headshot.webp?v=color1",
+      "url": "https://ashstu.art/Images/ash-stu-headshot.webp?v=color2",
+      "contentUrl": "https://ashstu.art/Images/ash-stu-headshot.webp?v=color2",
       "name": "ash stu - Official Artist Photo",
       "description": "Official press photo of ash stu, Outsider singer-songwriter from Guthrie, Oklahoma.",
       "caption": "ash stu, singer-songwriter from Guthrie, Oklahoma",
@@ -364,7 +364,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   </div>
   <noscript>
   <div class="epk-photos epk-photos-top">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=color1" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=color2" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
     <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-singing.webp?v=5" alt="ash stu singing into a microphone on stage"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-2.png</span></span>
   </div>
   <div class="epk-photos epk-photos-bottom">
@@ -419,7 +419,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
         </template>
       </div>
       <div class="bio-card-media">
-        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=color1" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
+        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=color2" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-portrait.webp" alt="ash stu singing at the piano under a red light" width="481" height="481"/></span>
       </div>
@@ -792,7 +792,7 @@ if (!rel || !rel.art || !rel.art2x) return '';
 return ' srcset="' + escHtml(encodeURI(rel.art)) + ' 504w, ' + escHtml(encodeURI(rel.art2x)) + ' 800w" sizes="' + sizes + '"';
 }
 function npGetArt() {
-if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=color1';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
+if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=color2';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx]) return RELEASE_LIST[pState.releaseIdx].art;
 return '';
 }
@@ -4751,33 +4751,43 @@ function whenShown(el,btn){var last=-1,tries=0;
   (function look(){var r=el.getBoundingClientRect();
     if((r.height<4||Math.abs(r.height-last)>1)&&tries++<12){last=r.height;setTimeout(look,50);return;}
     window.inkPop(el,boxOf(el,btn));})();}   /* (the strokes out in the space round the card: owner, 2026-11-28) */
-/* What closes slides shut, visibly, with no ink (owner, 2026-11-28: "remove the collapse animation ink pop. make the area
-   just slide closed visibly"). The card's height is noted the moment it is opened; when its button closes it again, the
-   card is first drawn in to that height over a quarter second - what was opened stays in view as it is tucked away, and
-   what is below rises with it - and only then does the page close it. Nothing above moves. */
+/* What closes folds shut, smoothly (owner, 2026-11-28/29: "make the area just slide closed visibly"; "ensure all of the card
+   collapsing animations are smooth and perfect"). The card's height used to be animated, which made the whole page lay
+   itself out again on every frame - about ten frames a second here - and some closes never slid at all. Now nothing is laid
+   out while it moves: the page closes the card at once, the card keeps its old height for the moment with its lower edge
+   clipped away upward, what is inside it below the part that closed glides up into place, and everything after the card
+   glides up by the same amount - all of it drawn by the graphics card alone. At the end the card takes its new height in
+   the same frame as the glides end, so nothing jumps. Every close is caught: any button with aria-expanded, and a section
+   shut from its heading or the space round it. Under reduced motion it simply closes. */
 var K_SEL='.rel-card, .epk-card, .vid-card-wrap, .bio-card, section.section';
 function cardOf(b){return b.closest(K_SEL)||b.parentElement;}
-window.inkSlide=function(K,to,done){
-  var H=K.getBoundingClientRect().height;
-  if(calm()||!K.animate||!(to>0)||H-to<6){done();return;}
-  /* (one class, then only a registered length animates - the card's height reads it, past the site's forced height rules -
-     so no frame makes the browser match the page's styles again) */
-  var root=document.documentElement,dur=Math.min(420,180+(H-to)*.15);root.style.overflowAnchor='none';
-  if(K._sliding)return;K._sliding=true;   /* (one slide at a time: a second tap mid-slide - an iPad's double tap - is ignored) */
-  K.style.setProperty('--slide-h',H+'px');K.classList.add('ink-sliding');
-  var a=K.animate([{'--slide-h':H+'px'},{'--slide-h':to+'px'}],{duration:dur,easing:'cubic-bezier(.33,1,.68,1)',fill:'forwards'});
-  var fin=function(){if(!K._sliding)return;K._sliding=false;clearTimeout(K._slideT);
-    try{done();}finally{K.classList.remove('ink-sliding');try{a.cancel();}catch(e){}K.style.removeProperty('--slide-h');root.style.overflowAnchor='';}};
-  a.onfinish=fin;a.oncancel=fin;K._slideT=setTimeout(fin,dur+400);};   /* (and it always finishes: never left part-way, whatever the browser does) */
+function after(el,stop){var out=[],x=el;while(x&&x!==stop&&x!==document.body){var s=x.nextElementSibling;while(s){var cs=getComputedStyle(s);if(cs.position!=='absolute'&&cs.position!=='fixed'&&s.getClientRects().length)out.push(s);s=s.nextElementSibling;}x=x.parentElement;}return out;}
+var flipPrep=null;
+window.inkFlipPrep=function(K,b){if(calm()||!K||K._folding)return null;
+  var inner=b&&K.contains(b)&&b!==K?after(b,K).map(function(e){return [e,e.getBoundingClientRect().top];}):[];
+  flipPrep={K:K,b:b,H:K.getBoundingClientRect().height,inner:inner,outer:after(K,null),t:performance.now()};return flipPrep;};
+window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t>800)return;p.done=true;if(flipPrep===p)flipPrep=null;
+  var K=p.K,h=K.getBoundingClientRect().height,d=p.H-h;if(!(d>6)||!K.animate)return;
+  var root=document.documentElement;root.style.overflowAnchor='none';
+  K._folding=true;K.style.setProperty('height',p.H+'px','important');K.style.setProperty('max-height','none','important');
+  var R=getComputedStyle(K).borderTopLeftRadius||'0px',dur=Math.round(Math.min(460,240+d*.12)),ease='cubic-bezier(.32,.72,0,1)',an=[];
+  an.push(K.animate([{clipPath:'inset(0 0 0 0 round '+R+')'},{clipPath:'inset(0 0 '+d+'px 0 round '+R+')'}],{duration:dur,easing:ease,fill:'forwards'}));
+  p.inner.forEach(function(x){if(!x[0].isConnected||!x[0].getClientRects().length)return;var dy=x[1]-x[0].getBoundingClientRect().top;if(Math.abs(dy)<1)return;
+    an.push(x[0].animate([{translate:'0 '+dy+'px'},{translate:'0 0'}],{duration:dur,easing:ease}));});
+  p.outer.forEach(function(e){an.push(e.animate([{translate:'0 0'},{translate:'0 '+(-d)+'px'}],{duration:dur,easing:ease,fill:'forwards'}));});
+  var end=function(){if(!K._folding)return;K._folding=false;clearTimeout(K._foldT);
+    K.style.removeProperty('height');K.style.removeProperty('max-height');an.forEach(function(a){try{a.cancel();}catch(e){}});root.style.overflowAnchor='';};
+  an[0].onfinish=end;K._foldT=setTimeout(end,dur+300);};
+/* a press on anything open: note where everything is, before the page acts on it */
 window.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[aria-expanded][aria-controls]');if(!b||b._passing)return;
-  var K=cardOf(b);if(!K)return;
-  if(b.getAttribute('aria-expanded')!=='true'){b._shutH=K.getBoundingClientRect().height;b._K=K;return;}   // (opening: note the closed height)
-  if(K._sliding){e.preventDefault();e.stopImmediatePropagation();return;}   /* (a tap while it slides shut: ignored) */
-  if(b._K!==K||!(b._shutH>0)||calm())return;
-  e.preventDefault();e.stopImmediatePropagation();
-  window.inkSlide(K,b._shutH,function(){b._passing=true;b.click();b._passing=false;});
-},true);   /* (on the window, so it is heard before any of the page's own click handlers) */   /* (the strokes out in the space round the card that grew, never inside it: owner, 2026-11-28) */
+  var b=e.target.closest&&e.target.closest('[aria-expanded="true"]');if(!b||b.classList.contains('sec-toggle'))return;   /* (sections note their own, below) */
+  if(b.closest('.nav, #fs-player, #vid-lightbox, dialog'))return;
+  var K=cardOf(b);if(K&&K._folding){e.preventDefault();e.stopImmediatePropagation();return;}   /* (a tap while it folds: ignored) */
+  window.inkFlipPrep(K,b);
+},true);
+/* ...and as soon as the page has closed it (still before it is drawn), fold it */
+new MutationObserver(function(ms){ms.forEach(function(m){if(m.target.getAttribute('aria-expanded')==='false'&&m.oldValue==='true'&&flipPrep&&flipPrep.b===m.target)window.inkFlipRun(flipPrep);});})
+  .observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-expanded']});   /* (the strokes out in the space round the card that grew, never inside it: owner, 2026-11-28) */
 var skip='.ink-burst, #vid-lightbox .lb-cap, .kk-line, [data-no-pop]';
 if('MutationObserver' in window)new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;
   if(t.closest&&t.closest(skip))return;
@@ -5109,7 +5119,7 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     if (sec.classList.contains('sec-open') === open) return;
     /* (closed from its heading or the space round it, not its button: it slides shut all the same - owner, 2026-11-28) */
     var tg = sec.querySelector('.sec-toggle');
-    if (!open && !slid && window.inkSlide && tg && tg._shutH > 0) { window.inkSlide(sec, tg._shutH, function() { set(sec, false, true); }); return; }
+    var fold = (!open && window.inkFlipPrep) ? window.inkFlipPrep(sec, null) : null;   /* (it folds shut: see the ink pop's script) */
     /* (nothing on screen moves: the heading stays exactly where it was, as the press kit's does. The browser's scroll
        anchoring had held on to the Show button, which rises as the picture strip goes, and scrolled the page by the
        strip's height - owner, 2026-11-28, "make all of the cards expand as smoothly as the epk, without shifting or
@@ -5117,6 +5127,7 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     var head = sec.querySelector('.section-h') || sec, before = head.getBoundingClientRect().top, root = document.documentElement;
     root.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none';
     sec.classList.toggle('sec-open', open);
+    if (fold) window.inkFlipRun(fold);
     var moved = head.getBoundingClientRect().top - before; if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
     requestAnimationFrame(function() { requestAnimationFrame(function() { root.style.overflowAnchor = ''; document.body.style.overflowAnchor = ''; }); });
     var b = sec.querySelector('.sec-toggle'), name = (sec.querySelector('.section-h') || {}).textContent || '';
