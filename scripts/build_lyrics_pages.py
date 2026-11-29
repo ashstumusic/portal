@@ -479,7 +479,7 @@ def main():
         art = SITE + art_path   # absolute for Open Graph / JSON-LD
         text = '\n\n'.join('\n'.join(v) for v in s['verses'])
         # 'layout 2' is part of the hash: bump it when the page template changes, so <lastmod> tells crawlers to come back
-        digest = hashlib.sha256(('layout 3' + s['title'] + rel['name'] + text).encode()).hexdigest()[:16]
+        digest = hashlib.sha256(('layout 4' + s['title'] + rel['name'] + text).encode()).hexdigest()[:16]
         album_url = f"{SITE}/albums/{slugify(rel['name'])}/"   # the album's own page (made further down)
         path = os.path.join(OUT, s['slug'], 'index.html')
         old_hash, old_date = previous_meta(path)
@@ -566,7 +566,7 @@ def main():
              **({'duration': dur} if dur else {}),
              'audio': {'@type': 'AudioObject', 'contentUrl': SITE + '/' + urllib.parse.quote(s['key']), 'encodingFormat': 'audio/mpeg', **({'duration': dur} if dur else {})}}]),
             {'@type': 'MusicComposition', '@id': comp_id, 'name': s['title'], 'url': url, 'inLanguage': 'en', 'genre': GENRE,
-             'identifier': s['word'], 'keywords': f"{ARTIST} {s['word']}", 'sameAs': f"{SITE}/{s['word']}/",
+             'identifier': s['word'], 'keywords': f"{ARTIST}, {s['title']}, {s['title']} lyrics, {rel['name']}",   # (the song's real title, as written) 'sameAs': f"{SITE}/{s['word']}/",
              'composer': writer, 'lyricist': writer,
              **({'arranger': {'@id': f'{SITE}/#artist'}} if trad else {}),
              **({'datePublished': s['date']} if s['date'] else {}),
@@ -848,7 +848,7 @@ def main():
     def _join(names):
         return ', '.join(names[:-1]) + (' and ' if len(names) > 1 else '') + names[-1] if names else ''
     SECTION_PAGES = [
-        ('press-kit', 'epk', 'Electronic Press Kit (EPK)', 'WebPage',
+        ('press-kit', 'epk', 'Electronic Press Kit (EPK)', 'AboutPage',   # (a press kit is a page about the artist)
          f'Electronic press kit (EPK) for {ARTIST}, outsider singer-songwriter from Guthrie, Oklahoma: songs, lyrics, fact sheet, photos, in one download{kit_mb}.',
          ['<a href="/Images/press-kit/Ash%20Stu%20-%20Fact%20Sheet.txt">The EPK fact sheet</a>']),
         ('contact', 'contact', 'Contact', 'ContactPage',
