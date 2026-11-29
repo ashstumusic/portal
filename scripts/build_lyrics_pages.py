@@ -117,6 +117,7 @@ h2 { font-size: 1.35rem; margin-top: 2rem; }
 h3 { font-size: 1.05rem; margin: 1.4rem 0 .2rem; }
 .privacy p { max-width: 64ch; }
 .privacy a { color: var(--ink); }
+.privacy .sign { margin-top: 2rem; font-style: italic; color: var(--ink-soft); }
 .song-head { display: grid; grid-template-columns: 9rem 1fr; gap: 1.25rem; align-items: center; margin-top: 2rem; }
 .song-head hgroup { margin: 0; }
 table { border-collapse: collapse; width: 100%; margin-top: .75rem; font-size: .95rem; }
@@ -1062,37 +1063,38 @@ def main():
     priv_body = '''<main id="main">
 <article class="privacy" aria-labelledby="privacy-h" lang="en">
 <header><h1 id="privacy-h">My privacy promise</h1>
-<p class="byline">From me, ash stu, about your information on ashstu.art. Last updated 29 November 2026.</p></header>
+<p class="byline">ash stu &middot; last updated 29 November 2026</p></header>
 
-<h2>My promise</h2>
-<p>I made this site to share my music, not to watch who listens to it. I don't track or count visitors at all. There are no ads, no analytics, no tracking cookies and no accounts, and I will never sell your information, share it, or use it to market anything to you. The only personal details I ever see are the ones you choose to send me.</p>
+<p>This is my website, not a company's, and I made it to share my music. You can listen, read, watch and download everything here without telling me who you are, and I don't keep track of who comes by. Here is exactly what that means.</p>
 
-<h2>What I collect, and why</h2>
-<p>I don't count or track visits. Nothing about your visit is recorded by me or sent to anyone else.</p>
-<h3>Messages you send me</h3>
-<p>When you use the contact form, your name, email and message go through <a href="https://formspree.io/legal/privacy-policy/">Formspree</a>, which passes them to my inbox. I only use them to read and answer you. I keep them only as long as our conversation needs, and I'll never add you to a mailing list. If you'd rather skip Formspree, just email me at <a href="mailto:ashstumusic@gmail.com">ashstumusic@gmail.com</a>.</p>
-<h3>Where the site lives</h3>
-<p>The site is hosted on <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a>. Like any web host, GitHub sees the IP address of each visit in its own server logs, to deliver the site and keep it secure. I can't see or use those logs.</p>
-<h3>Your settings stay with you</h3>
-<p>A few of your choices - volume, captions, interface sounds, the download formats you picked - are saved in your own browser so the site remembers them next time. They never leave your device, and clearing your browser's data for this site removes them.</p>
+<h2>I don't watch you</h2>
+<p>No analytics, no visitor counting, no ads, no tracking cookies, no accounts. Nothing about your visit is recorded by me or sent anywhere else.</p>
 
-<h2>Downloads</h2>
-<p>Everything you can download here is my own music, videos, photos and writing, served straight from this site. There are no installers, programs or anything that runs on your computer. When you choose a format like MP3 or WAV, the conversion happens inside your own browser: your files are never uploaded anywhere. The two small tools that do it are served from this site too.</p>
+<h2>What reaches me is what you send me</h2>
+<p>If you write to me through the contact form, your name, email and message are passed to my inbox by <a href="https://formspree.io/legal/privacy-policy/">Formspree</a>, a small service that only delivers it. I read it, I answer it, and that's all I do with it: no mailing list, no sharing, nothing sold. If you'd rather it go straight to me, email <a href="mailto:ashstumusic@gmail.com">ashstumusic@gmail.com</a>.</p>
 
-<h2>Other sites</h2>
-<p>Links and videos lead to places like Apple Music, Spotify, YouTube and Deezer. They have their own privacy policies, which apply once you're there.</p>
+<h2>What stays on your device</h2>
+<p>The site remembers a few of your own choices - volume, captions, sounds, the download formats you like - in your browser, so they're there next time. That never leaves your device, and clearing the site's data in your browser wipes it.</p>
+
+<h2>The one thing I can't change</h2>
+<p>The site is hosted on <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a>. Like any web host, GitHub sees the address your visit comes from, to deliver the page and keep it safe. I don't see those records and can't use them.</p>
+
+<h2>Downloads are just my work</h2>
+<p>Everything you can download is my own music, video, photos and writing, sent straight from this site. Nothing to install, nothing that runs on your computer. If you pick another format, like MP3 or WAV, your own browser does the converting - your files are never uploaded anywhere.</p>
+
+<h2>When you leave</h2>
+<p>Links to Apple Music, Spotify, YouTube, Deezer and the rest take you to their sites, and their own privacy rules apply there.</p>
 
 <h2>Kids</h2>
-<p>This site isn't aimed at children under 13, and I don't knowingly collect anything from them. If you think a child has sent me their details, tell me and I'll delete them.</p>
+<p>The site isn't made for children under 13 and I don't knowingly hold anything from them. If a child has written to me, tell me and I'll delete it.</p>
 
-<h2>You're in charge</h2>
-<p>You can ask me what I have about you (at most, a message you sent), ask me to correct it, or ask me to delete it: just write to <a href="mailto:ashstumusic@gmail.com">ashstumusic@gmail.com</a>. These rights are yours wherever you live, including under the GDPR in the EU and UK and the CCPA in California.</p>
+<h2>It's your information</h2>
+<p>Ask me what I have from you (at most, a message you sent), and I'll tell you, fix it, or delete it. That goes for everyone, wherever you live - including under the GDPR in the EU and UK and the CCPA in California. Just write to <a href="mailto:ashstumusic@gmail.com">ashstumusic@gmail.com</a>.</p>
 
-<h2>If anything changes</h2>
-<p>If I ever change how the site handles your information, I'll update this page and the date at the top.</p>
+<h2>If this ever changes</h2>
+<p>I'll update this page and the date at the top before anything changes.</p>
 
-<h2>Talk to me</h2>
-<p>ash stu (Ashton Stubblefield), Guthrie, Oklahoma - <a href="mailto:ashstumusic@gmail.com">ashstumusic@gmail.com</a></p>
+<p class="sign">&mdash; ash stu (Ashton Stubblefield), Guthrie, Oklahoma</p>
 </article>
 </main>'''
     priv_ld = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'My privacy promise | ' + ARTIST, 'url': SITE + '/privacy/', 'inLanguage': 'en', 'dateModified': PRIV_UPDATED,
@@ -1100,7 +1102,8 @@ def main():
     os.makedirs(os.path.join(ROOT, 'privacy'), exist_ok=True)
     with open(os.path.join(ROOT, 'privacy', 'index.html'), 'w', encoding='utf-8') as fp:
         fp.write(page('My privacy promise | ' + ARTIST, 'My promise about your information on ashstu.art: no ads, no analytics, no tracking cookies, nothing sold or shared - only the messages you choose to send me.',
-                      SITE + '/privacy/', 'website', SITE + '/Images/social-card.jpg', ARTIST, priv_body, priv_ld))
+                      SITE + '/privacy/', 'website', SITE + '/Images/social-card.jpg', ARTIST, priv_body, priv_ld)
+                 .replace(f'<footer><p>Lyrics © {ARTIST} ({ARTIST_FULL}). Published', f'<footer><p>© {ARTIST} ({ARTIST_FULL}). Published'))
     print(f'Lyrics pages: {len(written)} songs -> lyrics/ (no public index page); album pages: {len(albums_written)} -> albums/; video pages: {len(videos_written)} -> videos/; section pages: {len(sections_written)}; sitemap, robots.txt and llms.txt updated')
 
 
