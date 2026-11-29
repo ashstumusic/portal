@@ -1065,11 +1065,10 @@ def main():
 <p class="byline">From me, ash stu, about your information on ashstu.art. Last updated 29 November 2026.</p></header>
 
 <h2>My promise</h2>
-<p>I made this site to share my music, not to watch who listens to it. I collect as little as I can. There are no ads, no tracking cookies and no accounts, and I will never sell your information, share it, or use it to market anything to you. The only personal details I ever see are the ones you choose to send me.</p>
+<p>I made this site to share my music, not to watch who listens to it. I don't track or count visitors at all. There are no ads, no analytics, no tracking cookies and no accounts, and I will never sell your information, share it, or use it to market anything to you. The only personal details I ever see are the ones you choose to send me.</p>
 
-<h2>What I do collect, and why</h2>
-<h3>A count of visits</h3>
-<p>I like knowing how many people stop by, so I count visits with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. It uses no cookies, puts nothing on your device, and never builds a picture of who you are. For each visit it notes the page, the site you came from, and your browser, screen size and country, and it only ever shows me totals. It doesn't keep your IP address. If your browser sends <b>Global Privacy Control</b> or <b>Do Not Track</b>, I don't count you at all: the counter never even loads.</p>
+<h2>What I collect, and why</h2>
+<p>I don't count or track visits. Nothing about your visit is recorded by me or sent to anyone else.</p>
 <h3>Messages you send me</h3>
 <p>When you use the contact form, your name, email and message go through <a href="https://formspree.io/legal/privacy-policy/">Formspree</a>, which passes them to my inbox. I only use them to read and answer you. I keep them only as long as our conversation needs, and I'll never add you to a mailing list. If you'd rather skip Formspree, just email me at <a href="mailto:ashstumusic@gmail.com">ashstumusic@gmail.com</a>.</p>
 <h3>Where the site lives</h3>
@@ -1087,7 +1086,7 @@ def main():
 <p>This site isn't aimed at children under 13, and I don't knowingly collect anything from them. If you think a child has sent me their details, tell me and I'll delete them.</p>
 
 <h2>You're in charge</h2>
-<p>You can ask me what I have about you (at most, a message you sent), ask me to correct it, or ask me to delete it: just write to <a href="mailto:ashstumusic@gmail.com">ashstumusic@gmail.com</a>. You can stop the visit count with Global Privacy Control, Do Not Track or any tracker blocker, and the site works exactly the same. These rights are yours wherever you live, including under the GDPR in the EU and UK and the CCPA in California.</p>
+<p>You can ask me what I have about you (at most, a message you sent), ask me to correct it, or ask me to delete it: just write to <a href="mailto:ashstumusic@gmail.com">ashstumusic@gmail.com</a>. These rights are yours wherever you live, including under the GDPR in the EU and UK and the CCPA in California.</p>
 
 <h2>If anything changes</h2>
 <p>If I ever change how the site handles your information, I'll update this page and the date at the top.</p>
@@ -1100,7 +1099,7 @@ def main():
                'publisher': {'@type': 'Person', 'name': ARTIST, 'url': SITE + '/'}}
     os.makedirs(os.path.join(ROOT, 'privacy'), exist_ok=True)
     with open(os.path.join(ROOT, 'privacy', 'index.html'), 'w', encoding='utf-8') as fp:
-        fp.write(page('My privacy promise | ' + ARTIST, 'My promise about your information on ashstu.art: no ads, no tracking cookies, nothing sold or shared - just a cookie-free visit count and the messages you choose to send me.',
+        fp.write(page('My privacy promise | ' + ARTIST, 'My promise about your information on ashstu.art: no ads, no analytics, no tracking cookies, nothing sold or shared - only the messages you choose to send me.',
                       SITE + '/privacy/', 'website', SITE + '/Images/social-card.jpg', ARTIST, priv_body, priv_ld))
     print(f'Lyrics pages: {len(written)} songs -> lyrics/ (no public index page); album pages: {len(albums_written)} -> albums/; video pages: {len(videos_written)} -> videos/; section pages: {len(sections_written)}; sitemap, robots.txt and llms.txt updated')
 

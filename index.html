@@ -49,7 +49,6 @@ addEventListener('pointerdown',function(e){lastTouch=(e.pointerType==='touch'||e
 addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!e.detail)return;
 var el=e.target.closest&&e.target.closest('a[href], button, [role="button"], summary');if(!el||el.closest('dialog, [role="dialog"]'))return;
 setTimeout(function(){if(document.activeElement===el)el.blur();},60);},true);})();</script>
-<script>if(!(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window.doNotTrack==='1')){var gc=document.createElement('script');gc.defer=true;gc.dataset.goatcounter='https://ashstu.goatcounter.com/count';gc.src='//gc.zgo.at/count.js';document.head.appendChild(gc);}</script>
 <link rel="preload" href="Fonts/subsetted/j.d.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="Fonts/subsetted/Boiled-Pasta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="Fonts/subsetted/BricolageGrotesque-VF.woff2" as="font" type="font/woff2" crossorigin>
