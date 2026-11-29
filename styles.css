@@ -494,7 +494,7 @@ a { color: inherit; }
    Keeps brand art exact while dropping dozens of duplicate <img> tags. */
 .pt { display: inline-block; flex-shrink: 0; background: center/contain no-repeat; }
 .pt--apple { background-image: url('Icons/Apple_Music.svg'); }
-.pt--spotify { background-image: url('Icons/Spotify.svg?v=2'); }
+.pt--spotify { background-image: url('Icons/Spotify.svg?v=3'); }
 .pt--youtube { background-image: url('Icons/Youtube.svg'); }
 .pt--ytmusic { background-image: url('Icons/YouTube_Music.svg'); }
 .pt--deezer { background-image: url('Icons/Deezer.svg?v=2'); }

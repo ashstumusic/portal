@@ -3934,6 +3934,9 @@ if ('CloseWatcher' in window) { try { _lbWatcher = new CloseWatcher(); _lbWatche
 setTimeout(function() { document.querySelector('.lb-close').focus(); }, 100);
 }
 function _lbShow(idx) {
+/* (the video on show is marked as the release playing in the player is: owner, 2026-11-28, "make the selected video highlight the
+   same as the selected music release") */
+(function(k) { if (_lbSingle) return; [].slice.call(document.querySelectorAll('#videos .vid-card-wrap')).forEach(function(c, q) { c.classList.toggle('now-playing', q === k); }); })(arguments[0]);
 const v = VIDEO_LIST[idx];
 const vid = document.getElementById('lb-video');
 vid.pause();
