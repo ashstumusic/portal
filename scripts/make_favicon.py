@@ -18,8 +18,8 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 TILE = '#2B2D34'   # (the toolbar's glass, made solid: its buttons' white 10% over the bar's rgb(20 22 29) - owner, 2026-11-28)
 BANDS = ('#5EB547', '#F9B92E', '#F07F24', '#D9383F', '#94449A', '#1A9AD6')   # leaf, sunflower, tangerine, brick, plum, cerulean
-# (Righteous: a clean, plainly-read a, in a 70s face that suits the retro bands: owner, 2026-11-28, "the letter must actually resemble the letter")
-font = TTFont(os.path.join(ROOT, 'Fonts', 'righteous', 'Righteous-Regular.ttf')); gs = font.getGlyphSet(); cmap = font.getBestCmap()
+# (the wordmark's own lettering, Boiled Pasta, so the icon looks like the name: owner, 2026-11-28, "make the favicon look more like this")
+font = TTFont(os.path.join(ROOT, 'Fonts', 'xperimental', 'Boiled-Pasta.ttf')); gs = font.getGlyphSet(); cmap = font.getBestCmap()
 hmtx = font['hmtx']
 # the pair, set at the font's own advance: one path, in font units (y up)
 parts, x, bounds = [], 0, [1e9, 1e9, -1e9, -1e9]
@@ -37,20 +37,23 @@ def icon(size=780, radius=200, edge=True, bold=0):
     k = min(size / (GX1 - GX0), size * .9 / (GY1 - GY0))
     w, h = (GX1 - GX0) * k, (GY1 - GY0) * k
     tx = 500 - (GX0 + GX1) / 2 * k; ty = 500 + (GY0 + GY1) / 2 * k
-    x0 = 500 - w / 2; bw = w / len(BANDS)
-    # (the outer bands run on to the tile's edges, so heavier letters never run out of colour)
-    edges = [0] + [x0 + i * bw for i in range(1, len(BANDS))] + [1000]
-    bands = ''.join('<rect x="%.1f" y="0" width="%.1f" height="1000" fill="%s"/>' % (edges[i], edges[i + 1] - edges[i] + (.8 if i < len(BANDS) - 1 else 0), c) for i, c in enumerate(BANDS))
+    x0 = 500 - w / 2
+    # as the name: hard upright stripes of the retro colours, six across the pair
+    grad = ('<linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="%.1f" y1="500" x2="%.1f" y2="500">' % (x0, x0 + w)
+            + ''.join('<stop offset="%.4f" stop-color="%s"/><stop offset="%.4f" stop-color="%s"/>' % (i / len(BANDS), c, (i + 1) / len(BANDS), c) for i, c in enumerate(BANDS)) + '</linearGradient>')   # (hard upright stripes, as the name now has)
+    off = h * .045   # the wordmark's red shadow, down and to the right (3px at its 128px letters)
     # (a clip path takes shapes only, not a group: each letter carries the whole placement itself)
     # (a mask, not a clip: the letters can be drawn heavier - bold, in tile units - so they still read as a tab icon)
-    clip = '<mask id="as" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">' + ''.join('<path d="%s" transform="translate(%.1f %.1f) scale(%.4f -%.4f) translate(%d 0)" fill="#fff" stroke="#fff" stroke-width="%.1f" stroke-linejoin="round"/>' % (d, tx, ty, k, k, dx, bold / k) for d, dx in parts) + '</mask>'
+    def mask(mid, dx0, dy0):
+        return ('<mask id="%s" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">' % mid + ''.join('<path d="%s" transform="translate(%.1f %.1f) scale(%.4f -%.4f) translate(%d 0)" fill="#fff" stroke="#fff" stroke-width="%.1f" stroke-linejoin="round"/>' % (d, tx + dx0, ty + dy0, k, k, dx, bold / k) for d, dx in parts) + '</mask>')
+    clip = mask('as', -off * .4, -off * .4) + mask('sh2', off * .6, off * .6) + grad
     # the glass: the grey, a soft sheen falling from the top, the toolbar buttons' fine white ring and brighter top edge
     sheen = '<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".55" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
     tile = '<rect width="1000" height="1000" rx="%d" fill="%s"/><rect width="1000" height="1000" rx="%d" fill="url(#sh)"/>' % (radius, TILE, radius)
     if edge and radius:
         tile += '<rect x="7" y="7" width="986" height="986" rx="%d" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="14"/>' % (radius - 7)
         tile += '<path d="M%d 21 H%d" stroke="#fff" stroke-opacity=".22" stroke-width="14" stroke-linecap="round"/>' % (radius, 1000 - radius)
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs>' + clip + sheen + '</defs>' + tile + '<g mask="url(#as)">' + bands + '</g></svg>'
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs>' + clip + sheen + '</defs>' + tile + '<rect width="1000" height="1000" fill="#DF2B2C" fill-opacity=".62" mask="url(#sh2)"/><rect width="1000" height="1000" fill="url(#gr)" mask="url(#as)"/></svg>'
 
 with sync_playwright() as p:
     br = p.chromium.launch(channel="chrome")
@@ -60,13 +63,13 @@ with sync_playwright() as p:
         im = Image.open(io.BytesIO(pg.screenshot(omit_background=True, clip={"x": 0, "y": 0, "width": px, "height": px}))).convert("RGBA"); pg.close(); return im
     out = lambda n: os.path.join(ROOT, n)
     open(out('favicon.svg'), 'w', encoding='utf-8').write(icon())
-    small = [shot(icon(size=900, radius=170, edge=False, bold=22), s) for s in (16, 32, 48)]   # tab sizes: the letters edge to edge and heavier, no ring (owner, 2026-11-28: "more visible from a distance")
+    small = [shot(icon(size=900, radius=170, edge=False, bold=14), s) for s in (16, 32, 48)]   # tab sizes: the letters edge to edge and heavier, no ring (owner, 2026-11-28: "more visible from a distance")
     small[-1].save(out('favicon.ico'), format='ICO', append_images=small[:-1], sizes=[(48, 48), (32, 32), (16, 16)])
     shot(icon(), 512).save(out('favicon.png'), optimize=True)
     shot(icon(), 192).save(out('favicon.webp'), 'WEBP', lossless=True, method=6)
     shot(icon(radius=0), 180).convert('RGB').save(out('apple-touch-icon.png'), optimize=True)
     # the email signature's tile (shown at 72px, drawn at 144 for sharp screens): the glass with its ring, letters a little larger
-    shot(icon(size=860, bold=12), 144).save(out('Images/email/as-tile.png'), optimize=True)
+    shot(icon(size=840, bold=6), 144).save(out('Images/email/as-tile.png'), optimize=True)
     for s in (192, 512): shot(icon(size=600, radius=0), s).convert('RGB').save(out('icon-%d.png' % s), optimize=True)   # letter within the middle 80%: safe under any mask shape
     br.close()
 for n in ('favicon.svg', 'favicon.ico', 'favicon.png', 'favicon.webp', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'):
