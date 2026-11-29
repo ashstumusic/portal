@@ -59,7 +59,7 @@
       },
       {
         "num": 7,
-        "title": "The Maid Freed From the Gallows",
+        "title": "The Maid Freed from the Gallows",
         "traditional": true,
         "lyrics": "Audio/My Anima/07. The Maid Freed From the Gallows (unreleased)"
       },
@@ -140,7 +140,7 @@
     }
   },
   {
-    "name": "ash stu, Vol. II",
+    "name": "Ash Stu, Vol. II",
     "type": "Album",
     "art": "Images/Releases/Ash Stu, Vol. II.webp",
     "art2x": "Images/Releases/Ash Stu, Vol. II-800.webp",
@@ -209,15 +209,15 @@
     ],
     "featured": true,
     "zip": {
-      "name": "ash stu, Vol. II.zip",
+      "name": "Ash Stu, Vol. II.zip",
       "bytes": 71928538,
       "files": [
         {
-          "path": "ash stu, Vol. II/01. Cool Cat Can't Comprehend.mp3",
+          "path": "Ash Stu, Vol. II/01. Cool Cat Can't Comprehend.mp3",
           "src": "Audio/Ash Stu, Vol. II/01. Cool Cat Can't Comprehend.mp3",
           "tag": {
             "title": "Cool Cat Can't Comprehend",
-            "album": "ash stu, Vol. II",
+            "album": "Ash Stu, Vol. II",
             "track": "1/9",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-ii.jpg",
@@ -226,11 +226,11 @@
           "bytes": 7088718
         },
         {
-          "path": "ash stu, Vol. II/02. Dirge for Ducklings.mp3",
+          "path": "Ash Stu, Vol. II/02. Dirge for Ducklings.mp3",
           "src": "Audio/Ash Stu, Vol. II/02. Dirge for Ducklings.mp3",
           "tag": {
             "title": "Dirge for Ducklings",
-            "album": "ash stu, Vol. II",
+            "album": "Ash Stu, Vol. II",
             "track": "2/9",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-ii.jpg",
@@ -239,11 +239,11 @@
           "bytes": 5723565
         },
         {
-          "path": "ash stu, Vol. II/03. Savior Complicated.mp3",
+          "path": "Ash Stu, Vol. II/03. Savior Complicated.mp3",
           "src": "Audio/Ash Stu, Vol. II/03. Savior Complicated.mp3",
           "tag": {
             "title": "Savior Complicated",
-            "album": "ash stu, Vol. II",
+            "album": "Ash Stu, Vol. II",
             "track": "3/9",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-ii.jpg",
@@ -252,11 +252,11 @@
           "bytes": 6391750
         },
         {
-          "path": "ash stu, Vol. II/04. Annabel Lena.mp3",
+          "path": "Ash Stu, Vol. II/04. Annabel Lena.mp3",
           "src": "Audio/Ash Stu, Vol. II/04. Annabel Lena.mp3",
           "tag": {
             "title": "Annabel Lena",
-            "album": "ash stu, Vol. II",
+            "album": "Ash Stu, Vol. II",
             "track": "4/9",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-ii.jpg",
@@ -265,11 +265,11 @@
           "bytes": 3950445
         },
         {
-          "path": "ash stu, Vol. II/05. Summertime Even on the Moon.mp3",
+          "path": "Ash Stu, Vol. II/05. Summertime Even on the Moon.mp3",
           "src": "Audio/Ash Stu, Vol. II/05. Summertime Even on the Moon.mp3",
           "tag": {
             "title": "Summertime Even on the Moon",
-            "album": "ash stu, Vol. II",
+            "album": "Ash Stu, Vol. II",
             "track": "5/9",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-ii.jpg",
@@ -278,11 +278,11 @@
           "bytes": 9782333
         },
         {
-          "path": "ash stu, Vol. II/06. Performatives Anonymous.mp3",
+          "path": "Ash Stu, Vol. II/06. Performatives Anonymous.mp3",
           "src": "Audio/Ash Stu, Vol. II/06. Performatives Anonymous.mp3",
           "tag": {
             "title": "Performatives Anonymous",
-            "album": "ash stu, Vol. II",
+            "album": "Ash Stu, Vol. II",
             "track": "6/9",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-ii.jpg",
@@ -291,11 +291,11 @@
           "bytes": 4680131
         },
         {
-          "path": "ash stu, Vol. II/07. Theory of Hope.mp3",
+          "path": "Ash Stu, Vol. II/07. Theory of Hope.mp3",
           "src": "Audio/Ash Stu, Vol. II/07. Theory of Hope.mp3",
           "tag": {
             "title": "Theory of Hope",
-            "album": "ash stu, Vol. II",
+            "album": "Ash Stu, Vol. II",
             "track": "7/9",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-ii.jpg",
@@ -304,11 +304,11 @@
           "bytes": 15288994
         },
         {
-          "path": "ash stu, Vol. II/08. Peacekeepers.mp3",
+          "path": "Ash Stu, Vol. II/08. Peacekeepers.mp3",
           "src": "Audio/Ash Stu, Vol. II/08. Peacekeepers.mp3",
           "tag": {
             "title": "Peacekeepers",
-            "album": "ash stu, Vol. II",
+            "album": "Ash Stu, Vol. II",
             "track": "8/9",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-ii.jpg",
@@ -317,11 +317,11 @@
           "bytes": 13270281
         },
         {
-          "path": "ash stu, Vol. II/09. The Wandering Jerk.mp3",
+          "path": "Ash Stu, Vol. II/09. The Wandering Jerk.mp3",
           "src": "Audio/Ash Stu, Vol. II/09. The Wandering Jerk.mp3",
           "tag": {
             "title": "The Wandering Jerk",
-            "album": "ash stu, Vol. II",
+            "album": "Ash Stu, Vol. II",
             "track": "9/9",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-ii.jpg",
@@ -330,12 +330,12 @@
           "bytes": 4902999
         },
         {
-          "path": "ash stu, Vol. II/ash stu, Vol. II - Cover.png",
+          "path": "Ash Stu, Vol. II/Ash Stu, Vol. II - Cover.png",
           "src": "Images/Releases/Ash Stu, Vol. II.png",
           "bytes": 839171
         },
         {
-          "path": "ash stu, Vol. II/ash stu, Vol. II - Lyrics.txt",
+          "path": "Ash Stu, Vol. II/Ash Stu, Vol. II - Lyrics.txt",
           "src": "Audio/Ash Stu, Vol. II/lyrics.txt",
           "bytes": 10151
         }
@@ -343,7 +343,7 @@
     }
   },
   {
-    "name": "ash stu, Vol. I",
+    "name": "Ash Stu, Vol. I",
     "type": "Album",
     "art": "Images/Releases/Ash Stu, Vol. I.webp",
     "art2x": "Images/Releases/Ash Stu, Vol. I-800.webp",
@@ -361,7 +361,7 @@
         "secs": 183
       },
       {
-        "title": "There Used To Be a Brighter Boy",
+        "title": "There Used to Be a Brighter Boy",
         "file": "Audio/Ash Stu, Vol. I/02. There Used To Be a Brighter Boy.mp3",
         "num": 2,
         "secs": 68
@@ -453,15 +453,15 @@
     ],
     "featured": false,
     "zip": {
-      "name": "ash stu, Vol. I.zip",
+      "name": "Ash Stu, Vol. I.zip",
       "bytes": 97407717,
       "files": [
         {
-          "path": "ash stu, Vol. I/01. The Cosmos Is Alive.mp3",
+          "path": "Ash Stu, Vol. I/01. The Cosmos Is Alive.mp3",
           "src": "Audio/Ash Stu, Vol. I/01. The Cosmos Is Alive.mp3",
           "tag": {
             "title": "The Cosmos Is Alive",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "1/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -470,11 +470,11 @@
           "bytes": 7310573
         },
         {
-          "path": "ash stu, Vol. I/02. There Used To Be a Brighter Boy.mp3",
+          "path": "Ash Stu, Vol. I/02. There Used To Be a Brighter Boy.mp3",
           "src": "Audio/Ash Stu, Vol. I/02. There Used To Be a Brighter Boy.mp3",
           "tag": {
-            "title": "There Used To Be a Brighter Boy",
-            "album": "ash stu, Vol. I",
+            "title": "There Used to Be a Brighter Boy",
+            "album": "Ash Stu, Vol. I",
             "track": "2/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -483,11 +483,11 @@
           "bytes": 2740985
         },
         {
-          "path": "ash stu, Vol. I/03. Drive Me Home.mp3",
+          "path": "Ash Stu, Vol. I/03. Drive Me Home.mp3",
           "src": "Audio/Ash Stu, Vol. I/03. Drive Me Home.mp3",
           "tag": {
             "title": "Drive Me Home",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "3/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -496,11 +496,11 @@
           "bytes": 8766860
         },
         {
-          "path": "ash stu, Vol. I/04. Who Stuns the Birds.mp3",
+          "path": "Ash Stu, Vol. I/04. Who Stuns the Birds.mp3",
           "src": "Audio/Ash Stu, Vol. I/04. Who Stuns the Birds.mp3",
           "tag": {
             "title": "Who Stuns the Birds",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "4/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -509,11 +509,11 @@
           "bytes": 9217133
         },
         {
-          "path": "ash stu, Vol. I/05. The Helpful Raven.mp3",
+          "path": "Ash Stu, Vol. I/05. The Helpful Raven.mp3",
           "src": "Audio/Ash Stu, Vol. I/05. The Helpful Raven.mp3",
           "tag": {
             "title": "The Helpful Raven",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "5/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -522,11 +522,11 @@
           "bytes": 5594553
         },
         {
-          "path": "ash stu, Vol. I/06. VCR.mp3",
+          "path": "Ash Stu, Vol. I/06. VCR.mp3",
           "src": "Audio/Ash Stu, Vol. I/06. VCR.mp3",
           "tag": {
             "title": "VCR",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "6/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -535,11 +535,11 @@
           "bytes": 15120157
         },
         {
-          "path": "ash stu, Vol. I/07. Waste My Time.mp3",
+          "path": "Ash Stu, Vol. I/07. Waste My Time.mp3",
           "src": "Audio/Ash Stu, Vol. I/07. Waste My Time.mp3",
           "tag": {
             "title": "Waste My Time",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "7/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -548,11 +548,11 @@
           "bytes": 9843095
         },
         {
-          "path": "ash stu, Vol. I/08. Pretend.mp3",
+          "path": "Ash Stu, Vol. I/08. Pretend.mp3",
           "src": "Audio/Ash Stu, Vol. I/08. Pretend.mp3",
           "tag": {
             "title": "Pretend",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "8/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -561,11 +561,11 @@
           "bytes": 8800481
         },
         {
-          "path": "ash stu, Vol. I/09. Relapse Sonnet.mp3",
+          "path": "Ash Stu, Vol. I/09. Relapse Sonnet.mp3",
           "src": "Audio/Ash Stu, Vol. I/09. Relapse Sonnet.mp3",
           "tag": {
             "title": "Relapse Sonnet",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "9/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -574,11 +574,11 @@
           "bytes": 6285288
         },
         {
-          "path": "ash stu, Vol. I/10. Pick Up the Phone.mp3",
+          "path": "Ash Stu, Vol. I/10. Pick Up the Phone.mp3",
           "src": "Audio/Ash Stu, Vol. I/10. Pick Up the Phone.mp3",
           "tag": {
             "title": "Pick Up the Phone",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "10/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -587,11 +587,11 @@
           "bytes": 1247212
         },
         {
-          "path": "ash stu, Vol. I/11. Why Have Eyes.mp3",
+          "path": "Ash Stu, Vol. I/11. Why Have Eyes.mp3",
           "src": "Audio/Ash Stu, Vol. I/11. Why Have Eyes.mp3",
           "tag": {
             "title": "Why Have Eyes",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "11/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -600,11 +600,11 @@
           "bytes": 4397928
         },
         {
-          "path": "ash stu, Vol. I/12. Unanswerable Questions.mp3",
+          "path": "Ash Stu, Vol. I/12. Unanswerable Questions.mp3",
           "src": "Audio/Ash Stu, Vol. I/12. Unanswerable Questions.mp3",
           "tag": {
             "title": "Unanswerable Questions",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "12/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -613,11 +613,11 @@
           "bytes": 2393457
         },
         {
-          "path": "ash stu, Vol. I/13. A Grief Preserved.mp3",
+          "path": "Ash Stu, Vol. I/13. A Grief Preserved.mp3",
           "src": "Audio/Ash Stu, Vol. I/13. A Grief Preserved.mp3",
           "tag": {
             "title": "A Grief Preserved",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "13/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -626,11 +626,11 @@
           "bytes": 2697772
         },
         {
-          "path": "ash stu, Vol. I/14. Future Lives.mp3",
+          "path": "Ash Stu, Vol. I/14. Future Lives.mp3",
           "src": "Audio/Ash Stu, Vol. I/14. Future Lives.mp3",
           "tag": {
             "title": "Future Lives",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "14/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -639,11 +639,11 @@
           "bytes": 1616807
         },
         {
-          "path": "ash stu, Vol. I/15. Don't Wish Your Life Away.mp3",
+          "path": "Ash Stu, Vol. I/15. Don't Wish Your Life Away.mp3",
           "src": "Audio/Ash Stu, Vol. I/15. Don't Wish Your Life Away.mp3",
           "tag": {
             "title": "Don't Wish Your Life Away",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "15/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -652,11 +652,11 @@
           "bytes": 3061620
         },
         {
-          "path": "ash stu, Vol. I/16. Anybody Still Awake .mp3",
+          "path": "Ash Stu, Vol. I/16. Anybody Still Awake .mp3",
           "src": "Audio/Ash Stu, Vol. I/16. Anybody Still Awake?.mp3",
           "tag": {
             "title": "Anybody Still Awake?",
-            "album": "ash stu, Vol. I",
+            "album": "Ash Stu, Vol. I",
             "track": "16/16",
             "genre": "Outsider",
             "cover": "Images/share/ash-stu-vol-i.jpg",
@@ -665,12 +665,12 @@
           "bytes": 4439215
         },
         {
-          "path": "ash stu, Vol. I/ash stu, Vol. I - Cover.png",
+          "path": "Ash Stu, Vol. I/Ash Stu, Vol. I - Cover.png",
           "src": "Images/Releases/Ash Stu, Vol. I.png",
           "bytes": 3862570
         },
         {
-          "path": "ash stu, Vol. I/ash stu, Vol. I - Lyrics.txt",
+          "path": "Ash Stu, Vol. I/Ash Stu, Vol. I - Lyrics.txt",
           "src": "Audio/Ash Stu, Vol. I/lyrics.txt",
           "bytes": 12011
         }

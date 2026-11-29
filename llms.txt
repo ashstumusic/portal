@@ -15,12 +15,12 @@ Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashst
 - [Still Sad](https://ashstu.art/lyrics/still-sad/): one-word lookup "sad" (https://ashstu.art/sad/)
 - [St. James Infirmary](https://ashstu.art/lyrics/st-james-infirmary/): one-word lookup "infirmary" (https://ashstu.art/infirmary/) (not released yet)
 - [Worship Song](https://ashstu.art/lyrics/worship-song/): one-word lookup "worship" (https://ashstu.art/worship/)
-- [The Maid Freed From the Gallows](https://ashstu.art/lyrics/the-maid-freed-from-the-gallows/): one-word lookup "gallows" (https://ashstu.art/gallows/) (not released yet)
+- [The Maid Freed from the Gallows](https://ashstu.art/lyrics/the-maid-freed-from-the-gallows/): one-word lookup "maid" (https://ashstu.art/maid/) (not released yet)
 - [You Are What You Love](https://ashstu.art/lyrics/you-are-what-you-love/): one-word lookup "love" (https://ashstu.art/love/)
 - [Lucky to Grieve](https://ashstu.art/lyrics/lucky-to-grieve/): one-word lookup "lucky" (https://ashstu.art/lucky/) (not released yet)
 - [Somewhere, Sometime](https://ashstu.art/lyrics/somewhere-sometime/): one-word lookup "somewhere" (https://ashstu.art/somewhere/)
 
-### ash stu, Vol. II
+### Ash Stu, Vol. II
 
 - [Cool Cat Can't Comprehend](https://ashstu.art/lyrics/cool-cat-cant-comprehend/): one-word lookup "cat" (https://ashstu.art/cat/)
 - [Dirge for Ducklings](https://ashstu.art/lyrics/dirge-for-ducklings/): one-word lookup "ducklings" (https://ashstu.art/ducklings/)
@@ -32,10 +32,10 @@ Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashst
 - [Peacekeepers](https://ashstu.art/lyrics/peacekeepers/): one-word lookup "peacekeepers" (https://ashstu.art/peacekeepers/)
 - [The Wandering Jerk](https://ashstu.art/lyrics/the-wandering-jerk/): one-word lookup "jerk" (https://ashstu.art/jerk/)
 
-### ash stu, Vol. I
+### Ash Stu, Vol. I
 
 - [The Cosmos Is Alive](https://ashstu.art/lyrics/the-cosmos-is-alive/): one-word lookup "cosmos" (https://ashstu.art/cosmos/)
-- [There Used To Be a Brighter Boy](https://ashstu.art/lyrics/there-used-to-be-a-brighter-boy/): one-word lookup "brighter" (https://ashstu.art/brighter/)
+- [There Used to Be a Brighter Boy](https://ashstu.art/lyrics/there-used-to-be-a-brighter-boy/): one-word lookup "boy" (https://ashstu.art/boy/)
 - [Drive Me Home](https://ashstu.art/lyrics/drive-me-home/): one-word lookup "drive" (https://ashstu.art/drive/)
 - [Who Stuns the Birds](https://ashstu.art/lyrics/who-stuns-the-birds/): one-word lookup "birds" (https://ashstu.art/birds/)
 - [The Helpful Raven](https://ashstu.art/lyrics/the-helpful-raven/): one-word lookup "raven" (https://ashstu.art/raven/)
@@ -53,8 +53,8 @@ Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashst
 ## Albums
 
 - [My Anima](https://ashstu.art/albums/my-anima/): track list, with each song linking to its lyrics
-- [ash stu, Vol. II](https://ashstu.art/albums/ash-stu-vol-ii/): track list, with each song linking to its lyrics
-- [ash stu, Vol. I](https://ashstu.art/albums/ash-stu-vol-i/): track list, with each song linking to its lyrics
+- [Ash Stu, Vol. II](https://ashstu.art/albums/ash-stu-vol-ii/): track list, with each song linking to its lyrics
+- [Ash Stu, Vol. I](https://ashstu.art/albums/ash-stu-vol-i/): track list, with each song linking to its lyrics
 
 ## Videos
 

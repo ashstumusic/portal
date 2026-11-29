@@ -204,7 +204,7 @@ def gen_releases():
             else:
                 print(f'  WARNING: "{name}" links.txt type "{links["type"]}" is not Album, EP or Single - ignoring', file=sys.stderr)
         releases.append({
-            'name': name.replace('Ash Stu', 'ash stu'),   # (the name lowercase wherever it is shown: owner, 2026-11-28; the folders keep theirs)
+            'name': name,
             'type': rtype,
             'art': art,
             # A sharper copy of the cover for high-resolution screens, if one has been made
@@ -431,10 +431,38 @@ def touch_sitemap():
         print(f'Updated sitemap.xml lastmod to {today}')
 
 
+SMALL = {'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'in', 'nor', 'of', 'on', 'or', 'the', 'to', 'vs', 'via'}
+def title_case(t):
+    """Every release, song and video title in Title Case (owner, 2026-11-28: "make the actual music and video releases, all be
+    forced Title Case"): each word capitalised, short joining words lower case except first and last, all-capital words
+    (VCR) and roman numerals left as they are."""
+    words = t.split(' '); out = []
+    for i, w in enumerate(words):
+        core = w.strip('.,?!:;"()\'')
+        if core.isupper() and len(core) > 1 or re.fullmatch(r'[IVX]+\.?', core): out.append(w); continue
+        lw = w.lower()
+        if 0 < i < len(words) - 1 and core.lower() in SMALL and not words[i - 1].endswith(':'): out.append(lw); continue
+        out.append(re.sub(r"[a-z]", lambda m: m.group(0).upper(), lw, count=1))
+    return ' '.join(out)
+
+
 if __name__ == '__main__':
     releases = gen_releases()
     lyrics = gen_lyrics(releases)          # also links each unreleased song to its lyrics
+    videos = gen_videos()
+    for r in releases:   # (shown in Title Case; matching between files is already done above, on the names as found)
+        r['name'] = title_case(r['name'])
+        for k in ('tracks', 'upcoming'):
+            for t in r.get(k) or []:
+                if t.get('title'): t['title'] = title_case(t['title'])
+        for z in ((r.get('zip') or {}).get('files') or []):   # (the downloaded songs' own title and album labels too)
+            tg = z.get('tag')
+            if tg:
+                if tg.get('title'): tg['title'] = title_case(tg['title'])
+                if tg.get('album'): tg['album'] = title_case(tg['album'])
+    for v in videos:
+        if v.get('title'): v['title'] = title_case(v['title'])
     write_json('releases.json', releases)
     write_json('lyrics.json', lyrics)
-    write_json('videos.json', gen_videos())
+    write_json('videos.json', videos)
     touch_sitemap()
