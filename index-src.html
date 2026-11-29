@@ -205,9 +205,7 @@ addEventListener('pointerdown',function(e){lastTouch=(e.pointerType==='touch'||e
 addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!e.detail)return;
   var el=e.target.closest&&e.target.closest('a[href], button, [role="button"], summary');if(!el||el.closest('dialog, [role="dialog"]'))return;
   setTimeout(function(){if(document.activeElement===el)el.blur();},60);},true);})();</script>
-<!-- (the visit count: GoatCounter - no cookies, nothing stored on the device, no profile of anyone. Skipped entirely for a browser
-     that asks not to be tracked - Global Privacy Control or Do Not Track - so its visits are never sent: see /privacy/) -->
-<script>if(!(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window.doNotTrack==='1')){var gc=document.createElement('script');gc.defer=true;gc.dataset.goatcounter='https://ashstu.goatcounter.com/count';gc.src='//gc.zgo.at/count.js';document.head.appendChild(gc);}</script>
+<!-- (no visit counter: nothing about a visit is recorded - owner, 2026-11-29, "dont count visits") -->
 </head>
 <body>
 <!-- The section headers' pencil "boil": four slightly different wobbles of the same drawing, shown in turn (see head-boil in shared/system.css). Decorative; nothing here is content. -->
