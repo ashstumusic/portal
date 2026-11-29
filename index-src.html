@@ -4661,7 +4661,8 @@ function updK(){var card=ek&&ek.querySelector('.epk-card');if(!card)return;
   if(!card.classList.contains('kit-collapsed')){ek.style.removeProperty('--band-h');return;}
   var S=ek.getBoundingClientRect(),f=card.querySelector('.epk-facts'),bt=card.querySelector(':scope > .rel-btns'),kd=card.querySelector('.epk-kinds');
   if(!f||!bt)return;
-  var bTop=bt.getBoundingClientRect().top+parseFloat(getComputedStyle(bt).paddingTop),t=Math.min(bTop,kd?kd.getBoundingClientRect().top:bTop);
+  var bTop=bt.getBoundingClientRect().top+parseFloat(getComputedStyle(bt).paddingTop),t=bTop;   /* (the panel now sits in the top half: the band starts at the buttons) */
+  var kb=kd&&kd.getBoundingClientRect();if(kb&&kb.height&&kb.bottom<=bTop+1&&kb.bottom>f.getBoundingClientRect().bottom){ek.style.setProperty('--band-h',Math.max(0,Math.round(S.bottom-(kb.bottom+bTop)/2))+'px');return;}   /* (stacked on a phone: the panel above the buttons stays in the top half too) */
   ek.style.setProperty('--band-h',Math.max(0,Math.round(S.bottom-(f.getBoundingClientRect().bottom+t)/2))+'px');}
 var updKq=0,updKf=function(){if(!updKq)updKq=requestAnimationFrame(function(){updKq=0;updK();});};
 if(ek){window.whenIdle(updK);if('ResizeObserver' in window)new ResizeObserver(updKf).observe(ek);
@@ -4762,13 +4763,17 @@ window.inkSlide=function(K,to,done){
   /* (one class, then only a registered length animates - the card's height reads it, past the site's forced height rules -
      so no frame makes the browser match the page's styles again) */
   var root=document.documentElement,dur=Math.min(420,180+(H-to)*.15);root.style.overflowAnchor='none';
+  if(K._sliding)return;K._sliding=true;   /* (one slide at a time: a second tap mid-slide - an iPad's double tap - is ignored) */
   K.style.setProperty('--slide-h',H+'px');K.classList.add('ink-sliding');
   var a=K.animate([{'--slide-h':H+'px'},{'--slide-h':to+'px'}],{duration:dur,easing:'cubic-bezier(.33,1,.68,1)',fill:'forwards'});
-  a.onfinish=function(){done();K.classList.remove('ink-sliding');a.cancel();K.style.removeProperty('--slide-h');root.style.overflowAnchor='';};};
+  var fin=function(){if(!K._sliding)return;K._sliding=false;clearTimeout(K._slideT);
+    try{done();}finally{K.classList.remove('ink-sliding');try{a.cancel();}catch(e){}K.style.removeProperty('--slide-h');root.style.overflowAnchor='';}};
+  a.onfinish=fin;a.oncancel=fin;K._slideT=setTimeout(fin,dur+400);};   /* (and it always finishes: never left part-way, whatever the browser does) */
 window.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[aria-expanded][aria-controls]');if(!b||b._passing)return;
   var K=cardOf(b);if(!K)return;
   if(b.getAttribute('aria-expanded')!=='true'){b._shutH=K.getBoundingClientRect().height;b._K=K;return;}   // (opening: note the closed height)
+  if(K._sliding){e.preventDefault();e.stopImmediatePropagation();return;}   /* (a tap while it slides shut: ignored) */
   if(b._K!==K||!(b._shutH>0)||calm())return;
   e.preventDefault();e.stopImmediatePropagation();
   window.inkSlide(K,b._shutH,function(){b._passing=true;b.click();b._passing=false;});
@@ -4806,7 +4811,8 @@ function makeHi(){var _tg=bot&&bot.querySelector('.bio-tagline');if(!_tg||_tg.cl
 /* (each verbatim from its source, in quotation marks: owner, 2026-11-28. Geffen - PBS American Masters, "Inventing David
    Geffen" (2012); Jobs - interview with Steven Levy, late November 1983, transcript in Levy's "Insanely Great"; Johnston -
    "Story of an Artist", 1982) */
-var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 Well, for years I was smart. I recommend pleasant. You may quote me.", by:'Elwood P. Dowd, Harvey (1950)'},   /* (James Stewart's Elwood, in Mary Chase's Harvey: owner, 2026-11-28) */
+var TAGLINES=[{t:"We are all dying to give our lives away to something", by:'David Foster Wallace, Infinite Jest (1996)'},   /* (the sentence goes on ", maybe." - cut there, so no full stop of our own: owner, 2026-11-29) */
+  {t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 Well, for years I was smart. I recommend pleasant. You may quote me.", by:'Elwood P. Dowd, Harvey (1950)'},   /* (James Stewart's Elwood, in Mary Chase's Harvey: owner, 2026-11-28) */
   {t:"Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung, Memories, Dreams, Reflections (1962)'},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
   {t:"I don't believe in Beatles, I just believe in me", by:'John Lennon, \u201CGod\u201D (1970)'},   /* ("God", 1970: owner, 2026-11-28) */
   {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie, songbook copyright note'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
@@ -5186,6 +5192,30 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     return true;
   }
   secs.forEach(function(sec) { if (!peek(sec)) addEventListener('load', function() { peek(sec); }); });
+  /* A shut section's picture strip can be swiped (owner, 2026-11-29): a sideways drag moves the roll along the loop itself -
+     so it never runs out or jumps - and when let go it rolls on from there. A drag is not a tap: it does not open a picture.
+     Up-and-down still scrolls the page. (Under reduced motion the strip is an ordinary scroller, swiped as one already.) */
+  (function() {
+    var drag = null, swallow = false;
+    function anim(box) { var tr = box.querySelector('.sec-peek-track'); return tr && tr.getAnimations ? tr.getAnimations()[0] : null; }
+    document.addEventListener('pointerdown', function(e) {
+      var box = e.target.closest && e.target.closest('.sec-peek--roll'); if (!box || e.button > 0) return;
+      var a = anim(box); if (!a) return;
+      var tr = box.querySelector('.sec-peek-track'), dist = Math.abs(parseFloat(tr.style.getPropertyValue('--peek-dist')) || 0), time = (parseFloat(tr.style.getPropertyValue('--peek-time')) || 30) * 1000;
+      if (!(dist > 0)) return;
+      drag = { box: box, a: a, x: e.clientX, y: e.clientY, t0: a.currentTime || 0, rate: dist / time, period: time, on: false };
+    }, { passive: true });
+    document.addEventListener('pointermove', function(e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) { if (Math.abs(dx) < 8) return; if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; } drag.on = true; drag.a.pause(); drag.box.classList.add('is-swiping'); }
+      var t = (drag.t0 - dx / drag.rate) % drag.period; if (t < 0) t += drag.period;
+      drag.a.currentTime = t;
+    }, { passive: true });
+    function end() { if (!drag) return; if (drag.on) { swallow = true; setTimeout(function() { swallow = false; }, 350); drag.a.play(); drag.box.classList.remove('is-swiping'); } drag = null; }
+    document.addEventListener('pointerup', end, { passive: true }); document.addEventListener('pointercancel', end, { passive: true });
+    document.addEventListener('click', function(e) { if (swallow && e.target.closest && e.target.closest('.sec-peek')) { e.preventDefault(); e.stopImmediatePropagation(); swallow = false; } }, true);
+  })();
   /* a cover or still in a shut section's strip opens the section straight to that album or video (owner, 2026-11-28) */
   document.addEventListener('click', function(e) {
     var im = e.target.closest && e.target.closest('.sec-peek img'); if (!im) return;
