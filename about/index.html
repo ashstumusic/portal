@@ -43,8 +43,8 @@
 <script>/* Touch vs mouse: a finger press marks the page .touch (hover styles off, so
 a tapped button never keeps a stuck hover look); moving a mouse clears it. */
 (function(r){function on(e){if(e.pointerType==='touch')r.classList.add('touch');}
-function off(e){if(e.pointerType==='mouse')r.classList.remove('touch');}
-addEventListener('pointerdown',on,true);addEventListener('pointermove',off,true);
+function off(e){if(e.pointerType==='mouse'&&r.classList.contains('touch'))r.classList.remove('touch');}   /* (checked first: a mouse moving does nothing to the page unless it must) */
+addEventListener('pointerdown',on,{capture:true,passive:true});addEventListener('pointermove',off,{capture:true,passive:true});
 addEventListener('touchstart',function(){r.classList.add('touch');},{capture:true,passive:true});})(document.documentElement);</script>
 <script>/* After a finger or pen tap, the tapped button or link lets go of focus (owner, 2026-11-25: "sometimes on ipad i will have
 the home button selected without deselecting even when im in another section" ... "do the same for the other buttons").
