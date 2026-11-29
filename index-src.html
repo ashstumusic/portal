@@ -5366,12 +5366,12 @@ Send. Until CONTACT_FORM_ID is set it opens the visitor's email app with the mes
       .then(function(r) { return r.json().catch(function() { return {}; }).then(function(j) { if (!r.ok || j.ok === false) throw j; }); })
       .then(function() {
         end(); f.reset(); say('');
-        done.querySelector('.cf-done-p').textContent = 'Thanks, ' + name.split(' ')[0] + '. Ash will reply to ' + from + '.';
+        if (window.kSound) window.kSound.done(); done.querySelector('.cf-done-p').textContent = 'Thanks, ' + name.split(' ')[0] + '. Ash will reply to ' + from + '.';
         f.hidden = true; done.hidden = false; try { done.focus({ preventScroll: true }); } catch (e) {}
         var nb = (document.querySelector('.nav') || { getBoundingClientRect: function() { return { bottom: 0 }; } }).getBoundingClientRect().bottom, dr = done.getBoundingClientRect();
         if (dr.top < nb + 16 || dr.bottom > innerHeight) scrollTo({ top: dr.top + scrollY - nb - 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });   /* (the panel in view, under the toolbar) */
       })
-      .catch(function(j) { end(); say('It didn\u2019t send' + (j && j.errors && j.errors[0] && j.errors[0].message ? ' (' + j.errors[0].message + ')' : '') + '. Please try again, or email ashstumusic@gmail.com.', 'err'); });
+      .catch(function(j) { end(); if (window.kSound) window.kSound.fail(); say('It didn\u2019t send' + (j && j.errors && j.errors[0] && j.errors[0].message ? ' (' + j.errors[0].message + ')' : '') + '. Please try again, or email ashstumusic@gmail.com.', 'err'); });
   });
   f.addEventListener('input', function(e) { var l = e.target.closest('.cf-field'); if (l) l.classList.remove('cf-bad'); });
   var again = document.querySelector('#cf-done .cf-again'); if (again) again.addEventListener('click', function(e) { e.stopPropagation(); document.getElementById('cf-done').hidden = true; f.hidden = false; f.elements.name.focus(); });

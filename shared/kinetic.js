@@ -774,13 +774,16 @@
     if (b.matches('.nav-platform, .k-menu-plat, .f-btn, a.rel-btn, .vid-yt, .contact-email-link')) return strike('glock', noteOf(b));
     if (b.matches('.fs-play, .np-play, .np-ctrl, .fs-ctrl, .vid-card')) return strike('block', 2);
     if (b.matches('.nav-links a, .k-menu-link')) return strike('xylophone', rowIndex(b, '.nav-links a, .k-menu-link'));
-    if (b.matches('.rel-tl-toggle')) return b.getAttribute('aria-expanded') === 'true' ? figure('xylophone', [4, 2, 0], 0.06) : figure('xylophone', [0, 2, 4], 0.06);
+    if (b.matches('[aria-expanded]:not(.nav-toggle, .k-settings-btn)')) return b.getAttribute('aria-expanded') === 'true' ? figure('xylophone', [4, 2, 0], 0.06) : figure('xylophone', [0, 2, 4], 0.06);   // (every open / close: rising to open, falling to close)
+    if (b.matches('.sec-peek img, .rel-art, .rel-art-wrap, .vid-thumb, .featured-art, #party')) return figure('marimba', [0, 2, 4]);   // (a picture or panel that opens what it shows)
+    if (b.matches('section.sec-open > .section-h')) return figure('xylophone', [4, 2, 0], 0.06);   // (an open section's heading closes it)
     const row = b.closest('.rel-track, .track-row, [data-track]');
     if (row) return strike('xylophone', rowIndex(row, '.rel-track, .track-row, [data-track]'));
     strike('xylophone', noteOf(b));
   }
+  window.kSound = { done: () => figure('glock', [0, 2, 4, 6], 0.08), fail: () => figure('block', [2, 0], 0.11) };   // (used by the contact form: sent / not sent)
   doc.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest?.('button, .btn, [role="button"], [role="switch"], a[href]');
+    const b = e.target.closest?.('button, .btn, [role="button"], [role="switch"], a[href], .sec-peek img, .rel-art-wrap, .rel-art, .vid-thumb, .featured-art, section.sec-open > .section-h') || (e.target.closest?.('#party') && !e.target.closest('a, button') ? doc.getElementById('party') : null);   // (pictures, panels and headings that act when pressed sound as buttons do)
     if (!b) return;
     if (e.pointerType === 'touch' && navigator.vibrate && motionOK() && !b.matches('a[href]')) navigator.vibrate(6);
     soundFor(b);
