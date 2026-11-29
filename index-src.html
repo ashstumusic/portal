@@ -4722,27 +4722,39 @@ function whenShown(el,btn){var last=-1,tries=0;
   (function look(){var r=el.getBoundingClientRect();
     if((r.height<4||Math.abs(r.height-last)>1)&&tries++<12){last=r.height;setTimeout(look,50);return;}
     window.inkPop(el,boxOf(el,btn));})();}   /* (the strokes out in the space round the card: owner, 2026-11-28) */
-/* What closes (owner, 2026-11-28: "add a collapse animation when anything dissapears"): it has no size once it is gone, so
-   whatever is open is measured the moment anything is pressed (before the page acts), and the pop plays backwards there. */
-var snap=new Map(),snapAt=0;
-function measure(){snap.clear();snapAt=Date.now();
-  document.querySelectorAll('[aria-expanded="true"][aria-controls]').forEach(function(b){var c=document.getElementById(b.getAttribute('aria-controls'));if(c&&c.getBoundingClientRect().height>4){var o=boxOf(c,b);o.el=c;snap.set(b,o);}});
-  document.querySelectorAll('dialog[open], #vid-lightbox.open, #fs-player.open, .cf-done:not([hidden])').forEach(function(d){var t=d.querySelector('video, .fs-art, .kp-img, img')||d;var q=t.getBoundingClientRect();if(q.height>4)snap.set(d,{el:t,rect:{left:q.left,top:q.top,right:q.right,bottom:q.bottom}});});}
-['pointerdown','keydown','click'].forEach(function(ev){document.addEventListener(ev,measure,true);});
-function gone(key){var o=snap.get(key);if(!o||Date.now()-snapAt>2500)return;snap.delete(key);
-  o.inward=true;if(!o.box)o.box=o.rect;window.inkPop(o.el,o);}   /* (the strokes out in the space round the card that grew, never inside it: owner, 2026-11-28) */
+/* What closes slides shut, visibly, with no ink (owner, 2026-11-28: "remove the collapse animation ink pop. make the area
+   just slide closed visibly"). The card's height is noted the moment it is opened; when its button closes it again, the
+   card is first drawn in to that height over a quarter second - what was opened stays in view as it is tucked away, and
+   what is below rises with it - and only then does the page close it. Nothing above moves. */
+var K_SEL='.rel-card, .epk-card, .vid-card-wrap, .bio-card, section.section';
+function cardOf(b){return b.closest(K_SEL)||b.parentElement;}
+window.inkSlide=function(K,to,done){
+  var H=K.getBoundingClientRect().height;
+  if(calm()||!K.animate||!(to>0)||H-to<6){done();return;}
+  /* (one class, then only a registered length animates - the card's height reads it, past the site's forced height rules -
+     so no frame makes the browser match the page's styles again) */
+  var root=document.documentElement,dur=Math.min(420,180+(H-to)*.15);root.style.overflowAnchor='none';
+  K.style.setProperty('--slide-h',H+'px');K.classList.add('ink-sliding');
+  var a=K.animate([{'--slide-h':H+'px'},{'--slide-h':to+'px'}],{duration:dur,easing:'cubic-bezier(.33,1,.68,1)',fill:'forwards'});
+  a.onfinish=function(){done();K.classList.remove('ink-sliding');a.cancel();K.style.removeProperty('--slide-h');root.style.overflowAnchor='';};};
+window.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[aria-expanded][aria-controls]');if(!b||b._passing)return;
+  var K=cardOf(b);if(!K)return;
+  if(b.getAttribute('aria-expanded')!=='true'){b._shutH=K.getBoundingClientRect().height;b._K=K;return;}   // (opening: note the closed height)
+  if(b._K!==K||!(b._shutH>0)||calm())return;
+  e.preventDefault();e.stopImmediatePropagation();
+  window.inkSlide(K,b._shutH,function(){b._passing=true;b.click();b._passing=false;});
+},true);   /* (on the window, so it is heard before any of the page's own click handlers) */   /* (the strokes out in the space round the card that grew, never inside it: owner, 2026-11-28) */
 var skip='.ink-burst, #vid-lightbox .lb-cap, .kk-line, [data-no-pop]';
 if('MutationObserver' in window)new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;
   if(t.closest&&t.closest(skip))return;
   if(m.attributeName==='aria-expanded'){
-    if(t.getAttribute('aria-expanded')==='false'&&m.oldValue==='true'){gone(t);return;}
     if(t.getAttribute('aria-expanded')!=='true'||m.oldValue==='true')return;
     var id=t.getAttribute('aria-controls'),c=id&&document.getElementById(id);
     whenShown(c||t.closest('.rel-card, .epk-card, section')||t,t);}
-  else if(m.attributeName==='hidden'){if(m.oldValue!==null&&!t.hidden)whenShown(t);else if(m.oldValue===null&&t.hidden)gone(t);}
+  else if(m.attributeName==='hidden'){if(m.oldValue!==null&&!t.hidden)whenShown(t);}
   else if(m.attributeName==='open'||(m.attributeName==='class'&&(t.id==='vid-lightbox'||t.id==='fs-player'))){   // (a dialog, the video viewer, the full-screen player)
     var was=/(^|\s)open(\s|$)/.test(m.oldValue||''),is=t.classList.contains('open');
-    if(m.attributeName==='open'?(m.oldValue!==null&&!t.open):(was&&!is)){gone(t);return;}
     if(m.attributeName==='open'?(m.oldValue===null&&t.open):(!was&&is))whenShown(t.querySelector('video, .fs-art, .kp-img, img')||t);}
 });}).observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-expanded','hidden','open','class']});
 })();</script>
@@ -5022,8 +5034,11 @@ anything that scrolls to something inside a shut one (a search result, a lyric).
 is headerless: owner's request), so it stays open. Without JavaScript nothing folds. */
 (function() {
   var secs = [].slice.call(document.querySelectorAll('section.sec-fold'));
-  function set(sec, open) {
+  function set(sec, open, slid) {
     if (sec.classList.contains('sec-open') === open) return;
+    /* (closed from its heading or the space round it, not its button: it slides shut all the same - owner, 2026-11-28) */
+    var tg = sec.querySelector('.sec-toggle');
+    if (!open && !slid && window.inkSlide && tg && tg._shutH > 0) { window.inkSlide(sec, tg._shutH, function() { set(sec, false, true); }); return; }
     /* (nothing on screen moves: the heading stays exactly where it was, as the press kit's does. The browser's scroll
        anchoring had held on to the Show button, which rises as the picture strip goes, and scrolled the page by the
        strip's height - owner, 2026-11-28, "make all of the cards expand as smoothly as the epk, without shifting or
