@@ -220,7 +220,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <!-- Always here, left of the name: in the home section a plain little house (no bubble, not pressable); everywhere else a Home button. It is part of this same link, so there is still one control here, named "Ash Stu, back to top". -->
     <span class="nav-home" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V19a1 1 0 0 0 1 1h3.4v-5.2h3.6V20h3.4a1 1 0 0 0 1-1V9.6"/></svg><span class="nav-home-txt">Home</span></span>
     <div class="hero-brand">
-      <span class="hero-name" style="font-size:2.2rem;padding-top:0;line-height:1">Ash Stu</span>
+      <span class="hero-name" style="font-size:2.2rem;padding-top:0;line-height:1"><span class="hn-a">A</span><span class="hn-r">sh Stu</span></span>
     </div>
   </a>
   <!-- The rail: the four section buttons and the three streaming logos. On wider screens it is not a box at all
@@ -284,7 +284,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     </div>
     <div class="hero-split-overlay">
       <div class="hero-brand" id="hero-brand">
-        <h1 class="hero-name">Ash Stu<span class="sr-only"> - Outsider Singer-Songwriter</span></h1>
+        <h1 class="hero-name" aria-label="Ash Stu - Outsider Singer-Songwriter"><span class="hn-a" aria-hidden="true">A</span><span class="hn-r" aria-hidden="true">sh Stu</span><span class="sr-only"> - Outsider Singer-Songwriter</span></h1>
       </div>
     </div>
   </div>
@@ -3069,16 +3069,18 @@ function kitPickFormats(what, kinds, opener) {
       // (every bubble checks and unchecks, the formats too: owner, 2026-11-24, "make every bubble uncheckable for the
       // downloads. just if you are going to press download you have to download atleast one thing". Each kind still takes
       // one format at most; with none checked that kind is left out of the download)
-      var opt = function(name, value, label, note, on) { return '<label class="kf-opt kf-check"><input type="checkbox" name="' + name + '" value="' + value + '"' + (on ? ' checked' : '') + '><span class="kf-box"><span class="kf-label">' + label + '</span><span class="kf-note">' + note + '</span></span></label>'; };
-      var set = function(title, body) { return '<fieldset class="kf-set"><legend class="kd-h">' + title + '</legend>' + body + '</fieldset>'; };
+      /* (the window redrawn from scratch, simple and compact: owner, 2026-11-28. Each kind is a label, one row of format
+         chips - the name only - and one line under them saying what the chosen one is for) */
+      var opt = function(name, value, label, note, on) { return '<label class="kf-chip" data-note="' + note.replace(/"/g, '&quot;') + '"><input type="checkbox" name="' + name + '" value="' + value + '"' + (on ? ' checked' : '') + '><span class="kf-chip-l">' + label.replace(/ \(.*\)$/, '') + '</span><span class="sr-only">: ' + note + '</span></label>'; };
+      var set = function(title, body) { return '<fieldset class="kf-set"><legend class="kf-h">' + title + '</legend><div class="kf-row">' + body + '</div><p class="kf-hint" aria-hidden="true"></p></fieldset>'; };
       var webp = kitCanWebp();
       var a = saved.audio === 'wav' || (saved.audio === 'm4a' && m4a) ? saved.audio : 'mp3', im = saved.image === 'jpg' || (saved.image === 'webp' && webp) ? saved.image : 'png';
       var vd = (kinds.parts ? /^(mp4|mov|m4v)$/ : /^(mp4|mov|m4v|mp3|wav)$/).test(saved.video) ? saved.video : 'mp4', tx = /^(pdf|docx)$/.test(saved.text) ? saved.text : 'txt';
       // (each kind offers its three most-used formats: owner's request. One this browser cannot make is shown, switched off, saying why)
-      var optOff = function(label, note) { return '<div class="kf-opt kf-off" aria-disabled="true"><span class="kf-box"><span class="kf-label">' + label + '</span><span class="kf-note">' + note + '</span></span></div>'; };
+      var optOff = function(label, note) { return '<span class="kf-chip kf-off" aria-disabled="true" title="' + note.replace(/"/g, '&quot;') + '"><span class="kf-chip-l">' + label.replace(/ \(.*\)$/, '') + '</span><span class="sr-only">: ' + note + '</span></span>'; };
       _fdlg.innerHTML = '<form method="dialog" class="kd-page kf-page">' +
-        '<h2 class="kd-title" id="kf-title">Download ' + escHtml(what) + '</h2><p class="kf-lead">' + (n > 1 ? 'Pick the formats your devices can open.' : 'Pick the format your device can open.') + ' The content is the same in each: only the file type changes. Uncheck anything you don\'t want.</p>' +
-        (kinds.parts ? '<fieldset class="kf-set kf-parts"><legend class="kd-h">What to download</legend>' + kinds.parts.map(function(p) { return '<label class="kf-opt kf-check"><input type="checkbox" name="part" value="' + p.key + '"' + (p.on ? ' checked' : '') + '><span class="kf-box"><span class="kf-label">' + p.label + '</span><span class="kf-note">' + p.note + '</span></span></label>'; }).join('') + '</fieldset>' : '') +
+        '<h2 class="kd-title" id="kf-title">Download ' + escHtml(what) + '</h2>' +
+        (kinds.parts ? '<fieldset class="kf-set kf-parts"><legend class="kf-h">Include</legend><div class="kf-row">' + kinds.parts.map(function(p) { return '<label class="kf-chip" title="' + String(p.note || '').replace(/"/g, '&quot;') + '"><input type="checkbox" name="part" value="' + p.key + '"' + (p.on ? ' checked' : '') + '><span class="kf-chip-l">' + p.label + '</span><span class="sr-only">: ' + p.note + '</span></label>'; }).join('') + '</div></fieldset>' : '') +
         (kinds.audio ? set(kinds.audioTitle || 'Songs',
           opt('audio', 'mp3', 'MP3', 'Smallest. Plays on almost everything.', a === 'mp3') +
           opt('audio', 'wav', 'WAV', 'Plays on everything, even old CD players and editors. About four times larger.', a === 'wav') +
@@ -3087,8 +3089,8 @@ function kitPickFormats(what, kinds, opener) {
           opt('video', 'mp4', 'MP4', 'The video and its sound. Plays on phones, computers and TVs.', vd === 'mp4') +
           opt('video', 'mov', 'MOV (QuickTime)', 'For QuickTime, iMovie and Final Cut.', vd === 'mov') +
           opt('video', 'm4v', 'M4V', 'For the Apple TV app, iTunes and older iPods.', vd === 'm4v') + (kinds.parts ? '' :   /* (a video's own Download has "Just the audio" as its own bubble instead) */
-          opt('video', 'mp3', 'Sound only, MP3', 'Just the performance, for a radio station or a playlist.', vd === 'mp3') +
-          opt('video', 'wav', 'Sound only, WAV', 'Just the performance, for editors and older players.', vd === 'wav'))) : '') +
+          opt('video', 'mp3', 'MP3', 'Sound only. Just the performance, for a radio station or a playlist.', vd === 'mp3') +
+          opt('video', 'wav', 'WAV', 'Sound only. Just the performance, for editors and older players.', vd === 'wav'))) : '') +
         (kinds.image ? set('Photos',
           opt('image', 'jpg', 'JPEG', 'Opens anywhere: email, Word, older phones.', im === 'jpg') +
           opt('image', 'png', 'PNG', 'As taken, with no loss.', im === 'png') +
@@ -3117,7 +3119,9 @@ function kitPickFormats(what, kinds, opener) {
         sets.forEach(function(fs) {
           var pb = partOf(fs) && partBox(partOf(fs));
           fs.hidden = !!pb && !pb.checked;
-          if (!fs.hidden && fs.querySelector('input:checked')) any = true;
+          var on = fs.querySelector('input:checked'), h = fs.querySelector('.kf-hint');
+          if (h) h.textContent = on ? on.closest('.kf-chip').getAttribute('data-note') : 'Not included.';
+          if (!fs.hidden && on) any = true;
         });
         go.disabled = !any;   /* (at least one thing to download) */
       };
@@ -4670,6 +4674,23 @@ function step(){var next=function(){setTimeout(step,2600+Math.random()*3400);};
   return inkPop(tile);}).then(next,next);}
 function inkPop(tile){return window.inkPop?window.inkPop(tile,{settle:true}):Promise.resolve();}
 setTimeout(step,3000+Math.random()*2000);})();</script>
+<script>/* A shut section in two shades (owner, 2026-11-28: "separate the collapsed card into sections by shades of grey. the show
+   card and the thumbnails is the bottom section"): its heading and words on the card's own grey, and from midway above the
+   Show button to the card's foot a lighter band behind the button and the pictures. The band is painted in the card's
+   background (its height set here), so nothing is moved or resized by it - and it simply goes when the section opens. */
+(function(){
+var secs=[].slice.call(document.querySelectorAll('section.sec-fold'));
+function upd(sec){var b=sec.querySelector(':scope > .sec-btns');if(!b)return;
+  if(sec.classList.contains('sec-open')){sec.style.removeProperty('--band-h');return;}
+  var S=sec.getBoundingClientRect(),B=b.getBoundingClientRect(),p=b.previousElementSibling;
+  while(p&&!p.getBoundingClientRect().height)p=p.previousElementSibling;
+  var top=p?(p.getBoundingClientRect().bottom+B.top)/2:B.top-12;
+  sec.style.setProperty('--band-h',Math.max(0,Math.round(S.bottom-top))+'px');}
+secs.forEach(function(sec){upd(sec);
+  if('ResizeObserver' in window)new ResizeObserver(function(){upd(sec);}).observe(sec);
+  new MutationObserver(function(){upd(sec);}).observe(sec,{attributes:true,attributeFilter:['class']});});
+window.addEventListener('load',function(){secs.forEach(upd);});
+})();</script>
 <script>/* The ink pop (owner, 2026-11-28: "anytime something pops into existence across the page, use the ink pop animation").
    A flipbook of three drawn frames, each held a beat: the thing settles in (small and tilted, a touch over, home), while a
    ring of short ink strokes flicks out from its edges, then dots, then nothing. The strokes are drawn fresh for the thing's
