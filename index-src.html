@@ -32,8 +32,8 @@
     {
       "@type": "ImageObject",
       "@id": "https://ashstu.art/#primary-photo",
-      "url": "https://ashstu.art/Images/ash-stu-headshot.webp",
-      "contentUrl": "https://ashstu.art/Images/ash-stu-headshot.webp",
+      "url": "https://ashstu.art/Images/ash-stu-headshot.webp?v=studio3",
+      "contentUrl": "https://ashstu.art/Images/ash-stu-headshot.webp?v=studio3",
       "name": "ash stu - Official Artist Photo",
       "description": "Official press photo of ash stu, Outsider singer-songwriter from Guthrie, Oklahoma.",
       "caption": "ash stu, singer-songwriter from Guthrie, Oklahoma",
@@ -363,7 +363,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   </div>
   <noscript>
   <div class="epk-photos epk-photos-top">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=studio3" alt="ash stu smiling, in black and white, against a plain light studio backdrop"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
     <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-singing.webp?v=5" alt="ash stu singing into a microphone on stage"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-2.png</span></span>
   </div>
   <div class="epk-photos epk-photos-bottom">
@@ -418,7 +418,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
         </template>
       </div>
       <div class="bio-card-media">
-        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
+        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=studio3" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-portrait.webp" alt="ash stu singing at the piano under a red light" width="481" height="481"/></span>
       </div>
@@ -791,7 +791,7 @@ if (!rel || !rel.art || !rel.art2x) return '';
 return ' srcset="' + escHtml(encodeURI(rel.art)) + ' 504w, ' + escHtml(encodeURI(rel.art2x)) + ' 800w" sizes="' + sizes + '"';
 }
 function npGetArt() {
-if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
+if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=studio3';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx]) return RELEASE_LIST[pState.releaseIdx].art;
 return '';
 }
@@ -4778,7 +4778,8 @@ function makeHi(){var _tg=bot&&bot.querySelector('.bio-tagline');if(!_tg||_tg.cl
 /* (each verbatim from its source, in quotation marks: owner, 2026-11-28. Geffen - PBS American Masters, "Inventing David
    Geffen" (2012); Jobs - interview with Steven Levy, late November 1983, transcript in Levy's "Insanely Great"; Johnston -
    "Story of an Artist", 1982) */
-var TAGLINES=[{t:"I can only make direct statements, only \u2018tell stories.\u2019 Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung'},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
+var TAGLINES=[{t:"\u2018You must be oh so smart or oh so pleasant.\u2019 Well, for years I was smart. I recommend pleasant. You may quote me.", by:'Elwood P. Dowd, Harvey (1950)'},   /* (James Stewart's Elwood, in Mary Chase's Harvey: owner, 2026-11-28) */
+  {t:"I can only make direct statements, only \u2018tell stories.\u2019 Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung'},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
   {t:"I don't believe in Beatles, I just believe in me.", by:'John Lennon'},   /* ("God", 1970: owner, 2026-11-28) */
   {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
   {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen'},
@@ -4879,7 +4880,7 @@ var P='Images/embedded/';
 // written from the ZIP by build-fast.py). Photos show the site's small copy; songs show their album's cover.
 var COVER={'ash stu, Vol. II':'Images/Releases/Ash%20Stu%2C%20Vol.%20II.webp','My Anima':'Images/Releases/My%20Anima.webp'};
 var ALBUM={'Dirge for Ducklings':'ash stu, Vol. II','Summertime Even on the Moon':'ash stu, Vol. II','Still Sad':'My Anima','Worship Song':'My Anima','You Are What You Love':'My Anima'};
-var ALT={'Ash Stu - Headshot-1.png':'ash stu smiling on an outdoor staircase','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Alley Portrait.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
+var ALT={'Ash Stu - Headshot-1.png':'ash stu smiling, in black and white, against a plain light studio backdrop','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Alley Portrait.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
 var _kd=null;try{_kd=JSON.parse(document.getElementById('kit-data').textContent);}catch(e){}
 var items=[];
 ((_kd&&_kd.files)||[]).forEach(function(f){
