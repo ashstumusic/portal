@@ -2492,7 +2492,7 @@ cardLyricsKick();
     /* (a section's own fold - its Show / Hide, or a click on its header - holds the section's heading still, not the button:
        the button rises as the picture strip above it goes, and holding it scrolled the whole page by the strip's height.
        Owner, 2026-11-28: "make all of the cards expand as smoothly as the epk, without shifting or moving the page") */
-    if (e.target.closest('.epk-kind, .sec-peek, #party')) return;   /* (a press kit tile, a cover in a shut section's strip, or the featured release's Play - it goes down to the album - scrolls on purpose) */
+    if (e.target.closest('.epk-kind, .sec-peek, #party, .bio-card-media .bw-shot, .about-quote')) return;   /* (the About photos and the quote change in place: nothing to hold, and holding them nudged the page) */   /* (a press kit tile, a cover in a shut section's strip, or the featured release's Play - it goes down to the album - scrolls on purpose) */
     var fold = e.target.closest('section.sec-fold, #epk');
     if (fold && !e.target.closest('.section-inner, .rel-tracklist, .epk-gallery, .epk-videos, .epk-sheet-row, .epk-bio')) el = fold.querySelector('.section-h, #epk-h') || el;
     var r = el.getBoundingClientRect(); if (!r.height && !r.width) return;

@@ -86,36 +86,26 @@ footer { margin-top: 3rem; font-size: .85rem; color: var(--ink-soft); }
 a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media (max-width: 480px) { .song-head { grid-template-columns: 1fr; } .song-head img { max-width: 12rem; } }
 </style>
+
 <style id="privacy-look">
-/* The privacy promise in the site's own look (owner, 2026-11-29: "format the privacy promise page according to the brand
-   rules"): the site's dark ground and off-white type, one reading column, an 8 px rhythm, the interface face for everything
-   but the title, a frosted bar at the top, each part of the promise on its own soft card, gold for links and focus. */
-:root { color-scheme: dark; --bg: #11131A; --card: rgb(255 255 255 / .045); --line: rgb(255 255 255 / .09); --ink: #F5F5F7;
-  --soft: rgb(235 235 245 / .68); --faint: rgb(235 235 245 / .5); --gold: #F7C549; }
-html { background: var(--bg); }
-body { max-width: none; margin: 0; padding: 0 0 96px; background: radial-gradient(1200px 600px at 50% -200px, rgb(247 197 73 / .07), transparent 70%), var(--bg);
-  color: var(--ink); font: 400 17px/1.6 'Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
-.site { position: sticky; top: 0; z-index: 5; max-width: none; margin: 0; padding: 16px max(24px, calc((100vw - 704px) / 2)); border: 0;
-  border-bottom: 1px solid var(--line); background: rgb(17 19 26 / .72); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
-.site a { color: var(--ink); font-weight: 600; font-size: 15px; letter-spacing: -.01em; border-radius: 8px; padding: 8px 0; transition: color .2s cubic-bezier(.4,0,.2,1); }
-.site a:hover { color: var(--gold); text-decoration: none; }
-main { max-width: 704px; margin: 0 auto; padding: 0 24px; }
-.privacy header { padding: 64px 0 32px; }
-.privacy h1 { font-family: 'Headline', Georgia, serif; font-size: clamp(40px, 7vw, 56px); line-height: 1.05; letter-spacing: -.02em; color: var(--ink); }
-.privacy .byline { margin: 16px 0 0; font-size: 15px; color: var(--faint); letter-spacing: .01em; }
-.privacy > p:first-of-type { font-size: 20px; line-height: 1.5; color: var(--ink); margin: 0 0 40px; max-width: none; }
-.privacy h2 { font-family: 'Text', system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold);
-  margin: 0; padding: 24px 24px 8px; background: var(--card); border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0; }
-.privacy h2 + p { margin: 0 0 16px; padding: 0 24px 24px; max-width: none; color: var(--soft); background: var(--card); border: 1px solid var(--line);
-  border-top: 0; border-radius: 0 0 20px 20px; }
-.privacy a { color: var(--ink); text-decoration: underline; text-decoration-color: rgb(247 197 73 / .6); text-underline-offset: 3px; transition: color .2s cubic-bezier(.4,0,.2,1); }
-.privacy a:hover { color: var(--gold); }
-a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
-.privacy .sign { margin: 40px 0 0; font: italic 400 17px/1.5 'Lyrics', Georgia, serif; color: var(--soft); text-align: center; }
-footer { max-width: 704px; margin: 48px auto 0; padding: 24px 24px 0; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; text-align: center; }
-footer a { color: var(--soft); }
-@media (max-width: 480px) { .privacy header { padding: 40px 0 24px; } .privacy > p:first-of-type { font-size: 18px; } .privacy h2 { padding: 20px 20px 8px; } .privacy h2 + p { padding: 0 20px 20px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* The privacy promise, simple (owner, 2026-11-29: "make the privacy promise page more simple"): the site's dark ground, one
+   quiet reading column, plain headings, gold only on links and focus. Nothing else. */
+:root { color-scheme: dark; }
+html, body { background: #11131A; }
+body { max-width: 640px; margin: 0 auto; padding: 48px 24px 96px; color: rgb(235 235 245 / .78); font: 400 17px/1.65 'Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.site { padding: 0 0 48px; border: 0; }
+.site nav { display: none; }
+.site a { color: #F5F5F7; font-weight: 600; font-size: 15px; }
+.privacy header { padding: 0 0 32px; }
+.privacy h1 { font-family: 'Headline', Georgia, serif; font-size: clamp(36px, 6vw, 48px); line-height: 1.1; color: #F5F5F7; }
+.privacy .byline { margin: 8px 0 0; font-size: 15px; color: rgb(235 235 245 / .66); }
+.privacy h2 { font-family: 'Text', system-ui, sans-serif; font-size: 17px; font-weight: 600; color: #F5F5F7; margin: 32px 0 8px; }
+.privacy p { margin: 0 0 16px; max-width: none; }
+.privacy a, footer a { color: #F5F5F7; text-decoration: underline; text-decoration-color: rgb(247 197 73 / .7); text-underline-offset: 3px; }
+.privacy a:hover { color: #F7C549; }
+a:focus-visible { outline: 2px solid #F7C549; outline-offset: 3px; border-radius: 4px; }
+.privacy .sign { margin-top: 40px; color: rgb(235 235 245 / .72); }
+footer { margin-top: 48px; font-size: 13px; color: rgb(235 235 245 / .64); }
 </style>
 </head>
 <body>
