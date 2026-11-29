@@ -443,7 +443,7 @@ def title_case(t):
         lw = w.lower()
         if 0 < i < len(words) - 1 and core.lower() in SMALL and not words[i - 1].endswith(':'): out.append(lw); continue
         out.append(re.sub(r"[a-z]", lambda m: m.group(0).upper(), lw, count=1))
-    return ' '.join(out)
+    return ' '.join(out).replace('Ash Stu', 'ash stu')   # (the artist's own name stays lowercase inside a title: "ash stu, Vol. I" - owner, 2026-11-28)
 
 
 if __name__ == '__main__':
@@ -455,7 +455,11 @@ if __name__ == '__main__':
         for k in ('tracks', 'upcoming'):
             for t in r.get(k) or []:
                 if t.get('title'): t['title'] = title_case(t['title'])
-        for z in ((r.get('zip') or {}).get('files') or []):   # (the downloaded songs' own title and album labels too)
+        zp = r.get('zip') or {}
+        if zp.get('name'): zp['name'] = zp['name'].replace('Ash Stu, Vol.', 'ash stu, Vol.')   # (the ZIP's own name, as the album's)
+        for z in (zp.get('files') or []):
+            if z.get('path'): z['path'] = z['path'].replace('Ash Stu, Vol.', 'ash stu, Vol.')   # (the folder inside it; the files on the site keep theirs)
+        for z in (zp.get('files') or []):   # (the downloaded songs' own title and album labels too)
             tg = z.get('tag')
             if tg:
                 if tg.get('title'): tg['title'] = title_case(tg['title'])
