@@ -1112,7 +1112,7 @@ def main():
 
 <p>You have the right to ask what data I have, or have it corrected or deleted. This applies to everyone globally, including residents of the EU, the UK, and California. I never hold more than the messages you choose to send me, I promise.</p>
 
-<p class="sign">&mdash; Ashton Stubblefield (ash stu)</p>
+<p class="sign">Sincerely,<br>Ashton Stubblefield (ash stu)</p>
 </article>
 </main>'''
     priv_ld = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'My privacy promise | ' + ARTIST, 'url': SITE + '/privacy/', 'inLanguage': 'en', 'dateModified': PRIV_UPDATED,
