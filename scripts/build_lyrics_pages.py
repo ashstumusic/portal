@@ -1124,7 +1124,7 @@ def main():
 
 <p>A few local preferences are saved in your browser, like volume levels, caption settings, UI sounds, and preferred download formats. Clearing the site's data in your browser settings completely wipes these saved choices. This data is never transmitted anywhere, I promise.</p>
 
-<p>I do not offer any installers or executable code; only my original music, video, photos, and writing are ever served from this site. I do not hide software of any kind in any download. Nothing is embedded in a file but its own label - a song's title, album and cover art, a photo's credit - with no trackers or code of any kind, I promise.</p>
+<p>I do not offer any installers or executable code; only my original music, video, photos, and writing are ever served from this site. I do not hide software of any kind in any download. Nothing is embedded in a file but a song's title, album and cover art, and a photo's credit, with no trackers or code of any kind, I promise.</p>
 
 <p>You have the right to ask what data I have, or have it corrected or deleted. This applies to everyone globally, including residents of the EU, the UK, and California. I never hold more than the messages you choose to send me, I promise.</p>
 
