@@ -4667,6 +4667,24 @@ var updKq=0,updKf=function(){if(!updKq)updKq=requestAnimationFrame(function(){up
 if(ek){window.whenIdle(updK);if('ResizeObserver' in window)new ResizeObserver(updKf).observe(ek);
   new MutationObserver(updKf).observe(ek,{subtree:true,attributes:true,attributeFilter:['class']});window.addEventListener('load',updKf);}
 })();</script>
+<script>/* Every song row is named by what it shows, in the order it shows it - its number, its word, its title, its length:
+   "Track 4, play Still Sad, 3:42" (and "playing" / "paused" as the row says so). (WCAG 2.5.3: a voice-control user says the words they see.) Rows are drawn by
+   several scripts and redrawn now and then, so each is named as it appears. */
+(function(){
+function name(row){var n=row.querySelector('.rel-track-num'),t=row.querySelector('.rel-track-title'),l=row.querySelector('.rel-track-len,.epk-from');
+  var w=row.querySelector('.rel-track-word'),word='play';
+  if(w){var on=[].filter.call(w.children,function(c){return getComputedStyle(c).display!=='none';})[0];if(on)word=on.textContent.trim().toLowerCase();}
+  /* (a space between the row's pieces: without one, its words read as one run - "4PlayStill Sad3:42" - to anything that
+     reads the text; the row is laid out as a flex row, so the space is not drawn) */
+  [].slice.call(row.children).forEach(function(c){var x=c.nextSibling;if(c.nextElementSibling&&!(x&&x.nodeType===3&&/\s/.test(x.nodeValue)))row.insertBefore(document.createTextNode(' '),c.nextElementSibling);});
+  var title=t&&(t.getAttribute('data-full')||t.textContent).trim();if(!title)return;
+  row.setAttribute('aria-label',(n?'Track '+n.textContent.trim()+', ':'')+word+' '+title+(l&&l.textContent.trim()?', '+l.textContent.trim():''));}
+function all(root){(root.querySelectorAll?[].slice.call(root.querySelectorAll('button.rel-track')):[]).concat(root.matches&&root.matches('button.rel-track')?[root]:[]).forEach(name);}
+all(document);
+new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(x){if(x.nodeType===1)all(x);});});}).observe(document.body,{childList:true,subtree:true});
+/* (the word changes as a song plays and pauses: the rows are renamed then) */
+['play','pause','ended'].forEach(function(ev){var a=document.getElementById('np-audio');if(a)a.addEventListener(ev,function(){requestAnimationFrame(function(){all(document);});});});
+})();</script>
 <script>/* At the very bottom of the page the About card's two swapping photos fade away, back as soon as the page moves up
    (owner, 2026-11-28) */
 (function(){var r=document.documentElement,on=false,q=0;
