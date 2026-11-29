@@ -4627,7 +4627,7 @@ if(sec&&'IntersectionObserver' in window)new IntersectionObserver(function(e){on
 if(!slots[0].animate)return;
 var last=-1;
 function pop(el,f,d,e){var a=el.animate(f,{duration:d,easing:e,fill:'forwards'});return a.finished.then(function(){return a;},function(){return a;});}
-function step(){var next=function(){setTimeout(step,2600+Math.random()*3400);};
+var stepT=0;function step(){var next=function(){clearTimeout(stepT);stepT=setTimeout(step,2600+Math.random()*3400);};
  if(still()||!onScreen||document.hidden||document.documentElement.classList.contains('at-end')){next();return;}   /* (faded away at the page's end: no swapping) */
  var w=last<0?Math.floor(Math.random()*2):(Math.random()<.75?1-last:last);last=w;
  var i=deal();if(i<0){next();return;}
@@ -4638,13 +4638,13 @@ function step(){var next=function(){setTimeout(step,2600+Math.random()*3400);};
      2026-11-28, "give a hand drawn animation to show it sort of popping into existence") */
   return inkPop(tile);}).then(next,next);}
 function inkPop(tile){return window.inkPop?window.inkPop(tile,{settle:true}):Promise.resolve();}
-setTimeout(step,3000+Math.random()*2000);
+stepT=setTimeout(step,3000+Math.random()*2000);
 /* (a tap on one of the two photos folds it away and pops the next in - at most every 0.6 s each, so a burst of taps
    cannot flicker it: owner, 2026-11-29) */
 slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.cursor='pointer';
   tile.addEventListener('click',function(e){e.preventDefault();var now=Date.now();if(tile._busy||now-(tile._last||0)<600)return;tile._last=now;tile._busy=true;
     var i=deal();if(i<0){tile._busy=false;return;}
-    var fin=function(){tile._busy=false;};
+    var fin=function(){tile._busy=false;clearTimeout(stepT);stepT=setTimeout(step,2600+Math.random()*3400);};   /* (the natural change waits its full time again after a tap) */
     if(still()||!tile.animate){put(w,i);fin();return;}
     pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],160,'cubic-bezier(.4,0,1,1)').then(function(a){put(w,i);a.cancel();return inkPop(tile);}).then(fin,fin);});});
 })();</script>
