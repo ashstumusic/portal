@@ -3689,7 +3689,16 @@ card.addEventListener('click', function(e) {
   var t = e.target.closest('.epk-kind'); if (!t) return;
   var to = { song: '#epk-sampler-h', video: '.epk-videos .epk-group', photo: '#epk-photos-h', text: '#epk-sheet-h' }[t.getAttribute('data-kind')];
   if (card.classList.contains('kit-collapsed')) setMore(true);
-  requestAnimationFrame(function() { var h = to && card.querySelector(to); if (h) h.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  requestAnimationFrame(function() { var h = to && card.querySelector(to); if (h) h.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    /* (the part it opens to is ringed in gold for a moment, as an arriving album is: owner, 2026-11-28) */
+    var part = { song: '.rel-tracklist', video: '.epk-videos', photo: '.epk-gallery', text: null }[t.getAttribute('data-kind')];
+    var els = part ? [card.querySelector(part)] : [].slice.call(card.querySelectorAll('.epk-sheet-row'));
+    if (h && part !== '.epk-videos') els.unshift(h);
+    els = els.filter(Boolean);
+    card.querySelectorAll('.kit-arrived').forEach(function(x) { x.classList.remove('kit-arrived', 'kit-arrived--top', 'kit-arrived--bottom', 'kit-arrived--mid'); });
+    els.forEach(function(x, i) { x.classList.add('kit-arrived', els.length < 2 ? 'kit-arrived--one' : i === 0 ? 'kit-arrived--top' : i === els.length - 1 ? 'kit-arrived--bottom' : 'kit-arrived--mid'); });
+    clearTimeout(card._arr); card._arr = setTimeout(function() { els.forEach(function(x) { x.classList.remove('kit-arrived', 'kit-arrived--one', 'kit-arrived--top', 'kit-arrived--bottom', 'kit-arrived--mid'); }); }, 2900);
+  });
 });
 // (owner, 2026-11-27: "clicking on the press kit card should expand it": the box round the card - the "Press Kit" heading
 // and the margins - looks like one card with it, so a click there opens it too; when open, only a click above the
@@ -4023,7 +4032,7 @@ function kkTick() {
     _kk.words = [];
     if (idx >= 0) L[idx].w.forEach(function(w) {
       var ws = document.createElement('span'); ws.className = 'kk-w';
-      (w[4] && w[4].length > 1 ? w[4] : [[w[0], w[1]]]).forEach(function(sy) { var sp = document.createElement('span'); sp.className = 'kk-s'; sp.textContent = sy[0]; ws.appendChild(sp); _kk.words.push({ el: sp, t: sy[1] }); });
+      var ps = (w[4] && w[4].length > 1 ? w[4] : [[w[0], w[1]]]); ps.forEach(function(sy, q) { var sp = document.createElement('span'); sp.className = 'kk-s'; sp.textContent = sy[0]; ws.appendChild(sp); _kk.words.push({ el: sp, t: sy[1], e: q + 1 < ps.length ? ps[q + 1][1] : Math.max(w[2] || sy[1] + .25, sy[1] + .12) }); });   /* (each piece sung from its start to the next piece's, the last to the word's end) */
       lineEl.appendChild(ws); lineEl.appendChild(document.createTextNode(' '));
     });
     _kk.lands = _kk.words.map(function(w, q) { return { t: w.t, i: q }; });
@@ -4031,7 +4040,14 @@ function kkTick() {
   }
   if (idx < 0) { ball.style.opacity = '0'; return; }
   var W = _kk.words, br = box.getBoundingClientRect(), pts = W.map(function(w) { var r = w.el.getBoundingClientRect(); return { x: r.left - br.left + r.width / 2, y: r.top - br.top, t: w.t }; });
-  W.forEach(function(w) { w.el.classList.toggle('kk-sung', t >= w.t); });
+  /* (the classic karaoke wipe: each syllable fills with light from left to right across the time it is sung, so the colour
+     moves with the voice - a held note fills slowly, a quick one at once; still mode: whole syllables light as they start) */
+  var still0 = kkStill();
+  W.forEach(function(w) {
+    var pr = t <= w.t ? 0 : still0 ? 1 : Math.min(1, (t - w.t) / Math.max(.08, w.e - w.t));
+    w.el.classList.toggle('kk-sung', t >= w.t);
+    var v = (pr * 100).toFixed(1) + '%'; if (w._p !== v) { w._p = v; w.el.style.setProperty('--p', v); }
+  });
   var R = 9, x, y, op = 1, squash = 1, first0 = pts[0], lastP = pts[pts.length - 1];
   var arc = function(a, b, s, h) { return { x: a.x + (b.x - a.x) * s, y: a.y + (b.y - a.y) * s - 4 * h * s * (1 - s) }; };
   var hOf = function(dt) { return Math.max(12, Math.min(46, 16 + dt * 30)); };
