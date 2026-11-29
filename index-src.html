@@ -4668,7 +4668,7 @@ function step(){var next=function(){setTimeout(step,2600+Math.random()*3400);};
      each held a beat like a flipbook page, and a burst of ink strokes flicks out from its edges and flickers away: owner,
      2026-11-28, "give a hand drawn animation to show it sort of popping into existence") */
   return inkPop(tile);}).then(next,next);}
-function inkPop(tile){return window.inkPop?window.inkPop(tile):Promise.resolve();}
+function inkPop(tile){return window.inkPop?window.inkPop(tile,{settle:true}):Promise.resolve();}
 setTimeout(step,3000+Math.random()*2000);})();</script>
 <script>/* The ink pop (owner, 2026-11-28: "anytime something pops into existence across the page, use the ink pop animation").
    A flipbook of three drawn frames, each held a beat: the thing settles in (small and tilted, a touch over, home), while a
@@ -4681,15 +4681,15 @@ function rnd(a,b){return a+Math.random()*(b-a);}
 function f(n){return n.toFixed(1);}
 window.inkPop=function(el,o){o=o||{};
   if(!el||!el.getBoundingClientRect||calm()||document.hidden)return Promise.resolve();
-  var r=el.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
-  var x0=Math.max(r.left,-6),y0=Math.max(r.top,-6),x1=Math.min(r.right,vw+6),y1=Math.min(r.bottom,vh+6),w=x1-x0,h=y1-y0;
+  var r=el.getBoundingClientRect(),q=o.box||r,ed=o.edges||{t:1,r:1,b:1,l:1},vw=innerWidth,vh=innerHeight;
+  var x0=Math.max(q.left,-6),y0=Math.max(q.top,-6),x1=Math.min(q.right,vw+6),y1=Math.min(q.bottom,vh+6),w=x1-x0,h=y1-y0;
   if(w<8||h<8)return Promise.resolve();   // (off screen, or not shown at all)
-  var pad=28,ink=o.color||getComputedStyle(el.parentElement||el).color;
+  var pad=28,ink=o.color||'#fff';
   var box=document.createElement('div');box.className='ink-burst';box.setAttribute('aria-hidden','true');
-  box.style.cssText='position:fixed;left:'+(x0-pad)+'px;top:'+(y0-pad)+'px;width:'+(w+2*pad)+'px;height:'+(h+2*pad)+'px;pointer-events:none;z-index:2147483000;opacity:.5;color:'+ink;
-  var per=2*(w+h),n=Math.max(8,Math.min(30,Math.round(per/75))),fr=['','',''];
+  box.style.cssText='position:absolute;left:'+(x0-pad+scrollX)+'px;top:'+(y0-pad+scrollY)+'px;width:'+(w+2*pad)+'px;height:'+(h+2*pad)+'px;pointer-events:none;z-index:2147483000;opacity:.6;mix-blend-mode:difference;color:'+ink;
+  var per=2*(w+h),n=Math.max(8,Math.min(30,Math.round(per/75))),fr=['','',''],cut=function(t){return !ed[t<w?'t':t<w+h?'r':t<2*w+h?'b':'l'];};
   for(var i=0;i<n;i++){
-    var t=((i+rnd(-.3,.3)+n)%n)/n*per,px,py,nx,ny;
+    var t=((i+rnd(-.3,.3)+n)%n)/n*per,px,py,nx,ny;if(cut(t))continue;   // (an edge inside the card: no strokes there)
     if(t<w){px=t;py=0;nx=0;ny=-1;}else if(t<w+h){px=w;py=t-w;nx=1;ny=0;}else if(t<2*w+h){px=2*w+h-t;py=h;nx=0;ny=1;}else{px=0;py=per-t;nx=-1;ny=0;}
     if(Math.min(px,w-px)<16&&Math.min(py,h-py)<16){nx=px<w/2?-.71:.71;ny=py<h/2?-.71:.71;}   // (at a corner, out on the diagonal)
     var a=rnd(-.22,.22),dx=nx*Math.cos(a)-ny*Math.sin(a),dy=nx*Math.sin(a)+ny*Math.cos(a);
@@ -4699,30 +4699,50 @@ window.inkPop=function(el,o){o=o||{};
       var L=[8,10][k]*rnd(.75,1.25),ex=sx+dx*L,ey=sy+dy*L;
       fr[k]+='<path d="M'+f(sx)+' '+f(sy)+'Q'+f((sx+ex)/2+rnd(-1,1))+' '+f((sy+ey)/2+rnd(-1,1))+' '+f(ex)+' '+f(ey)+'" stroke-width="'+([2.5,2][k]*rnd(.85,1.15)).toFixed(2)+'"/>';}}
   box.innerHTML='<svg width="100%" height="100%" fill="currentColor" stroke="currentColor" stroke-linecap="round" style="display:block;overflow:visible">'+fr.map(function(g,k){return '<g'+(k?' style="display:none"':'')+'>'+g+'</g>';}).join('')+'</svg>';
-  document.body.appendChild(box);
+  document.documentElement.appendChild(box);   /* (a child of the page itself: placed in page coordinates, whatever the body does) */
   var gs=box.querySelectorAll('g'),an=null;
   // (the settle: only on things small enough to read as one object, and never over a transform of their own)
-  if(o.settle!==false&&el.animate&&r.height<560&&r.width<1100&&getComputedStyle(el).transform==='none')
+  if(o.settle===true&&el.animate&&r.height<560&&r.width<1100&&getComputedStyle(el).transform==='none')
     an=el.animate([{transform:'scale(.95) rotate(-1.2deg)'},{transform:'scale(1.015) rotate(.5deg)'},{transform:'scale(.997) rotate(-.2deg)'},{transform:'none'}],{duration:330,easing:'steps(3, jump-none)'});
   return new Promise(function(res){
-    setTimeout(function(){gs[0].style.display='none';gs[1].style.display='';},120);
-    setTimeout(function(){gs[1].style.display='none';gs[2].style.display='';},240);
+    var seq=o.inward?[2,1,0]:[0,1,2];   /* (a collapse plays the frames backwards: dots far out, strokes, then drawn in to the edge) */
+    [].forEach.call(gs,function(g,k){g.style.display=k===seq[0]?'':'none';});
+    setTimeout(function(){gs[seq[0]].style.display='none';gs[seq[1]].style.display='';},120);
+    setTimeout(function(){gs[seq[1]].style.display='none';gs[seq[2]].style.display='';},240);
     setTimeout(function(){box.remove();if(an)an.cancel();res();},370);});};
 // what opens: wait until it has its size (an opening may grow over a few frames), then pop
-function whenShown(el){var last=-1,tries=0;
+function boxOf(el,btn){   /* (strictly round the part: its own height, out at the card's sides - its top or bottom only where that is the card's edge too) */
+  var card=el.closest('.rel-card, .epk-card, .vid-card-wrap, .bio-card, .contact-section, section.section')||el,C=card.getBoundingClientRect(),E=el.getBoundingClientRect();
+  var top=card===el?C.top:Math.max(E.top,C.top),bottom=card===el?C.bottom:Math.min(E.bottom,C.bottom),te=top<=C.top+2;
+  /* (as a rule, the strokes start below the button that opened it: owner, 2026-11-28, "the top of the ink pop animation
+     should end below the show button") */
+  if(btn){var B=btn.getBoundingClientRect();if(B.height&&B.bottom+2>top&&B.bottom<bottom){top=B.bottom+2;te=false;}}
+  return {box:{left:C.left,right:C.right,top:top,bottom:bottom},edges:{l:1,r:1,t:te,b:bottom>=C.bottom-2}};}
+function whenShown(el,btn){var last=-1,tries=0;
   (function look(){var r=el.getBoundingClientRect();
     if((r.height<4||Math.abs(r.height-last)>1)&&tries++<12){last=r.height;setTimeout(look,50);return;}
-    window.inkPop(el);})();}
+    window.inkPop(el,boxOf(el,btn));})();}   /* (the strokes out in the space round the card: owner, 2026-11-28) */
+/* What closes (owner, 2026-11-28: "add a collapse animation when anything dissapears"): it has no size once it is gone, so
+   whatever is open is measured the moment anything is pressed (before the page acts), and the pop plays backwards there. */
+var snap=new Map(),snapAt=0;
+function measure(){snap.clear();snapAt=Date.now();
+  document.querySelectorAll('[aria-expanded="true"][aria-controls]').forEach(function(b){var c=document.getElementById(b.getAttribute('aria-controls'));if(c&&c.getBoundingClientRect().height>4){var o=boxOf(c,b);o.el=c;snap.set(b,o);}});
+  document.querySelectorAll('dialog[open], #vid-lightbox.open, #fs-player.open, .cf-done:not([hidden])').forEach(function(d){var t=d.querySelector('video, .fs-art, .kp-img, img')||d;var q=t.getBoundingClientRect();if(q.height>4)snap.set(d,{el:t,rect:{left:q.left,top:q.top,right:q.right,bottom:q.bottom}});});}
+['pointerdown','keydown','click'].forEach(function(ev){document.addEventListener(ev,measure,true);});
+function gone(key){var o=snap.get(key);if(!o||Date.now()-snapAt>2500)return;snap.delete(key);
+  o.inward=true;if(!o.box)o.box=o.rect;window.inkPop(o.el,o);}   /* (the strokes out in the space round the card that grew, never inside it: owner, 2026-11-28) */
 var skip='.ink-burst, #vid-lightbox .lb-cap, .kk-line, [data-no-pop]';
 if('MutationObserver' in window)new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;
   if(t.closest&&t.closest(skip))return;
   if(m.attributeName==='aria-expanded'){
+    if(t.getAttribute('aria-expanded')==='false'&&m.oldValue==='true'){gone(t);return;}
     if(t.getAttribute('aria-expanded')!=='true'||m.oldValue==='true')return;
     var id=t.getAttribute('aria-controls'),c=id&&document.getElementById(id);
-    whenShown(c||t.closest('.rel-card, .epk-card, section')||t);}
-  else if(m.attributeName==='hidden'){if(m.oldValue!==null&&!t.hidden)whenShown(t);}
+    whenShown(c||t.closest('.rel-card, .epk-card, section')||t,t);}
+  else if(m.attributeName==='hidden'){if(m.oldValue!==null&&!t.hidden)whenShown(t);else if(m.oldValue===null&&t.hidden)gone(t);}
   else if(m.attributeName==='open'||(m.attributeName==='class'&&(t.id==='vid-lightbox'||t.id==='fs-player'))){   // (a dialog, the video viewer, the full-screen player)
     var was=/(^|\s)open(\s|$)/.test(m.oldValue||''),is=t.classList.contains('open');
+    if(m.attributeName==='open'?(m.oldValue!==null&&!t.open):(was&&!is)){gone(t);return;}
     if(m.attributeName==='open'?(m.oldValue===null&&t.open):(!was&&is))whenShown(t.querySelector('video, .fs-art, .kp-img, img')||t);}
 });}).observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-expanded','hidden','open','class']});
 })();</script>
@@ -4850,7 +4870,7 @@ function step(){
   var im=imgs[w],tile=im.closest('.epk-file')||im;
   pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.82)',opacity:0}],130,'cubic-bezier(.4,0,1,1)').then(function(a){
     put(w,i);a.cancel();
-    return window.inkPop?window.inkPop(tile):null;   /* (the same hand-drawn pop as everything else that appears) */
+    return window.inkPop?window.inkPop(tile,{settle:true}):null;   /* (the same hand-drawn pop as everything else that appears) */
   }).then(next,next);}
 setTimeout(step,1200+Math.random()*1500);})();</script>
 <script>/* The toolbar's three streaming logos: one of them is always open as its full badge in the site's dark glass, like every other button
