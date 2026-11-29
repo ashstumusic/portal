@@ -729,8 +729,8 @@ def main():
     # goes to the Videos section, rings that video and opens it in the viewer, ready to play. The video's facts and
     # its words (from its caption file) are in the page's own HTML under the page's only <h1>, out of sight like an
     # album page's heading block. (The video files themselves live in /Video Files/, so /videos/ is free for the pages:
-    # a folder named Videos/ beside it could not exist on a Mac or Windows copy of the site.) The old addresses -
-    # /watch/<video>/ and /music-videos/ - are kept as small pages that send visitors on to the new ones.
+    # a folder named Videos/ beside it could not exist on a Mac or Windows copy of the site.) The old /music-videos/
+    # address is kept as a small page that sends visitors on to /videos/.
     WATCH = os.path.join(ROOT, 'videos')
     os.makedirs(WATCH, exist_ok=True)
     try:
@@ -919,9 +919,8 @@ def main():
         with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:
             f.write(html)
     _redirect('music-videos', '/videos/')
-    _redirect('watch', '/videos/')   # (the bare /watch/ too, which showed a file listing or a 404)
-    for t, vs in vslugs.items():
-        _redirect(os.path.join('watch', vs), f'/videos/{vs}/')
+    # (the old /watch/<video>/ addresses are gone: owner, 2026-11-28, "change all the Watch links to Videos links" - every
+    # video is at /videos/<video>/ only)
 
     # Index of every song, grouped by release.
     groups = []
