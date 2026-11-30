@@ -3603,7 +3603,7 @@ var nVids = KIT.files.filter(function(f) { return f.type === 'video'; }).length;
 if (nVids) inKit.push(nVids + (nVids === 1 ? '\u00a0live video' : '\u00a0live videos'));
 if (nPics) inKit.push(nPics + (nPics === 1 ? '\u00a0photo' : '\u00a0photos'));
 if (sheet) inKit.push('a\u00a0fact sheet'); if (lyricSheet) inKit.push('a\u00a0lyrics sheet');   /* (plain words: the fact sheet has its own row when the kit is open, owner's request) */
-if (F.pitch) inKit.unshift('a\u00a0bio');   /* (the bio is in the open kit now, so the line names it first: owner, 2026-11-25, "put the bio on the content line") */
+/* (the bio no longer named on the line: owner, 2026-11-30, 'remove "A bio, " from the press kit description' - it is still in the open kit) */
 var inKitHtml = (inKit.length > 1 ? inKit.slice(0, -1).join(', ') + ' and ' + inKit[inKit.length - 1] : inKit[0]).replace(/^(\d+\u00a0audio tracks?)/, function(m) { return escHtml(m); });
 var facts = '<p class="epk-summary">' + inKitHtml.charAt(0).toUpperCase() + inKitHtml.slice(1) + '.</p>';
 // The card's heading, as an album card's: the date it was last updated in the gold line, the name as its title

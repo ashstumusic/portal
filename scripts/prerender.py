@@ -240,7 +240,7 @@ def render_kit_shell(page):
         in_kit.append('a\u00a0fact sheet')   # (plain words: the fact sheet has its own row in the open kit)
     if has_lyr:
         in_kit.append('a\u00a0lyrics sheet')   # (it has its own row beside the fact sheet)
-    if facts.get('pitch'): in_kit.insert(0, 'a\u00a0bio')   # (the bio is in the open kit: owner, 2026-11-25)
+    # (the bio is no longer named on the line: owner, 2026-11-30 - it is still in the open kit)
     in_kit_html = (', '.join(in_kit[:-1]) + ' and ' + in_kit[-1]) if len(in_kit) > 1 else in_kit[0]
     facts_html = f'<p class="epk-summary">{in_kit_html[:1].upper() + in_kit_html[1:]}.</p>'
     # the card's heading, as an album card's: the update date in the gold line, the name as the title
