@@ -429,7 +429,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   </div>
   <!-- (the quotes, out in the white space under the photo: owner, 2026-11-29) -->
   <figure class="about-quote" aria-label="A quote">
-    <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen, Inventing David Geffen (2012)</span></p></div>
+    <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen</span></p></div>
   </figure>
 </section>
 </main>
@@ -4949,9 +4949,11 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   {t:"I don't believe in Beatles, I just believe in me", by:'John Lennon, God'},   /* ("God", 1970: owner, 2026-11-28) */
   {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
   {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen'},
-  {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience", by:'Steve Jobs'}];
+  {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience", by:'Steve Jobs'},
+  {t:"The best things in life are truly free\nSinging birds and laughing bees", by:'Daniel Johnston, Story of an Artist'}];   /* (no longer one visit in a hundred: as likely as the others - owner, 2026-11-30) */
 (function(){var tg=bot&&bot.querySelector('.bio-tagline');if(!tg)return;
-  function put(el,q){el.textContent='\u201C'+q.t+'\u201D';el.classList.toggle('is-long',q.t.length>48);
+  function put(el,q){el.textContent='';('\u201C'+q.t+'\u201D').split('\n').forEach(function(l,i){if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(l));});   /* (a quote of two lines keeps its line break) */
+    el.classList.toggle('is-long',q.t.length>48);
     if(q.by){var c=document.createElement('span');c.className='bio-tagline-by';c.textContent='\u2014 '+q.by;el.appendChild(c);}}   /* (a quote carries its speaker: owner, 2026-11-28) */
   var at=Math.floor(Math.random()*TAGLINES.length);put(tg,TAGLINES[at]);
   /* (after a while the footer fades on to the next quote, and so on round: owner, 2026-11-28. It keeps the height of its
@@ -4976,7 +4978,6 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   /* (the box every quote sits in is the place to tap - one size for them all, whatever the quote's length: owner, 2026-11-30) */
   wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<600)return;qLast=n;clearInterval(qt);qt=setInterval(nextQ,14000);nextQ();});
 })();
-if(bot&&Math.random()<.01)makeHi();
 if(bot.closest('.about-quote'))return;   /* (in the footer it is set by its own styles, not fitted to the About card) */
 if(!card||!text||!bot)return;   /* (no name line any more: the tagline leads, owner's request) */
 if(!top){top=document.createElement('div');}var media=card.querySelector('.bio-card-media'),desc=text.querySelector('.bio-desc');
