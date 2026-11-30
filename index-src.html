@@ -2086,7 +2086,7 @@ var _deepDone = false, _deepAt = 0;
      registered as not passed down (@property, inherits: false), so a change restyles just those two: set on the root, every
      change made the browser restyle all thousand-odd elements of the page, the biggest single cost of opening a card.) */
   function sync() {
-    var y = Math.round(a.getBoundingClientRect().top + scrollY), v = (y + (innerWidth >= 768 ? 16 : 10)) + 'px';   /* (the fade's middle set halfway between the Videos card's foot and the photos - they sit a little further below it than the card does above: owner, 2026-11-30, "center it better") */
+    var y = Math.round(a.getBoundingClientRect().top + scrollY), v = (y + (innerWidth >= 768 ? 56 : 36)) + 'px';   /* (56 / 36: the fade brightens early (it is mixed to look even, not to be even), so its middle as the eye sees it sits about 40 px above its numeric middle on a wide screen - owner, 2026-11-30, "not quite") */   /* (the fade's middle set halfway between the Videos card's foot and the photos - they sit a little further below it than the card does above: owner, 2026-11-30, "center it better") */
     if (!layer || !layer.isConnected) layer = document.querySelector('.cut-stars');
     if (y !== last) { last = y; body.style.setProperty('--about-top', v); }
     if (layer && layer.style.getPropertyValue('--about-top') !== v) layer.style.setProperty('--about-top', v);
