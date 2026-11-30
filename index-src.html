@@ -4696,7 +4696,7 @@ if(!slots[0].animate)return;
 var last=-1;
 function pop(el,f,d,e){var a=el.animate(f,{duration:d,easing:e,fill:'forwards'});return a.finished.then(function(){return a;},function(){return a;});}
 var stepT=0;function step(){var next=function(){clearTimeout(stepT);stepT=setTimeout(step,2600+Math.random()*3400);};
- if(still()||!onScreen||document.hidden||document.documentElement.classList.contains('at-end')){next();return;}   /* (faded away at the page's end: no swapping) */
+ if(still()||!onScreen||document.hidden||document.documentElement.classList.contains('end-fade')){next();return;}   /* (faded away at the page's end: no swapping) */
  var w=last<0?Math.floor(Math.random()*2):(Math.random()<.75?1-last:last);last=w;
  var i=deal();if(i<0){next();return;}
  var tile=slots[w].closest('.bw-shot')||slots[w];
@@ -4769,7 +4769,10 @@ new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.added
 <script>/* At the very bottom of the page the About card's two swapping photos fade away, back as soon as the page moves up
    (owner, 2026-11-28) */
 (function(){var r=document.documentElement,on=false,q=0;
-function look(){q=0;var end=innerHeight+scrollY>=r.scrollHeight-4;if(end!==on){on=end;r.classList.toggle('at-end',end);
+/* (the two side photos fade at the end only if they are already passing out of view above: on a big screen the whole section
+   fits at the page's end, and the fade hid them for good - owner, 2026-11-30, "optimize once more for all of the devices") */
+function sides(end){var m=document.querySelector('.bio-card-media');r.classList.toggle('end-fade',!!end&&!!m&&m.getBoundingClientRect().top<60);}
+function look(){q=0;var end=innerHeight+scrollY>=r.scrollHeight-4;sides(end);if(end!==on){on=end;r.classList.toggle('at-end',end);
   /* (the two photos coming back pop in with the ink pop, as they start to show: owner, 2026-11-28) */
   if(!end)setTimeout(function(){if(on||!window.inkPop)return;[].forEach.call(document.querySelectorAll('.bio-card-media .bw-shot'),function(e){if(e.getBoundingClientRect().width>20)window.inkPop(e);});},200);
   /* (and the footer's quote, as it comes in at the bottom) */
