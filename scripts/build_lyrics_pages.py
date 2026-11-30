@@ -1135,13 +1135,19 @@ def main():
     # (the promise as a plain-text file, for its Download in the document viewer: owner, 2026-11-29, "allow the promise to be downloaded")
     import html as _h
     _paras = re.findall(r'<p(?: class="([^"]*)")?>(.*?)</p>', priv_body, re.S)
-    _txt = ['MY PRIVACY & SAFETY PROMISE', '']
+    _txt = ['MY PRIVACY & SAFETY PROMISE', '']; _links = []
     for _cls, _p in _paras:
         _p = _p.replace('<br>', '\n')
         _p = re.sub(r'<img[^>]*>', '', _p)
-        _p = re.sub(r'<a href="([^"]+)">([^<]*)</a>', lambda m: m.group(2) if m.group(2).startswith(('http', 'ash')) and '@' in m.group(2) else m.group(2) + ' (' + m.group(1) + ')' if not m.group(1).startswith('mailto:') else m.group(2), _p)
+        # (links: the name stays in the sentence and its address goes to a list before the sign-off - a long address in the
+        # middle of a sentence left a broken line in the PDF: owner, 2026-11-30, "useless line break")
+        for _u, _w in re.findall(r'<a href="(https?://[^"]+)">([^<]*)</a>', _p):
+            if (_w, _u) not in _links: _links.append((_w, _u))
+        _p = re.sub(r'<a href="[^"]+">([^<]*)</a>', r'\1', _p)
         _p = _h.unescape(re.sub(r'<[^>]+>', '', _p)).replace('\u00b7', '-').strip()
-        if _cls == 'sign': _txt += ['', '----------------------------------------', '']
+        if _cls == 'sign':
+            for _w, _u in _links: _txt += [_w + "'s privacy policy:", _u, '']
+            _txt += ['----------------------------------------', '']
         _txt += [_p, '']
     with open(os.path.join(ROOT, 'privacy', 'Ash Stu - My Privacy & Safety Promise.txt'), 'w', encoding='utf-8') as fp:
         fp.write('\n'.join(_txt).rstrip() + '\n')
