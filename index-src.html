@@ -4911,18 +4911,19 @@ if(!bot)return;   /* (the duck line and tagline are pinned - see #pinned-bio-hea
 function makeHi(){var _tg=bot&&bot.querySelector('.bio-tagline');if(!_tg||_tg.classList.contains('is-hi'))return false;
   /* (one visit in a hundred: Daniel Johnston's two lines in place of "HI, HOW ARE YOU" - owner, 2026-11-28) */
   _tg.dataset.measure=_tg.textContent;_tg.classList.add('is-hi','is-long');
-  _tg.innerHTML='\u201CThe best things in life are truly free<br>Singing birds and laughing bees\u201D<span class="bio-tagline-by">\u2014 Daniel Johnston, \u201CStory of an Artist\u201D (1982)</span>';return true;}
+  _tg.innerHTML='\u201CThe best things in life are truly free<br>Singing birds and laughing bees\u201D<span class="bio-tagline-by">\u2014 Daniel Johnston</span>';return true;}
 /* (the line at the foot of the page is one of these, each as likely as the others: owner, 2026-11-28. A long one wraps
    onto a few balanced lines at a reading size instead of being shrunk onto one) */
 /* (each verbatim from its source, in quotation marks: owner, 2026-11-28. Geffen - PBS American Masters, "Inventing David
    Geffen" (2012); Jobs - interview with Steven Levy, late November 1983, transcript in Levy's "Insanely Great"; Johnston -
    "Story of an Artist", 1982) */
-var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 Well, for years I was smart. I recommend pleasant. You may quote me.", by:'Elwood P. Dowd, Harvey (1950)'},   /* (James Stewart's Elwood, in Mary Chase's Harvey: owner, 2026-11-28) */
-  {t:"Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung, Memories, Dreams, Reflections (1962)'},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
-  {t:"I don't believe in Beatles, I just believe in me", by:'John Lennon, \u201CGod\u201D (1970)'},   /* ("God", 1970: owner, 2026-11-28) */
-  {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie, songbook copyright note'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
-  {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen, Inventing David Geffen (2012)'},
-  {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience", by:'Steve Jobs, to Steven Levy (1983)'}];
+/* (credits: the name only, first and last - owner, 2026-11-30, "stip all the quotes down to just first name last name nothing else"; the sources stay noted above) */
+var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 Well, for years I was smart. I recommend pleasant. You may quote me.", by:'Elwood Dowd'},   /* (James Stewart's Elwood, in Mary Chase's Harvey: owner, 2026-11-28) */
+  {t:"Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung'},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
+  {t:"I don't believe in Beatles, I just believe in me", by:'John Lennon'},   /* ("God", 1970: owner, 2026-11-28) */
+  {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
+  {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen'},
+  {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience", by:'Steve Jobs'}];
 (function(){var tg=bot&&bot.querySelector('.bio-tagline');if(!tg)return;
   function put(el,q){el.textContent='\u201C'+q.t+'\u201D';el.classList.toggle('is-long',q.t.length>48);
     if(q.by){var c=document.createElement('span');c.className='bio-tagline-by';c.textContent='\u2014 '+q.by;el.appendChild(c);}}   /* (a quote carries its speaker: owner, 2026-11-28) */
