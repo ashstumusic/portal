@@ -2862,8 +2862,11 @@ function kitDoc(src, name, opener) {
   var page = _kdlg.querySelector('.kd-page'), dl = _kdlg.querySelector('.kd-dl');
   _kdlg._opener = opener;
   /* (the privacy promise opens here too, on its own: the letter read from its page, no Download - owner, 2026-11-29) */
-  dl.hidden = src === '#privacy'; page.classList.toggle('kd-privacy', src === '#privacy');
+  page.classList.toggle('kd-privacy', src === '#privacy'); dl.hidden = false;
   if (src === '#privacy') {
+    /* (it downloads as the press kit's documents do - plain text, PDF or Word - from its text copy: owner, 2026-11-29) */
+    var ptxt = '/privacy/Ash Stu - My Privacy & Safety Promise.txt', pname = 'Ash Stu - My Privacy & Safety Promise.txt';
+    dl.href = kitUrl(ptxt); dl.setAttribute('download', pname); dl.setAttribute('aria-label', 'Download ' + name); dl.title = 'Download ' + name;
     _kdlg.querySelector('.kd-bar-title').textContent = name; page.classList.remove('kd-lyrics');
     page.innerHTML = '<p class="kd-loading">Opening ' + escHtml(name) + '\u2026</p>';
     if (!_kdlg.open) { _kdlg.showModal(); document.documentElement.classList.add('kd-open'); }
@@ -2881,8 +2884,18 @@ function kitDoc(src, name, opener) {
   _kdlg.querySelector('.kd-bar-title').textContent = name.replace(/\.[a-z0-9]+$/i, '');
   page.innerHTML = '<p class="kd-loading">Opening ' + escHtml(name) + '…</p>';
   if (!_kdlg.open) { _kdlg.showModal(); document.documentElement.classList.add('kd-open'); }
-  fetch(kitUrl(src)).then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
-    page.innerHTML = kitDocHtml(t, name.replace(/\.txt$/i, '')); page.scrollTop = 0; page.focus({ preventScroll: true });
+  var changed = '';
+  fetch(kitUrl(src)).then(function(r) { if (!r.ok) throw 0; changed = r.headers.get('last-modified') || ''; return r.text(); }).then(function(t) {
+    page.innerHTML = kitDocHtml(t, name.replace(/\.txt$/i, ''));
+    /* (laid out as the privacy promise is - owner, 2026-11-29, "make the other two documents formatting match the promises
+       formatting": its gold line under the title, ash stu and when the file last changed; and, but for the lyrics, the
+       closing line set apart below a hairline, as the promise's sign-off is) */
+    var when = changed && new Date(changed), by = document.createElement('p');
+    by.className = 'kd-from kd-byline';
+    by.textContent = 'ash stu' + (when && !isNaN(when) ? ' \u00b7 last updated ' + when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+    var tt = page.querySelector('.kd-title'); if (tt) tt.after(by); else page.prepend(by);
+    var last = page.lastElementChild; if (last && last.tagName === 'P' && !page.classList.contains('kd-lyrics')) last.classList.add('kd-end');
+    page.scrollTop = 0; page.focus({ preventScroll: true });
   }).catch(function() { page.innerHTML = '<p class="kd-loading">' + escHtml(name) + ' could not be opened. <a href="' + escHtml(kitUrl(src)) + '" target="_blank" rel="noopener">Open the file</a> instead.</p>'; });
 }
 /* A press kit photo, full size, over the page (owner, 2026-11-24: "When the view button is pressed just overlay the
