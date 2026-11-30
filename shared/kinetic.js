@@ -871,13 +871,22 @@
       if (doc.hidden) return;
       if (++ticks % 9 === 0) prune();
       const now = doc.timeline.currentTime ?? performance.now();
+      // Reads first, then writes. Asking an animation its playState makes the browser bring every style up to date,
+      // and setting a currentTime makes them out of date again: done in turn for each of a dozen animations, that
+      // forced a dozen full restyles on every beat (about 110 a second - the biggest single cost while scrolling).
+      // So all of them are asked first (one restyle at most, usually none) and all moved on after.
+      const due = go;
+      due.length = 0;
       for (const an of stepped) {
         const el = an.effect && an.effect.target;
         if (an.playState === 'idle' || !el || !el.isConnected) { stepped.delete(an); continue; }   // switched off (effects off, reduced motion) or gone
         if (el.classList.contains('k-rest')) continue;                                              // off screen: resting
-        try { an.currentTime = now; } catch {}
+        due.push(an);
       }
+      for (let i = 0; i < due.length; i++) { try { due[i].currentTime = now; } catch {} }
+      due.length = 0;
     };
+    const go = [];   // (one list, reused on every beat)
     // (Effects switched back on, or motion allowed again: the animations are made afresh, so look again.)
     new MutationObserver(() => { setTimeout(prune, 30); setTimeout(scan, 300); }).observe(root, { attributes: true, attributeFilter: ['class'] });
     matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => { setTimeout(prune, 30); setTimeout(scan, 300); });
