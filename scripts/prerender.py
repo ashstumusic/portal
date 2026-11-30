@@ -456,3 +456,6 @@ if __name__ == '__main__':
     # at bundles that no longer exist.
     import subprocess, sys
     subprocess.run([sys.executable, os.path.join('scripts', 'build_lyrics_pages.py')], check=True)
+    # The home page's first-screen CSS inline and the full stylesheet loaded without blocking (scripts/critical_css.py) -
+    # last, so the pages copied from index.html above keep the plain stylesheet link.
+    subprocess.run([sys.executable, os.path.join('scripts', 'critical_css.py')], check=True)

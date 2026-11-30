@@ -330,7 +330,9 @@ for u in _late:
 # switched off: the folded sections would otherwise stay shut with nothing able to open them. Chaos QA, 2026-11-29.)
 _loader = ('<script>(function(s){var d=document,done=0;function nojs(){d.documentElement.classList.remove("js")}function go(){if(done)return;done=1;s.forEach(function(u,i){var e=d.createElement("script");e.src=u;e.async=false;if(i===0){e.onerror=nojs;e.onload=function(){setTimeout(function(){if(!window.openSection)nojs()},0)}}d.body.appendChild(e)})}'
            'function after(){if(d.hidden)return go();requestAnimationFrame(function(){setTimeout(go,0)});setTimeout(go,600)}'
-           'd.readyState==="loading"?d.addEventListener("DOMContentLoaded",after):after()})(' + __import__("json").dumps(_late) + ')</script>')
+           # (On the home page the full stylesheet loads without holding the first paint - scripts/critical_css.py; the scripts
+           # wait for it (window.__css), so nothing measures a page that is only partly styled. Elsewhere there is no wait.)
+           'function start(){d.readyState==="loading"?d.addEventListener("DOMContentLoaded",after):after()}(window.__css||Promise.resolve()).then(start,start)})(' + __import__("json").dumps(_late) + ')</script>')
 html = html.replace("</body>", _loader + "\n</body>", 1)
 print(f"Wrote {p_out}: {len(_p)//1024}KB")
 
