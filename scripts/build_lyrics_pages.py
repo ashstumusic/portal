@@ -1129,7 +1129,7 @@ def main():
 
 <p>You have the right to ask what data I have, or have it corrected or deleted. This applies to everyone globally, including residents of the EU, the UK, and California. I never hold more than the messages you choose to send me, I promise.</p>
 
-<p class="sign">Sincerely,<br><img class="sig" src="/Images/signature.svg" alt="Ashton Stubblefield's signature" width="295" height="111" decoding="async">Ashton Stubblefield (ash stu)</p>
+<p class="sign">Sincerely,<br><br>Ashton Stubblefield (ash stu)</p>
 </article>
 </main>'''
     # (the promise as a plain-text file, for its Download in the document viewer: owner, 2026-11-29, "allow the promise to be downloaded")
