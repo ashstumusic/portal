@@ -188,6 +188,8 @@ main { max-width: 640px; margin: 0 auto; }
 .privacy a:hover { color: var(--gold); }
 a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
 .privacy .sign .sig { display: block; width: 216px; max-width: 64%; height: auto; margin: 16px 0 16px -4px; }
+.privacy .policies { margin: 0 0 16px; font-size: 15px; color: var(--dim); overflow-wrap: anywhere; }
+.privacy .policies a { color: var(--body); }
 .privacy .sign { margin: 40px 0 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .08); color: var(--ink); font: 400 17px/1.6 var(--sf); }
 @media (max-width: 600px) { body { padding: 16px 12px 64px; } .privacy { padding: 32px 24px 24px; border-radius: 24px; } .privacy h1 { font-size: 28px; } .site { padding-bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) { .privacy { animation: none; } * { transition: none !important; } }
@@ -1109,17 +1111,17 @@ def main():
 
     # The privacy policy (owner, 2026-11-29: "minimize data collection where possible, and disclose the minimal collection where
     # we must"). Written to match what the site actually does; keep it true when anything below changes.
-    PRIV_UPDATED = '2026-11-29'
+    PRIV_UPDATED = '2026-11-30'
     priv_body = '''<main id="main">
 <article class="privacy" aria-labelledby="privacy-h" lang="en">
 <header><h1 id="privacy-h">My privacy &amp; safety promise</h1>
-<p class="byline">ash stu &middot; last updated 29 November 2026</p></header>
+<p class="byline">ash stu &middot; last updated 30 November 2026</p></header>
 
 <p>Hello dear visitors,</p>
 
 <p>Thank you for exploring my site. I made this solely as an independent, non-commercial home for my art and press kit, forever. No profit-driven entity owns this site, I promise.</p>
 
-<p>I do not collect statistics on site visits. I do not collect tracking cookies. I do not offer any user accounts. I am not subservient to third-party advertisements. Nothing from another site is embedded on these pages: no outside players, widgets or trackers, I promise.</p>
+<p>I do not collect statistics on site visits. I do not collect tracking cookies. I do not offer any user accounts. I am not subservient to third-party advertisements, I promise.</p>
 
 <p>I work with <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> to host the site, and like any web host, they can see visitors' IP addresses to serve the page and maintain security. Unfortunately, neither you nor I can access or use those server records. I also work with <a href="https://formspree.io/legal/privacy-policy/">Formspree</a> to allow the contact card to send emails; the sent name, email, and message are routed to my inbox (<a href="mailto:ashstumusic@gmail.com">ashstumusic@gmail.com</a>). You can always bypass the form and email me directly. I do not collect or use a mailing list, and do not share or sell data to third parties, I promise.</p>
 
@@ -1128,6 +1130,10 @@ def main():
 <p>I do not offer any installers or executable code; only my original music, video, photos, and writing are ever served from this site. I do not hide software of any kind in any download. Nothing is embedded in a file but a song's title, album and cover art, and a photo's credit, with no trackers or code of any kind, I promise.</p>
 
 <p>You have the right to ask what data I have, or have it corrected or deleted. This applies to everyone globally, including residents of the EU, the UK, and California. I never hold more than the messages you choose to send me, I promise.</p>
+
+<p class="policies">GitHub's privacy policy:<br><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</a></p>
+
+<p class="policies">Formspree's privacy policy:<br><a href="https://formspree.io/legal/privacy-policy/">https://formspree.io/legal/privacy-policy/</a></p>
 
 <p class="sign">Sincerely,<br>Ashton Stubblefield (ash stu)</p>
 </article>
@@ -1146,8 +1152,7 @@ def main():
         _p = re.sub(r'<a href="[^"]+">([^<]*)</a>', r'\1', _p)
         _p = _h.unescape(re.sub(r'<[^>]+>', '', _p)).replace('\u00b7', '-').strip()
         if _cls == 'sign':
-            for _w, _u in _links: _txt += [_w + "'s privacy policy:", _u, '']
-            _txt += ['----------------------------------------', '']
+            _txt += ['']
         _txt += [_p, '']
     with open(os.path.join(ROOT, 'privacy', 'Ash Stu - My Privacy & Safety Promise.txt'), 'w', encoding='utf-8') as fp:
         fp.write('\n'.join(_txt).rstrip() + '\n')
