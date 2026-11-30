@@ -4870,7 +4870,9 @@ function boxOf(el,btn){   /* (strictly round the part: its own height, out at th
      should end below the show button") */
   if(btn){var B=btn.getBoundingClientRect();if(B.height&&B.bottom+2>top&&B.bottom<bottom){top=B.bottom+2;te=false;}}
   return {box:{left:C.left,right:C.right,top:top,bottom:bottom},edges:{l:1,r:1,t:te,b:bottom>=C.bottom-2}};}
-function whenShown(el,btn){var last=-1,tries=0;
+/* (No pop any more for what opens or appears - cards, panels, viewers, anything un-hidden: only the photos and the quotes
+   pop now - owner, 2026-11-30, "remove the ink pop on anything that isnt the images or quotes". Closing still folds shut.) */
+function whenShown(el,btn){return;var last=-1,tries=0;
   (function look(){var r=el.getBoundingClientRect();
     if((r.height<4||Math.abs(r.height-last)>1)&&tries++<12){last=r.height;setTimeout(look,50);return;}
     window.inkPop(el,boxOf(el,btn));})();}   /* (the strokes out in the space round the card: owner, 2026-11-28) */
