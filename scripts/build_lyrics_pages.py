@@ -187,7 +187,7 @@ main { max-width: 640px; margin: 0 auto; }
 .privacy a { color: var(--ink); text-decoration: underline; text-decoration-color: rgb(247 197 73 / .7); text-decoration-thickness: 1px; text-underline-offset: 3px; touch-action: manipulation; }
 .privacy a:hover { color: var(--gold); }
 a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
-.privacy .sign .sig { display: block; width: 200px; max-width: 60%; height: auto; margin: 8px 0 4px -6px; }
+.privacy .sign .sig { display: block; width: 216px; max-width: 64%; height: auto; margin: 16px 0 16px -4px; }
 .privacy .sign { margin: 40px 0 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .08); color: var(--ink); font: 400 17px/1.6 var(--sf); }
 @media (max-width: 600px) { body { padding: 16px 12px 64px; } .privacy { padding: 32px 24px 24px; border-radius: 24px; } .privacy h1 { font-size: 28px; } .site { padding-bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) { .privacy { animation: none; } * { transition: none !important; } }
