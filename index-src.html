@@ -2079,10 +2079,19 @@ var _deepDone = false, _deepAt = 0;
 // stars (not on About itself, which sits above them), so a star drifting into the daylight turns dark instead of being
 // covered: CSS draws the fade at --about-top, kept here as About's place on the page whenever the layout moves.
 (function() {
-  var a = document.getElementById('about'), root = document.documentElement;
+  var a = document.getElementById('about'), body = document.body;
   if (!a) return;
-  var last = -1;
-  function sync() { var y = Math.round(a.getBoundingClientRect().top + scrollY); if (y !== last) { last = y; root.style.setProperty('--about-top', y + 'px'); } }
+  var last = -1, layer = null;
+  /* (Set on the two things that use it - the page's backdrop (body) and the stars' layer - not on the page's root. It is
+     registered as not passed down (@property, inherits: false), so a change restyles just those two: set on the root, every
+     change made the browser restyle all thousand-odd elements of the page, the biggest single cost of opening a card.) */
+  function sync() {
+    var y = Math.round(a.getBoundingClientRect().top + scrollY), v = y + 'px';
+    if (!layer || !layer.isConnected) layer = document.querySelector('.cut-stars');
+    if (y !== last) { last = y; body.style.setProperty('--about-top', v); }
+    if (layer && layer.style.getPropertyValue('--about-top') !== v) layer.style.setProperty('--about-top', v);
+  }
+  setTimeout(sync, 1000); setTimeout(sync, 3000);   /* (the stars' layer is made a moment after the page starts)*/
   sync();
   if (window.ResizeObserver) new ResizeObserver(sync).observe(document.body);
   addEventListener('load', sync); addEventListener('resize', sync);
@@ -5203,14 +5212,18 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
        strip's height - owner, 2026-11-28, "make all of the cards expand as smoothly as the epk, without shifting or
        moving the page or anything") */
     var head = sec.querySelector('.section-h') || sec, before = head.getBoundingClientRect().top, root = document.documentElement;
+    var b = sec.querySelector('.sec-toggle'), name = (sec.querySelector('.section-h') || {}).textContent || '';
+    /* (every change in one go - the card, its button's state and words - then one measurement: the button's state used to
+       change after the measurement, so the next thing to measure, the ink pop, made the browser restyle the page again) */
     root.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none';
     sec.classList.toggle('sec-open', open);
+    if (b) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', (open ? 'Hide ' : 'Show ') + name.trim()); var w = b.querySelector('.btn-word'); if (w) w.textContent = open ? 'Hide' : 'Show'; }
     if (fold) window.inkFlipRun(fold);
     var moved = head.getBoundingClientRect().top - before; if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
     requestAnimationFrame(function() { requestAnimationFrame(function() { root.style.overflowAnchor = ''; document.body.style.overflowAnchor = ''; }); });
-    var b = sec.querySelector('.sec-toggle'), name = (sec.querySelector('.section-h') || {}).textContent || '';
-    if (b) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', (open ? 'Hide ' : 'Show ') + name.trim()); var w = b.querySelector('.btn-word'); if (w) w.textContent = open ? 'Hide' : 'Show'; }
-    if (open) setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 0);   /* (what measures itself - tracklists, marquees - measures again now it shows) */
+    /* (what measures itself - tracklists, marquees - measures again now it shows; once the opened card has been drawn, so the
+       tap is answered first) */
+    if (open) requestAnimationFrame(function() { setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 0); });
   }
   window.openSection = function(id) {
     var sec = document.getElementById(id); if (!sec) return;
