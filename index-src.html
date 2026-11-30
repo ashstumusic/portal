@@ -4773,42 +4773,26 @@ window.inkPop=function(el,o){o=o||{};
   var pad=28,ink=o.color||'#fff';
   var box=document.createElement('div');box.className='ink-burst';box.setAttribute('aria-hidden','true');
   box.style.cssText='position:absolute;left:'+(x0-pad+scrollX)+'px;top:'+(y0-pad+scrollY)+'px;width:'+(w+2*pad)+'px;height:'+(h+2*pad)+'px;pointer-events:none;z-index:2147483000;opacity:.9;mix-blend-mode:difference;color:'+ink;
-  /* The burst, drawn from scratch as a flipbook (owner, 2026-11-30, "more handdrawn. flipbook style. each frame well
-     thought out. each detail intentional. high resolution"). Four drawings, each held about 85 ms - an animator's twos -
-     and every one drawn afresh with its own hand tremor, so the lines boil as a flipbook's do instead of sliding:
-       1 IMPACT  - at the moment of contact, three fat commas pressed out of each corner: heads at the corner, tails flicking out;
-       2 BURST   - the strokes at full stretch: a round root tapering to a sharp point, the outer two bowed away from the
-                   middle one, the middle one longest;
-       3 BREAK   - flown further and broken up: each outer stroke now a thin dash with a dot running ahead of it, the middle
-                   stroke's tip opened into a four-point sparkle, its sides pinched in curves;
-       4 TWINKLE - only the dots, smaller, and the sparkle turned 45 degrees and shrunk: a last glint, then nothing.
-     A fan of three sits on each corner that faces out of the card (and at the middle of a long side), each fan in one of
-     the stars' faint retro colours, chalked as the stars are. Every outline is traced through many points and smoothed
-     into curves, so it is sharp at any size and on any screen. */
-  var FR=4,fr=['','','',''],sc=Math.max(.7,Math.min(1.35,Math.sqrt(w*h)/260));
-  function P(n){return n.toFixed(1);}   // (a tenth of a pixel: the curves stay smooth, the drawing stays light)
-  function shake(n,amp){   // (a hand's tremor along a line: a slow wander)
-    var v=[],a=0;for(var i=0;i<n;i++){a=a*.6+rnd(-1,1)*amp;v.push(a);}return v;}
-  /* One stroke: its spine a gentle curve from (x,y) along angle `ang`, `L` long, bowed `bow` to one side; its width at
-     each point is W times prof(t) (t: 0 at the root, 1 at the tip). The two edges are traced through 10 points each,
-     nudged by the tremor, and joined by smooth curves (Catmull-Rom). A round root is a disc under it. */
-  function stroke(x,y,ang,L,W,bow,prof,roundRoot){
-    var ux=Math.cos(ang),uy=Math.sin(ang),nx=-uy,ny=ux,N=10,tl=shake(N,.32*sc),tr=shake(N,.32*sc),lft=[],rgt=[];
-    for(var i=0;i<N;i++){var t=i/(N-1),bx=x+ux*L*t+nx*bow*4*t*(1-t),by=y+uy*L*t+ny*bow*4*t*(1-t),hw=W*prof(t)/2;
-      lft.push([bx+nx*(hw+tl[i]*prof(t)),by+ny*(hw+tl[i]*prof(t))]);rgt.push([bx-nx*(hw+tr[i]*prof(t)),by-ny*(hw+tr[i]*prof(t))]);}
-    var pts=lft.concat(rgt.reverse()),n=pts.length,d='M'+P(pts[0][0])+' '+P(pts[0][1]);
-    for(var k=0;k<n;k++){var p0=pts[(k-1+n)%n],p1=pts[k],p2=pts[(k+1)%n],p3=pts[(k+2)%n];
-      d+='C'+P(p1[0]+(p2[0]-p0[0])/6)+' '+P(p1[1]+(p2[1]-p0[1])/6)+' '+P(p2[0]-(p3[0]-p1[0])/6)+' '+P(p2[1]-(p3[1]-p1[1])/6)+' '+P(p2[0])+' '+P(p2[1]);}
-    return (roundRoot?'<circle cx="'+P(x)+'" cy="'+P(y)+'" r="'+P(W*prof(0)/2)+'"/>':'')+'<path d="'+d+'Z"/>';}
+  /* The burst, drawn again from scratch, simpler (owner, 2026-11-30, "more simple. more handdrawn. flipbook style. each
+     frame well thought out. each detail intentional. high resolution"). Three drawings, each held 90 ms, each drawn afresh
+     so the pen lines boil as a flipbook's do:
+       1 OUT  - three short pen lines spring from each outward corner, close to it but apart from each other: the middle one
+                longest, the outer two fanned 34 degrees either side, each with a slight curve;
+       2 AWAY - the same three lines flown further out, a little shorter and finer: the moment they leave;
+       3 GONE - one small dot where each line ended; then nothing.
+     One fan per corner that faces out of the card (and at the middle of a long side), each in one of the stars' faint
+     retro colours, chalked as the stars are. Every line is a curve with round ends, drawn as vectors: sharp at any size. */
+  var FR=3,fr=['','',''],sc=Math.max(.7,Math.min(1.35,Math.sqrt(w*h)/260));
+  function P(n){return n.toFixed(1);}
+  /* A pen line: from `d0` to `d1` out along angle `ang` from (x,y), bowed `bow` to one side at its middle, `W` wide with
+     round ends. The hand: its ends and middle each nudged a fraction of a pixel, differently in every drawing. */
+  function line(x,y,ang,d0,d1,W,bow){
+    var ux=Math.cos(ang),uy=Math.sin(ang),nx=-uy,ny=ux,j=function(){return rnd(-.45,.45)*sc;},
+        ax=x+ux*d0+j(),ay=y+uy*d0+j(),bx=x+ux*d1+j(),by=y+uy*d1+j(),m=(d0+d1)/2,
+        cx=x+ux*m+nx*bow*2+j(),cy=y+uy*m+ny*bow*2+j();
+    return '<path d="M'+P(ax)+' '+P(ay)+'Q'+P(cx)+' '+P(cy)+' '+P(bx)+' '+P(by)+'" stroke-width="'+P(W)+'"/>';}
   function dot(x,y,r){   // (a dot pressed by a pen: not quite round)
-    var a=rnd(0,180),e=rnd(.84,1);return '<ellipse cx="'+P(x)+'" cy="'+P(y)+'" rx="'+P(r)+'" ry="'+P(r*e)+'" transform="rotate('+P(a)+' '+P(x)+' '+P(y)+')"/>';}
-  function sparkle(x,y,r,rot){   // (four points, the sides between them pinched into curves: a glint, not a diamond)
-    var d='',k=.14;for(var i=0;i<4;i++){var a=rot+i*Math.PI/2,b=a+Math.PI/2,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r,qx=x+Math.cos(b)*r,qy=y+Math.sin(b)*r,
-      cx=x+Math.cos(a+Math.PI/4)*r*k,cy=y+Math.sin(a+Math.PI/4)*r*k;d+=(i?'':'M'+P(px)+' '+P(py))+'Q'+P(cx)+' '+P(cy)+' '+P(qx)+' '+P(qy);}
-    return '<path d="'+d+'Z"/>';}
-  var comma=function(t){return Math.pow(1-t,.75)*(t<.15?.85+t:1);},   // (a fat head, a quick tail)
-      taper=function(t){return Math.pow(1-t,.9);},                     // (a round root to a sharp point)
-      dash=function(t){return Math.pow(Math.sin(Math.PI*t),.7);};      // (thin at both ends, fullest in the middle)
+    return '<ellipse cx="'+P(x)+'" cy="'+P(y)+'" rx="'+P(r)+'" ry="'+P(r*rnd(.85,1))+'" transform="rotate('+P(rnd(0,180))+' '+P(x)+' '+P(y)+')" stroke="none"/>';}
   var fans=[];   // [x, y, direction angle, which edges it needs]
   [[0,0,-135,'tl'],[w,0,-45,'tr'],[w,h,45,'br'],[0,h,135,'bl']].forEach(function(c){var e=c[3];if(ed[e[0]]&&ed[e[1]==='l'?'l':'r'])fans.push(c);});
   if(w>h*1.6){if(ed.t)fans.push([w/2,0,-90]);if(ed.b)fans.push([w/2,h,90]);}
@@ -4818,22 +4802,16 @@ window.inkPop=function(el,o){o=o||{};
   var fid='ink-chalk-'+(++inkN),seed=Math.floor(rnd(1,999));   /* (the chalk filter is on each fan, so it only ever textures the few strokes' own small area) */
   var CH=['#9ED391','#FBD582','#F6B27C','#E8888C','#BF8FC2','#76C2E6','#A67A7A'],ci=Math.floor(Math.random()*CH.length);
   fans.forEach(function(c){
-    var col=o.color||CH[ci++%CH.length],gc='<g fill="'+col+'" filter="url(#'+fid+')">',k;
+    var col=o.color||CH[ci++%CH.length],gc='<g fill="'+col+'" stroke="'+col+'" stroke-linecap="round" filter="url(#'+fid+')">',k;
     for(k=0;k<FR;k++)fr[k]+=gc;
-    var base=c[2]*Math.PI/180+rnd(-.1,.1),bx=Math.cos(base),by=Math.sin(base),px=-by,py=bx,cx=pad+c[0],cy=pad+c[1];
+    var base=c[2]*Math.PI/180+rnd(-.08,.08),cx=pad+c[0],cy=pad+c[1];
     [-1,0,1].forEach(function(s_){
-      var mid=!s_,ang=base+s_*.5+rnd(-.05,.05),ux=Math.cos(ang),uy=Math.sin(ang),bow=s_*rnd(1.2,2)*sc,
-          L2=(mid?21:14)*sc*rnd(.9,1.1),W2=(mid?3.5:2.8)*sc;
-      // (each stroke's own root, spread round the corner so the three fan apart - not an arrowhead)
-      var rx=cx+bx*4*sc+px*s_*7*sc,ry=cy+by*4*sc+py*s_*7*sc,at=function(d){return [rx+ux*d,ry+uy*d];};
-      var r1=at(3*sc);fr[0]+=stroke(r1[0],r1[1],ang,(mid?9:7)*sc,(mid?4.6:3.9)*sc,bow*.4,comma,true);
-      var r2=at(7*sc);fr[1]+=stroke(r2[0],r2[1],ang,L2,W2,bow,taper,true);
-      var d3=7*sc+L2*.8,L3=L2*.5,r3=at(d3);
-      // (the middle stroke: a short dash left behind, then a clear gap, then the sparkle it has turned into - never touching)
-      if(mid){var sd=d3+L3*.42+4.5*sc+5.5*sc,sp=at(sd);fr[2]+=stroke(r3[0],r3[1],ang,L3*.42,W2*.62,bow*.4,dash,false)+sparkle(sp[0],sp[1],5.5*sc,ang+rnd(-.15,.15));
-              var sp4=at(sd+3*sc),q4=at(sd+11*sc);fr[3]+=sparkle(sp4[0],sp4[1],3.4*sc,ang+Math.PI/4)+dot(q4[0],q4[1],.9*sc);}
-      else{var dt=at(d3+L3+3.5*sc);fr[2]+=stroke(r3[0],r3[1],ang,L3,W2*.6,bow*.6,dash,false)+dot(dt[0],dt[1],1.45*sc);
-           var d4=at(d3+L3+9*sc);fr[3]+=dot(d4[0],d4[1],1*sc);}});
+      var mid=!s_,ang=base+s_*.6+rnd(-.04,.04),L=(mid?11:8)*sc,bow=s_*.6*sc,
+          d2=15*sc+(mid?2:0)*sc,L2=L*.75,dd=d2+L2+5*sc;   /* (the three start apart - never touching at the root - and fly out together) */
+      fr[0]+=line(cx,cy,ang,8*sc,8*sc+L,(mid?2.6:2.2)*sc,bow);              // 1: out, close to the corner
+      fr[1]+=line(cx,cy,ang,d2,d2+L2,(mid?2.1:1.8)*sc,bow*1.2);             // 2: away, shorter and finer
+      var q=[cx+Math.cos(ang)*dd,cy+Math.sin(ang)*dd];fr[2]+=dot(q[0],q[1],(mid?1.7:1.35)*sc);   // 3: a dot where it ended
+    });
     for(k=0;k<FR;k++)fr[k]+='</g>';});
   /* The chalk: the hand's wobble (the outline pushed about a pixel by slow noise) and the board's grain (fine noise
      cutting small gaps into the strokes, as in the stars' drawings). Lives only as long as the burst (under 0.4 s). */
@@ -4854,12 +4832,11 @@ window.inkPop=function(el,o){o=o||{};
   if(o.settle===true&&el.animate&&r.height<560&&r.width<1100&&getComputedStyle(el).transform==='none')
     an=el.animate([{transform:'scale(.95) rotate(-1.2deg)'},{transform:'scale(1.015) rotate(.5deg)'},{transform:'scale(.997) rotate(-.2deg)'},{transform:'none'}],{duration:330,easing:'steps(3, jump-none)'});
   return new Promise(function(res){
-    /* (four drawings, each held 85 ms; a collapse plays them backwards - the glint, the broken dashes, the strokes, then
-       drawn back in to the edge) */
-    var seq=o.inward?[3,2,1,0]:[0,1,2,3],HOLD=85;
+    /* (three drawings, each held 90 ms; a collapse plays them backwards - the dots, the lines flying in, then at the edge) */
+    var seq=o.inward?[2,1,0]:[0,1,2],HOLD=90;
     [].forEach.call(gs,function(g,k){g.style.display=k===seq[0]?'':'none';});
-    [1,2,3].forEach(function(i){setTimeout(function(){var g=gs[seq[i]];if(!g.firstChild)g.innerHTML=fr[seq[i]];gs[seq[i-1]].style.display='none';g.style.display='';},HOLD*i);});
-    setTimeout(function(){box.remove();if(an)an.cancel();res();},HOLD*4);});};
+    [1,2].forEach(function(i){setTimeout(function(){var g=gs[seq[i]];if(!g.firstChild)g.innerHTML=fr[seq[i]];gs[seq[i-1]].style.display='none';g.style.display='';},HOLD*i);});
+    setTimeout(function(){box.remove();if(an)an.cancel();res();},HOLD*3);});};
 // what opens: wait until it has its size (an opening may grow over a few frames), then pop
 function boxOf(el,btn){   /* (strictly round the part: its own height, out at the card's sides - its top or bottom only where that is the card's edge too) */
   var card=el.closest('.rel-card, .epk-card, .vid-card-wrap, .bio-card, .contact-section, section.section')||el,C=card.getBoundingClientRect(),E=el.getBoundingClientRect();
