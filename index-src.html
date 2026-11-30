@@ -2090,6 +2090,19 @@ var _deepDone = false, _deepAt = 0;
     if (!layer || !layer.isConnected) layer = document.querySelector('.cut-stars');
     if (y !== last) { last = y; body.style.setProperty('--about-top', v); }
     if (layer && layer.style.getPropertyValue('--about-top') !== v) layer.style.setProperty('--about-top', v);
+    mirror(y);
+  }
+  /* (About's photos sit as far below the middle of the black-to-white fade as the Videos card's foot sits above it - one
+     distance either side, on every screen: owner, 2026-11-30, "as equal distant as the bottom of the video section is to the
+     gradient". About's top edge is the fade's middle. Its top padding is set so the highest photo lands there.) */
+  var vids = document.getElementById('videos'), media = a.querySelector('.bio-card-media'), padSet = -1;
+  function mirror(top) {
+    if (!vids || !media) return;
+    var foot = 0; [].forEach.call(vids.querySelectorAll('.section-card, .rel-card, .vid-card-wrap, .sec-peek, .sec-btns, .section-h'), function(e) { var r = e.getBoundingClientRect(); if (r.height) foot = Math.max(foot, r.bottom + scrollY); });
+    var tops = [].map.call(media.children, function(e) { var r = e.getBoundingClientRect(); return r.height ? r.top + scrollY : Infinity; }), first = Math.min.apply(null, tops);
+    if (!foot || first === Infinity) return;
+    var pad = parseFloat(getComputedStyle(a).paddingTop) || 0, inner = first - top - pad, want = Math.max(0, Math.round((top - foot) - inner));
+    if (want !== padSet) { padSet = want; a.style.setProperty('padding-top', want + 'px', 'important'); }
   }
   setTimeout(sync, 1000); setTimeout(sync, 3000);   /* (the stars' layer is made a moment after the page starts)*/
   sync();
