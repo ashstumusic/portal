@@ -4753,7 +4753,7 @@ function look(){q=0;var end=innerHeight+scrollY>=r.scrollHeight-4;if(end!==on){o
   /* (the two photos coming back pop in with the ink pop, as they start to show: owner, 2026-11-28) */
   if(!end)setTimeout(function(){if(on||!window.inkPop)return;[].forEach.call(document.querySelectorAll('.bio-card-media .bw-shot'),function(e){if(e.getBoundingClientRect().width>20)window.inkPop(e);});},200);
   /* (and the footer's quote, as it comes in at the bottom) */
-  if(end)setTimeout(function(){if(!on||!window.inkPop)return;var t=document.querySelector('.about-quote .bio-tagline');if(t)window.inkPop(t);},200);}}
+  if(end)setTimeout(function(){if(!on||!window.inkPop)return;var t=document.querySelector('.about-quote .bio-wall');if(t)window.inkPop(t,{steady:true});},200);}}
 addEventListener('scroll',function(){if(!q)q=requestAnimationFrame(look);},{passive:true});addEventListener('resize',look);look();})();</script>
 <script>/* The ink pop (owner, 2026-11-28: "anytime something pops into existence across the page, use the ink pop animation").
    A flipbook of three drawn frames, each held a beat: the thing settles in (small and tilted, a touch over, home), while a
@@ -4768,6 +4768,9 @@ var inkN=0;
 window.inkPop=function(el,o){o=o||{};
   if(!el||!el.getBoundingClientRect||calm()||document.hidden)return Promise.resolve();
   var r=el.getBoundingClientRect(),q=o.box||r,ed=o.edges||{t:1,r:1,b:1,l:1},vw=innerWidth,vh=innerHeight;
+  /* (steady: the outline of the thing's own laid-out box, centred where it is - not its size of the moment while something
+     round it gently breathes in scale; so a thing popped again and again gets the very same outline each time) */
+  if(o.steady&&!o.box&&el.offsetWidth){var mx=(r.left+r.right)/2,my=(r.top+r.bottom)/2,hw=el.offsetWidth/2,hh=el.offsetHeight/2;q={left:mx-hw,right:mx+hw,top:my-hh,bottom:my+hh};}
   var x0=Math.max(q.left,-6),y0=Math.max(q.top,-6),x1=Math.min(q.right,vw+6),y1=Math.min(q.bottom,vh+6),w=x1-x0,h=y1-y0;
   if(w<8||h<8)return Promise.resolve();   // (off screen, or not shown at all)
   var pad=28,ink=o.color||'#fff';
@@ -4943,8 +4946,8 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
      motion the words change without the fade. The rare Daniel Johnston lines, once shown, stay) */
   var foot=tg.closest('.about-quote');if(!foot||TAGLINES.length<2)return;
   var wall=tg.parentNode;
-  function fit(){var tall=0;TAGLINES.forEach(function(q){var c=tg.cloneNode(false);c.className=tg.className;c.style.cssText='position:absolute;visibility:hidden;left:0;right:0';put(c,q);wall.appendChild(c);tall=Math.max(tall,c.offsetHeight);c.remove();});
-    wall.style.minHeight=tall+'px';}
+  function fit(){var tall=0;TAGLINES.forEach(function(q){var c=tg.cloneNode(false);c.className=tg.className;c.style.cssText='position:absolute;visibility:hidden;left:0;right:0';put(c,q);wall.appendChild(c);tall=Math.max(tall,Math.ceil(c.getBoundingClientRect().height));c.remove();});
+    wall.style.minHeight=tall+'px';wall.style.height=tall+'px';}   /* (exactly the tallest quote's height, for every quote: one box, one place to tap, one outline for the pop) */
   wall.style.position='relative';wall.style.display='flex';wall.style.alignItems='center';wall.style.justifyContent='center';
   var fitq=0,fitf=function(){if(!fitq)fitq=requestAnimationFrame(function(){fitq=0;fit();});};
   window.whenIdle(fit);addEventListener('resize',fitf,{passive:true});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
@@ -4953,11 +4956,12 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
     if(!seen||still()||!tg.animate){put(tg,q);return;}   /* (out of sight: the next quote is simply set, no fade or ink) */
     /* (the old quote fades; the new one pops into existence with the ink pop, as everything that appears does: owner, 2026-11-28) */
     var out=tg.animate([{opacity:1},{opacity:0}],{duration:250,easing:'ease-in',fill:'forwards'});
-    out.finished.then(function(){put(tg,q);out.cancel();if(window.inkPop)window.inkPop(tg);}).catch(function(){});
+    out.finished.then(function(){put(tg,q);out.cancel();if(window.inkPop)window.inkPop(wall,{steady:true});}).catch(function(){});   /* (the pop round the quote's box - the same for every quote - not round its words: owner, 2026-11-30) */
   };
   var qt=setInterval(nextQ,14000);
   /* (a tap on the quote brings the next - at most every 0.6 s - and the 14 s count starts again: owner, 2026-11-29) */
-  tg.style.cursor='pointer';var qLast=0;tg.addEventListener('click',function(){var n=Date.now();if(n-qLast<600)return;qLast=n;clearInterval(qt);qt=setInterval(nextQ,14000);nextQ();});
+  /* (the box every quote sits in is the place to tap - one size for them all, whatever the quote's length: owner, 2026-11-30) */
+  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<600)return;qLast=n;clearInterval(qt);qt=setInterval(nextQ,14000);nextQ();});
 })();
 if(bot&&Math.random()<.01)makeHi();
 if(bot.closest('.about-quote'))return;   /* (in the footer it is set by its own styles, not fitted to the About card) */
