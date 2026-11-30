@@ -775,7 +775,10 @@
     if (b.matches('.fs-play, .np-play, .np-ctrl, .fs-ctrl, .vid-card')) return strike('block', 2);
     if (b.matches('.nav-links a, .k-menu-link')) return strike('xylophone', rowIndex(b, '.nav-links a, .k-menu-link'));
     if (b.matches('[aria-expanded]:not(.nav-toggle, .k-settings-btn)')) return b.getAttribute('aria-expanded') === 'true' ? figure('xylophone', [4, 2, 0], 0.06) : figure('xylophone', [0, 2, 4], 0.06);   // (every open / close: rising to open, falling to close)
-    if (b.matches('.sec-peek img, .rel-art, .rel-art-wrap, .vid-thumb, .featured-art, #party')) return figure('marimba', [0, 2, 4]);   // (a picture or panel that opens what it shows)
+    /* (the featured release - its panel, its cover, its Play - plays the album: the play sound, not the rising figure the menus
+       open with, though it does open Music on the way: owner, 2026-11-30) */
+    if (b.matches('#party, .featured-art, .f-play')) return strike('block', 2);
+    if (b.matches('.sec-peek img, .rel-art, .rel-art-wrap, .vid-thumb')) return figure('marimba', [0, 2, 4]);   // (a picture or panel that opens what it shows)
     if (b.matches('section.sec-open > .section-h')) return figure('xylophone', [4, 2, 0], 0.06);   // (an open section's heading closes it)
     const row = b.closest('.rel-track, .track-row, [data-track]');
     if (row) return strike('xylophone', rowIndex(row, '.rel-track, .track-row, [data-track]'));

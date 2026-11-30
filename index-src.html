@@ -2090,12 +2090,12 @@ var _deepDone = false, _deepAt = 0;
     if (!layer || !layer.isConnected) layer = document.querySelector('.cut-stars');
     if (y !== last) { last = y; body.style.setProperty('--about-top', v); }
     if (layer && layer.style.getPropertyValue('--about-top') !== v) layer.style.setProperty('--about-top', v);
-    mirror(y);
+    if (!mq) mq = requestAnimationFrame(function() { mq = 0; mirror(last); });   /* (on the next frame: set inside the size watcher, the padding change re-fired it in the same frame - a loop warning in Safari) */
   }
   /* (About's photos sit as far below the middle of the black-to-white fade as the Videos card's foot sits above it - one
      distance either side, on every screen: owner, 2026-11-30, "as equal distant as the bottom of the video section is to the
      gradient". About's top edge is the fade's middle. Its top padding is set so the highest photo lands there.) */
-  var vids = document.getElementById('videos'), media = a.querySelector('.bio-card-media'), padSet = -1;
+  var vids = document.getElementById('videos'), media = a.querySelector('.bio-card-media'), padSet = -1, mq = 0;
   function mirror(top) {
     if (!vids || !media) return;
     var foot = 0; [].forEach.call(vids.querySelectorAll('.section-card, .rel-card, .vid-card-wrap, .sec-peek, .sec-btns, .section-h'), function(e) { var r = e.getBoundingClientRect(); if (r.height) foot = Math.max(foot, r.bottom + scrollY); });
@@ -4944,9 +4944,9 @@ function makeHi(){var _tg=bot&&bot.querySelector('.bio-tagline');if(!_tg||_tg.cl
    Geffen" (2012); Jobs - interview with Steven Levy, late November 1983, transcript in Levy's "Insanely Great"; Johnston -
    "Story of an Artist", 1982) */
 /* (credits: the name only, first and last - owner, 2026-11-30, "stip all the quotes down to just first name last name nothing else"; the sources stay noted above) */
-var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 Well, for years I was smart. I recommend pleasant. You may quote me.", by:'Elwood Dowd'},   /* (James Stewart's Elwood, in Mary Chase's Harvey: owner, 2026-11-28) */
-  {t:"Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung'},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
-  {t:"I don't believe in Beatles, I just believe in me", by:'John Lennon'},   /* ("God", 1970: owner, 2026-11-28) */
+var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 Well, for years I was smart. I recommend pleasant. You may quote me.", by:'Elwood Dowd, Harvey'},   /* (James Stewart's Elwood, in Mary Chase's Harvey: owner, 2026-11-28) */
+  {t:"Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung, Memories, Dreams, Reflections'},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
+  {t:"I don't believe in Beatles, I just believe in me", by:'John Lennon, God'},   /* ("God", 1970: owner, 2026-11-28) */
   {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
   {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen'},
   {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience", by:'Steve Jobs'}];
