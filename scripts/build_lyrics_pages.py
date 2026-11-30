@@ -1132,6 +1132,19 @@ def main():
 <p class="sign">Sincerely,<br><img class="sig" src="/Images/signature.svg" alt="Ashton Stubblefield's signature" width="295" height="111" decoding="async">Ashton Stubblefield (ash stu)</p>
 </article>
 </main>'''
+    # (the promise as a plain-text file, for its Download in the document viewer: owner, 2026-11-29, "allow the promise to be downloaded")
+    import html as _h
+    _paras = re.findall(r'<p(?: class="([^"]*)")?>(.*?)</p>', priv_body, re.S)
+    _txt = ['MY PRIVACY & SAFETY PROMISE', '']
+    for _cls, _p in _paras:
+        _p = _p.replace('<br>', '\n')
+        _p = re.sub(r'<img[^>]*>', '', _p)
+        _p = re.sub(r'<a href="([^"]+)">([^<]*)</a>', lambda m: m.group(2) if m.group(2).startswith(('http', 'ash')) and '@' in m.group(2) else m.group(2) + ' (' + m.group(1) + ')' if not m.group(1).startswith('mailto:') else m.group(2), _p)
+        _p = _h.unescape(re.sub(r'<[^>]+>', '', _p)).replace('\u00b7', '-').strip()
+        if _cls == 'sign': _txt += ['', '----------------------------------------', '']
+        _txt += [_p, '']
+    with open(os.path.join(ROOT, 'privacy', 'Ash Stu - My Privacy & Safety Promise.txt'), 'w', encoding='utf-8') as fp:
+        fp.write('\n'.join(_txt).rstrip() + '\n')
     priv_ld = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'My privacy & safety promise | ' + ARTIST, 'url': SITE + '/privacy/', 'inLanguage': 'en', 'dateModified': PRIV_UPDATED,
                'publisher': {'@type': 'Person', 'name': ARTIST, 'url': SITE + '/'}}
     os.makedirs(os.path.join(ROOT, 'privacy'), exist_ok=True)
