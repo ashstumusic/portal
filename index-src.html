@@ -4013,6 +4013,9 @@ lbCcSync(!!v.captions);
 kkLoad(v);
 document.getElementById('lb-error').hidden = true;
 if (_srAnnounce) _srAnnounce.textContent = '';
+/* (the video's own picture shows in the player until it plays - opened from a link, the browser will not start a video by
+   itself, and the player was a black box: owner, 2026-11-30, "keep polishing") */
+if (v.thumb2x || v.thumb) vid.setAttribute('poster', encPath(v.thumb2x || v.thumb)); else vid.removeAttribute('poster');
 vid.src = encPath(v.file);
 vid.play().catch(function(err) { if (err.name !== 'NotAllowedError' && err.name !== 'NotSupportedError' && err.name !== 'AbortError') console.warn('[video]', err); });
 }
