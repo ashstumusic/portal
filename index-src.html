@@ -3676,7 +3676,8 @@ card.addEventListener('click', function(e) {
 (function() {
   var pic = function(k) { var t = card.querySelector('.epk-kind[data-kind="' + k + '"] .kit-type-ico'); return t ? t.outerHTML : ''; };
   var PERSON = '<svg class="kit-type-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-4 4.1-6 7.5-6s6.3 2 7.5 6"/></svg>';
-  [['#epk-bio-h', PERSON], ['#epk-sampler-h', pic('song')], ['.epk-videos .epk-group', pic('video')], ['#epk-photos-h', pic('photo')], ['#epk-sheet-h', pic('text')]].forEach(function(x) {
+  /* (the Bio heading has no picture: owner, 2026-11-29, "remove the icon from the bio") */
+  [['#epk-sampler-h', pic('song')], ['.epk-videos .epk-group', pic('video')], ['#epk-photos-h', pic('photo')], ['#epk-sheet-h', pic('text')]].forEach(function(x) {
     var h = card.querySelector(x[0]); if (!h || !x[1] || h.querySelector('.kit-type-ico')) return;
     h.insertAdjacentHTML('afterbegin', x[1]); h.classList.add('epk-group--ico');
   });
