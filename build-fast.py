@@ -163,6 +163,11 @@ def minify_css(s):
     return s.strip()
 
 css_min = minify_css(css)
+# (The override boosters - :not(#\#...), a run of id selectors naming an id no element has - written shorter: "#_" names
+# an id nobody has either and counts the same, one id each, in two characters instead of three. A third off the boosters,
+# which are most of the file: less for a phone to download and parse before the page can answer a tap. Only the output
+# changes; the sources keep their boosters as written. No page may ever use id="_".)
+css_min = css_min.replace('#\\#', '#_')
 
 # Write external CSS file (audit tools penalize "zero stylesheets" and
 # inline CSS bloats the HTML payload). The browser caches the file across

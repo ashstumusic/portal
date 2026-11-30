@@ -2101,7 +2101,8 @@ var _deepDone = false, _deepAt = 0;
     var foot = 0; [].forEach.call(vids.querySelectorAll('.section-card, .rel-card, .vid-card-wrap, .sec-peek, .sec-btns, .section-h'), function(e) { var r = e.getBoundingClientRect(); if (r.height) foot = Math.max(foot, r.bottom + scrollY); });
     var tops = [].map.call(media.children, function(e) { var r = e.getBoundingClientRect(); return r.height ? r.top + scrollY : Infinity; }), first = Math.min.apply(null, tops);
     if (!foot || first === Infinity) return;
-    var pad = parseFloat(getComputedStyle(a).paddingTop) || 0, inner = first - top - pad, want = Math.max(0, Math.round((top - foot) - inner));
+    var pad = parseFloat(getComputedStyle(a).paddingTop) || 0, inner = first - top - pad, lower = innerWidth >= 768 ? 32 : 20,   /* (and a little lower than the mirror of it: owner, 2026-11-30, "push the top two images ... down a bit") */
+        want = Math.max(0, Math.round((top - foot) + lower - inner));
     if (want !== padSet) { padSet = want; a.style.setProperty('padding-top', want + 'px', 'important'); }
   }
   setTimeout(sync, 1000); setTimeout(sync, 3000);   /* (the stars' layer is made a moment after the page starts)*/
@@ -4706,11 +4707,11 @@ stepT=setTimeout(step,3000+Math.random()*2000);
 /* (a tap on one of the two photos folds it away and pops the next in - at most every 0.6 s each, so a burst of taps
    cannot flicker it: owner, 2026-11-29) */
 slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.cursor='pointer';
-  tile.addEventListener('click',function(e){e.preventDefault();var now=Date.now();if(tile._busy||now-(tile._last||0)<600)return;tile._last=now;tile._busy=true;
+  tile.addEventListener('click',function(e){e.preventDefault();var now=Date.now();if(tile._busy||now-(tile._last||0)<380)return;tile._last=now;tile._busy=true;
     var i=deal();if(i<0){tile._busy=false;return;}
     var fin=function(){tile._busy=false;clearTimeout(stepT);stepT=setTimeout(step,2600+Math.random()*3400);};   /* (the natural change waits its full time again after a tap) */
     if(still()||!tile.animate){put(w,i);fin();return;}
-    pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],160,'cubic-bezier(.4,0,1,1)').then(function(a){put(w,i);a.cancel();return inkPop(tile);}).then(fin,fin);});});
+    pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],120,'cubic-bezier(.4,0,1,1)').then(function(a){put(w,i);a.cancel();return inkPop(tile);}).then(fin,fin);});});   /* (quicker to answer a tap: every 0.38 s, the fold 120 ms - owner, 2026-11-30) */
 })();</script>
 <script>/* A shut section in two shades (owner, 2026-11-28: "separate the collapsed card into sections by shades of grey. the show
    card and the thumbnails is the bottom section"): its heading and words on the card's own grey, and from midway above the
@@ -4970,13 +4971,13 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   var nextQ=function(){if(document.hidden||tg.classList.contains('is-hi'))return;var seen=document.documentElement.classList.contains('at-end');at=(at+1)%TAGLINES.length;var q=TAGLINES[at];
     if(!seen||still()||!tg.animate){put(tg,q);return;}   /* (out of sight: the next quote is simply set, no fade or ink) */
     /* (the old quote fades; the new one pops into existence with the ink pop, as everything that appears does: owner, 2026-11-28) */
-    var out=tg.animate([{opacity:1},{opacity:0}],{duration:250,easing:'ease-in',fill:'forwards'});
+    var out=tg.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'});
     out.finished.then(function(){put(tg,q);out.cancel();if(window.inkPop)window.inkPop(wall,{steady:true});}).catch(function(){});   /* (the pop round the quote's box - the same for every quote - not round its words: owner, 2026-11-30) */
   };
   var qt=setInterval(nextQ,14000);
   /* (a tap on the quote brings the next - at most every 0.6 s - and the 14 s count starts again: owner, 2026-11-29) */
   /* (the box every quote sits in is the place to tap - one size for them all, whatever the quote's length: owner, 2026-11-30) */
-  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<600)return;qLast=n;clearInterval(qt);qt=setInterval(nextQ,14000);nextQ();});
+  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<380)return;qLast=n;clearInterval(qt);qt=setInterval(nextQ,14000);nextQ();});
 })();
 if(bot.closest('.about-quote'))return;   /* (in the footer it is set by its own styles, not fitted to the About card) */
 if(!card||!text||!bot)return;   /* (no name line any more: the tagline leads, owner's request) */
