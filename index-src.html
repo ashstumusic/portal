@@ -822,7 +822,7 @@ if (el.scrollWidth > el.clientWidth + 2) {
 if (typeof _titlesStill === 'function' && _titlesStill()) return;
 el.classList.add('marquee');
 el.style.setProperty('--marquee-duration', Math.max(6, t.length * 0.35) + 's');
-var sp = document.createElement('span'); sp.textContent = t + '   •   ' + t; el.textContent = ''; el.appendChild(sp);
+var sp = document.createElement('span'); sp.textContent = t; sp.setAttribute('data-loop', '   •   ' + t); el.textContent = ''; el.appendChild(sp);   /* (the loop's second copy is drawn by CSS from data-loop, for the eye only: the title's words are there once, so a screen reader and voice control get the title as it is seen - WCAG 2.5.3) */
 }
 }
 // Double rAF: a single frame can fire before layout has fully settled
@@ -2372,7 +2372,7 @@ if (still) { o.el.classList.add('title-wrap'); return; }
 o.el.classList.add('marquee');
 o.el.style.setProperty('--marquee-duration', Math.max(4, o.text.length * 0.3) + 's');
 var sp = document.createElement('span');
-sp.textContent = o.text + '   \u2022   ' + o.text;
+sp.textContent = o.text; sp.setAttribute('data-loop', '   \u2022   ' + o.text);   /* (the loop's second copy, drawn by CSS: for the eye only) */
 o.el.textContent = ''; o.el.appendChild(sp);
 });
 }
@@ -5446,6 +5446,9 @@ Send. Until CONTACT_FORM_ID is set it opens the visitor's email app with the mes
     [].slice.call(f.querySelectorAll('.cf-field')).forEach(function(l) { l.classList.toggle('cf-bad', bad.indexOf(l.querySelector('input, textarea')) >= 0); });
     if (bad.length) { say(bad[0].type === 'email' && bad[0].value ? 'That email address doesn’t look right.' : 'Please fill in your name, email and message.', 'err'); bad[0].focus(); return; }
     var name = f.elements.name.value.trim(), from = f.elements.email.value.trim(), msg = f.elements.message.value.trim();
+    /* (the fields' own limits, held here too: maxlength only stops typing and pasting, not a value set by a script) */
+    var long = [].slice.call(f.querySelectorAll('input[maxlength], textarea[maxlength]')).filter(function(i) { return i.value.length > +i.getAttribute('maxlength'); })[0];
+    if (long) { say('That is longer than the form takes (' + long.getAttribute('maxlength') + ' characters). Please shorten it, or email ashstumusic@gmail.com.', 'err'); long.focus(); return; }
     if (!CONTACT_FORM_ID) {
       location.href = 'mailto:ashstumusic@gmail.com?subject=' + encodeURIComponent('Message from ' + name) + '&body=' + encodeURIComponent(msg + '\n\n' + name + '\n' + from);
       say('Your email app is opening with the message written out.', 'ok'); return;
