@@ -320,7 +320,10 @@ for u in _late:
     html = html.replace(f'<script src="{u}" defer></script>\n', "").replace(f'<script src="{u}" defer></script>', "")
 # (No preload for them: fetched in parallel they took bandwidth from the stylesheet the first paint waits for; they are
 # fetched when the loader below adds them, right after the page is parsed.)
-_loader = ('<script>(function(s){var d=document,done=0;function go(){if(done)return;done=1;s.forEach(function(u){var e=d.createElement("script");e.src=u;e.async=false;d.body.appendChild(e)})}'
+# (If the main script does not arrive - a dropped connection, a blocked file - or arrives but fails before the Show buttons
+# are wired up (window.openSection), the page drops its "js" mark and shows every section open, as it does with scripts
+# switched off: the folded sections would otherwise stay shut with nothing able to open them. Chaos QA, 2026-11-29.)
+_loader = ('<script>(function(s){var d=document,done=0;function nojs(){d.documentElement.classList.remove("js")}function go(){if(done)return;done=1;s.forEach(function(u,i){var e=d.createElement("script");e.src=u;e.async=false;if(i===0){e.onerror=nojs;e.onload=function(){setTimeout(function(){if(!window.openSection)nojs()},0)}}d.body.appendChild(e)})}'
            'function after(){if(d.hidden)return go();requestAnimationFrame(function(){setTimeout(go,0)});setTimeout(go,600)}'
            'd.readyState==="loading"?d.addEventListener("DOMContentLoaded",after):after()})(' + __import__("json").dumps(_late) + ')</script>')
 html = html.replace("</body>", _loader + "\n</body>", 1)
