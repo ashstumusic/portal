@@ -5020,7 +5020,7 @@ if(!bot)return;   /* (the duck line and tagline are pinned - see #pinned-bio-hea
 function makeHi(){var _tg=bot&&bot.querySelector('.bio-tagline');if(!_tg||_tg.classList.contains('is-hi'))return false;
   /* (one visit in a hundred: Daniel Johnston's two lines in place of "HI, HOW ARE YOU" - owner, 2026-11-28) */
   _tg.dataset.measure=_tg.textContent;_tg.classList.add('is-hi','is-long');
-  _tg.innerHTML='\u201CThe best things in life are truly free<br>Singing birds and laughing bees\u201D<span class="bio-tagline-by">\u2014 Daniel Johnston, Story of an Artist</span>';return true;}
+  _tg.innerHTML='\u201CThe best things in life are truly free\u201D<span class="bio-tagline-by">\u2014 Daniel Johnston, Story of an Artist</span>';return true;}
 /* (the line at the foot of the page is one of these, each as likely as the others: owner, 2026-11-28. A long one wraps
    onto a few balanced lines at a reading size instead of being shrunk onto one) */
 /* (each verbatim from its source, in quotation marks: owner, 2026-11-28. Geffen - PBS American Masters, "Inventing David
@@ -5033,7 +5033,7 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
   {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen'},
   {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience", by:'Steve Jobs'},
-  {t:"The best things in life are truly free\nSinging birds and laughing bees", by:'Daniel Johnston, Story of an Artist'}];   /* (no longer one visit in a hundred: as likely as the others - owner, 2026-11-30) */
+  {t:"The best things in life are truly free", by:'Daniel Johnston, Story of an Artist'}];   /* (the first line only: owner, 2026-12-01) */   /* (no longer one visit in a hundred: as likely as the others - owner, 2026-11-30) */
 (function(){var tg=bot&&bot.querySelector('.bio-tagline');if(!tg)return;
   function put(el,q){el.textContent='';('\u201C'+q.t+'\u201D').split('\n').forEach(function(l,i){if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(l));});   /* (a quote of two lines keeps its line break) */
     el.classList.toggle('is-long',q.t.length>48);
