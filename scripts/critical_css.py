@@ -74,6 +74,7 @@ EMIT = r'''(keep) => {
     for (let i = 0; i < rules.length; i++) {
       const r = rules[i], p = path.concat(i).join('.');
       if (r instanceof CSSFontFaceRule || (window.CSSPropertyRule && r instanceof CSSPropertyRule)) { s += r.cssText; continue; }
+      if (window.CSSLayerStatementRule && r instanceof CSSLayerStatementRule) { s += r.cssText; continue; }   // (the order of the cascade layers - scripts/css_layers.py - must come first here too)
       if (r instanceof CSSKeyframesRule) { s += '\u0000KF:' + r.name + '\u0000' + r.cssText + '\u0001'; continue; }
       if (r instanceof CSSStyleRule) { if (K.has(p)) { s += r.cssText; } continue; }
       if (r.cssRules && anyKept(p)) {

@@ -169,6 +169,14 @@ css_min = minify_css(css)
 # changes; the sources keep their boosters as written. No page may ever use id="_".)
 css_min = css_min.replace('#\\#', '#_')
 
+# Cascade layers in place of those boosters (owner, 2026-12-01: "load as fast as physically possible"). The boosters were
+# 1.3 MB of the 2.0 MB stylesheet; scripts/css_layers.py writes the same order of precedence with @layer - a rule goes in
+# the layer of the number of IDs its selector counts - and drops them: the same rule wins everywhere, in a third of the
+# text for the browser to read. The page's own <style> blocks go in the same layers (further down, _layer_inline).
+from css_layers import layerize as _layerize, layerize_inline as _layerize_inline, inline_levels as _inline_levels
+_PAGE_STYLES = re.findall(r"<style(?![^>]*\bid=)[^>]*>(.*?)</style>", open("index-src.html").read(), flags=re.S)
+css_min = _layerize(css_min, extra_levels=[t for b in _PAGE_STYLES for t in _inline_levels(minify_css(b).replace('#\\#', '#_'))])
+
 # Write external CSS file (audit tools penalize "zero stylesheets" and
 # inline CSS bloats the HTML payload). The browser caches the file across
 # repeat visits, and the single network request is offset by the smaller
@@ -181,6 +189,8 @@ print(f"Wrote {css_out}: {len(css_min)//1024}KB")
 
 # ---------- HTML ----------
 html = open("index-src.html").read()
+# (the page's own <style> blocks in the stylesheet's layers: an unlayered rule would outrank every layered one)
+html = re.sub(r"(<style(?![^>]*\bid=)[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + _layerize_inline(minify_css(m.group(2)).replace('#\\#', '#_')) + m.group(3), html, flags=re.S)
 
 # drop stylesheet link, inject external stylesheet + font preloads
 html = re.sub(r'<link rel="stylesheet"[^>]*>', "", html)
@@ -272,8 +282,18 @@ if _plain:
     for m in _tail:
         assert not html[_end:m.start()].strip(), "markup between the main script and a later inline script"
         _end = m.end()
-    js_src = _m.group(1) + "".join(
-        "\n;try{\n" + m.group(1) + "\n}catch(e){setTimeout(function(){throw e})}" for m in _tail)
+    # (Each of those later scripts is run as its own short task, in the same order (owner, 2026-12-01: "Total Blocking
+    # Time of 0ms"): run back to back they were one task of about a second on a phone, during which a tap got no answer.
+    # After each one, if 8ms have gone by, the browser gets a turn (a message to itself: no timer delay) before the next.
+    # window.__mainReady resolves when the last has run; the loader waits for it before the scripts that build on them.
+    # None of them declares a global by "var" or "function" - they set window.x where they share - so running each inside
+    # a function changes nothing they can see.)
+    js_src = _m.group(1) + "\n;window.__mainReady=new Promise(function(done){var q=[" + ",".join(
+        "function(){\n" + m.group(1) + "\n}" for m in _tail) + (
+        "],i=0,ch=new MessageChannel();"
+        "function run(){var t=performance.now();while(i<q.length){try{q[i++]()}catch(e){(function(e){setTimeout(function(){throw e})})(e)}"
+        "if(i<q.length&&performance.now()-t>8){ch.port2.postMessage(0);return}}done()}"
+        "ch.port1.onmessage=run;ch.port2.postMessage(0)});")
     _esb0 = os.path.join(ROOT, "node_modules", ".bin", "esbuild")
     if os.path.exists(_esb0):
         import subprocess as _sp0
@@ -328,7 +348,9 @@ for u in _late:
 # (If the main script does not arrive - a dropped connection, a blocked file - or arrives but fails before the Show buttons
 # are wired up (window.openSection), the page drops its "js" mark and shows every section open, as it does with scripts
 # switched off: the folded sections would otherwise stay shut with nothing able to open them. Chaos QA, 2026-11-29.)
-_loader = ('<script>(function(s){var d=document,done=0;function nojs(){d.documentElement.classList.remove("js")}function go(){if(done)return;done=1;s.forEach(function(u,i){var e=d.createElement("script");e.src=u;e.async=false;if(i===0){e.onerror=nojs;e.onload=function(){setTimeout(function(){if(!window.openSection)nojs()},0)}}d.body.appendChild(e)})}'
+_loader = ('<script>(function(s){var d=document,done=0;function nojs(){d.documentElement.classList.remove("js")}function go(){if(done)return;done=1;s.slice(1).forEach(function(u){var l=d.createElement("link");l.rel="preload";l.as="script";l.href=u;d.head.appendChild(l)});function rest(){s.slice(1).forEach(function(u){var x=d.createElement("script");x.src=u;x.async=false;d.body.appendChild(x)})}var e=d.createElement("script");e.src=s[0];e.onerror=function(){nojs();rest()};e.onload=function(){(window.__mainReady||Promise.resolve()).then(function(){if(!window.openSection)nojs();rest()})};d.body.appendChild(e)}'
+           # (the main script runs its parts as short tasks and says when the last is done - window.__mainReady; the other two
+           # are fetched meanwhile (preload) and run after it, in order, as before)
            'function after(){if(d.hidden)return go();requestAnimationFrame(function(){setTimeout(go,0)});setTimeout(go,600)}'
            # (On the home page the full stylesheet loads without holding the first paint - scripts/critical_css.py; the scripts
            # wait for it (window.__css), so nothing measures a page that is only partly styled. Elsewhere there is no wait.)
