@@ -2455,7 +2455,9 @@ if (!tl) return; var _c = tl.closest('.rel-card'); tl.style.maxHeight = (!_c || 
 }
 function toggleTrackLyrics(btn) {
 var wrap = btn.closest('.rel-track-wrap');
-var lyrics = btn._lyr || (btn._lyr = wrap.querySelector('.rel-lyrics'));   /* kept on the button: on wide screens the lyrics are shown in the side sheet, away from the row */
+/* (a button with no song row is not a song's lyrics button: the Press Kit's video-lyrics buttons share this class and its
+   "open" mark, and with one of them open, opening any song's lyrics stopped here with an error and nothing opened) */
+var lyrics = btn._lyr || (wrap ? (btn._lyr = wrap.querySelector('.rel-lyrics')) : null);   /* kept on the button: on wide screens the lyrics are shown in the side sheet, away from the row */
 if (!lyrics) return;
 var inner = lyrics.querySelector('.rel-lyrics-inner');
 var tl = btn.closest('.rel-tracklist');
@@ -2572,7 +2574,7 @@ function fitLyrics(inner) { if (inner) sizeCardForLyrics(inner.closest('.rel-car
 // (the fallback serif is narrower, so a fit made with it can overflow).
 function fitLyricsSoon(inner) {
 fitLyrics(inner);
-if (document.fonts && document.fonts.load) document.fonts.load('16px LyricsText').then(function() { fitLyrics(inner); recalcTracklistHeight(inner.closest('.rel-tracklist')); });
+if (document.fonts && document.fonts.load) document.fonts.load('16px LyricsText').then(function() { fitLyrics(inner); recalcTracklistHeight(inner.closest('.rel-tracklist')); }).catch(function() {});   /* (a font that fails to load: the lyrics stay fitted in the fallback face, set just above) */
 }
 function refitOpenLyrics() {
 document.querySelectorAll('.rel-card').forEach(sizeCardForLyrics);
@@ -4130,6 +4132,10 @@ function lbCcSync(has) {
 document.getElementById('lb-cc').addEventListener('click', function() { try { localStorage.setItem('ash_cc', lbCcOn() ? 'off' : 'on'); } catch (e) {} lbCcSync(true); kkTick(); });
 // A video that can't load says so (it used to leave a silent black box) and offers another go. Closing the viewer
 // empties the player, which also raises an error event: _lbOpen is already false by then, so that one is ignored.
+/* One sound at a time. Opening the viewer already pauses the song; this covers every other way a second sound can start
+   (a keyboard's or headset's media keys, the lock screen's controls): the one started last plays, the other pauses. */
+document.getElementById('lb-video').addEventListener('play', function() { if (!npAudio.paused) { npAudio.pause(); npSetPlaying(false); } });
+npAudio.addEventListener('play', function() { var v = document.getElementById('lb-video'); if (v && !v.paused) v.pause(); });
 document.getElementById('lb-video').addEventListener('error', function() {
 if (!_lbOpen || !this.getAttribute('src') || !this.error) return;
 var box = document.getElementById('lb-error'); box.hidden = false;
@@ -5507,7 +5513,10 @@ Send. Until CONTACT_FORM_ID is set it opens the visitor's email app with the mes
     btn.disabled = true; word.textContent = 'Sending\u2026'; f.classList.add('cf-sending'); f.setAttribute('aria-busy', 'true'); say('Sending your message\u2026');
     [].slice.call(f.querySelectorAll('input, textarea')).forEach(function(i) { i.readOnly = true; });
     var end = function() { btn.disabled = false; word.textContent = 'Send message'; f.classList.remove('cf-sending'); f.removeAttribute('aria-busy'); [].slice.call(f.querySelectorAll('input, textarea')).forEach(function(i) { i.readOnly = false; }); };
-    fetch('https://formspree.io/f/' + CONTACT_FORM_ID, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+    /* (a send that never answers - a stalled connection - is given up after 20 seconds, so the form never stays on "Sending..." with its fields held) */
+    var ac = window.AbortController ? new AbortController() : null, giveUp = setTimeout(function() { if (ac) ac.abort(); }, 20000);
+    fetch('https://formspree.io/f/' + CONTACT_FORM_ID, { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: ac ? ac.signal : undefined })
+      .then(function(r) { clearTimeout(giveUp); return r; }, function(err) { clearTimeout(giveUp); throw err; })
       .then(function(r) { return r.json().catch(function() { return {}; }).then(function(j) { if (!r.ok || j.ok === false) throw j; }); })
       .then(function() {
         end(); f.reset(); say('');
