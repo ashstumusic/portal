@@ -585,7 +585,59 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   </div>
 </div>
 
-<script>var _navToggle = document.getElementById('nav-toggle');
+<script>/* A word on every button (the owner's rule: assume a visitor may not understand pictures, and may not read; so always
+both). Buttons that were a picture alone get a short word taken from the button's own spoken name ("Play My Anima" ->
+"Play", "Show lyrics for VCR" -> "Lyrics"), kept in step whenever that name changes (Play -> Pause). The word is
+aria-hidden: the spoken name already says it. A word written in the markup is left as it is.
+It runs here, before anything is drawn by script, and gives each new button its word in the same pass that draws it. (It
+used to live in shared/kinetic.js, which loads last: the words arrived after the page had been styled and laid out, every
+card was restyled a second time - about a third of a song page's start-up work - and the words popped in late.) */
+(function() {
+  if (window.__btnWords) return; window.__btnWords = true;
+  var PICTURE_ONLY = '.nav .nav-platform, .k-menu-plat, .k-settings-btn, .rel-play-overlay, .featured-play-overlay, .rel-dl, .rel-lyrics-toggle, .vid-card, .lb-arrow, .lb-dot, .lb-close, #np-play, .np-ctrl, .np-close, .fs-ctrl, .fs-play';
+  var first = function(m) { return m[1]; };
+  var RULES = [
+    [/^listen on (.+?)(?:: | \(|$)/i, first], [/^watch on (.+?)(?:: | \(|$)/i, first],
+    [/^(?:show|hide) lyrics/i, 'Lyrics'], [/^lyrics/i, 'Lyrics'], [/^download/i, 'Download'],
+    [/^pause/i, 'Pause'], [/^play/i, 'Play'], [/^previous/i, 'Previous'], [/^next/i, 'Next'], [/^close/i, 'Close'],
+    [/^(?:go to )?video (\d+)/i, first], [/^unmute/i, 'Unmute'], [/^mute/i, 'Mute'], [/^shuffle/i, 'Shuffle'],
+    [/^repeat/i, 'Repeat'], [/^settings/i, 'Settings'], [/^search/i, 'Search']
+  ];
+  function wordFor(b) {
+    var name = (b.getAttribute('aria-label') || b.getAttribute('title') || '').trim();
+    for (var i = 0; i < RULES.length; i++) { var m = name.match(RULES[i][0]); if (m) return typeof RULES[i][1] === 'function' ? RULES[i][1](m) : RULES[i][1]; }
+    return name.split(/\s+/)[0] || '';
+  }
+  function fit(b) {
+    /* (a play button whose picture is a round "play" bubble gets its word inside that bubble) */
+    var host = b.querySelector('[class*="play-circle"]') || b;
+    var sp = host.querySelector(':scope > .btn-word');
+    if (sp && sp.dataset.auto !== '1') return;   /* (a word written in the markup) */
+    if (!sp) { sp = document.createElement('span'); sp.className = 'btn-word'; sp.dataset.auto = '1'; sp.setAttribute('aria-hidden', 'true'); host.appendChild(sp); }
+    var w = wordFor(b); if (sp.textContent !== w) sp.textContent = w;
+  }
+  function all() { [].forEach.call(document.querySelectorAll(PICTURE_ONLY), fit); }
+  all();
+  var t = 0;
+  /* (new buttons at once; then one sweep of the page, for a button given its class only after it was added - the sweep
+     writes nothing when every button already has its word) */
+  new MutationObserver(function(recs) {
+    var added = false;
+    for (var i = 0; i < recs.length; i++) {
+      var r = recs[i];
+      if (r.type === 'attributes') { if (r.target.matches && r.target.matches(PICTURE_ONLY)) fit(r.target); continue; }
+      for (var j = 0; j < r.addedNodes.length; j++) {
+        var n = r.addedNodes[j];
+        if (n.nodeType !== 1 || !n.isConnected || n.classList.contains('btn-word')) continue;
+        added = true;
+        if (n.matches(PICTURE_ONLY)) fit(n);
+        if (n.firstElementChild) [].forEach.call(n.querySelectorAll(PICTURE_ONLY), fit);
+      }
+    }
+    if (added && !t) t = setTimeout(function() { t = 0; all(); }, 120);
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label'] });
+})();
+var _navToggle = document.getElementById('nav-toggle');
 var _navDrawer = document.getElementById('nav-drawer');
 var _navDebounce = 0;
 function toggleNav() {
@@ -4728,16 +4780,24 @@ slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.curs
    background (its height set here), so nothing is moved or resized by it - and it simply goes when the section opens. */
 (function(){
 var secs=[].slice.call(document.querySelectorAll('section.sec-fold'));
-function upd(sec){var b=sec.querySelector(':scope > .sec-btns');if(!b)return;
-  if(sec.classList.contains('sec-open')){sec.style.removeProperty('--band-h');return;}
+/* (measured and written apart: every section is measured first, then every band set - set one by one, each write made the
+   browser lay the page out again for the next section's measuring; and a band that has not changed is not written at all.
+   null: no band for this section; '': the section is open, so its band goes) */
+function read(sec){var b=sec.querySelector(':scope > .sec-btns');if(!b)return null;
+  if(sec.classList.contains('sec-open'))return '';
   var S=sec.getBoundingClientRect(),B=b.getBoundingClientRect(),p=b.previousElementSibling;
   while(p&&!p.getBoundingClientRect().height)p=p.previousElementSibling;
   var top=p?(p.getBoundingClientRect().bottom+B.top)/2:B.top-12;
-  sec.style.setProperty('--band-h',Math.max(0,Math.round(S.bottom-top))+'px');}
-secs.forEach(function(sec){upd(sec);
+  return Math.max(0,Math.round(S.bottom-top))+'px';}
+function write(sec,v){if(v===null||sec._band===v)return;sec._band=v;
+  if(v)sec.style.setProperty('--band-h',v);else sec.style.removeProperty('--band-h');}
+function upd(sec){write(sec,read(sec));}
+function updAll(){var v=secs.map(read);secs.forEach(function(sec,i){write(sec,v[i]);});}
+updAll();
+secs.forEach(function(sec){
   if('ResizeObserver' in window)new ResizeObserver(function(){upd(sec);}).observe(sec);
   new MutationObserver(function(){upd(sec);}).observe(sec,{attributes:true,attributeFilter:['class']});});
-window.addEventListener('load',function(){secs.forEach(upd);});
+window.addEventListener('load',updAll);
 /* (the press kit card the same: its words above, its buttons and "In the press kit" panel - its thumbnails - in the band) */
 var ek=document.getElementById('epk');
 function updK(){var card=ek&&ek.querySelector('.epk-card');if(!card)return;

@@ -922,7 +922,10 @@
   // from the button's own spoken name ("Play My Anima" -> "Play", "Show lyrics for VCR" -> "Lyrics") and kept in step
   // whenever that name changes (Play -> Pause, Mute -> Unmute). The word is aria-hidden: the spoken name already says it.
   // A button that already has its word in the markup (class="btn-word" with text) is left as it is.
-  {
+  // (The page's own script now does this first, before it draws anything - see "A word on every button" in
+  // index-src.html - so the words are there from the first layout. This copy runs only on a page without that script.)
+  if (!window.__btnWords) {
+    window.__btnWords = true;
     const PICTURE_ONLY = '.nav .nav-platform, .k-menu-plat, .k-settings-btn, .rel-play-overlay, .featured-play-overlay, .rel-dl, .rel-lyrics-toggle, .vid-card, .lb-arrow, .lb-dot, .lb-close, #np-play, .np-ctrl, .np-close, .fs-ctrl, .fs-play';
     const RULES = [
       [/^listen on (.+?)(?:: | \(|$)/i, (m) => m[1]], [/^watch on (.+?)(?:: | \(|$)/i, (m) => m[1]],
@@ -947,9 +950,22 @@
     const all = () => $$(PICTURE_ONLY).forEach(fit);
     all();
     let t = 0;
+    // New buttons get their word at once, in the same pass that drew them. (They used to wait 120 ms for a sweep of the
+    // whole page: by then the page had been styled and laid out, and the late words made the browser restyle every card
+    // a second time - about a third of a song page's start-up work - and the words popped in after the buttons.)
+    // The sweep still follows, for a button given its class only after it was added; it writes nothing when all are done.
     new MutationObserver((recs) => {
-      for (const r of recs) if (r.type === 'attributes' && r.target.matches && r.target.matches(PICTURE_ONLY)) fit(r.target);
-      if (recs.some((r) => r.type === 'childList' && r.addedNodes.length) && !t) t = setTimeout(() => { t = 0; all(); }, 120);
+      let added = false;
+      for (const r of recs) {
+        if (r.type === 'attributes') { if (r.target.matches && r.target.matches(PICTURE_ONLY)) fit(r.target); continue; }
+        for (const n of r.addedNodes) {
+          if (n.nodeType !== 1 || !n.isConnected || n.classList.contains('btn-word')) continue;
+          added = true;
+          if (n.matches(PICTURE_ONLY)) fit(n);
+          if (n.firstElementChild) n.querySelectorAll(PICTURE_ONLY).forEach(fit);
+        }
+      }
+      if (added && !t) t = setTimeout(() => { t = 0; all(); }, 120);
     }).observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label'] });
   }
 
