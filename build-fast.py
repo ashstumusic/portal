@@ -217,6 +217,9 @@ preloads = "\n".join(
     f'<link rel="preload" href="{rel}" as="font" type="font/woff2" crossorigin>'
     for src, rel in FONT_RELPATHS.items() if src in _PRELOAD_FONTS
 ) + '\n<link rel="preload" as="image" href="Images/embedded/hero-ash-stu-guitar.webp" imagesrcset="Images/embedded/hero-ash-stu-guitar.webp 1400w, Images/embedded/hero-ash-stu-guitar-2000.webp 2000w" imagesizes="(max-width: 767px) 100vw, 80vw" fetchpriority="high">'
+# (the chalk stars' sheet, fetched from the start - at low priority, behind the first screen's own files - so the stars
+# are there the moment they are placed: owner, 2026-12-02, "i want the stars to pop up just as instantly as the falling confetti")
+preloads += '\n<link rel="preload" as="image" href="Images/chalk-stars.webp?v=3" crossorigin fetchpriority="low">'   # (crossorigin: a mask is fetched that way, and a preload fetched otherwise is not reused)
 html = html.replace("</head>", f'{preloads}\n<link rel="stylesheet" href="{css_out}"/>\n</head>')
 # the privacy promise's link carries a tag from its text, so a browser holding an older copy fetches the new one when the text
 # changes (GitHub Pages lets browsers keep a page for 10 minutes)
