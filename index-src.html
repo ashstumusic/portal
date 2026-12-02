@@ -189,6 +189,8 @@
 <script data-k-init>(function(r){try{localStorage.removeItem("k-theme")}catch(e){}r.setAttribute("data-theme","dark");r.setAttribute("data-theme-lock","dark");r.classList.add("js","psy","k-inline-search","no-hatch");var h=new Image();h.fetchPriority="low";h.crossOrigin="anonymous";h.onload=function(){r.classList.remove("no-hatch")};addEventListener("load",function(){if(document.querySelector("#about .bio-name, #about .bio-tagline"))h.src="/Images/pencil-hatch.webp"})})(document.documentElement)</script><!-- (the pencil texture only shades About's name and tagline, which are pinned for now: it is fetched only when they are on the page, and only after the page has loaded, so it never competes with the stylesheet the first paint waits for) -->
 <link rel="stylesheet" href="styles.css?v=76">
 <link rel="preload" as="image" href="Images/embedded/featured-only-a-baby-vol-2.webp" fetchpriority="high">
+<!-- (the chalk stars' sheet, fetched from the start so the stars are there as soon as they are placed: owner, 2026-12-02) -->
+<link rel="preload" as="image" href="Images/chalk-stars.webp?v=3" fetchpriority="low">
 <script>/* Touch vs mouse: a finger press marks the page .touch (hover styles off, so
    a tapped button never keeps a stuck hover look); moving a mouse clears it. */
 (function(r){function on(e){if(e.pointerType==='touch')r.classList.add('touch');}
@@ -4792,12 +4794,6 @@ function place(){var a=ul.querySelector('a[aria-current]');if(!a||!a.offsetWidth
 new MutationObserver(place).observe(ul,{subtree:true,attributes:true,attributeFilter:['aria-current']});
 addEventListener('resize',function(){g.classList.add('instant');place();requestAnimationFrame(function(){g.classList.remove('instant');});});
 document.fonts&&document.fonts.ready.then(place);place();requestAnimationFrame(function(){requestAnimationFrame(function(){g.classList.remove('instant');});});})();</script>
-<script>/* The chalk stars (one 182KB sheet) are drawn only once the page has settled - after it has loaded and the
-   browser is idle, or at the first scroll - so they never compete with the first screen, where there are none. */
-(function(){var r=document.documentElement,done=false,go=function(){if(done)return;done=true;r.classList.add('stars-ready');};
-addEventListener('scroll',go,{once:true,passive:true});
-var idle=function(){(window.requestIdleCallback||function(f){setTimeout(f,600)})(go,{timeout:2500});};
-if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true});})();</script>
 <script>/* About's drawings (the soup line, the duck and its tune - about 250KB of drawing sheets) are fetched only as About
    comes near: until then they are not drawn at all, so a visitor who never scrolls that far never downloads them. */
 (function(){var a=document.getElementById('about');if(!a)return;var on=function(){a.classList.add('about-near');};

@@ -344,7 +344,9 @@ html = html.replace("</body>", f'<script src="{p_out}" defer></script>\n</body>'
 # (about 130KB) before it painted anything, so a slow phone showed a blank page while it worked.
 # They are still downloaded straight away (preload), then run in order (main, kinetic, psyche)
 # one frame after the page is parsed; in a background tab, where frames do not happen, at once.
-_late = [u for u in (globals().get("js_out"), k_out, p_out) if u]
+# (the stars' script before the menus' one: owner, 2026-12-02, "i want the stars to pop up just as instantly as the falling
+# confetti" - neither needs the other to have started: each asks for the other only when it is used)
+_late = [u for u in (globals().get("js_out"), p_out, k_out) if u]
 for u in _late:
     assert f'<script src="{u}" defer></script>' in html, u
     html = html.replace(f'<script src="{u}" defer></script>\n', "").replace(f'<script src="{u}" defer></script>', "")
