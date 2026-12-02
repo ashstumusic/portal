@@ -378,10 +378,11 @@ print(f"Wrote {p_out}: {len(_p)//1024}KB")
 #   Photos/       the PNGs in Images/press-kit/
 KIT_DIR = os.path.join(ROOT, "Images", "press-kit")
 KIT_TOP = "Ash Stu - Press Kit/"
-KIT_SONGS = ["Dirge for Ducklings", "Still Sad", "Summertime Even on the Moon", "Worship Song", "You Are What You Love"]
-KIT_PHOTO_ORDER = ["Ash Stu - Headshot-1.png", "Ash Stu - Headshot-2.png", "Ash Stu - Live at the Keyboard (Wide).png",
-                   "Ash Stu - Headshot-3.png", "Ash Stu - Guitar in Alley (Wide).png",
-                   "Ash Stu - Alley Portrait.png"]   # (the last new, 2026-11-24: owner's photo; see scripts/kit_photos.py. The alley at sunset is the home photo only, not in the kit: owner, 2026-11-24)   # (the photos' order on the page, the ZIP's list and the Fact Sheet)
+KIT_SONGS = ["Dirge for Ducklings", "Still Sad", "Summertime Even on the Moon"]   # (three: owner, 2026-12-02, "remove the fourth and fifth track from the epk" - Worship Song and You Are What You Love were those two)
+# (the kit's photos: just the three a booker needs - the headshot, the live shot, the one with the guitar. Owner,
+# 2026-12-02: "reduce the press kit photos to just the best and most essential 3". Only the photos named here are in
+# the kit; the other PNGs stay in the folder, out of the kit, should one be wanted back.)
+KIT_PHOTO_ORDER = ["Ash Stu - Headshot-1.png", "Ash Stu - Live at the Keyboard (Wide).png", "Ash Stu - Guitar in Alley (Wide).png"]   # (their order on the page, in the ZIP's list and the Fact Sheet)
 KIT_VIDEOS = ["The Cloud for the Desert", "Theory of Hope"]   # (owner's choice: live solo acoustic performances, the first leads)
 KIT_VIDEO_NOTE = ""   # (owner's request, 2026-11-23: "remove the live, and solo acoustic")
 KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the black and white stairway portrait, 2026-11-28)   # (Headshot-1 as a JPEG: the picture music apps show for the kit's songs)
@@ -446,8 +447,7 @@ def _press_kit():
     for k, (ri, ti, r, t) in enumerate(songs, 1):
         files.append({"path": KIT_TOP + "Songs/" + t["title"] + " - " + r["name"] + ".mp3", "src": t["file"], "type": "song", "title": t["title"],   # ("its name - the album it's from", as listed on the page)
                       "ri": ri, "ti": ti, "from": r["name"] + (" (" + year_of(r) + ")" if year_of(r) else ""), "length": length(t["file"]), "tag": {"title": t["title"], "album": "Ash Stu - Press Kit", "track": f"{k}/{len(songs)}", "cover": KIT_SONG_COVER}})
-    photos = sorted((f for f in os.listdir(KIT_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg"))),
-                    key=lambda n: (KIT_PHOTO_ORDER.index(n) if n in KIT_PHOTO_ORDER else len(KIT_PHOTO_ORDER), n.lower()))   # (the owner's order; any new photo after them)
+    photos = [f for f in KIT_PHOTO_ORDER if os.path.exists(os.path.join(KIT_DIR, f))]   # (the photos named above, in that order)
     # the two text files
     # the live videos' songs too (owner's request): their words as on the release they are from (lyrics.json, keyed by the
     # release's song file, or by its lyrics file for a song not released yet), never the video's captions

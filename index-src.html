@@ -367,11 +367,10 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   <noscript>
   <div class="epk-photos epk-photos-top">
     <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=color2" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-singing.webp?v=5" alt="ash stu singing into a microphone on stage"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-2.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-performing.webp?v=5" alt="ash stu performing at the keyboard"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Live at the Keyboard (Wide).png</span></span>
   </div>
   <div class="epk-photos epk-photos-bottom">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-guitar-door.webp?v=2" alt="ash stu playing guitar by a wooden door"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-3.png</span></span>
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley"/></span><span class="epk-name" aria-hidden="true">ash stu - Guitar in Alley (Wide).png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Guitar in Alley (Wide).png</span></span>
   </div>
   </noscript>
   <!-- What is inside the Press Kit ZIP (owner's request): a card built just like an album's, so it looks and works the same:
@@ -2167,7 +2166,14 @@ var _deepDone = false, _deepAt = 0;
        two changing photos, black sky behind their upper half and white behind their lower; the quote, the portrait - the
        only photo wholly in the white - and the signature follow. Before, the fade's middle was About's top edge.) */
     var st = Infinity, sb = 0; [].forEach.call(a.querySelectorAll('.bio-card-media .bw-shot'), function(e) { var r = e.getBoundingClientRect(); if (r.height) { st = Math.min(st, r.top + scrollY); sb = Math.max(sb, r.bottom + scrollY); } });
-    var y = Math.round(sb ? (st + sb) / 2 : a.getBoundingClientRect().top + scrollY + (innerWidth >= 768 ? 56 : 36)), v = y + 'px';
+    var y = Math.round(sb ? (st + sb) / 2 : a.getBoundingClientRect().top + scrollY + (innerWidth >= 768 ? 56 : 36));
+    /* (with the photos in orbit - owner, 2026-12-02, "look after the videos card like a graphic designer, and perfect it":
+       the quote stands in the night sky, white on black with nothing behind it, and day breaks along the top of the ring -
+       the fade's middle runs through the ring's highest photo, and never starts so high that the quote's last line greys) */
+    var pm = a.querySelector('.bio-media-main'), qt = a.querySelector('.about-quote .bio-tagline');
+    if (document.documentElement.classList.contains('orbit-on') && pm) { var mr = pm.getBoundingClientRect();
+      if (mr.height) { y = Math.round(mr.top + scrollY + mr.height / 2 - (mr.width / .345) * .3975); if (qt) { var qr = qt.getBoundingClientRect(); if (qr.height) y = Math.max(y, Math.round(qr.bottom + scrollY + 120)); } } }
+    var v = y + 'px';
     if (!layer || !layer.isConnected) layer = document.querySelector('.cut-stars');
     if (y !== last) { last = y; body.style.setProperty('--about-top', v); }
     if (layer && layer.style.getPropertyValue('--about-top') !== v) layer.style.setProperty('--about-top', v);
@@ -2901,40 +2907,68 @@ function kitUrl(p) { return String(p).split('/').map(encodeURIComponent).join('/
 // dashes is a section heading; a block between two lines of "=" is a song's heading (its title, then where it is from);
 // "Label:   value" lines are a list of facts; indented lines are list items (columns kept apart); web addresses are links.
 // A <dialog>: Escape or Close shuts it and the focus goes back to the link. Download saves the plain file.
-function kitDocHtml(txt, title) {
-  var L = txt.replace(/^﻿/, '').replace(/\r/g, '').split('\n'), out = [], i = 0, list = null, facts = null, verse = null;
-  var link = function(t) { return escHtml(t).replace(/https?:\/\/[^\s<]+/g, function(u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'; }).replace(/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, function(m) { return '<a href="mailto:' + m + '">' + m + '</a>'; }); };
-  // (the file writes song titles in capitals; the document shows them as the songs are named)
-  var named = {}; (window.RELEASE_LIST || []).forEach(function(r) { (r.tracks || []).concat(r.upcoming || []).forEach(function(t) { named[String(t.title).toUpperCase()] = t.title; }); });
-  var flush = function() { if (list) { out.push('<ul class="kd-list">' + list.join('') + '</ul>'); list = null; } if (facts) { out.push('<dl class="kd-facts">' + facts.join('') + '</dl>'); facts = null; } if (verse) { out.push('<p class="kd-verse">' + verse.join('<br>') + '</p>'); verse = null; } };
-  while (i < L.length && !L[i].trim()) i++;
-  if (i < L.length) { out.push('<h2 class="kd-title" id="kd-title">' + escHtml(title || L[i].trim()) + '</h2>'); i++; }
-  for (; i < L.length; i++) {
-    var l = L[i], t = l.trim(), next = (L[i + 1] || '').trim();
-    if (/^=+$/.test(t)) {   // a song's heading: =====, TITLE, From ..., =====
-      flush(); var title = (L[i + 1] || '').trim(), from = (L[i + 2] || '').trim(), close = (L[i + 3] || '').trim();
-      if (/^=+$/.test(close)) { out.push('<h3 class="kd-song">' + escHtml(named[title] || title) + '</h3>' + (from ? '<p class="kd-from">' + escHtml(from) + '</p>' : '')); i += 3; }
-      else if (/^=+$/.test(from)) { out.push('<h3 class="kd-song">' + escHtml(named[title] || title) + '</h3>'); i += 2; }
-      continue;
+// THE DOCUMENTS IN THE VIEWER, LAID OUT AS THEIR PDFS ARE (owner, 2026-12-02: "make the media player display the formatting
+// of the pdf version of all the docs"). The same reading of the text file as the PDF's (kitDocParse) and the same design,
+// part for part and in the PDF's own sizes (points): white paper, the "ash stu" letterhead with ashstu.art and the
+// six-colour rule, the large title, a colour bar over each spaced-capitals heading with a hairline under it, small
+// capital labels beside the facts, file details set to the right, each song under its own bar, links in the PDF's blue,
+// the promise signed under "Sincerely,", and the PDF's foot line. One long sheet rather than cut into pages. It is drawn
+// in a closed-off part of the page (a shadow root), so none of the site's own styles reach it and it cannot disturb them.
+var KIT_PAPER_CSS = ':host{background:#fff!important;color:#17191f}' +
+  '*{box-sizing:border-box;margin:0;padding:0}' +
+  '.sheet{max-width:612pt;margin:0 auto;padding:40pt 64pt 30pt;background:#fff;color:#17191f;font:10.5pt/15.8pt Helvetica,Arial,sans-serif;text-align:left;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}' +
+  'a{color:#0f6699;text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}a:focus-visible{outline:2pt solid #0f6699;outline-offset:1pt}' +
+  '.head{display:flex;justify-content:space-between;align-items:baseline;gap:12pt}.brand{font-weight:700;font-size:15pt;letter-spacing:-.2pt;line-height:18pt}.site{font-size:9pt;letter-spacing:.3pt;color:#6b7380}' +
+  '.hues{display:flex;height:2.5pt;margin-top:8pt}.hues i{flex:1}' +
+  'h1{font-size:28pt;line-height:33pt;letter-spacing:-.5pt;font-weight:700;margin:30pt 0 12pt}' +
+  '.meta{font-size:9.5pt;letter-spacing:.2pt;color:#6b7380;margin-bottom:6pt}.from{font-size:10pt;font-style:italic;color:#6b7380;margin-bottom:8pt}' +
+  '.gap{height:9pt}.ind{margin-left:14pt}.lead{font-size:12.5pt;line-height:18.5pt;color:#383d47;margin-bottom:6pt}.b{font-weight:700}' +
+  'h2{font-size:9.5pt;line-height:12pt;font-weight:700;letter-spacing:1.3pt;text-transform:uppercase;margin:16pt 0 12pt;padding-bottom:5pt;border-bottom:.6pt solid #d9dbe3}' +
+  'h2::before,.song::before{content:"";display:block;width:22pt;height:2.5pt;background:var(--h);margin-bottom:10pt}' +
+  '.fact{display:grid;grid-template-columns:150pt minmax(0,1fr);line-height:16.5pt}.fact.wide{display:block}.fact.wide dd{margin-left:14pt}' +
+  'dt{font-size:7.5pt;font-weight:700;letter-spacing:.7pt;text-transform:uppercase;color:#6b7380}' +
+  '.pair{display:flex;justify-content:space-between;gap:18pt;line-height:16.5pt}.pair .r{font-size:9.5pt;color:#6b7380;white-space:nowrap;flex:none}' +
+  '.rel{line-height:17pt}.rel b{font-size:11.5pt;margin-right:10pt}.rel span{font-size:10pt;color:#6b7380}' +
+  '.song{margin:22pt 0 9pt}h3{font-size:17pt;line-height:21pt;letter-spacing:-.2pt;font-weight:700}.song p{font-size:9.5pt;line-height:15pt;font-style:italic;color:#6b7380}' +
+  '.line{line-height:15.4pt;padding-left:14pt;text-indent:-14pt}' +
+  '.sig{display:block;width:150pt;max-width:60%;height:auto;margin:4pt 0 8pt -3pt;filter:brightness(0)}' +
+  '.foot{margin-top:30pt;padding-top:8pt;border-top:.6pt solid #d9dbe3;font-size:8pt;letter-spacing:.2pt;color:#6b7380;line-height:12pt}' +
+  '.note{padding:30pt 0;color:#383d47}' +
+  '@media (max-width:640px){.sheet{padding:26pt 18pt 22pt}h1{font-size:21pt;line-height:25pt;margin-top:22pt}h3{font-size:15pt;line-height:19pt}.fact{grid-template-columns:96pt minmax(0,1fr)}.pair{gap:10pt}}';
+function kitPaper(page, html) {
+  var root = page.shadowRoot || page.attachShadow({ mode: 'open' });
+  root.innerHTML = '<style>' + KIT_PAPER_CSS + '</style><div class="sheet">' + html + '</div>';
+  page.textContent = '';
+  page.style.setProperty('padding', '0', 'important'); page.style.setProperty('background', '#fff', 'important');   // (the viewer's page is the sheet of paper itself)
+}
+function kitPaperNote(page, html) { kitPaper(page, '<p class="note">' + html + '</p>'); }
+function kitDocPaper(txt, signed) {
+  var D = kitDocParse(txt), out = [], hn = 0, skip = false;
+  var rich = function(s, full) {
+    if (full) return '<a href="' + escHtml(kitHref(full)) + '" target="_blank" rel="noopener noreferrer">' + escHtml(s) + '</a>';
+    return s.split(KIT_URL).map(function(p, k) { if (!(k % 2)) return escHtml(p); var u = p.replace(/[.,;)]+$/, ''); return '<a href="' + escHtml(kitHref(u)) + '" target="_blank" rel="noopener noreferrer">' + escHtml(u) + '</a>' + escHtml(p.slice(u.length)); }).join('');
+  };
+  var hue = function() { return ' style="--h:#' + KIT_HUES[hn++ % 6] + '"'; };
+  out.push('<div class="head"><span class="brand">ash stu</span><a class="site" href="https://ashstu.art">ashstu.art</a></div><div class="hues" aria-hidden="true">' + KIT_HUES.map(function(h) { return '<i style="background:#' + h + '"></i>'; }).join('') + '</div>');
+  out.push('<h1>' + escHtml(D.title) + '</h1>');
+  D.blocks.forEach(function(b) {
+    var ind = b.ind ? ' ind' : '';
+    if (b.t === 'gap') { if (!skip) out.push('<div class="gap"></div>'); skip = false; return; }   // (the blank line after a heading is the heading's own spacing, as in the PDF)
+    skip = false;
+    if (b.t === 'meta') out.push('<p class="meta">' + escHtml(b.s) + '</p>');
+    else if (b.t === 'from') out.push('<p class="from">' + escHtml(b.s) + '</p>');
+    else if (b.t === 'p') {
+      out.push('<p class="' + (b.lead ? 'lead' : /:$/.test(b.s) ? 'b' : '') + ind + '">' + rich(b.s) + '</p>');
+      if (signed && b.s === 'Sincerely,') out.push('<img class="sig" src="/Images/signature.svg?v=4" width="589" height="180" alt="Signed: Ashton Stubblefield">');
     }
-    if (/^-{3,}$/.test(t)) { flush(); out.push('<hr class="kd-rule">'); continue; }
-    if (/^-{3,}$/.test(next) && t) { flush(); out.push('<h3 class="kd-h">' + escHtml(t) + '</h3>'); i++; continue; }
-    if (!t) { flush(); continue; }
-    var m = /^([A-Za-z][^:]{0,30}):\s{2,}(.+)$/.exec(t);
-    if (m && !/^\s/.test(l)) { if (list || verse) flush(); (facts = facts || []).push('<div><dt>' + escHtml(m[1]) + '</dt><dd>' + link(m[2]) + '</dd></div>'); continue; }
-    if (/^\s{2,}/.test(l)) {   // an indented line: a list item; "   " or more between parts keeps them in columns
-      if (facts || verse) flush();
-      var cols = t.split(/\s{2,}/), sub = /^\s{4,}/.test(l) && list && list.length;
-      var item = cols.length > 1 ? '<span class="kd-name">' + link(cols[0]) + '</span><span class="kd-meta">' + link(cols.slice(1).join(' · ')) + '</span>' : link(t);
-      if (sub) list[list.length - 1] = list[list.length - 1].replace(/<\/li>$/, '<span class="kd-sub">' + item + '</span></li>');
-      else (list = list || []).push('<li>' + item + '</li>');
-      continue;
-    }
-    if (/:$/.test(t) && /^\s{2,}/.test(L[i + 1] || '')) { flush(); out.push('<p class="kd-lead">' + link(t) + '</p>'); continue; }
-    if (list || facts) flush();
-    (verse = verse || []).push(link(t));
-  }
-  flush();
+    else if (b.t === 'h') { out.push('<h2' + hue() + '>' + escHtml(b.s) + '</h2>'); skip = true; }
+    else if (b.t === 'fact') { var isU = KIT_URL.test(b.v) && !/\s/.test(b.v); out.push('<dl class="fact' + (b.k.length > 26 ? ' wide' : '') + ind + '"><dt>' + escHtml(b.k) + '</dt><dd>' + rich(b.v, isU ? b.v : null) + '</dd></dl>'); }
+    else if (b.t === 'pair') out.push('<p class="pair' + ind + '"><span>' + rich(b.a) + '</span><span class="r">' + escHtml(b.b) + '</span></p>');
+    else if (b.t === 'rel') out.push('<p class="rel"><b>' + escHtml(b.a) + '</b><span>' + escHtml(b.b) + '</span></p>');
+    else if (b.t === 'song') { out.push('<div class="song"' + hue() + '><h3>' + escHtml(b.s) + '</h3>' + (b.from ? '<p>' + escHtml(b.from) + '</p>' : '') + '</div>'); skip = true; }
+    else if (b.t === 'line') out.push('<p class="line">' + rich(b.s) + '</p>');
+  });
+  out.push('<p class="foot">ash stu  ·  ' + escHtml(D.title) + '</p>');
   return out.join('');
 }
 var _kdlg = null;
@@ -2966,35 +3000,21 @@ function kitDoc(src, name, opener) {
     var ptxt = '/privacy/Ash Stu - My Privacy & Safety Promise.txt', pname = 'Ash Stu - My Privacy & Safety Promise.txt';
     dl.href = kitUrl(ptxt); dl.setAttribute('download', pname); dl.setAttribute('aria-label', 'Download ' + name); dl.title = 'Download ' + name;
     _kdlg.querySelector('.kd-bar-title').textContent = name; page.classList.remove('kd-lyrics');
-    page.innerHTML = '<p class="kd-loading">Opening ' + escHtml(name) + '\u2026</p>';
+    kitPaperNote(page, 'Opening ' + escHtml(name) + '\u2026');
     if (!_kdlg.open) { _kdlg.showModal(); document.documentElement.classList.add('kd-open'); }
-    fetch(opener && opener.getAttribute('href') || '/privacy/').then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
-      var a = new DOMParser().parseFromString(t, 'text/html').querySelector('article.privacy'); if (!a) throw 0;
-      var h = a.querySelector('h1'), by = a.querySelector('.byline'), body = [].slice.call(a.children).filter(function(e) { return e.tagName !== 'HEADER'; });
-      page.innerHTML = '<h2 class="kd-title" id="kd-title">' + escHtml(h ? h.textContent : name) + '</h2>' + (by ? '<p class="kd-from">' + escHtml(by.textContent) + '</p>' : '') +
-        body.map(function(e) { return e.outerHTML; }).join('');
-      page.scrollTop = 0; page.focus({ preventScroll: true });
-    }).catch(function() { page.innerHTML = '<p class="kd-loading">It could not be opened here. <a href="/privacy/">Open the page</a> instead.</p>'; });
+    fetch(kitUrl(ptxt)).then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
+      kitPaper(page, kitDocPaper(t, true)); page.scrollTop = 0; page.focus({ preventScroll: true });
+    }).catch(function() { kitPaperNote(page, 'It could not be opened here. <a href="/privacy/">Open the page</a> instead.'); });
     return;
   }
   dl.href = kitUrl(src); dl.setAttribute('download', name); dl.setAttribute('aria-label', 'Download ' + name); dl.title = 'Download ' + name;
   page.classList.toggle('kd-lyrics', /lyrics/i.test(name));
   _kdlg.querySelector('.kd-bar-title').textContent = name.replace(/\.[a-z0-9]+$/i, '');
-  page.innerHTML = '<p class="kd-loading">Opening ' + escHtml(name) + '…</p>';
+  kitPaperNote(page, 'Opening ' + escHtml(name) + '\u2026');
   if (!_kdlg.open) { _kdlg.showModal(); document.documentElement.classList.add('kd-open'); }
-  var changed = '';
-  fetch(kitUrl(src)).then(function(r) { if (!r.ok) throw 0; changed = r.headers.get('last-modified') || ''; return r.text(); }).then(function(t) {
-    page.innerHTML = kitDocHtml(t, name.replace(/\.txt$/i, ''));
-    /* (laid out as the privacy promise is - owner, 2026-11-29, "make the other two documents formatting match the promises
-       formatting": its gold line under the title, ash stu and when the file last changed; and, but for the lyrics, the
-       closing line set apart below a hairline, as the promise's sign-off is) */
-    var when = changed && new Date(changed), by = document.createElement('p');
-    by.className = 'kd-from kd-byline';
-    by.textContent = 'ash stu' + (when && !isNaN(when) ? ' \u00b7 last updated ' + when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
-    var tt = page.querySelector('.kd-title'); if (tt) tt.after(by); else page.prepend(by);
-    var last = page.lastElementChild; if (last && last.tagName === 'P' && !page.classList.contains('kd-lyrics')) last.classList.add('kd-end');
-    page.scrollTop = 0; page.focus({ preventScroll: true });
-  }).catch(function() { page.innerHTML = '<p class="kd-loading">' + escHtml(name) + ' could not be opened. <a href="' + escHtml(kitUrl(src)) + '" target="_blank" rel="noopener">Open the file</a> instead.</p>'; });
+  fetch(kitUrl(src)).then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
+    kitPaper(page, kitDocPaper(t, false)); page.scrollTop = 0; page.focus({ preventScroll: true });
+  }).catch(function() { kitPaperNote(page, escHtml(name) + ' could not be opened. <a href="' + escHtml(kitUrl(src)) + '" target="_blank" rel="noopener">Open the file</a> instead.'); });
 }
 /* A press kit photo, full size, over the page (owner, 2026-11-24: "When the view button is pressed just overlay the
    image dont open up the image in another browser tab"). The photo's own View and the photo itself open it; Previous
@@ -3870,7 +3890,7 @@ var inKit = [nSongs + (nSongs === 1 ? '\u00a0audio track' : '\u00a0audio tracks'
 var nVids = KIT.files.filter(function(f) { return f.type === 'video'; }).length;
 if (nVids) inKit.push(nVids + (nVids === 1 ? '\u00a0live video' : '\u00a0live videos'));
 if (nPics) inKit.push(nPics + (nPics === 1 ? '\u00a0photo' : '\u00a0photos'));
-if (sheet) inKit.push('a\u00a0fact sheet'); if (lyricSheet) inKit.push('a\u00a0lyrics sheet');   /* (plain words: the fact sheet has its own row when the kit is open, owner's request) */
+if (sheet) inKit.push('artist\u00a0facts'); if (lyricSheet) inKit.push('lyrics');   /* (owner, 2026-12-02: reduce "a fact sheet and a lyrics sheet" to just "artist facts and lyrics") */   /* (plain words: the fact sheet has its own row when the kit is open, owner's request) */
 /* (the bio no longer named on the line: owner, 2026-11-30, 'remove "A bio, " from the press kit description' - it is still in the open kit) */
 var inKitHtml = (inKit.length > 1 ? inKit.slice(0, -1).join(', ') + ' and ' + inKit[inKit.length - 1] : inKit[0]).replace(/^(\d+\u00a0audio tracks?)/, function(m) { return escHtml(m); });
 var facts = '<p class="epk-summary">' + inKitHtml.charAt(0).toUpperCase() + inKitHtml.slice(1) + '.</p>';
@@ -4943,6 +4963,7 @@ var pool=[
  {src:'Images/Profile-4-720.webp',alt:'ash stu as a kid with his first guitar'},
  {src:'Images/Profile-6-720.webp',alt:'ash stu at the piano'}
 ];
+window._aboutPool=pool;   /* (the orbit on wider screens shows them all: see the orbit script) */
 var shown=[],held=[];   /* (held: the photo on its way into a place while the old one folds away - not to be dealt to another place meanwhile) */
 /* (any photo of the pool that is not up at this moment - no deck, no groups: owner, 2026-12-02, "allow each photo to be
    more random, just never show two of the same photo at once". The one leaving is still counted as up, so a place is
@@ -4966,7 +4987,7 @@ var stepT=[],lastChange=0;function wait(w,ms){clearTimeout(stepT[w]);stepT[w]=se
 function step(w){var next=function(){wait(w);};
  if(still()||!onScreen||document.hidden||document.documentElement.classList.contains('end-fade')){next();return;}   /* (faded away at the page's end: no swapping) */
  var tile=slots[w].closest('.bw-shot')||slots[w];
- if(tile._busy){next();return;}
+ if(tile._busy||!tile.offsetWidth){next();return;}   /* (not shown - the orbit has their place on wider screens: nothing to swap) */
  var now=Date.now();if(now-lastChange<1000){wait(w,1000+Math.random()*1500);return;}lastChange=now;
  var i=deal(w);if(i<0){next();return;}
  pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],160,'cubic-bezier(.4,0,1,1)').then(function(a){put(w,i);a.cancel();
@@ -4984,6 +5005,62 @@ slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.curs
     var fin=function(){tile._busy=false;wait(w);};   /* (the natural change waits its full time again after a tap) */
     if(still()||!tile.animate){put(w,i);fin();return;}
     pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],120,'cubic-bezier(.4,0,1,1)').then(function(a){put(w,i);a.cancel();return inkPop(tile);}).then(fin,fin);});});   /* (quicker to answer a tap: every 0.38 s, the fold 120 ms - owner, 2026-11-30) */
+})();</script>
+<script>/* THE PHOTOS IN ORBIT (owner, 2026-12-02: "display all of the photos at once and line them up and have them orbit the
+   profile photo", then "force this to be on every device ... but the center photo changes every now and then. if one of
+   the orbit photos are pressed than that one becomes the center photo. put a bit of a cooldown on changing the photo").
+   Every photo is up at once on every screen: one in the middle, the other eight evenly spaced on a ring round it, the
+   ring turning slowly (a lap in two minutes) with each photo upright as it goes. Every so often (12 to 20 seconds) one
+   of the ring's photos, picked at random, trades places with the middle one; pressing a ring photo (or Enter / Space on
+   it) brings that one to the middle at once. After any change nothing changes again for 1.5 seconds, and the next change
+   of its own waits its full time. Resting the pointer on the ring holds it still. With reduced motion or effects off the
+   ring does not turn and nothing changes by itself; a press still works, without the pop. The ring is one element laid
+   over the portrait's place in the page (kept there as the page changes size); the portrait in the markup stays where
+   it is, underneath, as the first middle photo and the page's own copy. The four changing photos have given their
+   place to the ring. */
+(function(){var pool=window._aboutPool,sec=document.getElementById('about'),main=sec&&sec.querySelector('.bio-media-main'),card=sec&&sec.querySelector('.bio-card');
+if(!pool||!main||!card)return;
+var root=document.documentElement,ring=null,mid=null,tiles=[],COOL=1500,last=0,busy=false,timer=0,onScreen=true;
+/* (round the ring a daylight photo and a stage photo take turns, so the four dark stage shots are not bunched on one side) */
+var order=[0,2,1,3,6,4,7,5].filter(function(i){return pool[i];}).map(function(i){return pool[i];});if(order.length!==pool.length)order=pool.slice();
+var centre={src:main.getAttribute('src'),alt:main.getAttribute('alt')||'ash stu'};
+function fill(el,it){var im=el.querySelector('img');im.src=it.src;im.alt=it.alt;if(it.by)im.title='Photo: '+it.by;else im.removeAttribute('title');el._it=it;
+  if(el!==mid)el.setAttribute('aria-label','Show this photo in the middle: '+it.alt);}
+function cell(){return '<span class="ao-up"><img decoding="async" width="481" height="481" alt=""/></span>';}
+function build(){ring=document.createElement('div');ring.className='about-orbit';ring.setAttribute('role','group');ring.setAttribute('aria-label','Photos of ash stu. Press one to show it in the middle.');
+  ring.innerHTML='<span class="ao-mid">'+cell()+'</span><div class="ao-spin">'+order.map(function(it,k){return '<span class="ao-arm" style="--a:'+(k*360/order.length)+'deg"><span class="ao-tile">'+cell()+'</span></span>';}).join('')+'</div>';
+  mid=ring.querySelector('.ao-mid .ao-up');fill(mid,centre);
+  /* (the page's own portrait lies under the middle photo to hold its place; once the ring's copy has loaded it is made
+     see-through, so it never shows while the middle photo folds away for the next - owner, 2026-12-02, "im always seeing
+     the profile photo underneath whatever photo is ink popping out") */
+  var mi=mid.querySelector('img'),hide=function(){main.style.setProperty('opacity','0','important');main.setAttribute('aria-hidden','true');};
+  if(mi.complete&&mi.naturalWidth)hide();else mi.addEventListener('load',hide,{once:true});
+  tiles=[].slice.call(ring.querySelectorAll('.ao-tile .ao-up'));
+  tiles.forEach(function(t,k){fill(t,order[k]);t.setAttribute('role','button');t.tabIndex=0;
+    t.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.photo-credit'))return;swap(k,true);});   /* (the credit bubble is its own link) */
+    t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();swap(k,true);}});});
+  if(getComputedStyle(card).position==='static')card.style.position='relative';
+  card.appendChild(ring);
+  if(window.ResizeObserver){var ro=new ResizeObserver(place);ro.observe(card);ro.observe(main);}
+  addEventListener('resize',place,{passive:true});main.addEventListener('load',place);}
+function place(){if(!ring)return;var c=card.getBoundingClientRect(),m=main.getBoundingClientRect();if(!m.width)return;
+  ring.style.left=(m.left-c.left+m.width/2)+'px';ring.style.top=(m.top-c.top+m.height/2)+'px';ring.style.setProperty('--m',m.width+'px');}
+function still(){return (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||root.classList.contains('psy-calm');}
+function fade(el,f,d){if(!el.animate)return Promise.resolve(null);var a=el.animate(f,{duration:d,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});return a.finished.then(function(){return a;},function(){return a;});}
+function swap(k,pressed){var now=Date.now();if(busy||now-last<COOL)return;var t=tiles[k];if(!t)return;last=now;busy=true;arm();
+  var a=t._it,b=mid._it,done=function(){busy=false;last=Date.now();};
+  if(still()){fill(mid,a);fill(t,b);done();return;}
+  var out=[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}];
+  Promise.all([fade(mid.parentElement,out,160),fade(t.parentElement,out,160)]).then(function(as){fill(mid,a);fill(t,b);
+    as.forEach(function(x){if(x)x.cancel();});
+    fade(t.parentElement,[{transform:'scale(.86)',opacity:0},{transform:'scale(1)',opacity:1}],220).then(function(x){if(x)x.cancel();});
+    /* (the new middle photo pops in as the changing photos did: the hand-drawn ink pop) */
+    return window.inkPop?window.inkPop(mid.parentElement,{settle:true}):null;}).then(done,done);}
+/* (a change of its own: every 12 to 20 seconds, only while About is on screen, the tab is showing and motion is wanted) */
+function arm(){clearTimeout(timer);timer=setTimeout(function(){if(onScreen&&!document.hidden&&!still())swap(Math.floor(Math.random()*tiles.length));else arm();},12000+Math.random()*8000);}
+root.classList.add('orbit-on');build();requestAnimationFrame(place);setTimeout(place,400);addEventListener('load',place);
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){onScreen=e[0].isIntersecting;}).observe(sec);
+arm();
 })();</script>
 <script>/* A shut section in two shades (owner, 2026-11-28: "separate the collapsed card into sections by shades of grey. the show
    card and the thumbnails is the bottom section"): its heading and words on the card's own grey, and from midway above the
