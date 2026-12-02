@@ -671,7 +671,7 @@ document.addEventListener('keydown', e => {
 if (e.key === 'Escape') {
 var wasOpen = _navDrawer.classList.contains('open');
 closeNav();
-if (document.getElementById('vid-lightbox').classList.contains('open')) closeLightbox();
+if (!document.querySelector('dialog[open]') && document.getElementById('vid-lightbox').classList.contains('open')) closeLightbox();   // (a chooser open over the player takes the Escape itself: the player stays)
 if (wasOpen) _navToggle.focus();
 }
 // Not while the video itself has focus: there the arrows belong to its own controls (skip back/forward, volume),
@@ -1120,7 +1120,7 @@ updatePlayUI();
 }
 function playRelease(rIdx) { playTrack(rIdx, 0); }
 function toggleRelease(rIdx) {
-if (pState.releaseIdx === rIdx && pState.playlist.length && npAudio.src) {
+if (pState.releaseIdx === rIdx && !pState.kit && pState.playlist.length && npAudio.src) {   // (a press kit song playing is not its album playing: Play on the album starts the album)
 if (npAudio.paused) npShow();
 npToggle();
 return;
@@ -1264,8 +1264,9 @@ if (_featuredPlay) {
 /* (Play here first takes you down to the album in Music - opened, ringed in gold, the tracklist shown - and plays it as it
    arrives: owner, 2026-11-28. Already playing it: it simply pauses, where you are. The play starts within a second of the
    press, as browsers allow sound only just after one) */
+var _featGo = 0;
 var featuredGo = function() {
-  if (pState.releaseIdx === FEATURED_IDX && !npAudio.paused) { toggleRelease(FEATURED_IDX); return; }
+  if (pState.releaseIdx === FEATURED_IDX && !pState.kit && !npAudio.paused) { toggleRelease(FEATURED_IDX); return; }
   if (window.openSection) openSection('music');
   var card = document.querySelector('.rel-card[data-release="' + FEATURED_IDX + '"]');
   if (!card) { toggleRelease(FEATURED_IDX); return; }
@@ -1273,7 +1274,10 @@ var featuredGo = function() {
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scrollTo({ top: arriveTop(card), behavior: still ? 'auto' : 'smooth' });
   card.classList.add('album-arrived'); clearTimeout(card._ring); card._ring = setTimeout(function() { card.classList.remove('album-arrived'); }, 4200);
-  var played = false, go = function() { if (played) return; played = true; removeEventListener('scrollend', go); toggleRelease(FEATURED_IDX); };
+  /* (one pending start at a time: pressed twice within the wait, the first press played and the second paused it again;
+     and if the album is already playing by the time the wait is over, it is left playing) */
+  var token = ++_featGo, played = false, go = function() { if (played) return; played = true; removeEventListener('scrollend', go);
+    if (token !== _featGo || (pState.releaseIdx === FEATURED_IDX && !pState.kit && !npAudio.paused)) return; toggleRelease(FEATURED_IDX); };
   addEventListener('scrollend', go, { once: true }); setTimeout(go, still ? 0 : 750);
 };
 _featuredPlay.addEventListener('click', featuredGo);
@@ -1313,7 +1317,7 @@ _lastTimeStore = now;
 }
 });
 npAudio.addEventListener('ended', () => {
-if (pState.repeat) { npAudio.currentTime = 0; npAudio.play(); }
+if (pState.repeat) { npAudio.currentTime = 0; var _rp = npAudio.play(); if (_rp && _rp.catch) _rp.catch(function() {}); }
 else if (pState.playlist.length > 0) { npNext(); }   // the last song of a release rolls into the next release
 else { npSetPlaying(false); }
 });
@@ -1375,9 +1379,9 @@ function wireSeekBar(el) {
  rafId = null;
  paint();
  var now = performance.now();
- if (npAudio.duration && now - lastSeek > 160) {
+ if (npAudio.duration && pendingPct >= 0 && now - lastSeek > 160) {
  lastSeek = now;
- npAudio.currentTime = pendingPct * npAudio.duration;
+ npAudio.currentTime = seekTo();
  }
  }
  function seek(e) {
@@ -1385,17 +1389,26 @@ function wireSeekBar(el) {
  pendingPct = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
  if (rafId === null) rafId = requestAnimationFrame(apply);
  }
+ /* (never to the very end: that ended the song, the next one began, and letting go then skipped it too - the keyboard
+    already stops a quarter second short) */
+ function seekTo() { var d = npAudio.duration; return Math.min(pendingPct * d, Math.max(0, d - .25)); }
+ /* (only a drag that began on the bar ends here: a button let go over it after a press elsewhere jumped the song to the
+    last place sought; and the place is forgotten once used, so it can never be applied to the next song) */
  function end() {
+ if (!dragging) return;
  dragging = false; _seekDragging = false; el.classList.remove('seeking');
- if (pendingPct >= 0 && npAudio.duration) npAudio.currentTime = pendingPct * npAudio.duration;
+ if (pendingPct >= 0 && npAudio.duration) npAudio.currentTime = seekTo();
+ pendingPct = -1;
  }
 // Never call preventDefault (touch-action:none in CSS already blocks
 // default scroll/pan on these bars), so passive:true is safe here and
 // lets the browser skip synchronously waiting to see if it's needed.
-el.addEventListener('pointerdown', function(e) { dragging = true; _seekDragging = true; el.classList.add('seeking'); rect = el.getBoundingClientRect(); el.setPointerCapture(e.pointerId); seek(e); }, { passive: true });
+el.addEventListener('pointerdown', function(e) { if (e.button > 0) return;   /* (the main button only: a right press opened the menu and its release never came, leaving the bar stuck mid-drag) */
+ dragging = true; _seekDragging = true; el.classList.add('seeking'); rect = el.getBoundingClientRect(); el.setPointerCapture(e.pointerId); seek(e); }, { passive: true });
 el.addEventListener('pointermove', function(e) { if (dragging) seek(e); }, { passive: true });
 el.addEventListener('pointerup', end, { passive: true });
 el.addEventListener('pointercancel', end, { passive: true });
+el.addEventListener('lostpointercapture', end, { passive: true });
 }
 wireSeekBar(document.getElementById('np-bar-track'));
 // Media Session: gives mobile OSes a real lock-screen "now playing" UI
@@ -1521,7 +1534,7 @@ function fsRenderLyrics() {
      li.className = 'fs-lyric';
      var b = document.createElement('button');
      b.type = 'button';
-     b.textContent = l[1];
+     b.textContent = l[1] || '\u266A'; if (!l[1]) b.setAttribute('aria-label', 'Instrumental');
      b.dataset.i = i;
      b.tabIndex = i === 0 ? 0 : -1; // roving tabindex: the list is one Tab stop
      li.appendChild(b);
@@ -1915,7 +1928,7 @@ releaseIdx: -1
 var _discCache = {};
 function initDefaultTrack() {
 var rel = RELEASE_LIST[FEATURED_IDX];
-if (!rel) return;
+if (!rel || !rel.tracks || !rel.tracks.length) return;   // (a featured release with no song out yet: nothing to cue - it used to stop the whole page being drawn)
 pState.releaseIdx = FEATURED_IDX;
 pState.playlist = rel.tracks.map(function(t,i) { return { title: t.title, file: t.file, releaseIdx: FEATURED_IDX, trackIdx: i }; });
 pState.plIdx = 0;
@@ -1948,6 +1961,11 @@ setTracklist(rIdx, false);
 }
 }
 ['play', 'pause', 'playing'].forEach(function(ev) { npAudio.addEventListener(ev, function() { updatePlayUI(); }); });
+/* (the small player's own button too, when the sound stops or starts without a press - a phone call, headphones pulled
+   out, the lock screen's button: it went on saying "Pause" over silence. Not while a song is loading or has just ended:
+   the code that changes songs sets the button itself.) */
+npAudio.addEventListener('pause', function() { if (npAudio.paused && npAudio.readyState > 0 && !npAudio.ended && !_seekDragging) npSetPlaying(false); });
+npAudio.addEventListener('playing', function() { npSetPlaying(true); });
 var _partyPlayingIdx = -1;
 // The album whose song is in the player - playing or paused - is "cued": its card shows "Now playing" with the
 // song's name (the bars move only while it plays). The player bar must be showing: the song the home page keeps
@@ -1973,7 +1991,7 @@ document.querySelectorAll('.rel-track.active').forEach(function(r) { if (_curRow
 _curRows.forEach(function(_curRow) { _curRow.classList.add('active'); _curRow.classList.toggle('is-paused', npAudio.paused); _curRow.setAttribute('aria-current', 'true'); });
 /* (No confetti pop from the card when a track starts.) */
 _partyPlayingIdx = _nowIdx;
-document.querySelectorAll('.rel-card.now-playing').forEach(function(c) { c.classList.remove('now-playing'); });
+var _npCards = [];   /* (the cards playing now: only a card whose state CHANGED has its class touched - taking the mark off every card and putting it back on each call set the open lyrics re-fitting about six times per press) */
 syncCued();
 Object.keys(_discCache).forEach(function(rIdx) {
 var svg = _discCache[rIdx];
@@ -1983,12 +2001,14 @@ svg.style.marginLeft = isPlaying ? '0' : '3px';
 var _ov = svg.closest('.rel-play-overlay'); if (_ov && _ov.dataset.rel) _ov.setAttribute('aria-label', (isPlaying ? 'Pause ' : 'Play ') + _ov.dataset.rel);
 if (isPlaying) {
 var card = svg.closest('.rel-card');
-if (card) card.classList.add('now-playing');
+if (card) _npCards.push(card);
 }
 });
+document.querySelectorAll('.rel-card.now-playing').forEach(function(c) { if (_npCards.indexOf(c) < 0) c.classList.remove('now-playing'); });
+_npCards.forEach(function(c) { if (!c.classList.contains('now-playing')) c.classList.add('now-playing'); });
 var fp = document.querySelector('#featured-play .f-play-ico');
 if (fp) {
-var fpPlaying = pState.releaseIdx === FEATURED_IDX && !npAudio.paused;
+var fpPlaying = pState.releaseIdx === FEATURED_IDX && !pState.kit && !npAudio.paused;
 var party = document.getElementById('party');
 if (party) {
 /* (No confetti burst on play; the featured panel's own confetti and fireworks keep going.) */
@@ -3091,7 +3111,7 @@ function kitWav(ab, tag) {
 var _muxLib = null;
 function kitMuxer() {   // (the M4A box-writer, fetched only when someone picks M4A: mp4-muxer 5.1.3)
   if (window.Mp4Muxer) return Promise.resolve(window.Mp4Muxer);
-  if (!_muxLib) _muxLib = new Promise(function(ok, no) { var sc = document.createElement('script'); sc.src = '/shared/vendor/mp4-muxer-5.1.3.js';   /* (served from the site itself: no third party sees a download being made) */ sc.onload = function() { ok(window.Mp4Muxer); }; sc.onerror = no; document.head.appendChild(sc); });
+  if (!_muxLib) _muxLib = new Promise(function(ok, no) { var sc = document.createElement('script'); sc.src = '/shared/vendor/mp4-muxer-5.1.3.js';   /* (served from the site itself: no third party sees a download being made) */ sc.onload = function() { ok(window.Mp4Muxer); }; sc.onerror = function() { _muxLib = null; sc.remove(); no(); };   /* (asked for again next time: one try while offline used to fail every later download until a reload) */ document.head.appendChild(sc); });
   return _muxLib;
 }
 function kitM4a(ab) {
@@ -3146,6 +3166,7 @@ function kitPickFormats(what, kinds, opener) {
   var n = ['audio', 'image', 'video', 'text'].filter(function(k) { return kinds[k]; }).length;
   return kitCanM4a().then(function(m4a) {
     return new Promise(function(done) {
+      if (_fdlg && _fdlg.open) return done(null);   /* (pressed twice before it opened: the one chooser stays, the second press does nothing) */
       if (!_fdlg) { _fdlg = document.createElement('dialog'); _fdlg.className = 'kit-doc kit-fmt'; _fdlg.setAttribute('aria-labelledby', 'kf-title'); document.body.appendChild(_fdlg); }
       // (every bubble checks and unchecks, the formats too: owner, 2026-11-24, "make every bubble uncheckable for the
       // downloads. just if you are going to press download you have to download atleast one thing". Each kind still takes
@@ -3249,7 +3270,7 @@ function kitPickFormats(what, kinds, opener) {
 var _lameLib = null;
 function kitLame() {
   if (window.lamejs) return Promise.resolve(window.lamejs);
-  if (!_lameLib) _lameLib = new Promise(function(ok, no) { var sc = document.createElement('script'); sc.src = '/shared/vendor/lamejs-1.2.1.min.js'; sc.onload = function() { ok(window.lamejs); }; sc.onerror = no; document.head.appendChild(sc); });
+  if (!_lameLib) _lameLib = new Promise(function(ok, no) { var sc = document.createElement('script'); sc.src = '/shared/vendor/lamejs-1.2.1.min.js'; sc.onload = function() { ok(window.lamejs); }; sc.onerror = function() { _lameLib = null; sc.remove(); no(); }; document.head.appendChild(sc); });
   return _lameLib;
 }
 function kitDecodeAny(u8, rate) {
@@ -3261,11 +3282,34 @@ function kitMp3(ab, tag) {
     var ch = Math.min(2, ab.numberOfChannels), enc = new L.Mp3Encoder(ch, ab.sampleRate, 192), parts = [], block = 1152 * 8;
     var toI16 = function(f) { var o = new Int16Array(f.length); for (var i = 0; i < f.length; i++) { var v = Math.max(-1, Math.min(1, f[i])); o[i] = v < 0 ? v * 32768 : v * 32767; } return o; };
     var l = toI16(ab.getChannelData(0)), r = ch > 1 ? toI16(ab.getChannelData(1)) : null;
-    for (var i = 0; i < l.length; i += block) { var b = r ? enc.encodeBuffer(l.subarray(i, i + block), r.subarray(i, i + block)) : enc.encodeBuffer(l.subarray(i, i + block)); if (b.length) parts.push(new Uint8Array(b)); }
-    var e = enc.flush(); if (e.length) parts.push(new Uint8Array(e));
-    var lab = tag ? kitId3(tag, null) : new Uint8Array(0), len = lab.length + parts.reduce(function(t, x) { return t + x.length; }, 0), out = new Uint8Array(len), o = 0;
-    out.set(lab, 0); o = lab.length; parts.forEach(function(x) { out.set(x, o); o += x.length; }); return out;
+    /* (in turns of about a thirtieth of a second, the page getting a turn between them: done in one go, a whole song
+       froze the page - no scrolling, no button answered - for as long as the conversion took) */
+    return new Promise(function(done, fail) {
+      var i = 0;
+      (function turn() {
+        try {
+          var t0 = performance.now();
+          while (i < l.length && performance.now() - t0 < 30) { var b = r ? enc.encodeBuffer(l.subarray(i, i + block), r.subarray(i, i + block)) : enc.encodeBuffer(l.subarray(i, i + block)); if (b.length) parts.push(new Uint8Array(b)); i += block; }
+          if (i < l.length) { setTimeout(turn, 0); return; }
+          var e = enc.flush(); if (e.length) parts.push(new Uint8Array(e));
+          var lab = tag ? kitId3(tag, null) : new Uint8Array(0), len = lab.length + parts.reduce(function(t, x) { return t + x.length; }, 0), out = new Uint8Array(len), o = 0;
+          out.set(lab, 0); o = lab.length; parts.forEach(function(x) { out.set(x, o); o += x.length; }); done(out);
+        } catch (err) { fail(err); }
+      })();
+    });
   });
+}
+/* A download that failed says so on the page, in words anyone can see, for seven seconds (it was only told to screen
+   readers: for everyone else the button just went back to "Download" as if nothing had been pressed). Shown inside the
+   open viewer or chooser when there is one, since the page behind it cannot be seen or reached then. */
+function dlFailed(text) {
+  if (window.kinetic && window.kinetic.announce) window.kinetic.announce(text);
+  var open = document.querySelectorAll('dialog[open]'), host = open.length ? open[open.length - 1] : document.body;
+  var n = document.getElementById('dl-failed'); if (n) n.remove();
+  n = document.createElement('p'); n.id = 'dl-failed'; n.textContent = text;
+  n.style.cssText = 'position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;box-sizing:border-box;width:max-content;max-width:min(92vw,560px);margin:0;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:#1c1f29;color:#fff;font:600 15px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none';
+  host.appendChild(n);
+  clearTimeout(dlFailed.t); dlFailed.t = setTimeout(function() { n.remove(); }, 7000);
 }
 function kitVideoSound(u8, to, tag) { return kitDecodeAny(u8, 44100).then(function(ab) { return to === 'mp3' ? kitMp3(ab, tag) : to === 'm4a' ? kitM4a(ab) : kitWav(ab, tag); }); }
 // A text file as a PDF (Text: "PDF"): US Letter pages, Helvetica, the file's own lines wrapped to the page; its first line
@@ -3440,6 +3484,7 @@ function kitSaveOne(src, name, kinds, opener, tag) {
   return kitPickFormats(name.replace(/\.[a-z0-9]+$/i, ''), kinds, opener).then(function(fmt) { if (fmt) return kitSaveGo(src, name, fmt, opener, tag); });
 }
 function kitSaveGo(src, name, fmt, opener, tag) {
+  if (opener && opener.getAttribute('aria-busy') === 'true') return Promise.resolve();   /* (already preparing this one: a second press left the button saying "Preparing" for good) */
   return (function() {
     var word = opener && opener.querySelector('.btn-word'), was = word && word.textContent;
     if (word) { word.dataset.auto = '0'; word.textContent = 'Preparing'; }
@@ -3453,7 +3498,7 @@ function kitSaveGo(src, name, fmt, opener, tag) {
       var url = URL.createObjectURL(new Blob([r[0]], { type: type })), a = document.createElement('a');
       a.href = url; a.download = r[1]; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function() { URL.revokeObjectURL(url); }, 120000);
-    }).catch(function() { if (window.kinetic && window.kinetic.announce) window.kinetic.announce(name + ' could not be downloaded. Check the connection and try again.'); })
+    }).catch(function() { dlFailed(name + ' could not be downloaded. Check the connection and try again.'); })
       .then(function() { if (word) { word.textContent = was || 'Download'; word.dataset.auto = '1'; } if (opener) opener.removeAttribute('aria-busy'); });
   })();
 }
@@ -3481,7 +3526,7 @@ function songDownload(s, opener) {
     if (word) { word.dataset.auto = '0'; word.textContent = 'Preparing'; }
     if (opener) opener.setAttribute('aria-busy', 'true');
     return liveZip([{ src: s.file, path: s.fname, tag: s.tag }, { src: lyrName, path: lyrName, data: words() }], s.fname.replace(/\.[a-z0-9]+$/i, '') + '.zip', null, fmt)
-      .catch(function() { if (window.kinetic && window.kinetic.announce) window.kinetic.announce(plain + ' could not be downloaded. Check the connection and try again.'); })
+      .catch(function() { dlFailed(plain + ' could not be downloaded. Check the connection and try again.'); })
       .then(function() { if (word) { word.textContent = 'Download'; word.dataset.auto = '1'; } if (opener) opener.removeAttribute('aria-busy'); });
   });
 }
@@ -3523,7 +3568,7 @@ function videoDownload(v, opener) {
     if (word) { word.dataset.auto = '0'; word.textContent = 'Preparing'; }
     if (opener) opener.setAttribute('aria-busy', 'true');
     return liveZip(items, base + '.zip', null, fmt)
-      .catch(function() { if (window.kinetic && window.kinetic.announce) window.kinetic.announce(title + ' could not be downloaded. Check the connection and try again.'); })
+      .catch(function() { dlFailed(title + ' could not be downloaded. Check the connection and try again.'); })
       .then(function() { if (word) { word.textContent = 'Download'; word.dataset.auto = '1'; } if (opener) opener.removeAttribute('aria-busy'); });
   });
 }
@@ -3544,15 +3589,16 @@ function liveZip(files, filename, onStep, fmt) {
   var cover = function(url) { if (!url) return Promise.resolve(null); if (!covers[url]) covers[url] = get(url); return covers[url]; };
   var i = 0;
   if (onStep) onStep(0);
+  var dead = false;   /* (one file failed: the others stop too, instead of downloading the rest for a ZIP that will not be made) */
   function worker() {
-    if (i >= files.length) return Promise.resolve();
+    if (dead || i >= files.length) return Promise.resolve();
     var k = i++, f = files[k];
     return Promise.all([f.data ? f.data : get(f.src), f.tag ? cover(f.tag.cover) : null]).then(function(r) {   /* (f.data: a file written here, as a song's lyrics) */
       return kitConvert(f, r[0], fmt, r[1]);   /* (the format the visitor picked for each kind of file) */
     }).then(function(r) {
       out[k] = r[0]; paths[k] = r[1]; got += f.bytes || 0; if (onStep) onStep(Math.min(99, Math.round(got / total * 100)));
       return worker();
-    });
+    }, function(e) { dead = true; throw e; });
   }
   return Promise.all([worker(), worker(), worker()]).then(function() {
     var enc = new TextEncoder(), parts = [], central = [], off = 0, now = new Date();
@@ -3613,7 +3659,7 @@ function albumZipGo(btn, rIdx, fmt) {
   liveZip(rel.zip.files, rel.zip.name, function(p) { show('Loading ' + p + '%'); }, fmt).then(function() {
     if (window.kinetic && window.kinetic.announce) window.kinetic.announce(rel.name + ' is downloading.');
   }).catch(function() {
-    if (window.kinetic && window.kinetic.announce) window.kinetic.announce(rel.name + ' could not be prepared. Check the connection and press Download again.');
+    dlFailed(rel.name + ' could not be prepared. Check the connection and press Download again.');
   }).then(function() {
     btn.removeAttribute('aria-busy'); if (word) { word.textContent = 'Download'; word.dataset.auto = '1'; } btn.setAttribute('aria-label', label);
   });
@@ -4237,7 +4283,7 @@ if (e.target === this) closeLightbox();
 });
 document.getElementById('vid-lightbox').addEventListener('keydown', function(e) {
 if (e.key !== 'Tab') return;
-var focusable = this.querySelectorAll('button:not([disabled]), a[href], video, [tabindex]:not([tabindex="-1"])');
+var focusable = [].filter.call(this.querySelectorAll('button:not([disabled]), a[href], video, [tabindex]:not([tabindex="-1"])'), function(el) { return el.getClientRects().length; });   // (only what is shown: with the arrows and dots hidden, Tab left the player for the page behind)
 if (!focusable.length) return;
 var first = focusable[0], last = focusable[focusable.length - 1];
 if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -5297,7 +5343,7 @@ var ar=a.getBoundingClientRect(),rr=r.getBoundingClientRect();if(ar.left<rr.left
     var text = b.getAttribute('data-copy');
     var done = function() { w.textContent = 'Copied to clipboard'; b.classList.add('is-copied'); tick(true); var sr = document.getElementById('sr-announce'); if (sr) { sr.textContent = ''; setTimeout(function() { sr.textContent = 'Email address copied'; }, 30); }
       clearTimeout(t); t = setTimeout(function() { w.textContent = 'Copy to clipboard'; b.classList.remove('is-copied'); tick(false); }, 2000); };
-    var old = function() { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); };
+    var old = function() { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { if (document.execCommand('copy')) done(); } catch (e) {} ta.remove(); b.focus(); };   /* ("Copied" only when it was; and the button keeps the focus the hidden field took) */
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, old); else old();
   });
   /* (a click anywhere else on the contact card presses Copy: owner, 2026-11-28, "when you click the contact card, make it
@@ -5378,14 +5424,16 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
     var id = a.getAttribute('href').slice(1); if (id) window.openSection(id);
   }, true);
-  addEventListener('hashchange', function() { if (location.hash) window.openSection(decodeURIComponent(location.hash.slice(1))); });
+  /* (an address ending "#%" cannot be decoded: it used to stop this whole script - no strips, no swipe, no trays) */
+  function hashId() { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ''; } }
+  addEventListener('hashchange', function() { if (location.hash) window.openSection(hashId()); });
   /* (a shared page - an album's, a song's, a video's, a section's - opens the section it is about, ready before it lands there) */
   (function() {
     var q = function(n) { var m = document.querySelector('meta[name="' + n + '"]'); return m && m.content; };
     var id = q('deep-album') || q('deep-song') ? 'music' : q('deep-video') ? 'videos' : q('deep-section');
     if (id) window.openSection(id);
   })();
-  if (location.hash) window.openSection(decodeURIComponent(location.hash.slice(1)));
+  if (location.hash) window.openSection(hashId());
   /* A shut section shows what is inside on one line (owner, 2026-11-28: "if a section is closed like music or videos, on one
      line showcase the thumbnails and animate changing through them if there are many"): the album covers, the video
      stills. When there are more than the line holds they roll slowly past, round and round (still under reduced motion
@@ -5478,7 +5526,7 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
   var trayed = secs.concat([document.getElementById('epk')]).filter(Boolean);
   var reTray = function() { trayed.forEach(headH); };
   if ('ResizeObserver' in window) { var ro = new ResizeObserver(function() { requestAnimationFrame(reTray); }); trayed.forEach(function(x) { ro.observe(x); }); }
-  addEventListener('resize', reTray); reTray();
+  var _trayQ = 0; addEventListener('resize', function() { if (!_trayQ) _trayQ = requestAnimationFrame(function() { _trayQ = 0; reTray(); }); }, { passive: true }); reTray();
   /* anything scrolled to inside a shut section opens it first */
   var siv = Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView = function() {

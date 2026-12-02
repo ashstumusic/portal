@@ -176,6 +176,11 @@ css_min = css_min.replace('#\\#', '#_')
 from css_layers import layerize as _layerize, layerize_inline as _layerize_inline, inline_levels as _inline_levels
 _PAGE_STYLES = re.findall(r"<style(?![^>]*\bid=)[^>]*>(.*?)</style>", open("index-src.html").read(), flags=re.S)
 css_min = _layerize(css_min, extra_levels=[t for b in _PAGE_STYLES for t in _inline_levels(minify_css(b).replace('#\\#', '#_'))])
+# Selectors that end in a list - ":is(.a, .b)" - are written once per ending, so the browser files each under a class
+# instead of trying it on every element (scripts/css_buckets.py: half the time spent working out styles, measured).
+from css_buckets import bucketize as _bucketize
+css_min = _bucketize(css_min)
+print("  selectors ending in a list: %d rewritten as %d" % _bucketize.last)
 
 # Write external CSS file (audit tools penalize "zero stylesheets" and
 # inline CSS bloats the HTML payload). The browser caches the file across
@@ -190,7 +195,7 @@ print(f"Wrote {css_out}: {len(css_min)//1024}KB")
 # ---------- HTML ----------
 html = open("index-src.html").read()
 # (the page's own <style> blocks in the stylesheet's layers: an unlayered rule would outrank every layered one)
-html = re.sub(r"(<style(?![^>]*\bid=)[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + _layerize_inline(minify_css(m.group(2)).replace('#\\#', '#_')) + m.group(3), html, flags=re.S)
+html = re.sub(r"(<style(?![^>]*\bid=)[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + _bucketize(_layerize_inline(minify_css(m.group(2)).replace('#\\#', '#_'))) + m.group(3), html, flags=re.S)
 
 # drop stylesheet link, inject external stylesheet + font preloads
 html = re.sub(r'<link rel="stylesheet"[^>]*>', "", html)
