@@ -254,7 +254,14 @@
         if (!reg) continue;
         // A section with its own background: don't let a star straddle its edges.
         const rcs = getComputedStyle(reg), rr = reg.getBoundingClientRect();
-        if (!/rgba\(0, 0, 0, 0\)|transparent/.test(rcs.backgroundColor)) { mark(0, rr.top + sy, W, rr.top + sy); mark(0, rr.bottom + sy, W, rr.bottom + sy); }
+        // (A full-width section's edges run across the page. A card's - narrower than the page - run along the card only,
+        // and down its sides too: the lines used to cross the whole page at every card's top and foot, so when a card
+        // opened or shut and those lines moved, they swept through the stars in the margins beside it and took them out:
+        // owner, 2026-12-02, "stars dissapear sometimes when i expand some cards".)
+        if (!/rgba\(0, 0, 0, 0\)|transparent/.test(rcs.backgroundColor)) {
+          if (rr.width < W * 0.92) { mark(rr.left, rr.top + sy, rr.right, rr.top + sy); mark(rr.left, rr.bottom + sy, rr.right, rr.bottom + sy); mark(rr.left, rr.top + sy, rr.left, rr.bottom + sy); mark(rr.right, rr.top + sy, rr.right, rr.bottom + sy); }
+          else { mark(0, rr.top + sy, W, rr.top + sy); mark(0, rr.bottom + sy, W, rr.bottom + sy); }
+        }
         for (const band of reg.querySelectorAll(':scope > *')) {   // full-width coloured bands inside it (the footer's bar)
           const br = band.getBoundingClientRect(), bcs = getComputedStyle(band);
           if (br.width >= W * 0.92 && br.height > 0 && !/rgba\(0, 0, 0, 0\)|transparent/.test(bcs.backgroundColor)) { mark(0, br.top + sy, W, br.top + sy); mark(0, br.bottom + sy, W, br.bottom + sy); }
@@ -396,16 +403,19 @@
       const tops = new Map(secs.map((q) => [q.el, q.top]));
       const map = stay ? measure() : null;
       fresh = map;   // (kept for the repair that follows: see repair)
+      const vt = scrollY, vb = scrollY + innerHeight;
       for (const o of placed) {
-        const t = tops.get(o.sec); if (t == null) continue;
-        const cy = t + o.off; if (Math.abs(cy - o.cy) < 0.5) continue;
+        const t = tops.get(o.sec), cy = t == null ? o.cy : t + o.off;
         if (map) {
           const pad = o.R * 0.2 + 4;
           if (map.free(o.cx - o.R - pad, o.cy - o.R - pad, o.cx + o.R + pad, o.cy + o.R + pad)) {
-            const sec = secs.find((q) => o.cy >= q.top && o.cy < q.bottom) || secs[secs.length - 1];
-            o.sec = sec.el; o.off = o.cy - sec.top; continue;
+            if (Math.abs(cy - o.cy) >= 0.5) { const sec = secs.find((q) => o.cy >= q.top && o.cy < q.bottom) || secs[secs.length - 1]; o.sec = sec.el; o.off = o.cy - sec.top; }
+            continue;
           }
+          // (its spot has just been covered and you can see it: it slides aside to open space still on screen - see rehome)
+          if (o.cy + o.R > vt && o.cy - o.R < vb && rehome(o, map, secs)) continue;
         }
+        if (t == null || Math.abs(cy - o.cy) < 0.5) continue;
         o.cy = cy; o.el.style.top = (cy - o.R).toFixed(1) + 'px'; o.moved = true;
       }
       if (map) {   // (a star that moved onto or right beside one that stayed goes at once, not a second later: see repair)
@@ -419,6 +429,34 @@
       unpartner();
       layer.style.height = '0px';
       layer.style.height = doc.documentElement.scrollHeight + 'px';   // the page's real height, without the layer
+    }
+    // A star on screen whose spot has been covered (a card opened over it, or shut and the page moved up under it) is not
+    // taken away: it slides to the nearest open space still on screen, clear of the other stars. Only when there is none
+    // (a phone's screen filled by the open card) does it go with its section as before. (owner, 2026-12-02: "stars
+    // dissapear sometimes when i expand some cards. fix this across the board")
+    function rehome(o, map, secs) {
+      const vt = scrollY + 60, vb = scrollY + innerHeight - 8, pad = o.R * 0.2 + 4;
+      if (vb - vt < 2 * o.R + 2 * pad) return false;
+      let best = null;
+      for (let tries = 0; tries < 220; tries++) {
+        // (near its old place first, then anywhere on screen)
+        const reach = tries < 120 ? 90 + tries * 5 : 1e5;
+        const x = Math.max(o.R + 8, Math.min(map.W - o.R - 8, tries < 120 ? o.cx + (Math.random() - 0.5) * 2 * reach : Math.random() * map.W));
+        const y = Math.max(vt + o.R + pad, Math.min(vb - o.R - pad, tries < 120 ? o.cy + (Math.random() - 0.5) * 2 * reach : vt + Math.random() * (vb - vt)));
+        if (!map.free(x - o.R - pad, y - o.R - pad, x + o.R + pad, y + o.R + pad)) continue;
+        if (placed.some((q) => q !== o && Math.hypot(q.cx - x, q.cy - y) < q.R + o.R + Math.min(q.R, o.R) * 1.4 + 14)) continue;
+        const d = Math.hypot(x - o.cx, y - o.cy);
+        if (!best || d < best.d) best = { x, y, d };
+        if (best && tries >= 40 && best.d < 160) break;
+      }
+      if (!best) return false;
+      o.cx = best.x; o.cy = best.y;
+      const sec = (secs || []).find((q) => o.cy >= q.top && o.cy < q.bottom) || (secs || [])[(secs || []).length - 1];
+      if (sec) { o.sec = sec.el; o.off = o.cy - sec.top; }
+      o.el.style.transition = 'left .45s cubic-bezier(.2,.8,.2,1), top .45s cubic-bezier(.2,.8,.2,1), opacity .45s linear';
+      o.el.style.left = (o.cx - o.R).toFixed(1) + 'px'; o.el.style.top = (o.cy - o.R).toFixed(1) + 'px';
+      clearTimeout(o.glide); o.glide = setTimeout(() => { o.el.style.transition = ''; }, 520);
+      return true;
     }
     // When things settle: drop any star now sitting on content, top up gaps.
     let grew = false;   // the page got taller since the last repair (something opened)
@@ -436,10 +474,13 @@
       // a star you are looking at never vanishes; the crowding one, usually off screen, is dropped.)
       const vt = scrollY, vb = scrollY + innerHeight, seen = (o) => o.cy + o.R > vt && o.cy - o.R < vb;
       const order = placed.filter(seen).concat(placed.filter((o) => !seen(o)));
+      const secs = regions().map((el) => { const r = el.getBoundingClientRect(); return { el, top: r.top + scrollY, bottom: r.bottom + scrollY }; });
       for (const o of order) {
         const pad = o.R * 0.2 + 4;
         const crowded = keep.some((q) => Math.hypot(q.cx - o.cx, q.cy - o.cy) < q.R + o.R + Math.min(q.R, o.R) * 1.4 + 12);
-        if (!crowded && map.free(o.cx - o.R - pad, o.cy - o.R - pad, o.cx + o.R + pad, o.cy + o.R + pad)) keep.push(o); else o.el.remove();
+        if (!crowded && map.free(o.cx - o.R - pad, o.cy - o.R - pad, o.cx + o.R + pad, o.cy + o.R + pad)) keep.push(o);
+        else if (seen(o) && rehome(o, map, secs)) keep.push(o);   // (one you can see moves aside rather than going: see rehome)
+        else o.el.remove();
       }
       placed = keep;
       // (owner, 2026-11-24: "dont add stars when the epk expands" - no star ever appears where you are looking; and
