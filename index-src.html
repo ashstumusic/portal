@@ -4920,7 +4920,7 @@ function look(){q=0;var end=innerHeight+scrollY>=r.scrollHeight-4;sides(end);if(
   /* (the two photos coming back pop in with the ink pop, as they start to show: owner, 2026-11-28) */
   if(!end)setTimeout(function(){if(on||!window.inkPop)return;[].forEach.call(document.querySelectorAll('.bio-card-media .bw-shot'),function(e){if(e.getBoundingClientRect().width>20)window.inkPop(e);});},200);
   /* (and the footer's quote, as it comes in at the bottom) */
-  if(end)setTimeout(function(){if(!on||!window.inkPop)return;var t=document.querySelector('.about-quote .bio-wall');if(t)window.inkPop(t,{steady:true,centred:true});},200);}}
+  if(end)setTimeout(function(){if(!on||!window.inkPop)return;var t=document.querySelector('.about-quote .bio-wall');if(t)window.inkPop(t,{steady:true,four:true});},200);}}
 addEventListener('scroll',function(){if(!q)q=requestAnimationFrame(look);},{passive:true});addEventListener('resize',look);look();})();</script>
 <script>/* The ink pop (owner, 2026-11-28: "anytime something pops into existence across the page, use the ink pop animation").
    A flipbook of three drawn frames, each held a beat: the thing settles in (small and tilted, a touch over, home), while a
@@ -4975,8 +4975,10 @@ window.inkPop=function(el,o){o=o||{};
   if(o.centred){fans.push([w/2,0,-90],[w/2,h,90]);}
   else{
   [[0,0,-135,'tl'],[w,0,-45,'tr'],[w,h,45,'br'],[0,h,135,'bl']].forEach(function(c){var e=c[3];if(ed[e[0]]&&ed[e[1]==='l'?'l':'r'])fans.push(c);});
-  if(w>h*1.6){if(ed.t)fans.push([w/2,0,-90]);if(ed.b)fans.push([w/2,h,90]);}
-  if(h>w*1.6){if(ed.l)fans.push([0,h/2,180]);if(ed.r)fans.push([w,h/2,0]);}}
+  /* (four: the four corners and nothing between them, however wide the thing is - the quotes, now in the black sky:
+     owner, 2026-12-02, "add the four point ink pop to the quotes") */
+  if(!o.four){if(w>h*1.6){if(ed.t)fans.push([w/2,0,-90]);if(ed.b)fans.push([w/2,h,90]);}
+  if(h>w*1.6){if(ed.l)fans.push([0,h/2,180]);if(ed.r)fans.push([w,h/2,0]);}}}
   /* (drawn as the stars are: each fan in one of the stars' faint retro colours, never two neighbours alike, and the whole
      burst chalked - owner, 2026-11-29, "make all of the ink pop animations be colored and styled the same as the star drawings") */
   var fid='ink-chalk-'+(++inkN),seed=Math.floor(rnd(1,999));   /* (the chalk filter is on each fan, so it only ever textures the few strokes' own small area) */
@@ -5134,11 +5136,11 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   var fitq=0,fitf=function(){if(!fitq)fitq=requestAnimationFrame(function(){fitq=0;fit();});};
   window.whenIdle(fit);addEventListener('resize',fitf,{passive:true});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   var still=function(){return matchMedia('(prefers-reduced-motion: reduce)').matches;};
-  var nextQ=function(){if(document.hidden||tg.classList.contains('is-hi'))return;var seen=document.documentElement.classList.contains('at-end');at=(at+1)%TAGLINES.length;var q=TAGLINES[at];
+  var nextQ=function(){if(document.hidden||tg.classList.contains('is-hi'))return;var seen=document.documentElement.classList.contains('at-end');if(!seen){var wr=wall.getBoundingClientRect();seen=wr.bottom>0&&wr.top<innerHeight;}   /* (or simply on screen: the quote now sits above the photos, in view well before the page's end) */at=(at+1)%TAGLINES.length;var q=TAGLINES[at];
     if(!seen||still()||!tg.animate){put(tg,q);return;}   /* (out of sight: the next quote is simply set, no fade or ink) */
     /* (the old quote fades; the new one pops into existence with the ink pop, as everything that appears does: owner, 2026-11-28) */
     var out=tg.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'});
-    out.finished.then(function(){put(tg,q);out.cancel();if(window.inkPop)window.inkPop(wall,{steady:true,centred:true});}).catch(function(){});   /* (the pop round the quote's box - the same for every quote - not round its words: owner, 2026-11-30) */
+    out.finished.then(function(){put(tg,q);out.cancel();if(window.inkPop)window.inkPop(wall,{steady:true,four:true});}).catch(function(){});   /* (the pop round the quote's box - the same for every quote - not round its words: owner, 2026-11-30) */
   };
   var qt=setInterval(nextQ,14000);
   /* (a tap on the quote brings the next - at most every 0.6 s - and the 14 s count starts again: owner, 2026-11-29) */
