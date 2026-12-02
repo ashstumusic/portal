@@ -382,7 +382,7 @@ KIT_SONGS = ["Dirge for Ducklings", "Still Sad", "Summertime Even on the Moon"] 
 # (the kit's photos: just the three a booker needs - the headshot, the live shot, the one with the guitar. Owner,
 # 2026-12-02: "reduce the press kit photos to just the best and most essential 3". Only the photos named here are in
 # the kit; the other PNGs stay in the folder, out of the kit, should one be wanted back.)
-KIT_PHOTO_ORDER = ["Ash Stu - Headshot-1.png", "Ash Stu - Live at the Keyboard (Wide).png", "Ash Stu - Guitar in Alley (Wide).png"]   # (their order on the page, in the ZIP's list and the Fact Sheet)
+KIT_PHOTO_ORDER = ["Ash Stu - Headshot-1.png", "Ash Stu - Live at the Keyboard.png", "Ash Stu - Guitar in Alley (Wide).png"]   # (their order on the page, in the ZIP's list and the Fact Sheet)
 KIT_VIDEOS = ["The Cloud for the Desert", "Theory of Hope"]   # (owner's choice: live solo acoustic performances, the first leads)
 KIT_VIDEO_NOTE = ""   # (owner's request, 2026-11-23: "remove the live, and solo acoustic")
 KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the black and white stairway portrait, 2026-11-28)   # (Headshot-1 as a JPEG: the picture music apps show for the kit's songs)
@@ -397,11 +397,11 @@ KIT_FACTS = {
 }
 # Photo credits: shown on each of these photos on the page and listed in the Fact Sheet.
 PHOTOGRAPHERS = {"Emma Evans": "https://www.linkedin.com/in/emma-evans-13835a245/"}   # (her LinkedIn: owner, 2026-11-28)
-_KIT_CREDIT = {"Ash Stu - Headshot-2.png": "Emma Evans", "Ash Stu - Live at the Keyboard (Wide).png": "Emma Evans"}
+_KIT_CREDIT = {"Ash Stu - Headshot-2.png": "Emma Evans", "Ash Stu - Live at the Keyboard.png": "Emma Evans"}
 _KIT_THUMB = {"Ash Stu - Headshot-1.png": "epk-ash-stu-headshot.webp?v=color2", "Ash Stu - Headshot-2.png": "epk-ash-stu-singing.webp?v=5",
               "Ash Stu - Headshot-3.png": "epk-ash-stu-guitar-door.webp?v=2", "Ash Stu - Guitar in Alley (Wide).png": "epk-ash-stu-alley.webp?v=2",
               "Ash Stu - Alley Portrait.png": "epk-ash-stu-alley-portrait.webp",
-              "Ash Stu - Live at the Keyboard (Wide).png": "epk-ash-stu-performing.webp?v=5"}
+              "Ash Stu - Live at the Keyboard.png": "epk-ash-stu-performing.webp?v=5"}
 def _kit_view_copy(f):
     """The copy the photo viewer shows: the whole photo at its full size, as a WebP (about a tenth of the PNG).
     (owner, 2026-11-25: "the pixel dimensions of the two new photos do not pop up on mobile": the viewer showed the

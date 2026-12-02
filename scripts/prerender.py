@@ -237,7 +237,7 @@ def render_kit_shell(page):
     if n_vids: in_kit.append(f"{n_vids} {'live video' if n_vids == 1 else 'live videos'}")
     if photos: in_kit.append(f"{len(photos)} {'photo' if len(photos) == 1 else 'photos'}")
     if sheet:
-        in_kit.append('artist\u00a0facts')   # (plain words: the fact sheet has its own row in the open kit)
+        in_kit.append('facts')   # (plain words: the fact sheet has its own row in the open kit)
     if has_lyr:
         in_kit.append('lyrics')   # (it has its own row beside the fact sheet)
     # (the bio is no longer named on the line: owner, 2026-11-30 - it is still in the open kit)

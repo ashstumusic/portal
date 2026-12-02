@@ -367,7 +367,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   <noscript>
   <div class="epk-photos epk-photos-top">
     <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=color2" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-performing.webp?v=5" alt="ash stu performing at the keyboard"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Live at the Keyboard (Wide).png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-performing.webp?v=5" alt="ash stu performing at the keyboard"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Live at the Keyboard.png</span></span>
   </div>
   <div class="epk-photos epk-photos-bottom">
     <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Guitar in Alley (Wide).png</span></span>
@@ -3884,13 +3884,13 @@ var sheet = KIT.files.filter(function(f) { return f.type === 'text' && /fact she
 var lyricSheet = KIT.files.filter(function(f) { return f.type === 'text' && /lyrics/i.test(f.name); })[0];
 var nKitSongs = KIT.files.filter(function(f) { return f.type === 'song'; }).length, nKitVids = (KIT.videos || []).length;
 var kitDocs = [];
-if (sheet) kitDocs.push({ f: sheet, label: 'fact sheet', heading: 'Fact sheet', about: 'Facts, artist pages and releases' });
+if (sheet) kitDocs.push({ f: sheet, label: 'fact sheet', heading: 'Fact sheet', about: 'Facts, links and releases' });
 if (lyricSheet) kitDocs.push({ f: lyricSheet, label: 'lyrics sheet', heading: 'Lyrics sheet', about: 'The words to the ' + nKitSongs + (nKitSongs === 1 ? ' audio track' : ' audio tracks') + (nKitVids ? ' and ' + nKitVids + (nKitVids === 1 ? ' live video' : ' live videos') : '') });
 var inKit = [nSongs + (nSongs === 1 ? '\u00a0audio track' : '\u00a0audio tracks') + (hasLyr ? ' with lyrics' : '')];
 var nVids = KIT.files.filter(function(f) { return f.type === 'video'; }).length;
 if (nVids) inKit.push(nVids + (nVids === 1 ? '\u00a0live video' : '\u00a0live videos'));
 if (nPics) inKit.push(nPics + (nPics === 1 ? '\u00a0photo' : '\u00a0photos'));
-if (sheet) inKit.push('artist\u00a0facts'); if (lyricSheet) inKit.push('lyrics');   /* (owner, 2026-12-02: reduce "a fact sheet and a lyrics sheet" to just "artist facts and lyrics") */   /* (plain words: the fact sheet has its own row when the kit is open, owner's request) */
+if (sheet) inKit.push('facts'); if (lyricSheet) inKit.push('lyrics');   /* (owner, 2026-12-02: reduce "a fact sheet and a lyrics sheet" to just "artist facts and lyrics"; then "remove the word artist from the press kit descriptions") */   /* (plain words: the fact sheet has its own row when the kit is open, owner's request) */
 /* (the bio no longer named on the line: owner, 2026-11-30, 'remove "A bio, " from the press kit description' - it is still in the open kit) */
 var inKitHtml = (inKit.length > 1 ? inKit.slice(0, -1).join(', ') + ' and ' + inKit[inKit.length - 1] : inKit[0]).replace(/^(\d+\u00a0audio tracks?)/, function(m) { return escHtml(m); });
 var facts = '<p class="epk-summary">' + inKitHtml.charAt(0).toUpperCase() + inKitHtml.slice(1) + '.</p>';
@@ -3943,7 +3943,7 @@ slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-labe
       '<button type="button" class="epk-video-thumb" tabindex="-1" aria-hidden="true"><img src="' + escHtml(encodeURI(v.thumb)) + '" alt="" width="576" height="324" loading="lazy" decoding="async"/></button>' +
       // (Play sits on the thumbnail, as each sampler song's Play sits at the start of its row: both rows read Play, title, length, Lyrics, Download)
       '<button type="button" class="rel-lyrics-toggle epk-vplay" aria-label="Play ' + escHtml(v.title) + (meta ? ', ' + escHtml(meta.toLowerCase()) : '') + '"><svg class="lyr-ico" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg></button>' +
-      '<p class="epk-shot-name">' + escHtml(v.title) + (v.from ? '<span class="epk-album"><span class="epk-dash"> - </span>from ' + escHtml(v.from) + '</span>' : '') + '</p>' + (v.note ? '<p class="epk-shot-meta">' + escHtml(v.note) + '</p>' : '') + (v.length ? '<span class="epk-from epk-vlen">' + escHtml(v.length) + '</span>' : '') +   /* (its length in the column the sampler songs' lengths are in) */   /* ("Song - from Album", as on the sampler) */
+      '<p class="epk-shot-name">' + escHtml(v.title) + (v.from ? '<span class="epk-album"><span class="epk-dash"> - </span>from ' + escHtml(v.from) + (v.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(v.length) + '</span>' : '') + '</span>' : '') + '</p>' + (v.note ? '<p class="epk-shot-meta">' + escHtml(v.note) + '</p>' : '') + (v.length ? '<span class="epk-from epk-vlen">' + escHtml(v.length) + '</span>' : '') +   /* (its length in the column the sampler songs' lengths are in) */   /* ("Song - from Album", as on the sampler) */
       '<div class="epk-video-btns">' + (v.lyricsKey && LYRICS[v.lyricsKey] ? '<button type="button" class="rel-lyrics-toggle epk-vlyr" aria-expanded="false" aria-controls="epk-vlyr-' + i + '" aria-label="Show lyrics for ' + escHtml(v.title) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="11" y2="18"/></svg><svg class="lyr-chev" aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>' : '') +
       (v.file ? '<a class="rel-lyrics-toggle epk-file-dl" href="' + escHtml(kitUrl(v.file)) + '" download="' + escHtml(v.title) + ' - ash stu (Live).mp4" aria-label="Download the video of ' + escHtml(v.title) + '" title="Download the video of ' + escHtml(v.title) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>' : '') + '</div>' + (v.lyricsKey && LYRICS[v.lyricsKey] ? '<div class="epk-vlyr-panel" id="epk-vlyr-' + i + '" role="region" tabindex="0" aria-label="Lyrics for ' + escHtml(v.title) + '" hidden><p class="epk-vlyr-from">' + (v.from ? 'From ' + escHtml(v.from) : '') + '</p>' + ((LYRICS[v.lyricsKey].lines || []).map(function(l) { return String(l[1] || '').trim(); }).filter(Boolean).map(function(l) { return '<span class="rel-lyric-line">' + escHtml(l) + '</span>'; }).join('')) + '</div>' : '') + '</div>';   /* (owner's request: a Download for the video file in place of the YouTube link) */
   }).join('') + '</div></div>' : '') +
@@ -4058,7 +4058,7 @@ KIT.files.forEach(function(f, k) {
       '<svg class="rel-track-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12z" fill="currentColor"/></svg>' +
       '<svg class="rel-track-eq" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="10" width="3" height="10" rx="1"/><rect x="10.5" y="4" width="3" height="16" rx="1"/><rect x="17" y="7" width="3" height="13" rx="1"/></svg>' +
       '<span class="rel-track-word" aria-hidden="true"><span class="rtw-play">Play</span><span class="rtw-on">Playing</span><span class="rtw-off">Paused</span></span>' +   /* (a word with the picture: owner's rule; it follows the song's state) */
-      '<span class="rel-track-title">' + escHtml(t.title) + '<span class="epk-album"><span class="epk-dash"> - </span>from ' + escHtml(RELEASE_LIST[f.ri].name) + '</span></span>' +   /* (the album part a shade dimmer, so the song's name leads) */
+      '<span class="rel-track-title">' + escHtml(t.title) + '<span class="epk-album"><span class="epk-dash"> - </span>from ' + escHtml(RELEASE_LIST[f.ri].name) + (f.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(f.length) + '</span>' : '') + '</span></span>' +   /* (the album part a shade dimmer, so the song's name leads) */
       (f.length ? '<span class="epk-from">' + escHtml(f.length) + '</span>' : '');   /* (how long: a booker with three minutes picks fast) */
     // (a kit song plays the kit's songs in turn; a song of the latest release plays that release, as on its own card)
     row.addEventListener('click', function() { if (idx >= 0) playKit(idx); else playTrack(f.ri, f.ti); });
@@ -5020,7 +5020,7 @@ slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.curs
    place to the ring. */
 (function(){var pool=window._aboutPool,sec=document.getElementById('about'),main=sec&&sec.querySelector('.bio-media-main'),card=sec&&sec.querySelector('.bio-card');
 if(!pool||!main||!card)return;
-var root=document.documentElement,ring=null,mid=null,tiles=[],COOL=1500,last=0,busy=false,timer=0,onScreen=true;
+var root=document.documentElement,ring=null,mid=null,tiles=[],COOL=700,last=0,busy=false,timer=0,onScreen=true;
 /* (round the ring a daylight photo and a stage photo take turns, so the four dark stage shots are not bunched on one side) */
 var order=[0,2,1,3,6,4,7,5].filter(function(i){return pool[i];}).map(function(i){return pool[i];});if(order.length!==pool.length)order=pool.slice();
 var centre={src:main.getAttribute('src'),alt:main.getAttribute('alt')||'ash stu'};
@@ -5056,8 +5056,8 @@ function swap(k,pressed){var now=Date.now();if(busy||now-last<COOL)return;var t=
     fade(t.parentElement,[{transform:'scale(.86)',opacity:0},{transform:'scale(1)',opacity:1}],220).then(function(x){if(x)x.cancel();});
     /* (the new middle photo pops in as the changing photos did: the hand-drawn ink pop) */
     return window.inkPop?window.inkPop(mid.parentElement,{settle:true}):null;}).then(done,done);}
-/* (a change of its own: every 12 to 20 seconds, only while About is on screen, the tab is showing and motion is wanted) */
-function arm(){clearTimeout(timer);timer=setTimeout(function(){if(onScreen&&!document.hidden&&!still())swap(Math.floor(Math.random()*tiles.length));else arm();},12000+Math.random()*8000);}
+/* (a change of its own: every 6 to 10 seconds (owner, 2026-12-02: "allow the photos to change bit faster"), only while About is on screen, the tab is showing and motion is wanted) */
+function arm(){clearTimeout(timer);timer=setTimeout(function(){if(onScreen&&!document.hidden&&!still())swap(Math.floor(Math.random()*tiles.length));else arm();},6000+Math.random()*4000);}
 root.classList.add('orbit-on');build();requestAnimationFrame(place);setTimeout(place,400);addEventListener('load',place);
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){onScreen=e[0].isIntersecting;}).observe(sec);
 arm();
@@ -5726,13 +5726,13 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
       var a = anim(box); if (!a) return;
       var tr = box.querySelector('.sec-peek-track'), dist = Math.abs(parseFloat(tr.style.getPropertyValue('--peek-dist')) || 0), time = (parseFloat(tr.style.getPropertyValue('--peek-time')) || 30) * 1000;
       if (!(dist > 0)) return;
-      drag = { box: box, a: a, x: e.clientX, y: e.clientY, t0: a.currentTime || 0, rate: dist / time, period: time, on: false };
+      drag = { box: box, a: a, x: e.clientX, y: e.clientY, t0: a.currentTime || 0, rate: dist / time, period: time, on: false, dir: box.classList.contains('sec-peek--wide') ? -1 : 1 };   /* (the videos' strip rolls the other way: owner, 2026-12-02) */
     }, { passive: true });
     document.addEventListener('pointermove', function(e) {
       if (!drag) return;
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.on) { if (Math.abs(dx) < 8) return; if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; } drag.on = true; drag.a.pause(); drag.box.classList.add('is-swiping'); }
-      var t = (drag.t0 - dx / drag.rate) % drag.period; if (t < 0) t += drag.period;
+      var t = (drag.t0 - drag.dir * dx / drag.rate) % drag.period; if (t < 0) t += drag.period;
       drag.a.currentTime = t;
     }, { passive: true });
     function end() { if (!drag) return; if (drag.on) { swallow = true; setTimeout(function() { swallow = false; }, 350); drag.a.play(); drag.box.classList.remove('is-swiping'); } drag = null; }
