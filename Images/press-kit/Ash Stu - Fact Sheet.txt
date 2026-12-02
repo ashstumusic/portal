@@ -39,26 +39,21 @@ ash stu, Vol. I  -  album, November 7, 2025, 16 songs
 IN THIS PRESS KIT
 ----------------------------------------
 
-Songs folder: a sampler of 5 songs (MP3), each named for the song and the album it is from, with the year and length:
+Songs folder: a sampler of 3 songs (MP3), each named for the song and the album it is from, with the year and length:
   Dirge for Ducklings - ash stu, Vol. II.mp3           2026, 2:23
   Still Sad - My Anima.mp3                             2026, 3:42
   Summertime Even on the Moon - ash stu, Vol. II.mp3   2026, 4:05
-  Worship Song - My Anima.mp3                          2026, 2:25
-  You Are What You Love - My Anima.mp3                 2026, 2:18
 
 Ash Stu - Lyrics.txt
-  The words to the 5 songs in the Songs folder and to the songs of the live videos.
+  The words to the 3 songs in the Songs folder and to the songs of the live videos.
 
 Ash Stu - Fact Sheet.txt
   This file.
 
 Photos folder (PNG), with photo credits:
   Ash Stu - Headshot-1.png
-  Ash Stu - Headshot-2.png                    Photo: Emma Evans
   Ash Stu - Live at the Keyboard (Wide).png   Photo: Emma Evans
-  Ash Stu - Headshot-3.png
   Ash Stu - Guitar in Alley (Wide).png
-  Ash Stu - Alley Portrait.png
 
 Emma Evans, photographer: https://www.linkedin.com/in/emma-evans-13835a245/
 
