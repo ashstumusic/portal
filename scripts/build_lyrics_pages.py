@@ -1135,7 +1135,7 @@ def main():
 
 <p class="policies">Formspree's privacy policy:<br><a href="https://formspree.io/legal/privacy-policy/">https://formspree.io/legal/privacy-policy/</a></p>
 
-<p class="sign">Sincerely,<br><img class="sig" src="/Images/signature.svg" alt="Ashton Stubblefield's signature" width="549" height="184" decoding="async">Ashton Stubblefield (ash stu)</p>
+<p class="sign">Sincerely,<br><img class="sig" src="/Images/signature.svg" alt="Ashton Stubblefield's signature" width="589" height="180" decoding="async">Ashton Stubblefield (ash stu)</p>
 </article>
 </main>'''
     # (the promise as a plain-text file, for its Download in the document viewer: owner, 2026-11-29, "allow the promise to be downloaded")

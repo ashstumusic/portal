@@ -436,6 +436,8 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
 <!-- (the quote at the foot of the page, in a footer of its own - the toolbar's dark glass - set apart from the cream photo
      section above: owner, 2026-11-28. One of the TAGLINES below is chosen on each visit) -->
 <footer class="site-foot" aria-label="Privacy">
+  <!-- (the owner's signature over the promise's link: owner, 2026-12-01) -->
+  <img class="foot-sig" src="/Images/signature.svg" alt="Signed, Ashton Stubblefield" width="589" height="180" loading="lazy" decoding="async">
   <p class="foot-privacy"><a href="/privacy/">My privacy &amp; safety promise</a></p>
 </footer>
 <div id="player-bar" role="region" aria-label="Now playing">
@@ -3797,7 +3799,7 @@ slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-labe
     '<p class="epk-shot-name">' + escHtml(d.f.name.replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu - /, '')) + '</p><p class="epk-shot-meta">' + escHtml(d.about) + '</p>' +
     '<div class="epk-video-btns"><a class="rel-lyrics-toggle epk-file-dl epk-sheet-dl" href="' + escHtml(kitUrl(d.f.src)) + '" download="' + escHtml(d.f.name) + '" aria-label="Download the ' + escHtml(d.label) + '" title="Download the ' + escHtml(d.label) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span class="btn-word" aria-hidden="true">Download</span></a></div></div>';
   }).join('') : '') +
-  (F.pitch ? '<p class="epk-group epk-bio-h" id="epk-bio-h">Bio</p><div class="epk-bio" id="epk-bio" role="region" aria-labelledby="epk-bio-h"><p class="epk-pitch">' + escHtml(F.pitch) + '</p></div>' : '') +   /* (the bio, first of what Show opens: owner, 2026-11-25, "put the bio under the show dropdown") */
+  (F.pitch ? '<p class="epk-group epk-bio-h" id="epk-bio-h">Bio</p><div class="epk-bio" id="epk-bio" role="region" aria-labelledby="epk-bio-h"><p class="epk-pitch">' + escHtml('ash stu is an ' + F.pitch.charAt(0).toLowerCase() + F.pitch.slice(1)) + '</p></div>' : '') +   /* (it opens with "ash stu is": owner, 2026-12-01) */   /* (the bio, first of what Show opens: owner, 2026-11-25, "put the bio under the show dropdown") */
   '<p class="epk-group epk-sampler-h" id="epk-sampler-h">Audio Tracks</p>' +   /* ("Audio Tracks": (owner, 2026-11-25: 'in the epk refer to the music as Audio Tracks. also call the music section Audio Tracks')) */   /* (renamed from "Sampler": owner's request) */   /* (owner's request: the tracklist is always open, like the photos and videos: a heading, not a Show/Hide bar) */
   '<div class="rel-tracklist" id="tracklist-kit" role="region" aria-labelledby="epk-sampler-h"></div></article>';
 var card = slot.firstChild, tl = card.querySelector('.rel-tracklist');
