@@ -3314,7 +3314,7 @@ function dlFailed(text) {
 function kitVideoSound(u8, to, tag) { return kitDecodeAny(u8, 44100).then(function(ab) { return to === 'mp3' ? kitMp3(ab, tag) : to === 'm4a' ? kitM4a(ab) : kitWav(ab, tag); }); }
 // A text file as a PDF (Text: "PDF"): US Letter pages, Helvetica, the file's own lines wrapped to the page; its first line
 // and the lines between the "=====" rules (song titles) in bold, the rules themselves left out. Written by hand: no library.
-function kitPdf(txt) {
+function kitPdf(txt, sig) {
   var L = txt.replace(/^﻿/, '').replace(/\r/g, '').split('\n');
   var cv = document.createElement('canvas').getContext('2d');
   var W = 612, H = 792, M = 60, maxW = W - 2 * M, lines = [], first = true, inHead = false;
@@ -3347,15 +3347,21 @@ function kitPdf(txt) {
       }
     }
     wrap(t.trim(), heading ? 13 : 11, bold || !!heading).forEach(function(x) { lines.push([[x, ind], heading ? 13 : 11, bold || !!heading]); });
+    /* (a signed letter: the signature drawn under "Sincerely,", above the name - owner, 2026-12-01) */
+    if (sig && t.trim() === 'Sincerely,') lines.push([['', 0], (sig.pt * sig.h / sig.w + 10) / 1.35, false, null, null, 1]);
   }
-  var pages = [[]], y = H - M;
-  lines.forEach(function(l) { var lead = l[1] * 1.35; if (y - lead < M) { pages.push([]); y = H - M; } pages[pages.length - 1].push([l[0][0], l[1], l[2], y - l[1], l[0][1], l[3], l[4]]); y -= lead; });
+  while (lines.length && !lines[lines.length - 1][0][0] && !lines[lines.length - 1][3] && !lines[lines.length - 1][5]) lines.pop();   /* (empty lines at the end of the file: one of them could start an empty last page) */
+  var pages = [[]], y = H - M, sigAt = null;
+  lines.forEach(function(l) { var lead = l[1] * 1.35; if (y - lead < (sigAt || l[5] ? M - 24 : M)) { pages.push([]); y = H - M; }   /* (the signature and the name under it may use 24 points of the foot margin: they stay on the letter's page, not alone on a second one) */
+    if (l[5]) sigAt = [pages.length - 1, y - 3]; pages[pages.length - 1].push([l[0][0], l[1], l[2], y - l[1], l[0][1], l[3], l[4]]); y -= lead; });
   var enc = function(t) { var o = ''; for (var k = 0; k < t.length; k++) { var c = t[k], code = c.charCodeAt(0); if (win[c]) o += '\\' + win[c].toString(8); else if (code > 255) o += '?'; else if (c === '(' || c === ')' || c === '\\') o += '\\' + c; else if (code > 126) o += '\\' + code.toString(8); else o += c; } return o; };
   var objs = [], add = function(x) { objs.push(x); return objs.length; };
   var cat = add(''), pagesId = add(''), f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'), f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
   var kids = [];
   pages.forEach(function(pg) {
     var c = 'BT\n' + pg.filter(function(l) { return l[0]; }).map(function(l) { return '/' + (l[2] ? 'F2' : 'F1') + ' ' + l[1] + ' Tf 1 0 0 1 ' + (M + l[4]) + ' ' + l[3].toFixed(1) + ' Tm (' + enc(l[0]) + ') Tj' + (l[5] ? ' 1 0 0 1 ' + (M + l[6]) + ' ' + l[3].toFixed(1) + ' Tm (' + enc(l[5]) + ') Tj' : ''); }).join('\n') + '\nET';
+    if (sigAt && pages[sigAt[0]] === pg) { var k = sig.pt / sig.w;   /* (the signature's own curves, as filled outlines: sharp at any size, in print too) */
+      c += '\nq ' + k.toFixed(5) + ' 0 0 ' + (-k).toFixed(5) + ' ' + (M - 3) + ' ' + sigAt[1].toFixed(1) + ' cm 0 g\n' + sig.d.replace(/M([-\d.]+) ([-\d.]+)/g, '$1 $2 m\n').replace(/C([-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+)/g, '$1 c\n').replace(/Z/g, 'h\n') + 'f*\nQ'; }
     var cs = add('<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream');
     kids.push(add('<< /Type /Page /Parent ' + pagesId + ' 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 ' + f1 + ' 0 R /F2 ' + f2 + ' 0 R >> >> /Contents ' + cs + ' 0 R >>'));
   });
@@ -3433,8 +3439,8 @@ function kitVideoBrand(u8, to) {
   return out;
 }
 // A text file as a Word document (DOCX): its title and headings in bold, every line a paragraph
-function kitDocx(txt) {
-  var L = txt.replace(/^﻿/, '').replace(/\r/g, '').split('\n'), body = [], first = true, inHead = false;
+function kitDocx(txt, sig) {
+  var L = txt.replace(/^﻿/, '').replace(/\r/g, '').split('\n'), body = [], first = true, inHead = false, signed = false;
   var esc = function(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
   var para = function(t, bold, size) { return '<w:p><w:r><w:rPr>' + (bold ? '<w:b/>' : '') + (size ? '<w:sz w:val="' + size * 2 + '"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + esc(t) + '</w:t></w:r></w:p>'; };
   for (var i = 0; i < L.length; i++) {
@@ -3444,10 +3450,18 @@ function kitDocx(txt) {
     if (/^\s*-{3,}\s*$/.test(t)) continue;
     var heading = /^-{3,}$/.test((L[i + 1] || '').trim()) && t.trim();
     body.push(para(t.replace(/\s{2,}/g, '\t'), (inHead && t.trim() && !/^From /.test(t.trim())) || !!heading, heading ? 13 : 0));
+    /* (a signed letter: the signature under "Sincerely," - the vector itself for Words that read one (2016 on), a picture of it for the rest) */
+    if (sig && sig.png && t.trim() === 'Sincerely,') { var cx = Math.round(sig.pt * 12700), cy = Math.round(cx * sig.h / sig.w);
+      body.push('<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="1" name="Signature" descr="Ashton Stubblefield\'s signature"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="signature"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"><a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rId2"/></a:ext></a:extLst></a:blip><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'); signed = true; }
   }
-  var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body.join('') + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080"/></w:sectPr></w:body></w:document>';
+  var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>' + body.join('') + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080"/></w:sectPr></w:body></w:document>';
   var types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
   var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  if (signed) {
+    types = types.replace('<Default Extension="xml"', '<Default Extension="png" ContentType="image/png"/><Default Extension="svg" ContentType="image/svg+xml"/><Default Extension="xml"');
+    var drels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/signature.png"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/signature.svg"/></Relationships>';
+    return kitZipBytes([['[Content_Types].xml', types], ['_rels/.rels', rels], ['word/document.xml', doc], ['word/_rels/document.xml.rels', drels], ['word/media/signature.png', sig.png], ['word/media/signature.svg', sig.svg]]);
+  }
   return kitZipBytes([['[Content_Types].xml', types], ['_rels/.rels', rels], ['word/document.xml', doc]]);
 }
 function kitZipBytes(entries) {   // a small ZIP (stored) from [name, text] pairs
@@ -3464,6 +3478,24 @@ function kitZipBytes(entries) {   // a small ZIP (stored) from [name, text] pair
   var all = parts.concat(central, [new Uint8Array(e.buffer)]), out = new Uint8Array(all.reduce(function(t, x) { return t + x.length; }, 0)), o = 0;
   all.forEach(function(x) { out.set(x, o); o += x.length; }); return out;
 }
+// The owner's signature for the promise's PDF and Word copies (owner, 2026-12-01: the letter is signed). Read from the
+// page's own picture when one is wanted, in black for paper. -> Promise of {d, w, h, pt, svg, png} or null (any other
+// document, or the picture could not be had: the letter still downloads, signed off by name as its text copy is).
+function kitSig(f, word) {
+  if (!/Privacy & Safety Promise\.txt$/i.test(decodeURIComponent(f.src || ''))) return Promise.resolve(null);
+  return fetch('/Images/signature.svg').then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
+    var d = / d="([^"]+)"/.exec(t), vb = /viewBox="0 0 (\d+) (\d+)"/.exec(t); if (!d || !vb) throw 0;
+    var sig = { d: d[1], w: +vb[1], h: +vb[2], pt: 150, svg: t.replace(/fill="#[0-9A-Fa-f]+"/, 'fill="#000"').replace('<svg ', '<svg width="' + vb[1] + '" height="' + vb[2] + '" ') };
+    if (!word) return sig;
+    return new Promise(function(ok) {
+      var url = URL.createObjectURL(new Blob([sig.svg], { type: 'image/svg+xml' })), im = new Image();
+      im.onload = function() { var cv = document.createElement('canvas'); cv.width = sig.w * 3; cv.height = sig.h * 3; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+        cv.toBlob(function(b) { if (!b) return ok(sig); b.arrayBuffer().then(function(x) { sig.png = new Uint8Array(x); ok(sig); }, function() { ok(sig); }); }, 'image/png'); };
+      im.onerror = function() { URL.revokeObjectURL(url); ok(sig); };
+      im.src = url;
+    });
+  }).catch(function() { return null; });
+}
 // Convert one file as the visitor chose. -> Promise of [bytes, new name]. f: {src, path, tag?, kind?}
 function kitConvert(f, data, fmt, coverBytes) {
   if (f.as) fmt = Object.assign({}, fmt, f.as);   /* (a video's "Just the audio": the video's file, saved as sound) */
@@ -3472,8 +3504,8 @@ function kitConvert(f, data, fmt, coverBytes) {
   if (isImg && fmt.image && fmt.image !== 'png') return kitImage(data, fmt.image, f.credit || kitCreditFor(f.src)).then(function(d) { return [d, f.path.replace(/\.png$/i, '.' + fmt.image)]; });
   if (isVid && (fmt.video === 'mov' || fmt.video === 'm4v')) return Promise.resolve([kitVideoBrand(data, fmt.video), f.path.replace(/\.mp4$/i, '.' + fmt.video)]);
   if (isVid && fmt.video && fmt.video !== 'mp4') { var title = f.path.split('/').pop().replace(/\.mp4$/i, ''); return kitVideoSound(data, fmt.video, { title: title, album: 'ash stu - Live', track: '1/1' }).then(function(d) { return [d, f.path.replace(/\.mp4$/i, '.' + fmt.video)]; }); }
-  if (isTxt && fmt.text === 'docx') return Promise.resolve([kitDocx(new TextDecoder().decode(data)), f.path.replace(/\.txt$/i, '.docx')]);
-  if (isTxt && fmt.text === 'pdf') return Promise.resolve([kitPdf(new TextDecoder().decode(data)), f.path.replace(/\.txt$/i, '.pdf')]);
+  if (isTxt && fmt.text === 'docx') return kitSig(f, true).then(function(sig) { return [kitDocx(new TextDecoder().decode(data), sig), f.path.replace(/\.txt$/i, '.docx')]; });
+  if (isTxt && fmt.text === 'pdf') return kitSig(f).then(function(sig) { return [kitPdf(new TextDecoder().decode(data), sig), f.path.replace(/\.txt$/i, '.pdf')]; });
   if (f.tag && isMp3) { var lab = kitId3(f.tag, coverBytes), snd = kitSound(data), d = new Uint8Array(lab.length + snd.length); d.set(lab, 0); d.set(snd, lab.length); return Promise.resolve([d, f.path]); }
   return Promise.resolve([data, f.path]);
 }
