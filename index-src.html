@@ -421,23 +421,23 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
         </template>
       </div>
       <div class="bio-card-media">
+  <!-- (the quotes, in the black sky over the two changing photos: owner, 2026-12-01, "put the quotes in the black section") -->
+  <figure class="about-quote" aria-label="A quote">
+    <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen</span></p></div>
+  </figure>
         <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=color2" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-portrait.webp" alt="ash stu singing at the piano under a red light" width="481" height="481"/></span>
       </div>
     </div>
   </div>
-  <!-- (the quotes, out in the white space under the photo: owner, 2026-11-29) -->
-  <figure class="about-quote" aria-label="A quote">
-    <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen</span></p></div>
-  </figure>
+  <!-- (the owner's signature, in the white space right beneath the portrait: owner, 2026-12-01) -->
+  <p class="about-sig"><img src="/Images/signature.svg?v=4" alt="Signed, Ashton Stubblefield" width="589" height="180" loading="lazy" decoding="async"></p>
 </section>
 </main>
 <!-- (the quote at the foot of the page, in a footer of its own - the toolbar's dark glass - set apart from the cream photo
      section above: owner, 2026-11-28. One of the TAGLINES below is chosen on each visit) -->
 <footer class="site-foot" aria-label="Privacy">
-  <!-- (the owner's signature over the promise's link: owner, 2026-12-01) -->
-  <img class="foot-sig" src="/Images/signature.svg" alt="Signed, Ashton Stubblefield" width="589" height="180" loading="lazy" decoding="async">
   <p class="foot-privacy"><a href="/privacy/">My privacy &amp; safety promise</a></p>
 </footer>
 <div id="player-bar" role="region" aria-label="Now playing">
@@ -2160,7 +2160,11 @@ var _deepDone = false, _deepAt = 0;
      registered as not passed down (@property, inherits: false), so a change restyles just those two: set on the root, every
      change made the browser restyle all thousand-odd elements of the page, the biggest single cost of opening a card.) */
   function sync() {
-    var y = Math.round(a.getBoundingClientRect().top + scrollY), v = (y + (innerWidth >= 768 ? 56 : 36)) + 'px';   /* (56 / 36: the fade brightens early (it is mixed to look even, not to be even), so its middle as the eye sees it sits about 40 px above its numeric middle on a wide screen - owner, 2026-11-30, "not quite") */   /* (the fade's middle set halfway between the Videos card's foot and the photos - they sit a little further below it than the card does above: owner, 2026-11-30, "center it better") */
+    /* (owner, 2026-12-01: "put the two images right on the gradient line" - the fade's middle runs through the middle of the
+       two changing photos, black sky behind their upper half and white behind their lower; the quote, the portrait - the
+       only photo wholly in the white - and the signature follow. Before, the fade's middle was About's top edge.) */
+    var st = Infinity, sb = 0; [].forEach.call(a.querySelectorAll('.bio-card-media .bw-shot'), function(e) { var r = e.getBoundingClientRect(); if (r.height) { st = Math.min(st, r.top + scrollY); sb = Math.max(sb, r.bottom + scrollY); } });
+    var y = Math.round(sb ? (st + sb) / 2 : a.getBoundingClientRect().top + scrollY + (innerWidth >= 768 ? 56 : 36)), v = y + 'px';
     if (!layer || !layer.isConnected) layer = document.querySelector('.cut-stars');
     if (y !== last) { last = y; body.style.setProperty('--about-top', v); }
     if (layer && layer.style.getPropertyValue('--about-top') !== v) layer.style.setProperty('--about-top', v);
@@ -2171,6 +2175,7 @@ var _deepDone = false, _deepAt = 0;
      gradient". About's top edge is the fade's middle. Its top padding is set so the highest photo lands there.) */
   var vids = document.getElementById('videos'), media = a.querySelector('.bio-card-media'), padSet = -1, mq = 0;
   function mirror(top) {
+    if (media && media.querySelector('.bw-shot')) return;   /* (not while the two photos sit on the fade itself: there is nothing to mirror, they follow the Videos card at the section's own spacing) */
     if (!vids || !media) return;
     var foot = 0; [].forEach.call(vids.querySelectorAll('.section-card, .rel-card, .vid-card-wrap, .sec-peek, .sec-btns, .section-h'), function(e) { var r = e.getBoundingClientRect(); if (r.height) foot = Math.max(foot, r.bottom + scrollY); });
     var tops = [].map.call(media.children, function(e) { var r = e.getBoundingClientRect(); return r.height ? r.top + scrollY : Infinity; }), first = Math.min.apply(null, tops);
@@ -3485,7 +3490,7 @@ function kitZipBytes(entries) {   // a small ZIP (stored) from [name, text] pair
 // document, or the picture could not be had: the letter still downloads, signed off by name as its text copy is).
 function kitSig(f, word) {
   if (!/Privacy & Safety Promise\.txt$/i.test(decodeURIComponent(f.src || ''))) return Promise.resolve(null);
-  return fetch('/Images/signature.svg').then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
+  return fetch('/Images/signature.svg?v=4').then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
     var d = / d="([^"]+)"/.exec(t), vb = /viewBox="0 0 (\d+) (\d+)"/.exec(t); if (!d || !vb) throw 0;
     var sig = { d: d[1], w: +vb[1], h: +vb[2], pt: 150, svg: t.replace(/fill="#[0-9A-Fa-f]+"/, 'fill="#000"').replace('<svg ', '<svg width="' + vb[1] + '" height="' + vb[2] + '" ') };
     if (!word) return sig;
@@ -4943,8 +4948,13 @@ window.inkPop=function(el,o){o=o||{};
   var x0=Math.max(q.left,-6),y0=Math.max(q.top,-6),x1=Math.min(q.right,vw+6),y1=Math.min(q.bottom,vh+6),w=x1-x0,h=y1-y0;
   if(w<8||h<8)return Promise.resolve();   // (off screen, or not shown at all)
   var pad=28,ink=o.color||'#fff';
+  /* (its layer: the burst is drawn on the page's own level, under the toolbar and its menus (200), the player bar (300), the
+     full-screen player (400) and the video player (450) - it was on top of everything, so a pop on the page showed through
+     an open menu or a player lying over it: owner, 2026-12-01. A thing that is itself part of one of those fixed layers
+     has its burst on that layer, over its own surface and no higher.) */
+  var zl=150;for(var zn=el;zn&&zn!==document.documentElement;zn=zn.parentElement){var zc=getComputedStyle(zn);if(zc.position==='fixed'){zl=parseInt(zc.zIndex,10)||150;break;}}
   var box=document.createElement('div');box.className='ink-burst';box.setAttribute('aria-hidden','true');
-  box.style.cssText='position:absolute;left:'+(x0-pad+scrollX)+'px;top:'+(y0-pad+scrollY)+'px;width:'+(w+2*pad)+'px;height:'+(h+2*pad)+'px;pointer-events:none;z-index:2147483000;opacity:.9;mix-blend-mode:difference;color:'+ink;
+  box.style.cssText='position:absolute;left:'+(x0-pad+scrollX)+'px;top:'+(y0-pad+scrollY)+'px;width:'+(w+2*pad)+'px;height:'+(h+2*pad)+'px;pointer-events:none;z-index:'+zl+';opacity:.9;mix-blend-mode:difference;color:'+ink;
   /* The burst, drawn again from scratch, simpler (owner, 2026-11-30, "more simple. more handdrawn. flipbook style. each
      frame well thought out. each detail intentional. high resolution"). Three drawings, each held 90 ms, each drawn afresh
      so the pen lines boil as a flipbook's do:
