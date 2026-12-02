@@ -428,6 +428,8 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
         <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=color2" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-portrait.webp" alt="ash stu singing at the piano under a red light" width="481" height="481"/></span>
+        <!-- (a third changing photo, the three in one line: owner, 2026-12-02, "show three photos in a line at once rather than two") -->
+        <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/Profile-6-720.webp" alt="ash stu at the piano" width="481" height="481"/></span>
       </div>
     </div>
   </div>
@@ -4810,17 +4812,17 @@ var pool=[
  {src:P+'epk-ash-stu-portrait.webp',alt:'ash stu singing at the piano under a red light',g:'stage'},
  {src:P+'epk-ash-stu-performing.webp?v=5',alt:'ash stu performing at the keyboard',g:'stage',by:'Emma Evans'},
  {src:P+'epk-ash-stu-piano.webp',alt:'ash stu at the piano on stage',g:'stage'},
- {src:P+'epk-ash-stu-studio-session.webp',alt:'ash stu in a studio session'},
+ {src:P+'epk-ash-stu-studio-session.webp',alt:'ash stu in a studio session',g:'stage'},   /* (it is the same show as the stage shots - dark room, red light, keyboard: with three photos in a line it turned up beside one of them) */
  {src:'Images/Profile-4-720.webp',alt:'ash stu as a kid with his first guitar'},
  {src:'Images/Profile-6-720.webp',alt:'ash stu at the piano'}
 ];
 var shown=[],deck=[];
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}return a;}
 /* (the three stage-show shots look alike side by side, and so do the three alley shots: at most one of each group is ever up at a time) */
-function twin(i){var g=pool[i].g;return !!g&&shown.some(function(j){return j!=null&&pool[j].g===g;});}
-function deal(){for(var t=0;t<2;t++){if(!deck.length)deck=shuffle(pool.map(function(_,i){return i;}));for(var k=0;k<deck.length;k++)if(shown.indexOf(deck[k])<0&&!twin(deck[k]))return deck.splice(k,1)[0];deck=[];}return -1;}
+function twin(i,w){var g=pool[i].g;return !!g&&shown.some(function(j,k){return k!==w&&j!=null&&pool[j].g===g;});}   /* (w: the place being refilled - the photo leaving it does not count) */
+function deal(w){for(var t=0;t<2;t++){if(!deck.length)deck=shuffle(pool.map(function(_,i){return i;}));for(var k=0;k<deck.length;k++)if(shown.indexOf(deck[k])<0&&!twin(deck[k],w))return deck.splice(k,1)[0];deck=[];}return -1;}
 function put(w,i){shown[w]=i;var im=slots[w];im.removeAttribute('srcset');im.removeAttribute('sizes');im.src=pool[i].src;im.alt=pool[i].alt;if(pool[i].by)im.title='Photo: '+pool[i].by;else im.removeAttribute('title');}   /* (the photographer's credit, where known, on hover) */
-slots.forEach(function(_,w){put(w,deal());});
+slots.forEach(function(_,w){put(w,deal(w));});
 // (the rest of the pool is fetched only once About is about to come into view - it is the last section, and many
 // visitors never reach it)
 var warmed=false,warm=function(){if(warmed)return;warmed=true;pool.forEach(function(it){var p=new Image();p.src=it.src;});};
@@ -4833,8 +4835,9 @@ var last=-1;
 function pop(el,f,d,e){var a=el.animate(f,{duration:d,easing:e,fill:'forwards'});return a.finished.then(function(){return a;},function(){return a;});}
 var stepT=0;function step(){var next=function(){clearTimeout(stepT);stepT=setTimeout(step,2600+Math.random()*3400);};
  if(still()||!onScreen||document.hidden||document.documentElement.classList.contains('end-fade')){next();return;}   /* (faded away at the page's end: no swapping) */
- var w=last<0?Math.floor(Math.random()*2):(Math.random()<.75?1-last:last);last=w;
- var i=deal();if(i<0){next();return;}
+ /* (any of the photos - three now: owner, 2026-12-02 - and three times in four a different one from last time) */
+ var n=slots.length,w=Math.floor(Math.random()*n);if(last>=0&&Math.random()<.75&&n>1){w=(last+1+Math.floor(Math.random()*(n-1)))%n;}last=w;
+ var i=deal(w);if(i<0){next();return;}
  var tile=slots[w].closest('.bw-shot')||slots[w];
  pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],160,'cubic-bezier(.4,0,1,1)').then(function(a){put(w,i);a.cancel();
   /* (a new photo pops in as a hand-drawn thing would: three drawn frames - squashed small and tilted, overshooting, settling -
@@ -4847,7 +4850,7 @@ stepT=setTimeout(step,3000+Math.random()*2000);
    cannot flicker it: owner, 2026-11-29) */
 slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.cursor='pointer';
   tile.addEventListener('click',function(e){e.preventDefault();var now=Date.now();if(tile._busy||now-(tile._last||0)<380)return;tile._last=now;tile._busy=true;
-    var i=deal();if(i<0){tile._busy=false;return;}
+    var i=deal(w);if(i<0){tile._busy=false;return;}
     var fin=function(){tile._busy=false;clearTimeout(stepT);stepT=setTimeout(step,2600+Math.random()*3400);};   /* (the natural change waits its full time again after a tap) */
     if(still()||!tile.animate){put(w,i);fin();return;}
     pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],120,'cubic-bezier(.4,0,1,1)').then(function(a){put(w,i);a.cancel();return inkPop(tile);}).then(fin,fin);});});   /* (quicker to answer a tap: every 0.38 s, the fold 120 ms - owner, 2026-11-30) */
