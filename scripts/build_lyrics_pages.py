@@ -187,7 +187,7 @@ main { max-width: 640px; margin: 0 auto; }
 .privacy a { color: var(--ink); text-decoration: underline; text-decoration-color: rgb(247 197 73 / .7); text-decoration-thickness: 1px; text-underline-offset: 3px; touch-action: manipulation; }
 .privacy a:hover { color: var(--gold); }
 a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
-.privacy .sign .sig { display: block; width: 216px; max-width: 64%; height: auto; margin: 16px 0 16px -4px; }
+.privacy .sign .sig { display: block; width: 280px; max-width: 80%; height: auto; margin: 16px 0 16px -4px; }
 .privacy .policies { margin: 0 0 16px; font-size: 15px; color: var(--dim); overflow-wrap: anywhere; }
 .privacy .policies a { color: var(--body); }
 .privacy .sign { margin: 40px 0 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .08); color: var(--ink); font: 400 17px/1.6 var(--sf); }
@@ -1135,7 +1135,7 @@ def main():
 
 <p class="policies">Formspree's privacy policy:<br><a href="https://formspree.io/legal/privacy-policy/">https://formspree.io/legal/privacy-policy/</a></p>
 
-<p class="sign">Sincerely,<br>Ashton Stubblefield (ash stu)</p>
+<p class="sign">Sincerely,<br><img class="sig" src="/Images/signature.svg" alt="Ashton Stubblefield's signature" width="549" height="184" decoding="async">Ashton Stubblefield (ash stu)</p>
 </article>
 </main>'''
     # (the promise as a plain-text file, for its Download in the document viewer: owner, 2026-11-29, "allow the promise to be downloaded")
