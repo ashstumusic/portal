@@ -380,7 +380,7 @@
     }
     // From scratch: on first load and when the page's width changes.
     function layout() {
-      seed = 11;
+      seed = 11; fresh = null;
       for (const o of placed) o.el.remove();
       placed = [];
       const map = measure(); fill(map); partner(map);
@@ -395,6 +395,7 @@
       const secs = regions().map((el) => { const r = el.getBoundingClientRect(); return { el, top: r.top + scrollY, bottom: r.bottom + scrollY }; });
       const tops = new Map(secs.map((q) => [q.el, q.top]));
       const map = stay ? measure() : null;
+      fresh = map;   // (kept for the repair that follows: see repair)
       for (const o of placed) {
         const t = tops.get(o.sec); if (t == null) continue;
         const cy = t + o.off; if (Math.abs(cy - o.cy) < 0.5) continue;
@@ -421,9 +422,14 @@
     }
     // When things settle: drop any star now sitting on content, top up gaps.
     let grew = false;   // the page got taller since the last repair (something opened)
+    // The map follow() made when the page last changed, used once by the repair that comes after it instead of mapping
+    // the same page a second time (every shown element is measured for a map: the costliest thing the stars do, and
+    // at load and at every section opened it was done twice within a second). A page that changes again in between
+    // goes through follow() again, which makes a new one; a change of width starts from scratch (layout).
+    let fresh = null;
     function repair() {
       rt = 0; const opened = grew; grew = false;
-      const map = measure(), keep = [];
+      const map = fresh || measure(), keep = []; fresh = null;
       // (owner, 2026-11-28: "the stars appear overlapping each other and too often sometimes": since stars in open space
       // stay put when the page grows or shrinks while the rest move with their sections, a moving star could land on or
       // right beside one that stayed. Now no two stars are ever left that close: the ones on screen are kept first, so
@@ -447,7 +453,9 @@
     }
 
     // The latest map of the page (what is content, what is clear), kept for the turning sky below.
-    function partner(map) { flock.map = map; }
+    // (and if a song began while there was no map - a section had just opened - the turning sky's extra stars, which
+    // could not be placed then, are placed now: it stayed thin for the whole song)
+    function partner(map) { flock.map = map; if (flock.pinned && !extra.length) { try { fillSky(view.vh); } catch (e) {} } }
     function unpartner() { flock.map = null; }   // the page moved under them: no map until it is redone
 
     // The chalk sheet is a stencil (mask): show this star's design and boil frame.
@@ -476,8 +484,12 @@
         const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
         music.ctx = music.ctx || new AC();
         if (music.ctx.state === 'suspended') music.ctx.resume().catch(() => {});
+        // (the last listening line is let go first: "playing" comes after every seek, stall and song change, and each
+        // used to leave another copy of the player's sound open for as long as the page lived)
+        if (music.stream) { try { music.stream.getTracks().forEach((t) => t.stop()); } catch (e) {} music.stream = null; }
         const stream = audio.captureStream();
         if (!stream.getAudioTracks().length) return;
+        music.stream = stream;
         if (music.src) { try { music.src.disconnect(); } catch (e) {} }
         music.an = music.an || Object.assign(music.ctx.createAnalyser(), { fftSize: 512, smoothingTimeConstant: 0.5 });
         music.src = music.ctx.createMediaStreamSource(stream);

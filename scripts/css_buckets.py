@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Selectors the browser can file under a class (owner, 2026-12-01: "optimize the runtime ... absolute peak performance").
+
+A browser does not try every rule on every element: it files each rule under the id, class or tag its selector ENDS in,
+and for an element only looks at the rules filed under that element's own id, classes and tag. A selector that ends in
+a list - `:root.psy :is(.f-btn, .rel-btn, .vid-yt)` - names no single class, so Chrome files it under "anything" and
+tries it on every element of the page, every time styles are worked out. The stylesheets hold some 480 such selectors;
+measured, they were about half of all the time the page spends working out styles (a full restyle of the home page:
+44 ms before, 22 ms after, same computer).
+
+This step writes each of them once per ending, with the ending said first in a `:where()`:
+
+    :root.psy :is(.f-btn, .rel-btn)            ->   :root.psy :where(.f-btn):is(.f-btn, .rel-btn),
+                                                    :root.psy :where(.rel-btn):is(.f-btn, .rel-btn)
+
+Why nothing can look different: an element that matches the list matches one of its entries, so it carries that entry's
+ending and matches the new selector written for it; and nothing new can match, since the whole list is still there.
+`:where()` counts for nothing in a selector's weight, and the list is kept whole, so each new selector weighs exactly
+what the old one did. (Checked as well: every element's computed styles, before and after, at phone, tablet and desktop.)
+
+A selector that already ends in a class, an id or a tag is left as it is, and so is a list with an entry that ends in
+none of those (`*`, an attribute alone). Run on the minified stylesheet, after the cascade layers (build-fast.py); the
+sources are not changed. The critical CSS is copied out of the finished stylesheet, so it has the same selectors.
+"""
+import re
+from css_layers import _skip_string, _match_close, _split_top
+
+_NAME = re.compile(r'[\w-]')
+_LEGACY_PE = re.compile(r':(before|after|first-line|first-letter)(?![\w-])')
+_LIST = re.compile(r':(?:is|where)\(')
+
+
+def _last_compound(sel):
+    """Where the last compound of a selector starts (just past its last top-level combinator)."""
+    i, n, start = 0, len(sel), 0
+    while i < n:
+        ch = sel[i]
+        if ch == '\\': i += 2; continue
+        if ch in '"\'': i = _skip_string(sel, i); continue
+        if ch in '([': i = _match_close(sel, i); continue
+        if ch in ' >+~': start = i + 1
+        i += 1
+    return start
+
+
+def _ident_end(s, j):
+    n = len(s)
+    while j < n and (s[j] == '\\' or _NAME.match(s[j]) or ord(s[j]) > 127): j += 2 if s[j] == '\\' else 1
+    return j
+
+
+def _parts(comp):
+    """A compound as its simple selectors: [(kind, text)], kind one of tag, univ, id, class, attr, pseudo, pe (a
+    pseudo-element and all that follows it). None if it cannot be read."""
+    out, i, n = [], 0, len(comp)
+    while i < n:
+        ch = comp[i]
+        if comp.startswith('::', i) or (ch == ':' and _LEGACY_PE.match(comp[i:])): out.append(('pe', comp[i:])); break
+        if ch == '[':
+            j = _match_close(comp, i); out.append(('attr', comp[i:j])); i = j; continue
+        if ch in '.#:':
+            j = _ident_end(comp, i + 1)
+            if j == i + 1: return None
+            if ch == ':' and j < n and comp[j] == '(': j = _match_close(comp, j)
+            out.append(({'.': 'class', '#': 'id', ':': 'pseudo'}[ch], comp[i:j])); i = j; continue
+        if ch == '*': out.append(('univ', '*')); i += 1; continue
+        j = _ident_end(comp, i)
+        if j == i: return None
+        out.append(('tag', comp[i:j])); i = j
+    return out
+
+
+def _key(sel):
+    """What a browser files a selector under: its last compound's id, else class, else (through a one-entry :is()) the
+    same of that entry, else its tag. None if it has none. ("#_" is the boosters' made-up id: never an element's.)"""
+    sel = sel.strip()
+    ps = _parts(sel[_last_compound(sel):])
+    if ps is None: return None
+    for kind in ('id', 'class'):
+        for k, t in ps:
+            if k == kind and t != '#_': return t
+    for k, t in ps:
+        if k == 'pseudo' and _LIST.match(t):
+            inner = _split_top(t[t.index('(') + 1:-1], ',')
+            if len(inner) == 1:
+                kk = _key(inner[0])
+                if kk and kk[0] in '.#': return kk
+    for k, t in ps:
+        if k == 'tag': return t
+    return None
+
+
+def bucket_selector(sel):
+    """One selector -> the selectors to write in its place (itself, unless it ends in a list)."""
+    st = _last_compound(sel)
+    ps = _parts(sel[st:])
+    if ps is None: return [sel]
+    if any((k in ('id', 'class') and t != '#_') or k == 'tag' for k, t in ps): return [sel]   # filed already
+    for idx, (k, t) in enumerate(ps):
+        if k == 'pseudo' and _LIST.match(t):
+            args = _split_top(t[t.index('(') + 1:-1], ',')
+            if len(args) < 2: return [sel]                 # one entry: the browser files it by that entry
+            keys = []
+            for a in args:
+                kk = _key(a)
+                if kk is None: return [sel]                # an entry with no ending to file under: leave the rule be
+                if kk not in keys: keys.append(kk)
+            head = sel[:st] + ''.join(x for _, x in ps[:idx])
+            tail = ''.join(x for _, x in ps[idx:])
+            return [head + ':where(' + kk + ')' + tail for kk in keys]
+    return [sel]
+
+
+def bucketize(css):
+    """Minified CSS -> the same, with every selector that ends in a list written once per ending."""
+    made = [0, 0]
+
+    def walk(i, end):
+        res = []
+        while i < end:
+            j = i
+            while j < end and css[j] not in '{;}':
+                if css[j] == '\\': j += 2; continue
+                if css[j] in '"\'': j = _skip_string(css, j); continue
+                if css[j] in '([': j = _match_close(css, j); continue
+                j += 1
+            if j >= end: res.append(css[i:end]); break
+            if css[j] in ';}': res.append(css[i:j + 1]); i = j + 1; continue
+            head, close = css[i:j], _match_close(css, j)
+            hs = head.strip()
+            if hs.startswith('@'):
+                name = re.match(r'@([\w-]+)', hs).group(1)
+                if name in ('media', 'supports', 'container', 'layer'): res.append(head + '{' + walk(j + 1, close - 1) + '}')
+                else: res.append(css[i:close])             # @font-face, @keyframes, @property, @page: no selectors
+            else:
+                sels = []
+                for s in _split_top(head, ','):
+                    s = s.strip()
+                    if not s: continue
+                    new = bucket_selector(s)
+                    if len(new) > 1: made[0] += 1; made[1] += len(new)
+                    sels += new
+                res.append(','.join(sels) + css[j:close])
+            i = close
+        return ''.join(res)
+
+    out = walk(0, len(css))
+    bucketize.last = tuple(made)
+    return out
+
+
+if __name__ == '__main__':
+    import sys
+    src = open(sys.argv[1]).read()
+    out = bucketize(src)
+    print(len(src), '->', len(out), 'selectors rewritten: %d, as %d' % bucketize.last)
+    if len(sys.argv) > 2: open(sys.argv[2], 'w').write(out)

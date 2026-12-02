@@ -88,7 +88,9 @@
   // when the pointer leaves. Semi-implicit Euler, stiffness 240 /
   // damping 17 (slightly underdamped: a small, natural settle).
   const MAGNET_SEL = '.btn-primary, .f-btn:not(:has(.pt)), .icon-btn-main, .fs-play, .featured-play-overlay .rel-play-circle, .video-play';
-  const magnets = (finePointer ? $$(MAGNET_SEL) : []).map((el) => {
+  // (a browser without :has() - Firefox before 121 - threw here and lost search, the menu and settings with it)
+  let magnetEls = []; try { magnetEls = finePointer ? $$(MAGNET_SEL) : []; } catch {}
+  const magnets = magnetEls.map((el) => {
     el.classList.add('k-magnet');
     return { el, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, rect: null, shown: '' };
   });
@@ -257,7 +259,7 @@
     const fx = $('.fx-toggle');
     if (fx) items.push({ group: 'Actions', title: fx.getAttribute('aria-pressed') === 'true' ? 'Turn motion effects off' : 'Turn motion effects on', run: () => fx.click() });
     const mail = $('a[href^="mailto:"]');
-    if (mail && navigator.clipboard) items.push({ group: 'Actions', title: 'Copy booking email address', sub: mail.href.slice(7).split('?')[0], run: () => navigator.clipboard.writeText(mail.href.slice(7).split('?')[0]).then(() => announce('Email address copied')) });
+    if (mail && navigator.clipboard) items.push({ group: 'Actions', title: 'Copy booking email address', sub: mail.href.slice(7).split('?')[0], run: () => navigator.clipboard.writeText(mail.href.slice(7).split('?')[0]).then(() => announce('Email address copied'), () => announce('Could not copy the email address')) });
     const kit = $('[data-kit-zip]');   // (the press kit's Download: its ZIP is made in the browser, so it is no .zip link)
     if (kit) items.push({ group: 'Actions', title: 'Download the press kit', sub: 'ZIP', run: () => kit.click() });
     // Streaming services (the toolbar's links): each opens ash stu's page there.
@@ -681,7 +683,9 @@
   doc.addEventListener('keydown', (e) => {
     if (hasKeys || !(e.key === 'Tab' || e.key === 'Escape' || e.key?.startsWith('Arrow') || e.metaKey || e.ctrlKey)) return;
     hasKeys = true; syncKeys();
-    if (dlg.open) { all = gatherItems(); render(); }
+    // (the Tools menu is redrawn as a menu: its rows are numbered by the settings list, which has just gained the
+    // shortcuts row - left as they were, pressing "Interface sounds" switched the shortcuts instead)
+    if (dlg.open) { if (dlg.dataset.mode === 'menu') renderMenu(null); else { all = gatherItems(); render(); } }
   }, true);
   const sectionKeys = () => {
     const map = { h: doc.getElementById('top') || doc.body };
