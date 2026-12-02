@@ -669,7 +669,7 @@
     let lt = 0, lastW = 0, lastH = 0;
     const scheduleRepair = () => { clearTimeout(rt); rt = setTimeout(repair, 900); };
     addEventListener('scroll', () => { if (rt) scheduleRepair(); }, { passive: true });
-    const relayout = () => { clearTimeout(lt); lt = setTimeout(() => {
+    const settle = () => {
       // The page's own height: measured with the star layer collapsed, so a
       // page that shrinks (lyrics closed) is noticed and the layer shrinks too.
       const keep = layer.style.height; layer.style.height = '0px';
@@ -679,7 +679,12 @@
       if (Math.abs(h - lastH) < 2) return;
       if (h > lastH) grew = true;
       lastH = h; follow(true); scheduleRepair();
-    }, 120); };
+    };
+    const relayout = () => { clearTimeout(lt); lt = setTimeout(settle, 120); };
+    // The first sky is placed right now, as the script starts (owner, 2026-12-02: "i want the stars to pop up just as
+    // instantly as the falling confetti"): it used to wait for the browser's first report of the page's size and 120 ms
+    // more. Later changes of the page still go through relayout, which waits for them to stop.
+    settle();
     if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(doc.body);   // (older Safari has none: the resize listener below still covers window changes)
     addEventListener('resize', relayout, { passive: true });
     (doc.fonts?.ready || Promise.resolve()).then(() => setTimeout(relayout, 300));
