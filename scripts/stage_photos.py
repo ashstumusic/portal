@@ -216,7 +216,7 @@ for src, x0, out in PHOTOS:
     #   Graded at full size first, then reduced, so the small copy is as clean as the large.)
     #  (owner, 2026-12-03: "crop keyboard-2" - with the lamp and the sign gone the left and top of the square were empty
     #   black. K2_CROP is the 1200px square round him and the keyboard, cut after grading so the light falls as before.)
-    K2_CROP = (350, 440, 1550, 1640)
+    K2_CROP = (230, 456, 1430, 1656)   # ("center the crop on keyboard 2 better": him and the keyboard together sit mid-frame; before, he stood left of centre)
     if out == 'epk-ash-stu-piano.webp':
         graded = stage_light(im.crop((x0, y0, x0 + s, y0 + s)), lamp=(866, 426, 62, 100), out=[(222, 826, 46, 80)]).crop(K2_CROP)
         t = graded.resize((px, px), Image.LANCZOS)
