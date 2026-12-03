@@ -127,6 +127,14 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-ra
 .privacy .sign .signed { display: block; width: 280px; max-width: 80%; }
 /* (the printed name lined up with the signed one: each printed word starts under its signed word - owner, 2026-12-01) */
 .privacy .sign .sig { display: block; width: 100%; max-width: none; height: auto; margin: 16px 0 0 -1.2%; }   /* (the S no longer hangs low - 2026-12-03 - so the picture's own foot is empty: the printed name is drawn up to sit as near the ink as "Sincerely," does above) */
+/* (owner, 2026-12-03: "make my signature be the color gradient" - the signature is drawn in the six colours the titles
+   wear, sliding at their pace. The picture itself, white ink, is moved out of its own frame and its shape used as a
+   stencil over the colours; its description stays for screen readers. Printed, it is the plain picture again.) */
+@property --sig-x { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@keyframes sig-flow { to { --sig-x: 200%; } }
+.privacy .sign .sig { object-position: -300vw 0; background: linear-gradient(100deg, #5EB547 0%, #F9B92E 17%, #F07F24 33%, #D9383F 50%, #94449A 67%, #1A9AD6 83%, #5EB547 100%) var(--sig-x) 50% / 200% 100%; -webkit-mask: url(/Images/signature.svg?v=7) center / 100% 100% no-repeat; mask: url(/Images/signature.svg?v=7) center / 100% 100% no-repeat; animation: sig-flow 9s steps(54) infinite; }
+@media (prefers-reduced-motion: reduce) { .privacy .sign .sig { animation: none; } }
+@media print, (forced-colors: active) { .privacy .sign .sig { object-position: 50% 50%; background: none; -webkit-mask: none; mask: none; animation: none; } }
 .privacy .sign .sn { display: block; }   /* (set plainly: the rule that spread the name to the signature's width is gone - owner, 2026-12-02) */
 .privacy .policies { margin: 0 0 16px; font-size: 15px; color: var(--dim); overflow-wrap: anywhere; }
 .privacy .policies a { color: var(--body); }
