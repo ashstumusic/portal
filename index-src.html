@@ -4962,7 +4962,7 @@ var pool=[
  {src:P+'epk-ash-stu-portrait.webp?v=2',alt:'ash stu singing at the piano under a red light'},
  {src:P+'epk-ash-stu-performing.webp?v=5',alt:'ash stu performing at the keyboard',by:'Emma Evans'},
  /* (the next two are the original frames, not the tight crops of them the page had: owner, 2026-12-03 - scripts/stage_photos.py) */
- {src:P+'epk-ash-stu-piano.webp?v=9',alt:'ash stu at the piano on stage'},
+ {src:P+'epk-ash-stu-piano.webp?v=10',alt:'ash stu at the piano on stage'},
  {src:P+'epk-ash-stu-studio-session.webp?v=2',alt:'ash stu in a studio session'},
  {src:'Images/Profile-4-720.webp',alt:'ash stu as a kid with his first guitar'},
  {src:'Images/Profile-6-720.webp',alt:'ash stu at the piano'}
@@ -5506,7 +5506,7 @@ setup();setTimeout(setup,1500);})();</script>
    player's little cover) are left alone. The hero photo and the About portrait have theirs written in the page. */
 (function(){
 var WHO={'Emma Evans':'https://www.linkedin.com/in/emma-evans-13835a245/'};
-var BY=[[/epk-ash-stu-performing|epk-ash-stu-singing|Headshot-2|Keyboard-1/,'Emma Evans']];
+var BY=[[/epk-ash-stu-performing|epk-ash-stu-singing|headshot-2|keyboard-1/i,'Emma Evans']];   /* (any case: the full-screen viewer's copy is named in small letters - ash-stu-keyboard-1.webp - and went uncredited. Owner, 2026-12-03: "credit keyboard-1 in fullscreen also") */
 function who(src){src=src||'';for(var i=0;i<BY.length;i++)if(BY[i][0].test(src))return BY[i][1];return '';}
 function mark(im){
   if(im.dataset.credit==='shown')return;
