@@ -36,7 +36,7 @@ def warm(im, da=0.0, db=0.0, lit=None):
     what is lit is moved - nothing below lightness lo, all of it above hi - so black stays black."""
     o=lab(im); w=1.0 if lit is None else np.clip((o[...,0]-lit[0])/float(lit[1]-lit[0]),0,1)
     o[...,1]+=da*w; o[...,2]+=db*w; return rgb(o)
-def stage_light(im, toe=8.0, gamma=1.16, gain=1.10, da=7.0, db=5.0, centre=(0.47, 0.52), seed=7):
+def stage_light(im, toe=8.0, gamma=1.16, gain=1.10, da=7.0, db=5.0, centre=(0.47, 0.52), seed=7, lamp=None):
     """A dim stage frame given a single warm key light and a dark room, as Keyboard-1 has - smoothly. Worked in floating
     point from start to finish with only smooth curves (no tone-by-tone matching, which is what broke the dark into bands).
     - the murk below `toe` falls away toward black;
@@ -52,8 +52,17 @@ def stage_light(im, toe=8.0, gamma=1.16, gain=1.10, da=7.0, db=5.0, centre=(0.47
     yy, xx = np.mgrid[0:h, 0:w_].astype(np.float32)
     d = np.sqrt(np.square((xx / w_ - centre[0]) / 0.62) + np.square((yy / h - centre[1]) / 0.70))
     fall = 1.0 - 0.38 * np.clip((d - 0.45) / 0.75, 0, 1) ** 2 * (3 - 2 * np.clip((d - 0.45) / 0.75, 0, 1))   # 1 on him, .62 in the corners
+    # (owner, 2026-12-03: "remove the blue light from the image" - lamp=(x, y, r0, r1) in pixels: the lamp behind him is
+    #  put out, wholly within r0 and fading to nothing by r1, and the blue it threw - the rim on his hair, the sheen on
+    #  the keyboard and stool - is taken back to neutral and dimmed a little, so one warm light is all that is left)
+    out_ = np.ones_like(L)
+    if lamp is not None:
+        q = np.clip((np.sqrt(np.square(xx - lamp[0]) + np.square(yy - lamp[1])) - lamp[2]) / float(lamp[3] - lamp[2]), 0, 1)
+        out_ = q * q * (3 - 2 * q)
+        spill = np.clip((-o[..., 2] - 5.0) / 14.0, 0, 1)
+        o[..., 1] *= (1 - spill); o[..., 2] *= (1 - spill); out_ = out_ * (1 - 0.3 * spill)
     k = 1.0 - np.exp(-np.square(L / toe))                        # 0 in the murk, 1 once lit; smooth
-    L2 = 100.0 * np.power(np.clip(L, 0, 100) / 100.0, gamma) * gain * k * fall
+    L2 = 100.0 * np.power(np.clip(L, 0, 100) / 100.0, gamma) * gain * k * fall * out_
     L2 = np.where(L2 > 72, 72 + (L2 - 72) / (1 + (L2 - 72) / 28.0), L2)   # soft shoulder: highlights never clip
     r = np.where(L > 0.5, L2 / np.maximum(L, 0.5), 0.0)          # colour falls with the light, so black is neutral black
     blue = np.clip((-o[..., 2] - 18.0) / 22.0, 0, 1)            # 0 for skin and cloth, 1 for the lamp's blue
