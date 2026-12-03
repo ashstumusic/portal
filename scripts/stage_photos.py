@@ -186,17 +186,21 @@ def match_portrait(im, ref):
     return Image.fromarray(cv2.cvtColor(np.clip(o, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB))
 
 
-# (original, the square to take: its left edge (top 0, the frame's whole height) or (left, top, side), page copy)
+# (original, the square to take: its left edge (top 0, the frame's whole height) or (left, top, side[, page copy's size]), page copy)
 PHOTOS = [
     ('stage - blue light.jpg', 552, 'epk-ash-stu-piano.webp'),
     ('stage - red light.jpg', 387, 'epk-ash-stu-studio-session.webp'),
+    # (owner, 2026-12-03: "swap this original image out in place of the low res one that is up now" - the page had a
+    #  481px copy of a tight crop. This is the original frame, upright (1656 x 2208): the largest square it holds, its
+    #  whole width, set so the stage light has room above it and the stool is in below. 1120px, twice the gallery's frame.)
+    ('stage - red light, singing.jpg', (0, 330, 1656, 1120), 'epk-ash-stu-portrait.webp'),
     # ('fire escape - wider smirk.jpg', (96, 0, 797), 'ash-stu-smirk.webp'),   # (off the site: owner, 2026-12-03 - its page copy is kept in Unpublished assets/Images)
 ]
 
 for src, x0, out in PHOTOS:
     im = ImageOps.exif_transpose(Image.open(os.path.join(SRC, src))).convert('RGB')
-    x0, y0, s = x0 if isinstance(x0, tuple) else (x0, 0, im.height)
-    t = im.crop((x0, y0, x0 + s, y0 + s)).resize((720, 720), Image.LANCZOS)
+    x0, y0, s, px = (tuple(x0) + (720,))[:4] if isinstance(x0, tuple) else (x0, 0, im.height, 720)
+    t = im.crop((x0, y0, x0 + s, y0 + s)).resize((px, px), Image.LANCZOS)
     if out == 'ash-stu-smirk.webp': t = match_portrait(t, Image.open(os.path.join(ROOT, 'Images', 'ash-stu-headshot.webp')))
     t.save(os.path.join(EMBED, out), 'WEBP', quality=86, method=6)   # (no camera details carried over)
     print(src, im.size, '->', out, t.size)
