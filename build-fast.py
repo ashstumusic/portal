@@ -383,7 +383,7 @@ KIT_SONGS = ["Dirge for Ducklings", "Still Sad", "Summertime Even on the Moon"] 
 # 2026-12-02: "reduce the press kit photos to just the best and most essential 3". Only the photos named here are in
 # the kit; the other PNGs stay in the folder, out of the kit, should one be wanted back.)
 # (a fourth: owner, 2026-12-03, "add epk-ash-stu-piano.webp?v=2 to the press kit" - Live at the Piano, made by scripts/stage_photos.py)
-KIT_PHOTO_ORDER = ["Ash Stu - Headshot-1.png", "Ash Stu - Live at the Keyboard.png", "Ash Stu - Guitar in Alley (Wide).png", "Ash Stu - Live at the Piano.png"]   # (their order on the page, in the ZIP's list and the Fact Sheet)
+KIT_PHOTO_ORDER = ["Ash Stu - Headshot-1.png", "Ash Stu - Live at the Keyboard.png", "Ash Stu - Guitar in Alley (Wide).png", "Ash Stu - Live at the Piano.png", "Ash Stu - Alley Portrait.png"]   # (a fifth, the same day: "include epk-ash-stu-alley-portrait.webp in the press kit")   # (their order on the page, in the ZIP's list and the Fact Sheet)
 KIT_VIDEOS = ["The Cloud for the Desert", "Theory of Hope"]   # (owner's choice: live solo acoustic performances, the first leads)
 KIT_VIDEO_NOTE = ""   # (owner's request, 2026-11-23: "remove the live, and solo acoustic")
 KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the black and white stairway portrait, 2026-11-28)   # (Headshot-1 as a JPEG: the picture music apps show for the kit's songs)
