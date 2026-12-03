@@ -109,7 +109,7 @@ body { max-width: none; margin: 0; min-height: 100vh; padding: 24px 16px 96px; c
 .site a.home-btn:hover, .site a.home-btn:focus-visible { background: var(--gold); color: #111; }
 .site a.home-btn:active { transform: scale(.97); }
 main { max-width: 640px; margin: 0 auto; }
-.privacy { padding: 48px 48px 40px; border-radius: 28px; background: rgb(28 30 38 / .62); -webkit-backdrop-filter: blur(40px) saturate(1.5); backdrop-filter: blur(40px) saturate(1.5);
+.privacy { padding: 48px 48px 40px; border-radius: 24px; background: rgb(28 30 38 / .62); -webkit-backdrop-filter: blur(40px) saturate(1.5); backdrop-filter: blur(40px) saturate(1.5);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .08), 0 24px 64px rgb(0 0 0 / .45), 0 2px 8px rgb(0 0 0 / .25);
   animation: rise .7s cubic-bezier(.32,.72,0,1) both; contain: layout; }
 /* (the card's one entrance animates transform and opacity only; it is promoted to its own layer just for that moment) */
@@ -126,7 +126,7 @@ main { max-width: 640px; margin: 0 auto; }
 a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
 .privacy .sign .signed { display: block; width: 280px; max-width: 80%; }
 /* (the printed name lined up with the signed one: each printed word starts under its signed word - owner, 2026-12-01) */
-.privacy .sign .sig { display: block; width: 100%; max-width: none; height: auto; margin: 16px 0 14px -1.2%; }
+.privacy .sign .sig { display: block; width: 100%; max-width: none; height: auto; margin: 16px 0 0 -1.2%; }   /* (the S no longer hangs low - 2026-12-03 - so the picture's own foot is empty: the printed name is drawn up to sit as near the ink as "Sincerely," does above) */
 .privacy .sign .sn { display: block; }   /* (set plainly: the rule that spread the name to the signature's width is gone - owner, 2026-12-02) */
 .privacy .policies { margin: 0 0 16px; font-size: 15px; color: var(--dim); overflow-wrap: anywhere; }
 .privacy .policies a { color: var(--body); }
