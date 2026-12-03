@@ -31,7 +31,7 @@ import os
 from PIL import Image, ImageOps
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from photo_grade import match, warm
+from photo_grade import match, warm, stage_light
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'Unpublished assets', 'Press kit originals')
@@ -210,12 +210,16 @@ for src, x0, out in PHOTOS:
     #  black round him and the light on him warms. See scripts/match_photos.py.)
     #  (then, "normalize the color of all the photos": what is lit is moved toward yellow, as Keyboard-1's light is)
     #  UNDONE the same day (owner: "keyboard-2 looks like shit"): matching a blue-lit frame to a warm one broke the dark
-    #  room into bands and turned the blue lamp purple. Keyboard-2 is the original frame again, untouched. Don't regrade it.
+    #  room into bands and turned the blue lamp purple. Keyboard-2 went back to the original frame. Never match it tone by tone again.
+    #  (later that day: "keep polishing keyboard-2 to look like keyboard-1. without pixelating it" - stage_light(): smooth
+    #   curves only, in floating point: the room falls to black, the light on him lifts and warms, the lamp stays blue.
+    #   Graded at full size first, then reduced, so the small copy is as clean as the large.)
+    if out == 'epk-ash-stu-piano.webp': t = stage_light(im.crop((x0, y0, x0 + s, y0 + s))).resize((px, px), Image.LANCZOS)
     t.save(os.path.join(EMBED, out), 'WEBP', quality=86, method=6)   # (no camera details carried over)
     print(src, im.size, '->', out, t.size)
     # (owner, 2026-12-03: "add epk-ash-stu-piano.webp?v=2 to the press kit" - the same square of the blue-light frame at
     #  its true size, 1656 x 1656, as the kit's PNG for download; the page copy above is its small picture on the card)
     if out == 'epk-ash-stu-piano.webp':
-        full = im.crop((x0, y0, x0 + s, y0 + s))
+        full = stage_light(im.crop((x0, y0, x0 + s, y0 + s)))
         full.save(os.path.join(ROOT, 'Images', 'press-kit', 'Ash Stu - Keyboard-2.png'), 'PNG', optimize=True)
         print(src, '->', 'Images/press-kit/Ash Stu - Keyboard-2.png', (s, s))
