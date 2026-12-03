@@ -2961,7 +2961,7 @@ function kitDocPaper(txt, signed) {
     else if (b.t === 'from') out.push('<p class="from">' + escHtml(b.s) + '</p>');
     else if (b.t === 'p') {
       out.push('<p class="' + (b.lead ? 'lead' : /:$/.test(b.s) ? 'b' : '') + ind + '">' + rich(b.s) + '</p>');
-      if (signed && b.s === 'Sincerely,') out.push('<img class="sig" src="/Images/signature.svg?v=6" width="589" height="180" alt="Signed: Ashton Stubblefield">');
+      if (signed && b.s === 'Sincerely,') out.push('<img class="sig" src="/Images/signature.svg?v=7" width="589" height="180" alt="Signed: Ashton Stubblefield">');
     }
     else if (b.t === 'h') { out.push('<h2' + hue() + '>' + escHtml(b.s) + '</h2>'); skip = true; }
     else if (b.t === 'fact') { var isU = KIT_URL.test(b.v) && !/\s/.test(b.v); out.push('<dl class="fact' + (b.k.length > 26 ? ' wide' : '') + ind + '"><dt>' + escHtml(b.k) + '</dt><dd>' + rich(b.v, isU ? b.v : null) + '</dd></dl>'); }
@@ -3642,7 +3642,7 @@ function kitZipBytes(entries) {   // a small ZIP (stored) from [name, text] pair
 // document, or the picture could not be had: the letter still downloads, signed off by name as its text copy is).
 function kitSig(f, word) {
   if (!/Privacy & Safety Promise\.txt$/i.test(decodeURIComponent(f.src || ''))) return Promise.resolve(null);
-  return fetch('/Images/signature.svg?v=6').then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
+  return fetch('/Images/signature.svg?v=7').then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
     var d = / d="([^"]+)"/.exec(t), vb = /viewBox="0 0 (\d+) (\d+)"/.exec(t); if (!d || !vb) throw 0;
     var sig = { d: d[1], w: +vb[1], h: +vb[2], pt: 150, svg: t.replace(/fill="#[0-9A-Fa-f]+"/, 'fill="#000"').replace('<svg ', '<svg width="' + vb[1] + '" height="' + vb[2] + '" ') };
     if (!word) return sig;
