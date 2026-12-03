@@ -31,3 +31,8 @@ def match_hist(im, ref, k=0.85, src_box=None, ref_box=None, kc=None):
     for c in (1,2):
         s=float(np.clip(sb[...,c].std()/max(sa[...,c].std(),1e-3),0.6,1.6)); t=(a[...,c]-sa[...,c].mean())*s+sb[...,c].mean(); o[...,c]=a[...,c]+kc*(t-a[...,c])
     return rgb(o)
+def warm(im, da=0.0, db=0.0, lit=None):
+    """The colour balance moved: da toward red (+) or green (-), db toward yellow (+) or blue (-). With lit=(lo, hi) only
+    what is lit is moved - nothing below lightness lo, all of it above hi - so black stays black."""
+    o=lab(im); w=1.0 if lit is None else np.clip((o[...,0]-lit[0])/float(lit[1]-lit[0]),0,1)
+    o[...,1]+=da*w; o[...,2]+=db*w; return rgb(o)

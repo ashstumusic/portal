@@ -31,7 +31,7 @@ import os
 from PIL import Image, ImageOps
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from photo_grade import match
+from photo_grade import match, warm
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'Unpublished assets', 'Press kit originals')
@@ -208,12 +208,13 @@ for src, x0, out in PHOTOS:
     # (owner, 2026-12-03: "make the two alley photos be lit and colored the same ... do the same for the keyboard photos" -
     #  the blue-light frame takes the light and colour of Keyboard-1, Emma Evans's photo, 85% of the way: the room falls to
     #  black round him and the light on him warms. See scripts/match_photos.py.)
-    if out == 'epk-ash-stu-piano.webp': t = match(t, Image.open(os.path.join(ROOT, 'Images', 'press-kit', 'Ash Stu - Keyboard-1.png')), 0.85)
+    #  (then, "normalize the color of all the photos": what is lit is moved toward yellow, as Keyboard-1's light is)
+    if out == 'epk-ash-stu-piano.webp': t = warm(match(t, Image.open(os.path.join(ROOT, 'Images', 'press-kit', 'Ash Stu - Keyboard-1.png')), 0.85), 0, 7, (20, 90))
     t.save(os.path.join(EMBED, out), 'WEBP', quality=86, method=6)   # (no camera details carried over)
     print(src, im.size, '->', out, t.size)
     # (owner, 2026-12-03: "add epk-ash-stu-piano.webp?v=2 to the press kit" - the same square of the blue-light frame at
     #  its true size, 1656 x 1656, as the kit's PNG for download; the page copy above is its small picture on the card)
     if out == 'epk-ash-stu-piano.webp':
-        full = match(im.crop((x0, y0, x0 + s, y0 + s)), Image.open(os.path.join(ROOT, 'Images', 'press-kit', 'Ash Stu - Keyboard-1.png')), 0.85)
+        full = warm(match(im.crop((x0, y0, x0 + s, y0 + s)), Image.open(os.path.join(ROOT, 'Images', 'press-kit', 'Ash Stu - Keyboard-1.png')), 0.85), 0, 7, (20, 90))
         full.save(os.path.join(ROOT, 'Images', 'press-kit', 'Ash Stu - Keyboard-2.png'), 'PNG', optimize=True)
         print(src, '->', 'Images/press-kit/Ash Stu - Keyboard-2.png', (s, s))

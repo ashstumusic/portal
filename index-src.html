@@ -370,7 +370,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-performing.webp?v=5" alt="ash stu performing at the keyboard"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Keyboard-1.png</span></span>
   </div>
   <div class="epk-photos epk-photos-bottom">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Alley-1.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=3" alt="ash stu with his guitar in an alley"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Alley-1.png</span></span>
   </div>
   </noscript>
   <!-- What is inside the Press Kit ZIP (owner's request): a card built just like an album's, so it looks and works the same:
@@ -425,7 +425,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen</span></p></div>
   </figure>
         <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=color3" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
-        <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
+        <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=3" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-portrait.webp?v=2" alt="ash stu singing at the piano under a red light" width="481" height="481"/></span>
         <!-- (a third changing photo, the three in one line: owner, 2026-12-02, "show three photos in a line at once rather than two") -->
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/Profile-6-720.webp" alt="ash stu at the piano" width="481" height="481"/></span>
@@ -2961,7 +2961,7 @@ function kitDocPaper(txt, signed) {
     else if (b.t === 'from') out.push('<p class="from">' + escHtml(b.s) + '</p>');
     else if (b.t === 'p') {
       out.push('<p class="' + (b.lead ? 'lead' : /:$/.test(b.s) ? 'b' : '') + ind + '">' + rich(b.s) + '</p>');
-      if (signed && b.s === 'Sincerely,') out.push('<img class="sig" src="/Images/signature.svg?v=5" width="589" height="180" alt="Signed: Ashton Stubblefield">');
+      if (signed && b.s === 'Sincerely,') out.push('<img class="sig" src="/Images/signature.svg?v=6" width="589" height="180" alt="Signed: Ashton Stubblefield">');
     }
     else if (b.t === 'h') { out.push('<h2' + hue() + '>' + escHtml(b.s) + '</h2>'); skip = true; }
     else if (b.t === 'fact') { var isU = KIT_URL.test(b.v) && !/\s/.test(b.v); out.push('<dl class="fact' + (b.k.length > 26 ? ' wide' : '') + ind + '"><dt>' + escHtml(b.k) + '</dt><dd>' + rich(b.v, isU ? b.v : null) + '</dd></dl>'); }
@@ -3642,7 +3642,7 @@ function kitZipBytes(entries) {   // a small ZIP (stored) from [name, text] pair
 // document, or the picture could not be had: the letter still downloads, signed off by name as its text copy is).
 function kitSig(f, word) {
   if (!/Privacy & Safety Promise\.txt$/i.test(decodeURIComponent(f.src || ''))) return Promise.resolve(null);
-  return fetch('/Images/signature.svg?v=5').then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
+  return fetch('/Images/signature.svg?v=6').then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
     var d = / d="([^"]+)"/.exec(t), vb = /viewBox="0 0 (\d+) (\d+)"/.exec(t); if (!d || !vb) throw 0;
     var sig = { d: d[1], w: +vb[1], h: +vb[2], pt: 150, svg: t.replace(/fill="#[0-9A-Fa-f]+"/, 'fill="#000"').replace('<svg ', '<svg width="' + vb[1] + '" height="' + vb[2] + '" ') };
     if (!word) return sig;
@@ -4957,12 +4957,12 @@ if(!('IntersectionObserver' in window)){on();return;}var o=new IntersectionObser
 (function(){var slots=[].slice.call(document.querySelectorAll('.bio-card-media .bw-shot img'));if(slots.length<2)return;
 var P='Images/embedded/';
 var pool=[
- {src:P+'epk-ash-stu-alley.webp?v=2',alt:'ash stu with his guitar in an alley'},
+ {src:P+'epk-ash-stu-alley.webp?v=3',alt:'ash stu with his guitar in an alley'},
  {src:P+'epk-ash-stu-alley-portrait.webp',alt:'ash stu leaning on a brick wall in an alley with his guitar'},
  {src:P+'epk-ash-stu-portrait.webp?v=2',alt:'ash stu singing at the piano under a red light'},
  {src:P+'epk-ash-stu-performing.webp?v=5',alt:'ash stu performing at the keyboard',by:'Emma Evans'},
  /* (the next two are the original frames, not the tight crops of them the page had: owner, 2026-12-03 - scripts/stage_photos.py) */
- {src:P+'epk-ash-stu-piano.webp?v=2',alt:'ash stu at the piano on stage'},
+ {src:P+'epk-ash-stu-piano.webp?v=4',alt:'ash stu at the piano on stage'},
  {src:P+'epk-ash-stu-studio-session.webp?v=2',alt:'ash stu in a studio session'},
  {src:'Images/Profile-4-720.webp',alt:'ash stu as a kid with his first guitar'},
  {src:'Images/Profile-6-720.webp',alt:'ash stu at the piano'}
