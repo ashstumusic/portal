@@ -190,7 +190,7 @@ def match_portrait(im, ref):
 PHOTOS = [
     ('stage - blue light.jpg', 552, 'epk-ash-stu-piano.webp'),
     ('stage - red light.jpg', 387, 'epk-ash-stu-studio-session.webp'),
-    ('fire escape - wider smirk.jpg', (96, 0, 797), 'ash-stu-smirk.webp'),
+    # ('fire escape - wider smirk.jpg', (96, 0, 797), 'ash-stu-smirk.webp'),   # (off the site: owner, 2026-12-03 - its page copy is kept in Unpublished assets/Images)
 ]
 
 for src, x0, out in PHOTOS:
