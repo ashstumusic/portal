@@ -36,23 +36,30 @@ def warm(im, da=0.0, db=0.0, lit=None):
     what is lit is moved - nothing below lightness lo, all of it above hi - so black stays black."""
     o=lab(im); w=1.0 if lit is None else np.clip((o[...,0]-lit[0])/float(lit[1]-lit[0]),0,1)
     o[...,1]+=da*w; o[...,2]+=db*w; return rgb(o)
-def stage_light(im, toe=11.0, lift=1.16, da=6.0, db=10.0, seed=7):
-    """A dim stage frame given a single warm key light and a black room, as Keyboard-1 has - smoothly. Worked in floating
-    point from start to finish with only smooth curves (no tone-by-tone matching, which is what broke the dark into bands):
-    the murk below `toe` falls away to black, what is lit is lifted a little under a soft shoulder, and the lit parts are
-    moved toward amber - less so where the picture is strongly blue, so a blue lamp stays blue. A whisper of noise is
-    added before rounding to 8 bits so the soft falloff cannot step."""
+def stage_light(im, toe=8.0, gamma=1.16, gain=1.10, da=7.0, db=5.0, centre=(0.47, 0.52), seed=7):
+    """A dim stage frame given a single warm key light and a dark room, as Keyboard-1 has - smoothly. Worked in floating
+    point from start to finish with only smooth curves (no tone-by-tone matching, which is what broke the dark into bands).
+    - the murk below `toe` falls away toward black;
+    - a gamma deepens the shadows on him and a small gain holds the highlights (contrast as a key light gives it,
+      rather than an even lift, which looked flat and over-lit);
+    - the light falls off away from `centre` (fractions of the frame), as one lamp's does;
+    - the lit parts move toward the red-amber of Keyboard-1's light - not where the picture is strongly blue, so a
+      blue lamp stays blue;
+    - a whisper of noise before rounding to 8 bits, so the soft falloff cannot step."""
     f = np.asarray(im.convert('RGB')).astype(np.float32) / 255.0
     o = cv2.cvtColor(f, cv2.COLOR_RGB2LAB)                      # L 0..100, a/b in real units
-    L = o[..., 0]
+    L = o[..., 0]; h, w_ = L.shape
+    yy, xx = np.mgrid[0:h, 0:w_].astype(np.float32)
+    d = np.sqrt(np.square((xx / w_ - centre[0]) / 0.62) + np.square((yy / h - centre[1]) / 0.70))
+    fall = 1.0 - 0.38 * np.clip((d - 0.45) / 0.75, 0, 1) ** 2 * (3 - 2 * np.clip((d - 0.45) / 0.75, 0, 1))   # 1 on him, .62 in the corners
     k = 1.0 - np.exp(-np.square(L / toe))                        # 0 in the murk, 1 once lit; smooth
-    L2 = L * k * lift
-    L2 = np.where(L2 > 70, 70 + (L2 - 70) / (1 + (L2 - 70) / 30.0), L2)   # soft shoulder: highlights never clip
+    L2 = 100.0 * np.power(np.clip(L, 0, 100) / 100.0, gamma) * gain * k * fall
+    L2 = np.where(L2 > 72, 72 + (L2 - 72) / (1 + (L2 - 72) / 28.0), L2)   # soft shoulder: highlights never clip
     r = np.where(L > 0.5, L2 / np.maximum(L, 0.5), 0.0)          # colour falls with the light, so black is neutral black
     blue = np.clip((-o[..., 2] - 18.0) / 22.0, 0, 1)            # 0 for skin and cloth, 1 for the lamp's blue
-    w = np.clip((L2 - 12.0) / 30.0, 0, 1) * (1 - blue)
-    o[..., 1] = o[..., 1] * np.minimum(r, 1.25) + da * w
-    o[..., 2] = o[..., 2] * np.minimum(r, 1.25) + db * w
+    wt = np.clip((L2 - 8.0) / 26.0, 0, 1) * (1 - blue)
+    o[..., 1] = o[..., 1] * np.minimum(r, 1.15) + da * wt
+    o[..., 2] = o[..., 2] * np.minimum(r, 1.15) + db * wt
     o[..., 0] = L2
     out = np.clip(cv2.cvtColor(o, cv2.COLOR_LAB2RGB), 0, 1) * 255.0
     out += np.random.default_rng(seed).uniform(-0.5, 0.5, out.shape).astype(np.float32)
