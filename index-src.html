@@ -5047,16 +5047,30 @@ function place(){if(!ring)return;var c=card.getBoundingClientRect(),m=main.getBo
   ring.style.left=(m.left-c.left+m.width/2)+'px';ring.style.top=(m.top-c.top+m.height/2)+'px';ring.style.setProperty('--m',m.width+'px');}
 function still(){return (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||root.classList.contains('psy-calm');}
 function fade(el,f,d){if(!el.animate)return Promise.resolve(null);var a=el.animate(f,{duration:d,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});return a.finished.then(function(){return a;},function(){return a;});}
+/* THE TRADE (owner, 2026-12-02: "make the image orbit animations not be ink pop, rather design it to be unique and custom
+   and smooth and professional and pristine"): the two photos change places in one movement. The chosen photo leaves its
+   place on the ring and glides to the middle, growing as it comes; the middle photo slips out beneath it to the place
+   left empty. Each keeps its own corners and light edge the whole way; the ring holds still while they cross. */
+function box(el){var r=el.getBoundingClientRect(),o=ring.getBoundingClientRect();return {left:(r.left-o.left)+'px',top:(r.top-o.top)+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(el).borderTopLeftRadius};}
+function flyer(it,over){var f=document.createElement('span');f.className='ao-fly'+(over?' ao-fly--over':'');f.setAttribute('aria-hidden','true');
+  var im=document.createElement('img');im.alt='';im.decoding='sync';im.src=it.src;im.style.cssText='display:block;width:100%;height:100%;max-width:none;object-fit:cover;margin:0;border-radius:0';f.appendChild(im);return f;}
 function swap(k,pressed){var now=Date.now();if(busy||now-last<COOL)return;var t=tiles[k];if(!t)return;last=now;busy=true;arm();
   var a=t._it,b=mid._it,done=function(){busy=false;last=Date.now();};
-  if(still()){fill(mid,a);fill(t,b);done();return;}
-  var out=[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}];
-  Promise.all([fade(mid.parentElement,out,160),fade(t.parentElement,out,160)]).then(function(as){fill(mid,a);fill(t,b);
-    as.forEach(function(x){if(x)x.cancel();});
-    fade(t.parentElement,[{transform:'scale(.86)',opacity:0},{transform:'scale(1)',opacity:1}],220).then(function(x){if(x)x.cancel();});
-    /* (the new middle photo pops in as the changing photos did: the hand-drawn ink pop) */
-    return window.inkPop?window.inkPop(mid.parentElement,{settle:true}):null;}).then(done,done);}
+  if(still()||!ring.animate){fill(mid,a);fill(t,b);done();return;}
+  ring.classList.add('ao-trade');
+  var bt=box(t),bm=box(mid),up=flyer(a,true),down=flyer(b,false),ease='cubic-bezier(.62,.02,.2,1)',D=780;
+  ring.appendChild(down);ring.appendChild(up);
+  fill(mid,a);fill(t,b);mid.style.visibility='hidden';t.style.visibility='hidden';
+  var lift='0 0 0 1px rgb(255 255 255 / .22), 0 28px 60px rgb(0 0 0 / .6)',rest='0 0 0 1px rgb(255 255 255 / .16), 0 12px 30px rgb(0 0 0 / .55)';
+  var A=up.animate([Object.assign({boxShadow:rest},bt),Object.assign({boxShadow:lift,offset:.55}),Object.assign({boxShadow:rest},bm)],{duration:D,easing:ease,fill:'forwards'});
+  var B=down.animate([Object.assign({filter:'brightness(1)'},bm),{filter:'brightness(.72)',offset:.5},Object.assign({filter:'brightness(1)'},bt)],{duration:D,easing:ease,fill:'forwards'});
+  var end=function(){mid.style.visibility='';t.style.visibility='';up.remove();down.remove();ring.classList.remove('ao-trade');done();};
+  Promise.all([A.finished,B.finished]).then(end,end);}
 /* (a change of its own: every 6 to 10 seconds (owner, 2026-12-02: "allow the photos to change bit faster"), only while About is on screen, the tab is showing and motion is wanted) */
+/* (the ring holds still only once the pointer has rested on one photo for 0.9 s, and turns again the moment it leaves: owner, 2026-12-02) */
+var holdT=0;function holdOn(e){if(e.pointerType&&e.pointerType!=='mouse')return;var t=e.target.closest&&e.target.closest('.ao-tile .ao-up');clearTimeout(holdT);if(!t){if(ring)ring.classList.remove('ao-hold');return;}if(ring.classList.contains('ao-hold'))return;holdT=setTimeout(function(){if(ring&&t.matches(':hover'))ring.classList.add('ao-hold');},900);}
+document.addEventListener('pointerover',function(e){if(ring&&(ring.contains(e.target)||ring.classList.contains('ao-hold')))holdOn(e);},{passive:true});
+document.addEventListener('pointerout',function(e){if(ring&&ring.contains(e.target)&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.ao-tile .ao-up'))){clearTimeout(holdT);ring.classList.remove('ao-hold');}},{passive:true});
 function arm(){clearTimeout(timer);timer=setTimeout(function(){if(onScreen&&!document.hidden&&!still())swap(Math.floor(Math.random()*tiles.length));else arm();},6000+Math.random()*4000);}
 root.classList.add('orbit-on');build();requestAnimationFrame(place);setTimeout(place,400);addEventListener('load',place);
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){onScreen=e[0].isIntersecting;}).observe(sec);

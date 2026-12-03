@@ -9147,7 +9147,12 @@ html.fs-locked .cut-stars { visibility: hidden !important; }   /* (the stars are
 :root.orbit-on .about-orbit .ao-tile .ao-up { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :root.orbit-on .about-orbit .ao-tile .ao-up:focus-visible { outline: 3px solid #1A9AD6; outline-offset: 3px; }
 :root.orbit-on .about-orbit .ao-up img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; margin: 0; border-radius: 0; }
-:root.orbit-on .about-orbit:hover { animation-play-state: paused; }
+/* (the ring no longer stops for a passing mouse - owner, 2026-12-02: "dont let the image orbit stop so easily an often upon
+   mouseover" - only when the pointer has rested on one photo for a moment, or a photo has keyboard focus) */
+:root.orbit-on .about-orbit.ao-hold, :root.orbit-on .about-orbit:has(.ao-up:focus-visible) { animation-play-state: paused; }
+:root.orbit-on .about-orbit.ao-trade { animation-play-state: paused; }   /* (still while two photos change places) */
+:root.orbit-on .about-orbit .ao-fly { position: absolute; display: block; overflow: hidden; z-index: 2; pointer-events: none; will-change: left, top, width, height; }
+:root.orbit-on .about-orbit .ao-fly--over { z-index: 3; }
 :root.psy-calm .about-orbit { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .about-orbit { animation: none !important; } }
 @media (max-width: 599px) { :root.orbit-on .about-orbit .ao-up { border-radius: 10px; } :root.orbit-on .about-orbit .ao-mid .ao-up { border-radius: 16px; } }
