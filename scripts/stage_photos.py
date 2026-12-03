@@ -214,12 +214,12 @@ for src, x0, out in PHOTOS:
     #  (later that day: "keep polishing keyboard-2 to look like keyboard-1. without pixelating it" - stage_light(): smooth
     #   curves only, in floating point: the room falls to black, the light on him lifts and warms, the lamp stays blue.
     #   Graded at full size first, then reduced, so the small copy is as clean as the large.)
-    if out == 'epk-ash-stu-piano.webp': t = stage_light(im.crop((x0, y0, x0 + s, y0 + s)), lamp=(866, 426, 62, 100)).resize((px, px), Image.LANCZOS)
+    if out == 'epk-ash-stu-piano.webp': t = stage_light(im.crop((x0, y0, x0 + s, y0 + s)), lamp=(866, 426, 62, 100), out=[(222, 826, 46, 80)]).resize((px, px), Image.LANCZOS)
     t.save(os.path.join(EMBED, out), 'WEBP', quality=86, method=6)   # (no camera details carried over)
     print(src, im.size, '->', out, t.size)
     # (owner, 2026-12-03: "add epk-ash-stu-piano.webp?v=2 to the press kit" - the same square of the blue-light frame at
     #  its true size, 1656 x 1656, as the kit's PNG for download; the page copy above is its small picture on the card)
     if out == 'epk-ash-stu-piano.webp':
-        full = stage_light(im.crop((x0, y0, x0 + s, y0 + s)), lamp=(866, 426, 62, 100))
+        full = stage_light(im.crop((x0, y0, x0 + s, y0 + s)), lamp=(866, 426, 62, 100), out=[(222, 826, 46, 80)])
         full.save(os.path.join(ROOT, 'Images', 'press-kit', 'Ash Stu - Keyboard-2.png'), 'PNG', optimize=True)
         print(src, '->', 'Images/press-kit/Ash Stu - Keyboard-2.png', (s, s))
