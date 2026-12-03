@@ -5109,20 +5109,21 @@ function arm(){clearTimeout(timer);timer=setTimeout(function(){if(onScreen&&!doc
    brighter toward it, like the grooves of a machined dial - and a few points of light running round those rings,
    each carrying a pale tint of a star colour the hole has taken. The stars are still drained and filled, their colour
    coming in as one fine thread. Gone: the spectrum arms, the rings of colour falling in, the red-green-blue rim, the
-   lens flare, and the pulling and redrawing of the page's rainbow haze (the haze now lies as it does everywhere else;
-   shared/psyche.js still knows how to wind it if window.psyHole.on is ever set again).
+   lens flare. The page's rainbow haze is still pulled and wound round the hole by shared/psyche.js and drawn again
+   here close round it (taken out with the rest for an hour, then back at the owner's
+   word the same day: "bring back the haze swirl with the new rings"): the rings are drawn over it.
    The hole itself is smaller than the middle photo (owner, 2026-12-03: "make the black hole smaller than the center
    image"): the black disc and its rim are wholly behind the photo (RIN is under half of MID) and show only while two
    photos trade places; round the photo there is only the swirl. */
 var hole=(function(){
 var cv=document.createElement('canvas'),g=cv.getContext&&cv.getContext('2d');if(!g)return {place:function(){},start:function(){}};
 cv.className='about-hole';cv.setAttribute('aria-hidden','true');
-var MID=.475,RIN=.222,ROUT=.57,TAU=6.2832,W=0,H=0,top=0,hx=0,hy=0,O=0,S=1,pageX=0,pageY=0,raf=0,seen=true,tPrev=0,tScan=0,glow=null,disc=[],wisps=[],T=0,NR=0,WHITE=[255,255,255],sx=scrollX,sy=scrollY,vw=innerWidth,vh=innerHeight,eye={on:false,x:0,y:0,r:0},
+var MID=.475,RIN=.222,ROUT=.57,TAU=6.2832,W=0,H=0,top=0,hx=0,hy=0,O=0,S=1,pageX=0,pageY=0,raf=0,seen=true,tPrev=0,tScan=0,glow=null,disc=[],wisps=[],T=0,NR=0,WHITE=[255,255,255],sx=scrollX,sy=scrollY,vw=innerWidth,vh=innerHeight,neb=document.createElement('canvas'),nb=neb.getContext('2d'),nebMask=null,eye={on:false,x:0,y:0,r:0},
   PAL=[[158,211,145],[251,213,130],[246,178,124],[232,136,140],[191,143,194],[118,194,230],[166,122,122]],fed=PAL.slice(),HOT=[255,243,222],DRY=[112,112,120];
 function mix(a,b,u){return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];}
 function ink(c,a){return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+a.toFixed(3)+')';}
 function unit(v){return v<0?0:v>1?1:v;}
-window.psyHole=eye;
+neb.width=neb.height=128;window.psyHole=eye;
 function ringR(k){return RIN+.014+(ROUT-RIN-.014)*Math.pow(k/(NR-1),1.25);}
 /* (a light on a ring: which ring, where on it, how long its trail, how bright, how slowly it comes and goes, and the star colour it carries) */
 function seed(p){p.k=Math.floor(Math.random()*NR);p.r=ringR(p.k);p.a=Math.random()*TAU;p.c=fed[Math.floor(Math.random()*fed.length)];
@@ -5140,6 +5141,13 @@ function place(){if(!ring||!cv.parentNode)return;var s=sec.getBoundingClientRect
   if(!raf)frame(0,0);}
 function frame(t,dt){if(!O)return;var i,k,p,R,a,c,b,heat,n,hair=Math.max(1,S);T+=dt;
   g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);
+  /* (the haze, as psyche.js has wound it round the hole, drawn again close round it: strongest at the rim, gone by 1.25 ring-widths) */
+  var hz=window.psySky&&window.psySky.haze;
+  if(hz&&hz.width){var NB=2.5*O,q=128/NB;if(!nebMask){nebMask=nb.createRadialGradient(64,64,0,64,64,64);
+      nebMask.addColorStop(0,'rgba(0,0,0,.8)');nebMask.addColorStop(.24,'rgba(0,0,0,.8)');nebMask.addColorStop(.46,'rgba(0,0,0,.4)');nebMask.addColorStop(.72,'rgba(0,0,0,.11)');nebMask.addColorStop(1,'rgba(0,0,0,0)');}
+    nb.globalCompositeOperation='source-over';nb.clearRect(0,0,128,128);nb.drawImage(hz,(sx-pageX-(hx-NB/2))*q,(sy-pageY-(hy-NB/2))*q,vw*q,vh*q);
+    nb.globalCompositeOperation='destination-in';nb.fillStyle=nebMask;nb.fillRect(0,0,128,128);
+    g.drawImage(neb,hx-NB/2,hy-NB/2,NB,NB);}
   g.globalCompositeOperation='lighter';
   /* (a soft white light round the hole, gone by the ring of photos) */
   if(!glow){glow=g.createRadialGradient(hx,hy,RIN*O*.9,hx,hy,ROUT*O*1.1);
@@ -5191,7 +5199,7 @@ function scan(t){var sky=window.psySky;if(!sky||!O)return;var s=sec.getBoundingC
 function live(){return seen&&!document.hidden&&!still()&&!root.classList.contains('fs-locked');}
 function tick(t){raf=0;if(!live()){rest();return;}if(t-tPrev<30){raf=requestAnimationFrame(tick);return;}   /* (thirty drawings a second at most: plenty for a slow swirl, half the work) */
   var dt=Math.min(.05,Math.max(0,(t-tPrev)/1000));tPrev=t;
-  if(t-tScan>110){tScan=t;scan(t);}frame(t,dt);raf=requestAnimationFrame(tick);}
+  if(t-tScan>110){tScan=t;scan(t);}eye.on=true;eye.x=pageX+hx-sx;eye.y=pageY+hy-sy;eye.r=O;frame(t,dt);raf=requestAnimationFrame(tick);}
 function rest(){eye.on=false;wisps.length=0;freeAll();frame(0,0);}
 function kick(){if(!live()){if(raf){cancelAnimationFrame(raf);raf=0;}rest();return;}if(!raf){tPrev=performance.now();raf=requestAnimationFrame(tick);}}
 function start(){if(getComputedStyle(sec).position==='static')sec.style.position='relative';sec.insertBefore(cv,sec.firstChild);place();
