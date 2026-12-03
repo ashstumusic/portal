@@ -10,8 +10,7 @@
    keeps K of its distance from that line; between 286 and 306 the squeeze fades out, so the S still runs unbroken
    into the t and the long stroke over the name.
 2. A dot over the i of "field".
-3. The f's top: the tracing had only a 3-unit bump above the crossbar where the pen looped. It is now a loop standing
-   10 units above the bar with a hole through it (the bump's part of the outline replaced, the hole added).
+3. (The f was given a looped top for an hour; undone at the owner's word. The f is as traced.)
 The file stays one path of M / C / Z commands, filled even-odd: the PDF copy of the promise draws it from those.
 """
 import os, re, math
@@ -32,13 +31,8 @@ def arc(cx, cy, rx, ry, a0, a1, n):
 s = open(SRC).read()
 m = re.search(r' d="([^"]+)"', s); d = m.group(1)
 
-# 3 (first, on the tracing's own numbers): the bump's six curves on the crossbar's top edge give way to the loop
-bump = 'C442.25 60.33 450.11 59.27 449.50 59.01C448.89 58.74 447.89 57.83 447.35 57.55C446.81 57.27 446.62 57.28 446.25 57.33C445.88 57.38 445.69 57.44 445.16 57.87C444.63 58.29 443.55 59.47 443.08 59.86C442.62 60.25 442.65 60.12 442.37 60.23'
-assert d.count(bump) == 1, 'the bump on the f was not found'
-loop, p0 = arc(446.6, 50.8, 6.6, 10.0, 62.9, -242.9, 4)
-d = d.replace(bump, 'C450.60 59.20 450.10 59.50 %.2f %.2f' % p0 + loop + 'C443.20 60.00 442.80 60.15 442.37 60.23')
-hole, h0 = arc(446.6, 51.0, 1.6, 4.6, 0, 360, 4)
-d += 'M%.2f %.2f' % h0 + hole + 'Z'
+# 3 was a loop with a hole in place of the f's top bump. Taken out the same day (owner: "the recent changes made it
+# look wierd, id rather go back to how it was"): the f is the tracing's own again.
 
 # 1
 def w(x):
