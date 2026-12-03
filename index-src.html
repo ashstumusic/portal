@@ -5014,7 +5014,7 @@ slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.curs
 <script>/* THE GALLERY (owner, 2026-12-03: "scrap the blackhole. find a more proffesional approach to display the extra images.
    something more in line with the brand philosophy. but still fitting in with the page style and the page location").
    In place of the ring of photos turning round a black hole: one photo, shown large, and beneath it a single row of
-   small ones - every photo in the set, the one on show marked with a white ring. Pressing a small photo (or Enter /
+   small ones - every photo in the set (see SHOW), the one on show marked with a white ring. Pressing a small photo (or Enter /
    Space on it; the arrow keys move along the row) brings it up in the large frame with a short cross-fade. Left alone,
    the frame moves on to the next photo every eight seconds - only while About is on screen, the tab is showing, the
    pointer is not resting on the gallery and no key focus is in it. With reduced motion or effects off nothing changes
@@ -5023,7 +5023,11 @@ slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.curs
    gallery stands in its place. (The orbit and the black hole - 2026-12-02 to 12-03 - are in the history before this.) */
 (function(){var pool=window._aboutPool,sec=document.getElementById('about'),main=sec&&sec.querySelector('.bio-media-main');
 if(!pool||!main)return;
-var root=document.documentElement,items=[{src:main.getAttribute('src'),alt:main.getAttribute('alt')||'ash stu'}].concat(pool),cur=0,timer=0,onScreen=false,held=false,EVERY=8000;
+/* (owner, 2026-12-03: "at the bottom just show epk-ash-stu-alley.webp?v=2 and epk-ash-stu-alley-portrait.webp and
+   Profile-4-720.webp" - the gallery is those three, in that order; the profile photo and the stage photos are not in
+   it. To change the set, change SHOW. The page's own portrait still stands here where scripts are off.) */
+var SHOW=['epk-ash-stu-alley.webp','epk-ash-stu-alley-portrait.webp','Profile-4-720.webp'];
+var root=document.documentElement,items=SHOW.map(function(n){return pool.filter(function(it){return it.src.split('?')[0].split('/').pop()===n;})[0];}).filter(Boolean),cur=0,timer=0,onScreen=false,held=false,EVERY=8000;
 var box=document.createElement('div');box.className='about-gallery';box.setAttribute('role','group');box.setAttribute('aria-label','Photos of ash stu. Choose one to show it large.');
 box.innerHTML='<div class="ag-stage"><img class="ag-photo" decoding="async" width="560" height="560" alt=""/></div><div class="ag-strip">'+items.map(function(){return '<button type="button" class="ag-thumb" aria-pressed="false"><img decoding="async" loading="lazy" width="96" height="96" alt="" data-credit="shown"/></button>';}).join('')+'</div>';
 var stage=box.firstChild,photo=stage.firstChild,thumbs=[].slice.call(box.querySelectorAll('.ag-thumb'));
@@ -5435,7 +5439,7 @@ var P='Images/embedded/';
 // written from the ZIP by build-fast.py). Photos show the site's small copy; songs show their album's cover.
 var COVER={'ash stu, Vol. II':'Images/Releases/Ash%20Stu%2C%20Vol.%20II.webp','My Anima':'Images/Releases/My%20Anima.webp'};
 var ALBUM={'Dirge for Ducklings':'ash stu, Vol. II','Summertime Even on the Moon':'ash stu, Vol. II','Still Sad':'My Anima','Worship Song':'My Anima','You Are What You Love':'My Anima'};
-var ALT={'Ash Stu - Headshot-1.png':'ash stu smiling on an outdoor staircase','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Alley Portrait.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
+var ALT={'Ash Stu - Live at the Piano.png':'ash stu at the piano on stage','Ash Stu - Headshot-1.png':'ash stu smiling on an outdoor staircase','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Alley Portrait.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
 var _kd=null;try{_kd=JSON.parse(document.getElementById('kit-data').textContent);}catch(e){}
 var items=[];
 ((_kd&&_kd.files)||[]).forEach(function(f){
