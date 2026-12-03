@@ -2961,7 +2961,7 @@ function kitDocPaper(txt, signed) {
     else if (b.t === 'from') out.push('<p class="from">' + escHtml(b.s) + '</p>');
     else if (b.t === 'p') {
       out.push('<p class="' + (b.lead ? 'lead' : /:$/.test(b.s) ? 'b' : '') + ind + '">' + rich(b.s) + '</p>');
-      if (signed && b.s === 'Sincerely,') out.push('<img class="sig" src="/Images/signature.svg?v=4" width="589" height="180" alt="Signed: Ashton Stubblefield">');
+      if (signed && b.s === 'Sincerely,') out.push('<img class="sig" src="/Images/signature.svg?v=5" width="589" height="180" alt="Signed: Ashton Stubblefield">');
     }
     else if (b.t === 'h') { out.push('<h2' + hue() + '>' + escHtml(b.s) + '</h2>'); skip = true; }
     else if (b.t === 'fact') { var isU = KIT_URL.test(b.v) && !/\s/.test(b.v); out.push('<dl class="fact' + (b.k.length > 26 ? ' wide' : '') + ind + '"><dt>' + escHtml(b.k) + '</dt><dd>' + rich(b.v, isU ? b.v : null) + '</dd></dl>'); }
@@ -3642,7 +3642,7 @@ function kitZipBytes(entries) {   // a small ZIP (stored) from [name, text] pair
 // document, or the picture could not be had: the letter still downloads, signed off by name as its text copy is).
 function kitSig(f, word) {
   if (!/Privacy & Safety Promise\.txt$/i.test(decodeURIComponent(f.src || ''))) return Promise.resolve(null);
-  return fetch('/Images/signature.svg?v=4').then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
+  return fetch('/Images/signature.svg?v=5').then(function(r) { if (!r.ok) throw 0; return r.text(); }).then(function(t) {
     var d = / d="([^"]+)"/.exec(t), vb = /viewBox="0 0 (\d+) (\d+)"/.exec(t); if (!d || !vb) throw 0;
     var sig = { d: d[1], w: +vb[1], h: +vb[2], pt: 150, svg: t.replace(/fill="#[0-9A-Fa-f]+"/, 'fill="#000"').replace('<svg ', '<svg width="' + vb[1] + '" height="' + vb[2] + '" ') };
     if (!word) return sig;
@@ -5011,49 +5011,12 @@ slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.curs
     if(still()||!tile.animate){put(w,i);fin();return;}
     pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],120,'cubic-bezier(.4,0,1,1)').then(function(a){put(w,i);a.cancel();return inkPop(tile);}).then(fin,fin);});});   /* (quicker to answer a tap: every 0.38 s, the fold 120 ms - owner, 2026-11-30) */
 })();</script>
-<script>/* THE GALLERY (owner, 2026-12-03: "scrap the blackhole. find a more proffesional approach to display the extra images.
-   something more in line with the brand philosophy. but still fitting in with the page style and the page location").
-   In place of the ring of photos turning round a black hole: one photo, shown large, and beneath it a single row of
-   small ones - every photo in the set (see SHOW), the one on show marked with a white ring. Pressing a small photo (or Enter /
-   Space on it; the arrow keys move along the row) brings it up in the large frame with a short cross-fade. Left alone,
-   the frame moves on to the next photo every eight seconds - only while About is on screen, the tab is showing, the
-   pointer is not resting on the gallery and no key focus is in it. With reduced motion or effects off nothing changes
-   by itself and a press changes the photo at once. Nothing is drawn behind it and the stars keep their own colours.
-   The portrait in the markup is the first photo and the page's own copy (shown as it is where scripts are off); the
-   gallery stands in its place. (The orbit and the black hole - 2026-12-02 to 12-03 - are in the history before this.) */
-(function(){var pool=window._aboutPool,sec=document.getElementById('about'),main=sec&&sec.querySelector('.bio-media-main');
-if(!pool||!main)return;
-/* (owner, 2026-12-03: "at the bottom just show epk-ash-stu-alley.webp?v=2 and epk-ash-stu-alley-portrait.webp and
-   Profile-4-720.webp" - the gallery is those three, in that order; the profile photo and the stage photos are not in
-   it. To change the set, change SHOW. The page's own portrait still stands here where scripts are off.) */
-var SHOW=['epk-ash-stu-alley.webp','epk-ash-stu-alley-portrait.webp','Profile-4-720.webp'];
-var root=document.documentElement,items=SHOW.map(function(n){return pool.filter(function(it){return it.src.split('?')[0].split('/').pop()===n;})[0];}).filter(Boolean),cur=0,timer=0,onScreen=false,held=false,EVERY=8000;
-var box=document.createElement('div');box.className='about-gallery';box.setAttribute('role','group');box.setAttribute('aria-label','Photos of ash stu. Choose one to show it large.');
-box.innerHTML='<div class="ag-stage"><img class="ag-photo" decoding="async" width="560" height="560" alt=""/></div><div class="ag-strip">'+items.map(function(){return '<button type="button" class="ag-thumb" aria-pressed="false"><img decoding="async" loading="lazy" width="96" height="96" alt="" data-credit="shown"/></button>';}).join('')+'</div>';
-var stage=box.firstChild,photo=stage.firstChild,thumbs=[].slice.call(box.querySelectorAll('.ag-thumb'));
-function still(){return (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||root.classList.contains('psy-calm');}
-function mark(){thumbs.forEach(function(t,k){t.setAttribute('aria-pressed',k===cur?'true':'false');});}
-function set(it){photo.src=it.src;photo.alt=it.alt;}
-function show(k,pressed){k=(k+items.length)%items.length;if(k===cur){arm();return;}cur=k;mark();arm();var it=items[k],old=stage.querySelector('.ag-in');if(old)old.remove();
-  if(still()||!photo.animate){set(it);return;}
-  /* (the new photo fades in over the one on show, and only once it has loaded; then it becomes the one on show) */
-  var im=new Image();im.className='ag-in';im.alt='';im.dataset.credit='shown';im.setAttribute('aria-hidden','true');
-  var go=function(){if(items[cur]!==it||!im.isConnected)return;var a=im.animate([{opacity:0},{opacity:1}],{duration:pressed?320:700,easing:'cubic-bezier(.25,.1,.25,1)',fill:'forwards'});
-    var end=function(){if(items[cur]===it)set(it);setTimeout(function(){im.remove();},60);};a.finished.then(end,end);};
-  im.style.opacity='0';stage.appendChild(im);im.src=it.src;
-  if(im.decode)im.decode().then(go,go);else if(im.complete)go();else im.onload=go;}
-function arm(){clearTimeout(timer);timer=setTimeout(function(){if(onScreen&&!document.hidden&&!still()&&!held)show(cur+1,false);else arm();},EVERY);}
-thumbs.forEach(function(t,k){var it=items[k],im=t.firstChild;im.src=it.src;t.setAttribute('aria-label','Show photo: '+it.alt);
-  t.addEventListener('click',function(){show(k,true);});
-  t.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();var n=thumbs[(k+d+thumbs.length)%thumbs.length];n.focus();});});
-set(items[0]);mark();
-main.parentNode.insertBefore(box,main.nextSibling);root.classList.add('gallery-on');
-box.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')held=true;});box.addEventListener('pointerleave',function(){held=false;});
-box.addEventListener('focusin',function(){if(box.querySelector(':focus-visible'))held=true;});box.addEventListener('focusout',function(){held=false;});
-if('IntersectionObserver' in window)new IntersectionObserver(function(e){onScreen=e[e.length-1].isIntersecting;},{threshold:.25}).observe(box);else onScreen=true;
-arm();
-})();</script>
-<script>/* A shut section in two shades (owner, 2026-11-28: "separate the collapsed card into sections by shades of grey. the show
+<script>/* (No photos at the foot of the page: owner, 2026-12-03, "remove the photos from the bottom of the page. just end on
+     the quote". The ring of photos round a black hole (2026-12-02), then a gallery of one large photo over a row of
+     small ones (2026-12-03), stood here; both are in the history. The portrait and the small photos are still in the
+     markup above, hidden by the stylesheet (see "THE PAGE ENDS ON THE QUOTE" in shared/system.css), because other
+     scripts look for them.) */
+/* A shut section in two shades (owner, 2026-11-28: "separate the collapsed card into sections by shades of grey. the show
    card and the thumbnails is the bottom section"): its heading and words on the card's own grey, and from midway above the
    Show button to the card's foot a lighter band behind the button and the pictures. The band is painted in the card's
    background (its height set here), so nothing is moved or resized by it - and it simply goes when the section opens. */
