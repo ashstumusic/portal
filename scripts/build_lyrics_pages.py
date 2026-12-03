@@ -1124,11 +1124,11 @@ def main():
 
 <p>Thank you for exploring my site. I made this solely as an independent, non-commercial home for my art and press kit, forever. No profit-driven entity owns this site, I promise.</p>
 
+<p>I do not offer any installers or executable code; only my original music, video, photos, and writing are ever served from this site. I do not hide software of any kind in any download. Nothing is embedded in a file but a song's title, album and cover art, and a photo's credit, with no trackers or code of any kind, I promise.</p>
+
 <p>I do not collect statistics on site visits. I do not collect tracking cookies. I do not offer any user accounts. I am not subservient to third-party advertisements, I promise.</p>
 
 <p>I work with <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> to host the site, and like any web host, they can see visitors' IP addresses to serve the page and maintain security. Unfortunately, neither you nor I can access or use those server records. I also work with <a href="https://formspree.io/legal/privacy-policy/">Formspree</a> to allow the contact card to send emails; the sent name, email, and message are routed to my inbox (<a href="mailto:ashstumusic@gmail.com">ashstumusic@gmail.com</a>). You can always bypass the form and email me directly. I do not collect or use a mailing list, and do not share or sell data to third parties, I promise.</p>
-
-<p>I do not offer any installers or executable code; only my original music, video, photos, and writing are ever served from this site. I do not hide software of any kind in any download. Nothing is embedded in a file but a song's title, album and cover art, and a photo's credit, with no trackers or code of any kind, I promise.</p>
 
 <p>A few local preferences are saved in your browser, like volume levels, caption settings, UI sounds, and preferred download formats. Clearing the site's data in your browser settings completely wipes these saved choices. This data is never transmitted anywhere, I promise.</p>
 
