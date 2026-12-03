@@ -404,7 +404,7 @@ _KIT_THUMB = {"Ash Stu - Headshot-1.png": "epk-ash-stu-headshot.webp?v=color3", 
               "Ash Stu - Headshot-3.png": "epk-ash-stu-guitar-door.webp?v=2", "Ash Stu - Alley-1.png": "epk-ash-stu-alley.webp?v=3",
               "Ash Stu - Alley-2.png": "epk-ash-stu-alley-portrait.webp?v=3",
               "Ash Stu - Keyboard-1.png": "epk-ash-stu-performing.webp?v=5",
-              "Ash Stu - Keyboard-2.png": "epk-ash-stu-piano.webp?v=6"}
+              "Ash Stu - Keyboard-2.png": "epk-ash-stu-piano.webp?v=7"}
 def _kit_view_copy(f):
     """The copy the photo viewer shows: the whole photo at its full size, as a WebP (about a tenth of the PNG).
     (owner, 2026-11-25: "the pixel dimensions of the two new photos do not pop up on mobile": the viewer showed the
