@@ -5146,8 +5146,8 @@ function sides(end){var m=document.querySelector('.bio-card-media');r.classList.
 function look(){q=0;var end=innerHeight+scrollY>=r.scrollHeight-4;sides(end);if(end!==on){on=end;r.classList.toggle('at-end',end);
   /* (the two photos coming back pop in with the ink pop, as they start to show: owner, 2026-11-28) */
   if(!end)setTimeout(function(){if(on||!window.inkPop)return;[].forEach.call(document.querySelectorAll('.bio-card-media .bw-shot'),function(e){if(e.getBoundingClientRect().width>20)window.inkPop(e);});},200);
-  /* (and the footer's quote, as it comes in at the bottom) */
-  if(end)setTimeout(function(){if(!on||!window.inkPop)return;var t=document.querySelector('.about-quote .bio-wall');if(t)window.inkPop(t,{steady:true,four:true});},200);}}
+  /* (no ink pop round the quote at the page's end: owner, 2026-12-02, "remove the ink pop at the bottom of the page too") */
+  }}
 addEventListener('scroll',function(){if(!q)q=requestAnimationFrame(look);},{passive:true});addEventListener('resize',look);look();})();</script>
 <script>/* The ink pop (owner, 2026-11-28: "anytime something pops into existence across the page, use the ink pop animation").
    A flipbook of three drawn frames, each held a beat: the thing settles in (small and tilted, a touch over, home), while a
