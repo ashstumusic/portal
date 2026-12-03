@@ -36,7 +36,7 @@ def warm(im, da=0.0, db=0.0, lit=None):
     what is lit is moved - nothing below lightness lo, all of it above hi - so black stays black."""
     o=lab(im); w=1.0 if lit is None else np.clip((o[...,0]-lit[0])/float(lit[1]-lit[0]),0,1)
     o[...,1]+=da*w; o[...,2]+=db*w; return rgb(o)
-def stage_light(im, toe=8.0, gamma=1.16, gain=1.10, da=7.0, db=5.0, centre=(0.47, 0.52), seed=7, lamp=None):
+def stage_light(im, toe=8.0, gamma=1.16, gain=1.10, da=7.0, db=5.0, centre=(0.47, 0.52), seed=7, lamp=None, out=()):
     """A dim stage frame given a single warm key light and a dark room, as Keyboard-1 has - smoothly. Worked in floating
     point from start to finish with only smooth curves (no tone-by-tone matching, which is what broke the dark into bands).
     - the murk below `toe` falls away toward black;
@@ -61,6 +61,9 @@ def stage_light(im, toe=8.0, gamma=1.16, gain=1.10, da=7.0, db=5.0, centre=(0.47
         out_ = q * q * (3 - 2 * q)
         spill = np.clip((-o[..., 2] - 5.0) / 14.0, 0, 1)
         o[..., 1] *= (1 - spill); o[..., 2] *= (1 - spill); out_ = out_ * (1 - 0.3 * spill)
+    # (owner, 2026-12-03: "remove the exit sign from keyboard-2" - out: more spots (x, y, r0, r1) put out the same way)
+    for x_, y_, r0, r1 in out:
+        q = np.clip((np.sqrt(np.square(xx - x_) + np.square(yy - y_)) - r0) / float(r1 - r0), 0, 1); out_ = out_ * (q * q * (3 - 2 * q))
     k = 1.0 - np.exp(-np.square(L / toe))                        # 0 in the murk, 1 once lit; smooth
     L2 = 100.0 * np.power(np.clip(L, 0, 100) / 100.0, gamma) * gain * k * fall * out_
     L2 = np.where(L2 > 72, 72 + (L2 - 72) / (1 + (L2 - 72) / 28.0), L2)   # soft shoulder: highlights never clip
