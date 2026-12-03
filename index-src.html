@@ -5011,207 +5011,42 @@ slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.curs
     if(still()||!tile.animate){put(w,i);fin();return;}
     pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],120,'cubic-bezier(.4,0,1,1)').then(function(a){put(w,i);a.cancel();return inkPop(tile);}).then(fin,fin);});});   /* (quicker to answer a tap: every 0.38 s, the fold 120 ms - owner, 2026-11-30) */
 })();</script>
-<script>/* THE PHOTOS IN ORBIT (owner, 2026-12-02: "display all of the photos at once and line them up and have them orbit the
-   profile photo", then "force this to be on every device ... but the center photo changes every now and then. if one of
-   the orbit photos are pressed than that one becomes the center photo. put a bit of a cooldown on changing the photo").
-   Every photo is up at once on every screen: one in the middle, the others (eight, then nine: 2026-12-03) evenly spaced on a ring round it, the
-   ring turning slowly (a lap in two minutes) with each photo upright as it goes. Every so often (12 to 20 seconds) one
-   of the ring's photos, picked at random, trades places with the middle one; pressing a ring photo (or Enter / Space on
-   it) brings that one to the middle at once. After any change nothing changes again for 1.5 seconds, and the next change
-   of its own waits its full time. Resting the pointer on the ring holds it still. With reduced motion or effects off the
-   ring does not turn and nothing changes by itself; a press still works, without the pop. The ring is one element laid
-   over the portrait's place in the page (kept there as the page changes size); the portrait in the markup stays where
-   it is, underneath, as the first middle photo and the page's own copy. The four changing photos have given their
-   place to the ring. */
-(function(){var pool=window._aboutPool,sec=document.getElementById('about'),main=sec&&sec.querySelector('.bio-media-main'),card=sec&&sec.querySelector('.bio-card');
-if(!pool||!main||!card)return;
-var root=document.documentElement,ring=null,mid=null,tiles=[],COOL=700,TAP=140,endNow=null,last=0,busy=false,timer=0,onScreen=true;
-/* (round the ring a daylight photo and a stage photo take turns, so the four dark stage shots are not bunched on one side) */
-var order=[0,2,1,3,6,4,7,5,8].filter(function(i){return pool[i];}).map(function(i){return pool[i];});if(order.length!==pool.length)order=pool.slice();
-var centre={src:main.getAttribute('src'),alt:main.getAttribute('alt')||'ash stu'};
-function fill(el,it){var im=el.querySelector('img');im.src=it.src;im.alt=it.alt;if(it.by)im.title='Photo: '+it.by;else im.removeAttribute('title');el._it=it;
-  if(el!==mid)el.setAttribute('aria-label','Show this photo in the middle: '+it.alt);}
-function cell(){return '<span class="ao-up"><img decoding="async" width="481" height="481" alt=""/></span>';}
-function build(){ring=document.createElement('div');ring.className='about-orbit';ring.setAttribute('role','group');ring.setAttribute('aria-label','Photos of ash stu. Press one to show it in the middle.');
-  ring.innerHTML='<span class="ao-mid">'+cell()+'</span><div class="ao-spin">'+order.map(function(it,k){return '<span class="ao-arm" style="--a:'+(k*360/order.length)+'deg"><span class="ao-tile">'+cell()+'</span></span>';}).join('')+'</div>';
-  mid=ring.querySelector('.ao-mid .ao-up');fill(mid,centre);
-  /* (the page's own portrait lies under the middle photo to hold its place; once the ring's copy has loaded it is made
-     see-through, so it never shows while the middle photo folds away for the next - owner, 2026-12-02, "im always seeing
-     the profile photo underneath whatever photo is ink popping out") */
-  var mi=mid.querySelector('img'),hide=function(){main.style.setProperty('opacity','0','important');main.setAttribute('aria-hidden','true');};
-  if(mi.complete&&mi.naturalWidth)hide();else mi.addEventListener('load',hide,{once:true});
-  tiles=[].slice.call(ring.querySelectorAll('.ao-tile .ao-up'));
-  tiles.forEach(function(t,k){fill(t,order[k]);t.setAttribute('role','button');t.tabIndex=0;
-    t.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.photo-credit'))return;swap(k,true);});   /* (the credit bubble is its own link) */
-    t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();swap(k,true);}});});
-  if(getComputedStyle(card).position==='static')card.style.position='relative';
-  card.appendChild(ring);
-  if(window.ResizeObserver){var ro=new ResizeObserver(place);ro.observe(card);ro.observe(main);}
-  addEventListener('resize',place,{passive:true});main.addEventListener('load',place);}
-function place(){if(!ring)return;var c=card.getBoundingClientRect(),m=main.getBoundingClientRect();if(!m.width)return;
-  ring.style.left=(m.left-c.left+m.width/2)+'px';ring.style.top=(m.top-c.top+m.height/2)+'px';ring.style.setProperty('--m',m.width+'px');hole.place();}
+<script>/* THE GALLERY (owner, 2026-12-03: "scrap the blackhole. find a more proffesional approach to display the extra images.
+   something more in line with the brand philosophy. but still fitting in with the page style and the page location").
+   In place of the ring of photos turning round a black hole: one photo, shown large, and beneath it a single row of
+   small ones - every photo in the set, the one on show marked with a white ring. Pressing a small photo (or Enter /
+   Space on it; the arrow keys move along the row) brings it up in the large frame with a short cross-fade. Left alone,
+   the frame moves on to the next photo every eight seconds - only while About is on screen, the tab is showing, the
+   pointer is not resting on the gallery and no key focus is in it. With reduced motion or effects off nothing changes
+   by itself and a press changes the photo at once. Nothing is drawn behind it and the stars keep their own colours.
+   The portrait in the markup is the first photo and the page's own copy (shown as it is where scripts are off); the
+   gallery stands in its place. (The orbit and the black hole - 2026-12-02 to 12-03 - are in the history before this.) */
+(function(){var pool=window._aboutPool,sec=document.getElementById('about'),main=sec&&sec.querySelector('.bio-media-main');
+if(!pool||!main)return;
+var root=document.documentElement,items=[{src:main.getAttribute('src'),alt:main.getAttribute('alt')||'ash stu'}].concat(pool),cur=0,timer=0,onScreen=false,held=false,EVERY=8000;
+var box=document.createElement('div');box.className='about-gallery';box.setAttribute('role','group');box.setAttribute('aria-label','Photos of ash stu. Choose one to show it large.');
+box.innerHTML='<div class="ag-stage"><img class="ag-photo" decoding="async" width="560" height="560" alt=""/></div><div class="ag-strip">'+items.map(function(){return '<button type="button" class="ag-thumb" aria-pressed="false"><img decoding="async" loading="lazy" width="96" height="96" alt="" data-credit="shown"/></button>';}).join('')+'</div>';
+var stage=box.firstChild,photo=stage.firstChild,thumbs=[].slice.call(box.querySelectorAll('.ag-thumb'));
 function still(){return (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||root.classList.contains('psy-calm');}
-function fade(el,f,d){if(!el.animate)return Promise.resolve(null);var a=el.animate(f,{duration:d,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});return a.finished.then(function(){return a;},function(){return a;});}
-/* THE TRADE (owner, 2026-12-02: "make the image orbit animations not be ink pop, rather design it to be unique and custom
-   and smooth and professional and pristine"): the two photos change places in one movement. The chosen photo leaves its
-   place on the ring and glides to the middle, growing as it comes; the middle photo slips out beneath it to the place
-   left empty. Each keeps its own corners and light edge the whole way; the ring holds still while they cross. */
-function box(el){var r=el.getBoundingClientRect(),o=ring.getBoundingClientRect();return {left:(r.left-o.left)+'px',top:(r.top-o.top)+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(el).borderTopLeftRadius};}
-function flyer(it,over){var f=document.createElement('span');f.className='ao-fly'+(over?' ao-fly--over':'');f.setAttribute('aria-hidden','true');
-  var im=document.createElement('img');im.alt='';im.decoding='sync';im.src=it.src;im.style.cssText='display:block;width:100%;height:100%;max-width:none;object-fit:cover;margin:0;border-radius:0';f.appendChild(im);return f;}
-/* (owner, 2026-12-02: "increease the click rate of the quotes and images" - a press is answered at once: one made while two
-   photos are still crossing sets them down where they were going and starts the next trade, and presses may follow each
-   other every 0.14 s. The ring's own changes keep their unhurried pace.) */
-function swap(k,pressed){var now=Date.now();if(pressed){if(now-last<TAP)return;if(busy&&endNow)endNow();}if(busy||(!pressed&&now-last<COOL))return;var t=tiles[k];if(!t)return;last=now;busy=true;arm();
-  var a=t._it,b=mid._it,done=function(){busy=false;if(!pressed)last=Date.now();};
-  if(still()||!ring.animate){fill(mid,a);fill(t,b);done();return;}
-  ring.classList.add('ao-trade');
-  var bt=box(t),bm=box(mid),up=flyer(a,true),down=flyer(b,false),ease='cubic-bezier(.62,.02,.2,1)',D=pressed?900:1100;
-  ring.appendChild(down);ring.appendChild(up);
-  fill(mid,a);fill(t,b);mid.style.visibility='hidden';t.style.visibility='hidden';
-  var lift='0 0 0 1px rgb(255 255 255 / .22), 0 28px 60px rgb(0 0 0 / .6)',rest='0 0 0 1px rgb(255 255 255 / .16), 0 12px 30px rgb(0 0 0 / .55)';
-  /* (owner, 2026-12-03: "make the center of the black hole never actually be visible, clevely setup the photo transition".
-     The two no longer cross at the same moment, which left the middle bare for an instant with the black hole's disc
-     showing. Now it is one handover in two beats: the chosen photo glides in and settles over the middle photo, which
-     waits in place beneath it; only once it is wholly covered does the old one slip out from under and glide to the place
-     left empty on the ring. The middle is under a photo at every moment.) */
-  var A=up.animate([Object.assign({boxShadow:rest,easing:ease},bt),Object.assign({boxShadow:lift,offset:.3,easing:ease}),Object.assign({boxShadow:rest,offset:.54},bm),Object.assign({boxShadow:rest},bm)],{duration:D,easing:'linear',fill:'forwards'});
-  var B=down.animate([Object.assign({filter:'brightness(1)'},bm),Object.assign({filter:'brightness(.75)',offset:.5,easing:ease},bm),Object.assign({filter:'brightness(1)'},bt)],{duration:D,easing:'linear',fill:'forwards'});
-  var over=false,end=function(){if(over)return;over=true;if(endNow===end)endNow=null;mid.style.visibility='';t.style.visibility='';up.remove();down.remove();ring.classList.remove('ao-trade');done();};endNow=end;
-  Promise.all([A.finished,B.finished]).then(end,end);}
-/* (a change of its own: every 6 to 10 seconds (owner, 2026-12-02: "allow the photos to change bit faster"), only while About is on screen, the tab is showing and motion is wanted) */
-/* (the ring holds still only once the pointer has rested on one photo for 0.9 s, and turns again the moment it leaves: owner, 2026-12-02) */
-var holdT=0;function holdOn(e){if(e.pointerType&&e.pointerType!=='mouse')return;var t=e.target.closest&&e.target.closest('.ao-tile .ao-up');clearTimeout(holdT);if(!t){if(ring)ring.classList.remove('ao-hold');return;}if(ring.classList.contains('ao-hold'))return;holdT=setTimeout(function(){if(ring&&t.matches(':hover'))ring.classList.add('ao-hold');},900);}
-document.addEventListener('pointerover',function(e){if(ring&&(ring.contains(e.target)||ring.classList.contains('ao-hold')))holdOn(e);},{passive:true});
-document.addEventListener('pointerout',function(e){if(ring&&ring.contains(e.target)&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.ao-tile .ao-up'))){clearTimeout(holdT);ring.classList.remove('ao-hold');}},{passive:true});
-function arm(){clearTimeout(timer);timer=setTimeout(function(){if(onScreen&&!document.hidden&&!still())swap(Math.floor(Math.random()*tiles.length));else arm();},6000+Math.random()*4000);}
-/* THE BLACK HOLE (owner, 2026-12-02: "make there be a blackhole behind the profile photo that extends to the photo orbit,
-   that swirls and manipulates and sucks the colors from the stars"). Behind the middle photo sits a black disc with a
-   thin hot rim; round it, out to the ring of photos and a little past, a disc of fine coloured streaks swirls the way
-   the ring turns, quicker the nearer the middle, each streak slowly falling in. The chalk stars round About feed it:
-   every so often a star's colour is pulled off it in threads that spiral in and join the disc (the disc is drawn in the
-   colours it has taken), leaving the star grey; after a while the star fills again - in a different one of the sky's
-   colours - and is drained again. Nearer stars are drained more often. A star is never moved: only its colour changes
-   (see `psySky` in shared/psyche.js). It is one canvas laid behind About (under the photos and the quote), drawn only
-   while About is on screen, the tab is showing and the full-screen player is shut. With reduced motion or effects off
-   it is one still picture and the stars keep their own colours. MID is the middle photo's share of the ring's width
-   (--o) in the stylesheet: the black hole takes its size from that photo.
-   The rainbow haze behind the page is pulled too (owner, 2026-12-02: "have the black hole pull all color and manipulate
-   it and swirl it, including the rainbow haze layer"): shared/psyche.js winds the haze round the place this script gives
-   it (window.psyHole), and the wound haze is drawn again here, brighter, close round the hole - the page's colour
-   gathering as it falls in.
-   Its look (owner, 2026-12-02: "make the black hole appear more artsy, psychadelic, sci-fi"): the streaks take the
-   spectrum's colours in two spiral arms that turn; rings of colour fall in from the edge one after another; the rim is
-   three thin rings - red, green, blue - that breathe a little apart, white where they meet; and one thin blue-white
-   flare of light lies across it, as a lens would draw it.
-   SIMPLIFIED (owner, 2026-12-03: "simplify the black hole. make it more designed in style with the brand philosophy").
-   What is drawn now is one figure in white light: a soft glow, a set of hairline rings round the hole - closer and
-   brighter toward it, like the grooves of a machined dial - and a few points of light running round those rings,
-   each carrying a pale tint of a star colour the hole has taken. The stars are still drained and filled, their colour
-   coming in as one fine thread. Gone: the spectrum arms, the rings of colour falling in, the red-green-blue rim, the
-   lens flare. The page's rainbow haze is still pulled and wound round the hole by shared/psyche.js and drawn again
-   here close round it (taken out with the rest for an hour, then back at the owner's
-   word the same day: "bring back the haze swirl with the new rings"): the rings are drawn over it.
-   The hole itself is smaller than the middle photo (owner, 2026-12-03: "make the black hole smaller than the center
-   image"): the black disc and its rim are wholly behind the photo (RIN is under half of MID) and show only while two
-   photos trade places; round the photo there is only the swirl. */
-var hole=(function(){
-var cv=document.createElement('canvas'),g=cv.getContext&&cv.getContext('2d');if(!g)return {place:function(){},start:function(){}};
-cv.className='about-hole';cv.setAttribute('aria-hidden','true');
-var MID=.475,RIN=.222,ROUT=.57,TAU=6.2832,W=0,H=0,top=0,hx=0,hy=0,O=0,S=1,pageX=0,pageY=0,raf=0,seen=true,tPrev=0,tScan=0,glow=null,disc=[],wisps=[],T=0,NR=0,WHITE=[255,255,255],sx=scrollX,sy=scrollY,vw=innerWidth,vh=innerHeight,neb=document.createElement('canvas'),nb=neb.getContext('2d'),nebMask=null,eye={on:false,x:0,y:0,r:0},
-  PAL=[[158,211,145],[251,213,130],[246,178,124],[232,136,140],[191,143,194],[118,194,230],[166,122,122]],fed=PAL.slice(),HOT=[255,243,222],DRY=[112,112,120];
-function mix(a,b,u){return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];}
-function ink(c,a){return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+a.toFixed(3)+')';}
-function unit(v){return v<0?0:v>1?1:v;}
-neb.width=neb.height=128;window.psyHole=eye;
-function ringR(k){return RIN+.014+(ROUT-RIN-.014)*Math.pow(k/(NR-1),1.25);}
-/* (a light on a ring: which ring, where on it, how long its trail, how bright, how slowly it comes and goes, and the star colour it carries) */
-function seed(p){p.k=Math.floor(Math.random()*NR);p.r=ringR(p.k);p.a=Math.random()*TAU;p.c=fed[Math.floor(Math.random()*fed.length)];
-  p.l=.3+Math.random()*.75;p.al=.4+Math.random()*.5;p.sp=.1+Math.random()*.16;p.ph=Math.random()*TAU;p.up=false;return p;}
-function place(){if(!ring||!cv.parentNode)return;var s=sec.getBoundingClientRect(),r=ring.getBoundingClientRect(),m=main.getBoundingClientRect();if(!s.width||!m.width)return;
-  O=m.width/MID;S=Math.max(.6,Math.min(1.5,O/700));
-  var cy=r.top-s.top,w=Math.round(s.width),bot=Math.min(s.height,cy+1.5*O);top=Math.max(0,Math.round(cy-1.5*O));var h=Math.round(bot-top);if(h<10)return;
-  hx=r.left-s.left;hy=cy-top;sx=scrollX;sy=scrollY;vw=innerWidth;vh=innerHeight;pageX=s.left+sx;pageY=s.top+sy+top;
-  /* (never more than about 1.8 million points to fill, however large or sharp the screen) */
-  var k=Math.min(window.devicePixelRatio||1,2,Math.sqrt(1.8e6/(w*h))),pw=Math.round(w*k),ph=Math.round(h*k);
-  cv.style.top=top+'px';cv.style.width=w+'px';cv.style.height=h+'px';
-  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
-  W=w;H=h;g.setTransform(pw/w,0,0,ph/h,0,0);glow=null;
-  var nr=O<420?9:12;if(nr!==NR){NR=nr;disc.length=0;}var n=NR*(O<420?3:5);while(disc.length<n)disc.push(seed({}));disc.length=n;
-  if(!raf)frame(0,0);}
-function frame(t,dt){if(!O)return;var i,k,p,R,a,c,b,heat,n,hair=Math.max(1,S);T+=dt;
-  g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);
-  /* (the haze, as psyche.js has wound it round the hole, drawn again close round it: strongest at the rim, gone by 1.25 ring-widths) */
-  var hz=window.psySky&&window.psySky.haze;
-  if(hz&&hz.width){var NB=2.5*O,q=128/NB;if(!nebMask){nebMask=nb.createRadialGradient(64,64,0,64,64,64);
-      nebMask.addColorStop(0,'rgba(0,0,0,.8)');nebMask.addColorStop(.24,'rgba(0,0,0,.8)');nebMask.addColorStop(.46,'rgba(0,0,0,.4)');nebMask.addColorStop(.72,'rgba(0,0,0,.11)');nebMask.addColorStop(1,'rgba(0,0,0,0)');}
-    nb.globalCompositeOperation='source-over';nb.clearRect(0,0,128,128);nb.drawImage(hz,(sx-pageX-(hx-NB/2))*q,(sy-pageY-(hy-NB/2))*q,vw*q,vh*q);
-    nb.globalCompositeOperation='destination-in';nb.fillStyle=nebMask;nb.fillRect(0,0,128,128);
-    g.drawImage(neb,hx-NB/2,hy-NB/2,NB,NB);}
-  g.globalCompositeOperation='lighter';
-  /* (a soft white light round the hole, gone by the ring of photos) */
-  if(!glow){glow=g.createRadialGradient(hx,hy,RIN*O*.9,hx,hy,ROUT*O*1.1);
-    glow.addColorStop(0,'rgba(255,255,255,.13)');glow.addColorStop(.3,'rgba(235,240,255,.05)');glow.addColorStop(1,'rgba(235,240,255,0)');}
-  g.fillStyle=glow;g.beginPath();g.arc(hx,hy,ROUT*O*1.1,0,TAU);g.fill();
-  /* (the rings: hairlines, closer together and brighter the nearer the hole) */
-  g.lineWidth=hair;
-  for(k=0;k<NR;k++){g.strokeStyle='rgba(255,255,255,'+(.03+.11*Math.pow(1-k/(NR-1),1.6)).toFixed(3)+')';g.beginPath();g.arc(hx,hy,ringR(k)*O,0,TAU);g.stroke();}
-  /* (the lights: each runs round its ring, quicker the nearer the hole, comes up slowly and dies away; when it is out it takes a new place and a new colour) */
-  g.lineCap='round';
-  for(i=0;i<disc.length;i++){p=disc[i];
-    if(dt)p.a+=.1/Math.pow(p.r,1.5)*dt;
-    b=Math.sin(T*p.sp+p.ph);if(b<=0){if(p.up&&dt){seed(p);p.ph=-T*p.sp;}continue;}p.up=true;
-    heat=1-p.k/(NR-1);c=mix(p.c,WHITE,.55+.3*heat);a=p.al*b*(.45+.55*heat);R=p.r*O;
-    g.lineWidth=hair;g.strokeStyle=ink(c,a*.35);g.beginPath();g.arc(hx,hy,R,p.a-p.l,p.a);g.stroke();
-    g.lineWidth=hair*1.5;g.strokeStyle=ink(c,a);g.beginPath();g.arc(hx,hy,R,p.a-p.l*.25,p.a);g.stroke();}
-  /* (a star's colour on its way in: one fine thread, paler as it nears the hole) */
-  for(i=wisps.length-1;i>=0;i--){p=wisps[i];
-    if(dt){p.age+=dt;var f=Math.min(1,p.age/.8);p.r-=(.12+.05/p.r)*f*dt;p.th+=Math.min(3.4,.45/Math.pow(p.r,1.5))*f*dt;
-      if(p.r<RIN){fed.push(p.c);if(fed.length>28)fed.shift();wisps.splice(i,1);continue;}
-      p.h.push(hx+Math.cos(p.th)*p.r*O+p.jx*(1-f),hy+Math.sin(p.th)*p.r*O+p.jy*(1-f));if(p.h.length>36)p.h.splice(0,2);}
-    n=p.h.length;if(n<4)continue;
-    a=.5*Math.min(1,p.age/.35)*(.3+.7*unit((p.r-RIN)/.16));c=mix(p.c,WHITE,.25+.5*unit((RIN+.14-p.r)/.14));
-    [[0,.25],[Math.floor(n*.3)*2,1]].forEach(function(q){if(q[0]>n-4)return;
-      g.lineWidth=hair;g.strokeStyle=ink(c,a*q[1]);g.beginPath();g.moveTo(p.h[q[0]],p.h[q[0]+1]);for(var j=q[0]+2;j<n;j+=2)g.lineTo(p.h[j],p.h[j+1]);g.stroke();});}
-  /* (the hole itself: black, with one fine white rim and a breath of light round it) */
-  g.globalCompositeOperation='source-over';g.fillStyle='#000';g.beginPath();g.arc(hx,hy,RIN*O,0,TAU);g.fill();
-  g.globalCompositeOperation='lighter';
-  g.lineWidth=Math.max(4,O*.01);g.strokeStyle='rgba(255,255,255,.08)';g.beginPath();g.arc(hx,hy,RIN*O+g.lineWidth*.5,0,TAU);g.stroke();
-  g.lineWidth=hair;g.strokeStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(hx,hy,RIN*O+hair/2,0,TAU);g.stroke();
-  g.globalCompositeOperation='source-over';}
-/* The stars' colours. Each star near the hole goes round: full, pulled (its colour leaves in threads), grey, filling. */
-function rgbOf(el){var m=(el.style.backgroundColor||'').match(/[\d.]+/g);return m&&m.length>=3?[+m[0],+m[1],+m[2]]:[244,237,228];}
-function free(o){if(!o.bh)return;o.el.style.backgroundColor=ink(o.bh.rgb,1);o.bh=null;}
-function freeAll(){var sky=window.psySky;if(sky)sky.stars().forEach(free);}
-function scan(t){var sky=window.psySky;if(!sky||!O)return;var s=sec.getBoundingClientRect();sy=scrollY;sx=scrollX;pageX=s.left+sx;pageY=s.top+sy+top;
-  sky.stars().forEach(function(o){var q=sky.at(o,sy),x=q[0]-pageX,y=q[1]-pageY,d=Math.hypot(x-hx,y-hy)/O;
-    if(x<0||x>W||y<0||y>H||d<RIN+.04||d>1.7){free(o);return;}
-    var b=o.bh;if(!b){var c=rgbOf(o.el);b=o.bh={rgb:c,cur:c,sat:1,ph:0,t:t+500+Math.random()*6500*(.35+d*.65),n:0,N:0,key:''};}
-    if(!sky.out(o)||q[1]-sy<-80||q[1]-sy>vh+80)return;   /* (hidden behind the page as the sky turns, or off screen: left as it is for now) */
-    if(b.ph===0){if(t>b.t){b.ph=1;b.t=t;b.n=0;b.N=3+Math.round(o.R/7);}}
-    else if(b.ph===1){var u=(t-b.t)/1700;b.sat=1-.94*unit(u);
-      while(b.n<b.N*unit(u*1.2)&&wisps.length<160){b.n++;var jx=(Math.random()-.5)*o.R*1.8,jy=(Math.random()-.5)*o.R*1.8;
-        wisps.push({r:d*(1+(Math.random()-.5)*.05),th:Math.atan2(y-hy,x-hx)+(Math.random()-.5)*.07,c:b.cur,age:0,jx:jx,jy:jy,h:[]});}
-      if(u>=1){b.ph=2;b.t=t+2200+Math.random()*3600;}}
-    else if(b.ph===2){if(t>b.t){b.ph=3;b.t=t;var nc;do{nc=PAL[Math.floor(Math.random()*PAL.length)];}while(nc===b.cur);b.cur=nc;}}
-    else{var v=(t-b.t)/3800;b.sat=.06+.94*unit(v);if(v>=1){b.sat=1;b.ph=0;b.t=t+2400+Math.random()*6500*(.4+d*.6);}}
-    var key=Math.round(b.sat*16)+'/'+b.cur[0];if(key!==b.key){b.key=key;o.el.style.backgroundColor=ink(mix(DRY,b.cur,b.sat),1);}});}
-function live(){return seen&&!document.hidden&&!still()&&!root.classList.contains('fs-locked');}
-function tick(t){raf=0;if(!live()){rest();return;}if(t-tPrev<30){raf=requestAnimationFrame(tick);return;}   /* (thirty drawings a second at most: plenty for a slow swirl, half the work) */
-  var dt=Math.min(.05,Math.max(0,(t-tPrev)/1000));tPrev=t;
-  if(t-tScan>110){tScan=t;scan(t);}eye.on=true;eye.x=pageX+hx-sx;eye.y=pageY+hy-sy;eye.r=O;frame(t,dt);raf=requestAnimationFrame(tick);}
-function rest(){eye.on=false;wisps.length=0;freeAll();frame(0,0);}
-function kick(){if(!live()){if(raf){cancelAnimationFrame(raf);raf=0;}rest();return;}if(!raf){tPrev=performance.now();raf=requestAnimationFrame(tick);}}
-function start(){if(getComputedStyle(sec).position==='static')sec.style.position='relative';sec.insertBefore(cv,sec.firstChild);place();
-  if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;kick();},{rootMargin:'120px 0px'}).observe(sec);
-  document.addEventListener('visibilitychange',kick);addEventListener('scroll',function(){sy=scrollY;sx=scrollX;},{passive:true});
-  if(window.MutationObserver)new MutationObserver(kick).observe(root,{attributes:true,attributeFilter:['class']});
-  if(window.matchMedia){var mq=matchMedia('(prefers-reduced-motion: reduce)');if(mq.addEventListener)mq.addEventListener('change',kick);}
-  if(window.ResizeObserver)new ResizeObserver(place).observe(sec);
-  kick();}
-return {place:place,start:start};})();
-root.classList.add('orbit-on');build();hole.start();requestAnimationFrame(place);setTimeout(place,400);addEventListener('load',place);
-if('IntersectionObserver' in window)new IntersectionObserver(function(e){onScreen=e[0].isIntersecting;}).observe(sec);
+function mark(){thumbs.forEach(function(t,k){t.setAttribute('aria-pressed',k===cur?'true':'false');});}
+function set(it){photo.src=it.src;photo.alt=it.alt;}
+function show(k,pressed){k=(k+items.length)%items.length;if(k===cur){arm();return;}cur=k;mark();arm();var it=items[k],old=stage.querySelector('.ag-in');if(old)old.remove();
+  if(still()||!photo.animate){set(it);return;}
+  /* (the new photo fades in over the one on show, and only once it has loaded; then it becomes the one on show) */
+  var im=new Image();im.className='ag-in';im.alt='';im.dataset.credit='shown';im.setAttribute('aria-hidden','true');
+  var go=function(){if(items[cur]!==it||!im.isConnected)return;var a=im.animate([{opacity:0},{opacity:1}],{duration:pressed?320:700,easing:'cubic-bezier(.25,.1,.25,1)',fill:'forwards'});
+    var end=function(){if(items[cur]===it)set(it);setTimeout(function(){im.remove();},60);};a.finished.then(end,end);};
+  im.style.opacity='0';stage.appendChild(im);im.src=it.src;
+  if(im.decode)im.decode().then(go,go);else if(im.complete)go();else im.onload=go;}
+function arm(){clearTimeout(timer);timer=setTimeout(function(){if(onScreen&&!document.hidden&&!still()&&!held)show(cur+1,false);else arm();},EVERY);}
+thumbs.forEach(function(t,k){var it=items[k],im=t.firstChild;im.src=it.src;t.setAttribute('aria-label','Show photo: '+it.alt);
+  t.addEventListener('click',function(){show(k,true);});
+  t.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();var n=thumbs[(k+d+thumbs.length)%thumbs.length];n.focus();});});
+set(items[0]);mark();
+main.parentNode.insertBefore(box,main.nextSibling);root.classList.add('gallery-on');
+box.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')held=true;});box.addEventListener('pointerleave',function(){held=false;});
+box.addEventListener('focusin',function(){if(box.querySelector(':focus-visible'))held=true;});box.addEventListener('focusout',function(){held=false;});
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){onScreen=e[e.length-1].isIntersecting;},{threshold:.25}).observe(box);else onScreen=true;
 arm();
 })();</script>
 <script>/* A shut section in two shades (owner, 2026-11-28: "separate the collapsed card into sections by shades of grey. the show
