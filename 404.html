@@ -20,7 +20,9 @@
 html { color-scheme: dark; }
 body { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 32px 20px; background: #07090C; color: #F2F4F6; font: 400 18px/1.55 'UI', system-ui, sans-serif; text-align: center; }
 main { max-width: 34rem; }
-.name { display: inline-block; font: 400 clamp(56px, 16vw, 104px)/1 'Logo', cursive; color: #F7C549; text-decoration: none; filter: drop-shadow(3px 3px 0 rgb(223 43 44 / .55)); }
+.name { display: inline-block; font: 400 clamp(56px, 16vw, 104px)/1 'Logo', cursive; color: #F7C549; text-decoration: none; filter: drop-shadow(3px 3px 0 rgb(223 43 44 / .55));
+  /* (the name as it is everywhere else on the site: lower case, in its own spectrum - it stood here in capitals and plain gold) */
+  background: linear-gradient(90deg, #5EB547 0%, #F9B92E 17%, #F07F24 33%, #D9383F 50%, #94449A 67%, #1A9AD6 83%, #5EB547 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding: 0 .08em .12em; }
 h1 { margin: 28px 0 10px; font: 700 clamp(24px, 5vw, 32px)/1.2 'UI', system-ui, sans-serif; }
 p { color: rgb(242 244 246 / .82); }
 nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
@@ -30,12 +32,12 @@ a:focus-visible { outline: 3px solid #F7C549; outline-offset: 3px; border-radius
 /* Phones: one even column (wrapping left "Videos" alone on a second row) */
 @media (max-width: 480px) { nav { flex-direction: column; align-items: center; } nav a { justify-content: center; width: min(100%, 280px); } }
 nav a svg { flex: none; }   /* (every button: a picture and a word) */
-@media (forced-colors: active) { nav a { border: 1px solid ButtonText; } .name { filter: none; } }
+@media (forced-colors: active) { nav a { border: 1px solid ButtonText; } .name { filter: none; background: none; -webkit-text-fill-color: currentColor; color: LinkText; } }
 </style>
 </head>
 <body>
 <main>
-  <a class="name" href="/" aria-label="Ash Stu, home page">Ash Stu</a>
+  <a class="name" href="/" aria-label="ash stu, home page">ash stu</a>
   <h1>This page isn’t here</h1>
   <p>The address may be mistyped, or the page may have moved. The music, videos and lyrics are all on the home page.</p>
   <nav aria-label="Where to go">
