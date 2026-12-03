@@ -5020,7 +5020,7 @@ slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.curs
    place to the ring. */
 (function(){var pool=window._aboutPool,sec=document.getElementById('about'),main=sec&&sec.querySelector('.bio-media-main'),card=sec&&sec.querySelector('.bio-card');
 if(!pool||!main||!card)return;
-var root=document.documentElement,ring=null,mid=null,tiles=[],COOL=700,last=0,busy=false,timer=0,onScreen=true;
+var root=document.documentElement,ring=null,mid=null,tiles=[],COOL=700,TAP=140,endNow=null,last=0,busy=false,timer=0,onScreen=true;
 /* (round the ring a daylight photo and a stage photo take turns, so the four dark stage shots are not bunched on one side) */
 var order=[0,2,1,3,6,4,7,5].filter(function(i){return pool[i];}).map(function(i){return pool[i];});if(order.length!==pool.length)order=pool.slice();
 var centre={src:main.getAttribute('src'),alt:main.getAttribute('alt')||'ash stu'};
@@ -5054,17 +5054,20 @@ function fade(el,f,d){if(!el.animate)return Promise.resolve(null);var a=el.anima
 function box(el){var r=el.getBoundingClientRect(),o=ring.getBoundingClientRect();return {left:(r.left-o.left)+'px',top:(r.top-o.top)+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(el).borderTopLeftRadius};}
 function flyer(it,over){var f=document.createElement('span');f.className='ao-fly'+(over?' ao-fly--over':'');f.setAttribute('aria-hidden','true');
   var im=document.createElement('img');im.alt='';im.decoding='sync';im.src=it.src;im.style.cssText='display:block;width:100%;height:100%;max-width:none;object-fit:cover;margin:0;border-radius:0';f.appendChild(im);return f;}
-function swap(k,pressed){var now=Date.now();if(busy||now-last<COOL)return;var t=tiles[k];if(!t)return;last=now;busy=true;arm();
-  var a=t._it,b=mid._it,done=function(){busy=false;last=Date.now();};
+/* (owner, 2026-12-02: "increease the click rate of the quotes and images" - a press is answered at once: one made while two
+   photos are still crossing sets them down where they were going and starts the next trade, and presses may follow each
+   other every 0.14 s. The ring's own changes keep their unhurried pace.) */
+function swap(k,pressed){var now=Date.now();if(pressed){if(now-last<TAP)return;if(busy&&endNow)endNow();}if(busy||(!pressed&&now-last<COOL))return;var t=tiles[k];if(!t)return;last=now;busy=true;arm();
+  var a=t._it,b=mid._it,done=function(){busy=false;if(!pressed)last=Date.now();};
   if(still()||!ring.animate){fill(mid,a);fill(t,b);done();return;}
   ring.classList.add('ao-trade');
-  var bt=box(t),bm=box(mid),up=flyer(a,true),down=flyer(b,false),ease='cubic-bezier(.62,.02,.2,1)',D=780;
+  var bt=box(t),bm=box(mid),up=flyer(a,true),down=flyer(b,false),ease='cubic-bezier(.62,.02,.2,1)',D=pressed?640:780;
   ring.appendChild(down);ring.appendChild(up);
   fill(mid,a);fill(t,b);mid.style.visibility='hidden';t.style.visibility='hidden';
   var lift='0 0 0 1px rgb(255 255 255 / .22), 0 28px 60px rgb(0 0 0 / .6)',rest='0 0 0 1px rgb(255 255 255 / .16), 0 12px 30px rgb(0 0 0 / .55)';
   var A=up.animate([Object.assign({boxShadow:rest},bt),Object.assign({boxShadow:lift,offset:.55}),Object.assign({boxShadow:rest},bm)],{duration:D,easing:ease,fill:'forwards'});
   var B=down.animate([Object.assign({filter:'brightness(1)'},bm),{filter:'brightness(.72)',offset:.5},Object.assign({filter:'brightness(1)'},bt)],{duration:D,easing:ease,fill:'forwards'});
-  var end=function(){mid.style.visibility='';t.style.visibility='';up.remove();down.remove();ring.classList.remove('ao-trade');done();};
+  var over=false,end=function(){if(over)return;over=true;if(endNow===end)endNow=null;mid.style.visibility='';t.style.visibility='';up.remove();down.remove();ring.classList.remove('ao-trade');done();};endNow=end;
   Promise.all([A.finished,B.finished]).then(end,end);}
 /* (a change of its own: every 6 to 10 seconds (owner, 2026-12-02: "allow the photos to change bit faster"), only while About is on screen, the tab is showing and motion is wanted) */
 /* (the ring holds still only once the pointer has rested on one photo for 0.9 s, and turns again the moment it leaves: owner, 2026-12-02) */
@@ -5360,16 +5363,32 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   var fitq=0,fitf=function(){if(!fitq)fitq=requestAnimationFrame(function(){fitq=0;fit();});};
   window.whenIdle(fit);addEventListener('resize',fitf,{passive:true});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   var still=function(){return matchMedia('(prefers-reduced-motion: reduce)').matches;};
+  var ghost=null,hand=[],handT=0,handRest=function(){['transition','opacity','translate'].forEach(function(k){tg.style.removeProperty(k);});},handClear=function(){clearTimeout(handT);handRest();hand.forEach(function(x){try{x.cancel();}catch(e){}});hand=[];if(ghost){ghost.remove();ghost=null;}};
   var nextQ=function(){if(document.hidden||tg.classList.contains('is-hi'))return;var seen=document.documentElement.classList.contains('at-end');if(!seen){var wr=wall.getBoundingClientRect();seen=wr.bottom>0&&wr.top<innerHeight;}   /* (or simply on screen: the quote now sits above the photos, in view well before the page's end) */at=(at+1)%TAGLINES.length;var q=TAGLINES[at];
-    if(!seen||still()||!tg.animate){put(tg,q);return;}   /* (out of sight: the next quote is simply set, no fade or ink) */
-    /* (the old quote fades; the new one pops into existence with the ink pop, as everything that appears does: owner, 2026-11-28) */
-    var out=tg.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'});
-    out.finished.then(function(){put(tg,q);out.cancel();if(window.inkPop)window.inkPop(wall,{steady:true,four:true});}).catch(function(){});   /* (the pop round the quote's box - the same for every quote - not round its words: owner, 2026-11-30) */
+    if(!seen||still()||document.documentElement.classList.contains('psy-calm')||!tg.animate){handClear();put(tg,q);return;}   /* (out of sight, or motion not wanted: the next quote is simply set) */
+    /* THE HANDOVER (owner, 2026-12-02: "dont do the ink pop upon click for the quotes. do something more professional like
+       the images below"): as the photos beneath trade places in one movement, so do the quotes. The quote that is leaving
+       rises a little and fades; the next comes up from just below into the same place, its speaker a moment behind it.
+       Nothing is drawn round the box and nothing else moves. A tap in the middle of one starts cleanly from the next. */
+    /* (the quote's own opacity is fixed by the stylesheet, so the one leaving is carried in a plain holder laid over the box
+       and set out as the box is, and the one arriving is moved by its own inline styles) */
+    handClear();var g=document.createElement('span'),old=tg.cloneNode(true);ghost=g;g.setAttribute('aria-hidden','true');
+    g.style.cssText='position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;pointer-events:none!important;margin:0!important;opacity:1!important;translate:0 0!important;transition:none!important';g.appendChild(old);
+    var ease='cubic-bezier(.22,.61,.36,1)',out='380ms cubic-bezier(.4,0,.6,1)',set=function(k,v,el){(el||tg).style.setProperty(k,v,'important');};
+    wall.appendChild(g);put(tg,q);
+    set('transition','none');set('opacity','0');set('translate','0 14px');void tg.offsetWidth;
+    set('transition','opacity 680ms '+ease+' 160ms, translate 680ms '+ease+' 160ms');set('opacity','1');set('translate','0 0');
+    set('transition','opacity '+out+', translate '+out,g);set('opacity','0',g);set('translate','0 -12px',g);
+    /* (each is tidied when its own movement ends, however late the browser began it; the timers are only a net) */
+    handT=setTimeout(handRest,2600);var tgEnd=function(e){if(e.target===tg&&e.propertyName==='opacity'){tg.removeEventListener('transitionend',tgEnd);if(ghost===g||!ghost){clearTimeout(handT);handRest();}}};tg.addEventListener('transitionend',tgEnd);
+    var by=tg.querySelector('.bio-tagline-by');
+    hand=[];if(by)hand.push(by.animate([{translate:'0 10px'},{translate:'0 0'}],{duration:760,delay:240,easing:ease,fill:'backwards'}));
+    var gone=function(){if(ghost===g){g.remove();ghost=null;}else g.remove();};g.addEventListener('transitionend',function(e){if(e.target===g&&e.propertyName==='opacity')gone();});setTimeout(gone,2000);
   };
   var qt=setInterval(nextQ,14000);
-  /* (a tap on the quote brings the next - at most every 0.6 s - and the 14 s count starts again: owner, 2026-11-29) */
+  /* (a tap on the quote brings the next - at most every 0.14 s, owner 2026-12-02: "increease the click rate of the quotes and images" - and the 14 s count starts again: owner, 2026-11-29) */
   /* (the box every quote sits in is the place to tap - one size for them all, whatever the quote's length: owner, 2026-11-30) */
-  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<380)return;qLast=n;clearInterval(qt);qt=setInterval(nextQ,14000);nextQ();});
+  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<140)return;qLast=n;clearInterval(qt);qt=setInterval(nextQ,14000);nextQ();});
 })();
 if(bot.closest('.about-quote'))return;   /* (in the footer it is set by its own styles, not fitted to the About card) */
 if(!card||!text||!bot)return;   /* (no name line any more: the tagline leads, owner's request) */
