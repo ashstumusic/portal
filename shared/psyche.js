@@ -106,22 +106,42 @@
       const warp = 0.85 + ptr.energy * 0.15, px = (mx - 0.5) * 2.2, py = (my - 0.5) * 2.2;
       // The whole picture is turned about the middle of the screen by the sky's turn (same way and pace as the stars).
       const cx = 1.5 * ar, cy = 1.5, rc = cos(skyTurn), rs = sin(skyTurn);
+      // The colour at a point of the field (its place in LUT).
+      const at = (x0, y0) => {
+        const x = cx + x0 * rc + y0 * rs, y = cy - x0 * rs + y0 * rc;
+        const q1 = sin(x * 1.3 + t * 0.7 + px) + sin(y * 1.7 - t * 0.5);
+        const q2 = sin(y * 1.1 + t * 0.6 + py) + cos(x * 1.5 + t * 0.4);
+        return (((sin((x + q1 * warp) * 1.4 + (y + q2 * warp) * 1.1 + t * 0.3 + phase) * 0.5 + 0.5) * 255) | 0) * 3;
+      };
+      // THE BLACK HOLE'S PULL (owner, 2026-12-02: "have the black hole pull all color and manipulate it and swirl it,
+      // including the rainbow haze layer"). While the black hole behind the About photos is on screen (the orbit script
+      // in the page says where: window.psyHole, in screen pixels), the haze round it is no longer drawn where it lies:
+      // each dot shows the colour from a place further out and further back round the hole, more so the nearer the hole
+      // it is - so the colours are wound into a spiral, turn round the hole (quicker the nearer) and stream in toward it.
+      // To flow without end, two copies of that pull are drawn half a turn of an 8 s clock apart and faded one into the
+      // other, each restarting only while it is the faint one. Out at 1.7 ring-widths the pull is nil and the haze is itself.
+      const hole = window.psyHole, ho = hole && hole.on && hole.r > 0 ? hole : null;
+      const sxp = view.iw / w, syp = view.vh / h, kx = 3 * ar / view.iw, ky = 3 / view.vh;
+      const pa = (performance.now() / 8000) % 1, ta = (pa - 0.5) * 8, tb = (((pa + 0.5) % 1) - 0.5) * 8, wA = 1 - Math.abs(2 * pa - 1), wB = 1 - wA;
       let o = 0;
       for (let j = 0; j < h; j++) {
         const y0 = (j / h) * 3 - cy;
         for (let i = 0; i < w; i++) {
-          const x0 = (i / w) * 3 * ar - cx, x = cx + x0 * rc + y0 * rs, y = cy - x0 * rs + y0 * rc;
-          const q1 = sin(x * 1.3 + t * 0.7 + px) + sin(y * 1.7 - t * 0.5);
-          const q2 = sin(y * 1.1 + t * 0.6 + py) + cos(x * 1.5 + t * 0.4);
-          const f = sin((x + q1 * warp) * 1.4 + (y + q2 * warp) * 1.1 + t * 0.3 + phase);
-          let idx = ((f * 0.5 + 0.5) * 255) | 0;
-          const L = idx * 3;
-          // specular bands: where the fold of the field is steepest, flash chrome
-          const spec = sin((q1 + q2) * 2.4 + t);
-          const k = 0 * spec;   // (no white chrome flashes: the haze keeps to the spectrum's own colours)
-          d[o] = LUT[L] + (250 - LUT[L]) * k;
-          d[o + 1] = LUT[L + 1] + (248 - LUT[L + 1]) * k;
-          d[o + 2] = LUT[L + 2] + (255 - LUT[L + 2]) * k;
+          let pulled = false;
+          if (ho) {
+            const dx = (i + 0.5) * sxp - ho.x, dy = (j + 0.5) * syp - ho.y, rho = Math.sqrt(dx * dx + dy * dy) / ho.r;
+            if (rho < 1.7) {
+              let g = Math.min(1, (1.7 - rho) / 1.3); g = g * g * (3 - 2 * g);
+              const om = 0.5 / Math.pow(rho + 0.2, 1.2), tw = 1.3 / (rho + 0.3);
+              let a = -g * (om * ta + tw), sc = Math.exp(g * 0.12 * ta), c = cos(a), n = sin(a);
+              const A = at((ho.x + (dx * c - dy * n) * sc) * kx - cx, (ho.y + (dx * n + dy * c) * sc) * ky - cy);
+              a = -g * (om * tb + tw); sc = Math.exp(g * 0.12 * tb); c = cos(a); n = sin(a);
+              const B = at((ho.x + (dx * c - dy * n) * sc) * kx - cx, (ho.y + (dx * n + dy * c) * sc) * ky - cy);
+              d[o] = LUT[A] * wA + LUT[B] * wB; d[o + 1] = LUT[A + 1] * wA + LUT[B + 1] * wB; d[o + 2] = LUT[A + 2] * wA + LUT[B + 2] * wB;
+              pulled = true;
+            }
+          }
+          if (!pulled) { const L = at((i / w) * 3 * ar - cx, y0); d[o] = LUT[L]; d[o + 1] = LUT[L + 1]; d[o + 2] = LUT[L + 2]; }
           d[o + 3] = 255;
           o += 4;
         }
@@ -132,13 +152,14 @@
       if (soft) { sctx.putImageData(img, 0, 0); ctx.filter = 'blur(2px) saturate(.9)'; ctx.drawImage(src, -2, -2, w + 4, h + 4); }
       else ctx.putImageData(img, 0, 0);
     }
+    const pulling = () => !!(window.psyHole && window.psyHole.on);
     function frame(now) {
       raf = 0;
       if (doc.hidden || !fxOn()) return;   // effects off: the haze holds still
       // 20 fps is plenty for a slow, blurred liquid (and none at all while the player covers it). When nothing is
       // stirring it (no scrolling or pointer for four seconds, no music) it only creeps, and 12 fps shows the same
       // thing: each repaint of the haze makes the graphics card redo every frosted panel in front of it.
-      if (now - last >= (now > idleUntil && !musicLive ? 90 : 50) && !veiled()) {
+      if (now - last >= (now > idleUntil && !musicLive && !pulling() ? 90 : 50) && !veiled()) {
         const dt = Math.min(0.1, (now - (last || now)) / 1000);
         last = now;
         const v = Math.min(3, Math.abs(scrollVel));
@@ -153,7 +174,7 @@
       // Sleep until the next repaint is due, then take one frame. (It used to ask for a frame every 1/60 s and
       // mostly do nothing in it; each of those still cost the browser a full pass over the page, so a page sitting
       // idle was producing sixty frames a second to show twelve.)
-      const calm = now > idleUntil && !musicLive;
+      const calm = now > idleUntil && !musicLive && !pulling();   // (the black hole's swirl keeps the haze at its livelier pace while About is on screen)
       const wait = veiled() ? 250 : calm ? toBeat() + 6 : 50 - (now - last);
       if (wait > 24 || calm) { raf = -1; tmo = setTimeout(() => { raf = requestAnimationFrame(frame); }, calm ? wait - 6 : wait - 10); }
       else raf = requestAnimationFrame(frame);
@@ -169,7 +190,7 @@
     // It always drifts slowly while effects are on (that's the point); the
     // wake() calls just make sure a sleeping tab picks back up at once.
     if (fxOn()) wake();
-    return { wake, redraw() { if (fxOn()) wake(); else { cancelAnimationFrame(raf); clearTimeout(tmo); raf = 0; paint(); } }, get idle() { return idleUntil; } };
+    return { wake, cv, redraw() { if (fxOn()) wake(); else { cancelAnimationFrame(raf); clearTimeout(tmo); raf = 0; paint(); } }, get idle() { return idleUntil; } };
   })();
 
   // ── RIPPLE: a refraction ring across the viewport ────────────────
@@ -271,6 +292,7 @@
         // of mapping the page (cards hold the tracklists). A picture inside a box is still noted, as cover for stars.
         let boxEl = null, bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;
         for (const e of reg.querySelectorAll('*')) {
+          if (e.className === 'about-hole') continue;   // (the black hole's drawing surface lies behind About: it is sky, not content)
           const r = e.getBoundingClientRect();
           if (r.width < 1 || r.height < 1) continue;
           if (boxEl) {
@@ -632,6 +654,7 @@
         if (o.cv) { o.cv = 0; o.el.style.visibility = ''; }
         if (!show && was === '0' && t - (o.hidT || 0) >= 520) continue;   // out of sight (and done fading): nothing to move
         const sc = 1 + Math.sin(sy0 * 0.006 + o.ph) * 0.1 * (1 - music.amp) + music.amp * music.sm[o.cls] * 0.07;
+        o.ox = ox; o.oy = oy;   // (how far the turning sky has carried it from its resting place: read by the black hole, below)
         o.el.style.transform = `translate(${ox.toFixed(2)}px,${oy.toFixed(2)}px) rotate(${(rot0 + (turning ? turn * 57.2958 : 0)).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
       }
       flock.seen = seen; flock.vis = vis;
@@ -673,6 +696,16 @@
     if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(doc.body);   // (older Safari has none: the resize listener below still covers window changes)
     addEventListener('resize', relayout, { passive: true });
     (doc.fonts?.ready || Promise.resolve()).then(() => setTimeout(relayout, 300));
+    // For the black hole behind the About photos (the orbit script in the page): the stars there are, and where on the
+    // page each one is right now (its resting place, or wherever the turning sky has carried it while a song plays).
+    // The black hole only ever changes a star's colour; nothing here lets it move one.
+    window.psySky = {
+      colors: COLORS,
+      haze: field.cv, stir: () => field.wake(),   // (the haze's own small picture, and a nudge for it to redraw)
+      stars: () => (extra.length ? placed.concat(extra) : placed),
+      at: (o, sy) => (flock.pinned ? [o.cx + (o.ox || 0), o.cy - flock.sy0 + (o.oy || 0) + sy] : [o.cx, o.cy]),
+      out: (o) => o.el.style.opacity !== '0' && !o.cv,
+    };
     return { redraw: () => { draw(); kick(); } };
   })();
 
