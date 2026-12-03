@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Three photo jobs of 2026-12-03, each made again from an untouched copy kept on this computer in
+'Unpublished assets/Press kit originals/' (never from its own output, so rerunning gives the same files).
+
+1. The profile photo, a tad less lit (owner: "the profile photo appears too well lit. make it look a tad more
+   natural"): its mid-tones and highlights eased down (a 1.14 gamma on lightness) and its colour 4% quieter. All its
+   copies: Images/ash-stu-headshot.png / .webp, the press kit's Headshot-1.png and its small picture, and the cover
+   the kit's songs carry.
+2. The two alley photos lit and coloured alike (owner: "make the two alley photos be lit and colored the same. name
+   them the same just in sequence"): Alley-2 (was "Alley Portrait") takes Alley-1's light, tone by tone, and its
+   colour, both measured on him and the wall behind him in each frame - 80% of the way in light, 90% in colour.
+   Alley-1 (was "Guitar in Alley (Wide)") is untouched.
+3. The two keyboard photos alike ("do the same for the keyboard photos"): Keyboard-2 (was "Live at the Piano") is
+   matched to Keyboard-1 (Emma Evans's photo, was "Live at the Keyboard", untouched) in scripts/stage_photos.py, where
+   it is made from the original frame.
+
+  python3 scripts/match_photos.py && python3 scripts/stage_photos.py && python3 build-fast.py && python3 scripts/prerender.py
+"""
+import os, sys
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from photo_grade import natural, match_hist
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, 'Unpublished assets', 'Press kit originals')
+I = lambda *p: os.path.join(ROOT, 'Images', *p)
+
+# 1
+head = natural(Image.open(os.path.join(SRC, 'profile photo (as published before 2026-12-03 relight).png')).convert('RGB'))
+head.save(I('ash-stu-headshot.png'), 'PNG', optimize=True)
+head.save(I('press-kit', 'Ash Stu - Headshot-1.png'), 'PNG', optimize=True)
+head.save(I('ash-stu-headshot.webp'), 'WEBP', quality=90, method=6)
+head.resize((481, 481), Image.LANCZOS).save(I('embedded', 'epk-ash-stu-headshot.webp'), 'WEBP', quality=86, method=6)
+natural(Image.open(os.path.join(SRC, 'kit song cover (before 2026-12-03 relight).jpg')).convert('RGB')).save(I('embedded', 'kit-song-cover-headshot.jpg'), 'JPEG', quality=90)
+print('profile photo relit:', head.size)
+
+# 2
+ref = Image.open(I('press-kit', 'Ash Stu - Alley-1.png')).convert('RGB')
+two = match_hist(Image.open(os.path.join(SRC, 'alley portrait (kit copy before 2026-12-03 match).png')).convert('RGB'), ref, 0.8,
+                 src_box=(60, 180, 1250, 1300), ref_box=(380, 440, 1300, 1400), kc=0.9)
+two.save(I('press-kit', 'Ash Stu - Alley-2.png'), 'PNG', optimize=True)
+two.resize((481, 481), Image.LANCZOS).save(I('embedded', 'epk-ash-stu-alley-portrait.webp'), 'WEBP', quality=86, method=6)
+print('Alley-2 matched to Alley-1:', two.size)

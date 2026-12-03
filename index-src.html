@@ -32,8 +32,8 @@
     {
       "@type": "ImageObject",
       "@id": "https://ashstu.art/#primary-photo",
-      "url": "https://ashstu.art/Images/ash-stu-headshot.webp?v=color2",
-      "contentUrl": "https://ashstu.art/Images/ash-stu-headshot.webp?v=color2",
+      "url": "https://ashstu.art/Images/ash-stu-headshot.webp?v=color3",
+      "contentUrl": "https://ashstu.art/Images/ash-stu-headshot.webp?v=color3",
       "name": "ash stu - Official Artist Photo",
       "description": "Official press photo of ash stu, Outsider singer-songwriter from Guthrie, Oklahoma.",
       "caption": "ash stu, singer-songwriter from Guthrie, Oklahoma",
@@ -366,11 +366,11 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   </div>
   <noscript>
   <div class="epk-photos epk-photos-top">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=color2" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-performing.webp?v=5" alt="ash stu performing at the keyboard"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Live at the Keyboard.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=color3" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-performing.webp?v=5" alt="ash stu performing at the keyboard"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Keyboard-1.png</span></span>
   </div>
   <div class="epk-photos epk-photos-bottom">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Guitar in Alley (Wide).png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Alley-1.png</span></span>
   </div>
   </noscript>
   <!-- What is inside the Press Kit ZIP (owner's request): a card built just like an album's, so it looks and works the same:
@@ -424,7 +424,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   <figure class="about-quote" aria-label="A quote">
     <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen</span></p></div>
   </figure>
-        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=color2" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
+        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=color3" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=2" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-portrait.webp?v=2" alt="ash stu singing at the piano under a red light" width="481" height="481"/></span>
         <!-- (a third changing photo, the three in one line: owner, 2026-12-02, "show three photos in a line at once rather than two") -->
@@ -854,7 +854,7 @@ if (!rel || !rel.art || !rel.art2x) return '';
 return ' srcset="' + escHtml(encodeURI(rel.art)) + ' 504w, ' + escHtml(encodeURI(rel.art2x)) + ' 800w" sizes="' + sizes + '"';
 }
 function npGetArt() {
-if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=color2';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
+if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=color3';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx]) return RELEASE_LIST[pState.releaseIdx].art;
 return '';
 }
@@ -5402,7 +5402,7 @@ var P='Images/embedded/';
 // written from the ZIP by build-fast.py). Photos show the site's small copy; songs show their album's cover.
 var COVER={'ash stu, Vol. II':'Images/Releases/Ash%20Stu%2C%20Vol.%20II.webp','My Anima':'Images/Releases/My%20Anima.webp'};
 var ALBUM={'Dirge for Ducklings':'ash stu, Vol. II','Summertime Even on the Moon':'ash stu, Vol. II','Still Sad':'My Anima','Worship Song':'My Anima','You Are What You Love':'My Anima'};
-var ALT={'Ash Stu - Live at the Piano.png':'ash stu at the piano on stage','Ash Stu - Headshot-1.png':'ash stu smiling on an outdoor staircase','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Alley Portrait.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
+var ALT={'Ash Stu - Keyboard-2.png':'ash stu at the piano on stage','Ash Stu - Keyboard-1.png':'ash stu performing at the keyboard','Ash Stu - Alley-1.png':'ash stu with his guitar in an alley','Ash Stu - Headshot-1.png':'ash stu smiling on an outdoor staircase','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Alley-2.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
 var _kd=null;try{_kd=JSON.parse(document.getElementById('kit-data').textContent);}catch(e){}
 var items=[];
 ((_kd&&_kd.files)||[]).forEach(function(f){
@@ -5506,7 +5506,7 @@ setup();setTimeout(setup,1500);})();</script>
    player's little cover) are left alone. The hero photo and the About portrait have theirs written in the page. */
 (function(){
 var WHO={'Emma Evans':'https://www.linkedin.com/in/emma-evans-13835a245/'};
-var BY=[[/epk-ash-stu-performing|epk-ash-stu-singing|Headshot-2|Live%20at%20the%20Keyboard|Live at the Keyboard/,'Emma Evans']];
+var BY=[[/epk-ash-stu-performing|epk-ash-stu-singing|Headshot-2|Keyboard-1/,'Emma Evans']];
 function who(src){src=src||'';for(var i=0;i<BY.length;i++)if(BY[i][0].test(src))return BY[i][1];return '';}
 function mark(im){
   if(im.dataset.credit==='shown')return;
