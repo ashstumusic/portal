@@ -401,10 +401,10 @@ KIT_FACTS = {
 PHOTOGRAPHERS = {"Emma Evans": "https://www.linkedin.com/in/emma-evans-13835a245/"}   # (her LinkedIn: owner, 2026-11-28)
 _KIT_CREDIT = {"Ash Stu - Headshot-2.png": "Emma Evans", "Ash Stu - Keyboard-1.png": "Emma Evans"}
 _KIT_THUMB = {"Ash Stu - Headshot-1.png": "epk-ash-stu-headshot.webp?v=color3", "Ash Stu - Headshot-2.png": "epk-ash-stu-singing.webp?v=5",
-              "Ash Stu - Headshot-3.png": "epk-ash-stu-guitar-door.webp?v=2", "Ash Stu - Alley-1.png": "epk-ash-stu-alley.webp?v=2",
-              "Ash Stu - Alley-2.png": "epk-ash-stu-alley-portrait.webp?v=2",
+              "Ash Stu - Headshot-3.png": "epk-ash-stu-guitar-door.webp?v=2", "Ash Stu - Alley-1.png": "epk-ash-stu-alley.webp?v=3",
+              "Ash Stu - Alley-2.png": "epk-ash-stu-alley-portrait.webp?v=3",
               "Ash Stu - Keyboard-1.png": "epk-ash-stu-performing.webp?v=5",
-              "Ash Stu - Keyboard-2.png": "epk-ash-stu-piano.webp?v=3"}
+              "Ash Stu - Keyboard-2.png": "epk-ash-stu-piano.webp?v=4"}
 def _kit_view_copy(f):
     """The copy the photo viewer shows: the whole photo at its full size, as a WebP (about a tenth of the PNG).
     (owner, 2026-11-25: "the pixel dimensions of the two new photos do not pop up on mobile": the viewer showed the

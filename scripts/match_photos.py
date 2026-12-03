@@ -9,7 +9,7 @@
 2. The two alley photos lit and coloured alike (owner: "make the two alley photos be lit and colored the same. name
    them the same just in sequence"): Alley-2 (was "Alley Portrait") takes Alley-1's light, tone by tone, and its
    colour, both measured on him and the wall behind him in each frame - 80% of the way in light, 90% in colour.
-   Alley-1 (was "Guitar in Alley (Wide)") is untouched.
+   Alley-1 (was "Guitar in Alley (Wide)") is warmed first (see 2 below).
 3. The two keyboard photos alike ("do the same for the keyboard photos"): Keyboard-2 (was "Live at the Piano") is
    matched to Keyboard-1 (Emma Evans's photo, was "Live at the Keyboard", untouched) in scripts/stage_photos.py, where
    it is made from the original frame.
@@ -19,7 +19,7 @@
 import os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from photo_grade import natural, match_hist
+from photo_grade import natural, match_hist, warm
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'Unpublished assets', 'Press kit originals')
@@ -35,7 +35,13 @@ natural(Image.open(os.path.join(SRC, 'kit song cover (before 2026-12-03 relight)
 print('profile photo relit:', head.size)
 
 # 2
-ref = Image.open(I('press-kit', 'Ash Stu - Alley-1.png')).convert('RGB')
+# (owner, 2026-12-03, later: "normalize the color of all the photos. make the two alley photos not so blue" - Alley-1's
+#  balance moved toward yellow (and a hair toward red): the brick warms, the jeans and the shade lose their blue cast.
+#  Alley-2 then takes that. So every photo in the kit now sits on the warm side of neutral.)
+ref = warm(Image.open(os.path.join(SRC, 'alley-1 (kit copy before 2026-12-03 warm).png')).convert('RGB'), 1.0, 8.0)
+ref.save(I('press-kit', 'Ash Stu - Alley-1.png'), 'PNG', optimize=True)
+ref.crop((660, 0, 2196, 1536)).resize((481, 481), Image.LANCZOS).save(I('embedded', 'epk-ash-stu-alley.webp'), 'WEBP', quality=86, method=6)   # (the same square as scripts/kit_photos.py takes)
+print('Alley-1 warmed:', ref.size)
 two = match_hist(Image.open(os.path.join(SRC, 'alley portrait (kit copy before 2026-12-03 match).png')).convert('RGB'), ref, 0.8,
                  src_box=(60, 180, 1250, 1300), ref_box=(380, 440, 1300, 1400), kc=0.9)
 two.save(I('press-kit', 'Ash Stu - Alley-2.png'), 'PNG', optimize=True)
