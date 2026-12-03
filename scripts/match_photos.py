@@ -10,7 +10,7 @@
    them the same just in sequence"): Alley-2 (was "Alley Portrait") takes Alley-1's light, tone by tone, and its
    colour, both measured on him and the wall behind him in each frame - 80% of the way in light, 90% in colour.
    Alley-1 (was "Guitar in Alley (Wide)") is warmed first (see 2 below).
-3. The two keyboard photos alike ("do the same for the keyboard photos"): Keyboard-2 (was "Live at the Piano") is
+3. (UNDONE the same day at the owner's word - Keyboard-2 is the original frame again, ungraded.) The two keyboard photos alike ("do the same for the keyboard photos"): Keyboard-2 (was "Live at the Piano") is
    matched to Keyboard-1 (Emma Evans's photo, was "Live at the Keyboard", untouched) in scripts/stage_photos.py, where
    it is made from the original frame.
 

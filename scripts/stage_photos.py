@@ -209,12 +209,13 @@ for src, x0, out in PHOTOS:
     #  the blue-light frame takes the light and colour of Keyboard-1, Emma Evans's photo, 85% of the way: the room falls to
     #  black round him and the light on him warms. See scripts/match_photos.py.)
     #  (then, "normalize the color of all the photos": what is lit is moved toward yellow, as Keyboard-1's light is)
-    if out == 'epk-ash-stu-piano.webp': t = warm(match(t, Image.open(os.path.join(ROOT, 'Images', 'press-kit', 'Ash Stu - Keyboard-1.png')), 0.85), 0, 7, (20, 90))
+    #  UNDONE the same day (owner: "keyboard-2 looks like shit"): matching a blue-lit frame to a warm one broke the dark
+    #  room into bands and turned the blue lamp purple. Keyboard-2 is the original frame again, untouched. Don't regrade it.
     t.save(os.path.join(EMBED, out), 'WEBP', quality=86, method=6)   # (no camera details carried over)
     print(src, im.size, '->', out, t.size)
     # (owner, 2026-12-03: "add epk-ash-stu-piano.webp?v=2 to the press kit" - the same square of the blue-light frame at
     #  its true size, 1656 x 1656, as the kit's PNG for download; the page copy above is its small picture on the card)
     if out == 'epk-ash-stu-piano.webp':
-        full = warm(match(im.crop((x0, y0, x0 + s, y0 + s)), Image.open(os.path.join(ROOT, 'Images', 'press-kit', 'Ash Stu - Keyboard-1.png')), 0.85), 0, 7, (20, 90))
+        full = im.crop((x0, y0, x0 + s, y0 + s))
         full.save(os.path.join(ROOT, 'Images', 'press-kit', 'Ash Stu - Keyboard-2.png'), 'PNG', optimize=True)
         print(src, '->', 'Images/press-kit/Ash Stu - Keyboard-2.png', (s, s))
