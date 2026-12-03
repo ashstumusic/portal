@@ -5104,22 +5104,29 @@ function arm(){clearTimeout(timer);timer=setTimeout(function(){if(onScreen&&!doc
    spectrum's colours in two spiral arms that turn; rings of colour fall in from the edge one after another; the rim is
    three thin rings - red, green, blue - that breathe a little apart, white where they meet; and one thin blue-white
    flare of light lies across it, as a lens would draw it.
+   SIMPLIFIED (owner, 2026-12-03: "simplify the black hole. make it more designed in style with the brand philosophy").
+   What is drawn now is one figure in white light: a soft glow, a set of hairline rings round the hole - closer and
+   brighter toward it, like the grooves of a machined dial - and a few points of light running round those rings,
+   each carrying a pale tint of a star colour the hole has taken. The stars are still drained and filled, their colour
+   coming in as one fine thread. Gone: the spectrum arms, the rings of colour falling in, the red-green-blue rim, the
+   lens flare, and the pulling and redrawing of the page's rainbow haze (the haze now lies as it does everywhere else;
+   shared/psyche.js still knows how to wind it if window.psyHole.on is ever set again).
    The hole itself is smaller than the middle photo (owner, 2026-12-03: "make the black hole smaller than the center
    image"): the black disc and its rim are wholly behind the photo (RIN is under half of MID) and show only while two
    photos trade places; round the photo there is only the swirl. */
 var hole=(function(){
 var cv=document.createElement('canvas'),g=cv.getContext&&cv.getContext('2d');if(!g)return {place:function(){},start:function(){}};
 cv.className='about-hole';cv.setAttribute('aria-hidden','true');
-var MID=.475,RIN=.222,ROUT=.57,TAU=6.2832,W=0,H=0,top=0,hx=0,hy=0,O=0,S=1,pageX=0,pageY=0,raf=0,seen=true,tPrev=0,tScan=0,glow=null,disc=[],wisps=[],T=0,sx=scrollX,sy=scrollY,vw=innerWidth,vh=innerHeight,neb=document.createElement('canvas'),nb=neb.getContext('2d'),nebMask=null,flare=null,eye={on:false,x:0,y:0,r:0},
-  SPEC=[[94,181,71],[249,185,46],[240,127,36],[217,56,63],[148,68,154],[26,154,214],[94,181,71]],RIM=[[255,70,110],[90,255,180],[90,150,255]],
+var MID=.475,RIN=.222,ROUT=.57,TAU=6.2832,W=0,H=0,top=0,hx=0,hy=0,O=0,S=1,pageX=0,pageY=0,raf=0,seen=true,tPrev=0,tScan=0,glow=null,disc=[],wisps=[],T=0,NR=0,WHITE=[255,255,255],sx=scrollX,sy=scrollY,vw=innerWidth,vh=innerHeight,eye={on:false,x:0,y:0,r:0},
   PAL=[[158,211,145],[251,213,130],[246,178,124],[232,136,140],[191,143,194],[118,194,230],[166,122,122]],fed=PAL.slice(),HOT=[255,243,222],DRY=[112,112,120];
 function mix(a,b,u){return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];}
 function ink(c,a){return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+a.toFixed(3)+')';}
 function unit(v){return v<0?0:v>1?1:v;}
-function spec(u){u=(u-Math.floor(u))*6;var k=Math.min(5,Math.floor(u)),f=u-k;return mix(SPEC[k],SPEC[k+1],f*f*(3-2*f));}
-neb.width=neb.height=128;window.psyHole=eye;
-function seed(p,first){p.r=first?RIN+.01+Math.pow(Math.random(),1.2)*(ROUT-RIN-.01):ROUT*(.84+Math.random()*.16);p.a=Math.random()*TAU;p.c=fed[Math.floor(Math.random()*fed.length)];
-  p.w=.7+Math.random()*1.7;p.l=.2+Math.random()*.65;p.v=.006+Math.random()*.016;p.al=.3+Math.random()*.6;return p;}
+window.psyHole=eye;
+function ringR(k){return RIN+.014+(ROUT-RIN-.014)*Math.pow(k/(NR-1),1.25);}
+/* (a light on a ring: which ring, where on it, how long its trail, how bright, how slowly it comes and goes, and the star colour it carries) */
+function seed(p){p.k=Math.floor(Math.random()*NR);p.r=ringR(p.k);p.a=Math.random()*TAU;p.c=fed[Math.floor(Math.random()*fed.length)];
+  p.l=.3+Math.random()*.75;p.al=.4+Math.random()*.5;p.sp=.1+Math.random()*.16;p.ph=Math.random()*TAU;p.up=false;return p;}
 function place(){if(!ring||!cv.parentNode)return;var s=sec.getBoundingClientRect(),r=ring.getBoundingClientRect(),m=main.getBoundingClientRect();if(!s.width||!m.width)return;
   O=m.width/MID;S=Math.max(.6,Math.min(1.5,O/700));
   var cy=r.top-s.top,w=Math.round(s.width),bot=Math.min(s.height,cy+1.5*O);top=Math.max(0,Math.round(cy-1.5*O));var h=Math.round(bot-top);if(h<10)return;
@@ -5128,54 +5135,42 @@ function place(){if(!ring||!cv.parentNode)return;var s=sec.getBoundingClientRect
   var k=Math.min(window.devicePixelRatio||1,2,Math.sqrt(1.8e6/(w*h))),pw=Math.round(w*k),ph=Math.round(h*k);
   cv.style.top=top+'px';cv.style.width=w+'px';cv.style.height=h+'px';
   if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
-  W=w;H=h;g.setTransform(pw/w,0,0,ph/h,0,0);glow=null;flare=null;
-  var n=O<420?130:230;while(disc.length<n)disc.push(seed({},true));disc.length=n;
+  W=w;H=h;g.setTransform(pw/w,0,0,ph/h,0,0);glow=null;
+  var nr=O<420?9:12;if(nr!==NR){NR=nr;disc.length=0;}var n=NR*(O<420?3:5);while(disc.length<n)disc.push(seed({}));disc.length=n;
   if(!raf)frame(0,0);}
-function frame(t,dt){if(!O)return;var i,k,p,R,a,c,u,heat,edge,len,arm,lw;T+=dt;
+function frame(t,dt){if(!O)return;var i,k,p,R,a,c,b,heat,n,hair=Math.max(1,S);T+=dt;
   g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);
-  /* (the haze, as psyche.js has wound it round the hole, drawn again close round it: strongest at the rim, gone by 1.25 ring-widths) */
-  var hz=window.psySky&&window.psySky.haze;
-  if(hz&&hz.width){var NB=2.5*O,q=128/NB;if(!nebMask){nebMask=nb.createRadialGradient(64,64,0,64,64,64);
-      nebMask.addColorStop(0,'rgba(0,0,0,.8)');nebMask.addColorStop(.24,'rgba(0,0,0,.8)');nebMask.addColorStop(.46,'rgba(0,0,0,.4)');nebMask.addColorStop(.72,'rgba(0,0,0,.11)');nebMask.addColorStop(1,'rgba(0,0,0,0)');}
-    nb.globalCompositeOperation='source-over';nb.clearRect(0,0,128,128);nb.drawImage(hz,(sx-pageX-(hx-NB/2))*q,(sy-pageY-(hy-NB/2))*q,vw*q,vh*q);
-    nb.globalCompositeOperation='destination-in';nb.fillStyle=nebMask;nb.fillRect(0,0,128,128);
-    g.drawImage(neb,hx-NB/2,hy-NB/2,NB,NB);}
   g.globalCompositeOperation='lighter';
-  if(!glow){glow=g.createRadialGradient(hx,hy,RIN*O*.92,hx,hy,ROUT*O*1.12);
-    glow.addColorStop(0,'rgba(255,232,196,.42)');glow.addColorStop(.05,'rgba(250,150,110,.2)');glow.addColorStop(.28,'rgba(176,80,190,.1)');glow.addColorStop(.62,'rgba(40,120,200,.05)');glow.addColorStop(1,'rgba(20,40,80,0)');}
-  g.fillStyle=glow;g.beginPath();g.arc(hx,hy,ROUT*O*1.12,0,TAU);g.fill();
+  /* (a soft white light round the hole, gone by the ring of photos) */
+  if(!glow){glow=g.createRadialGradient(hx,hy,RIN*O*.9,hx,hy,ROUT*O*1.1);
+    glow.addColorStop(0,'rgba(255,255,255,.13)');glow.addColorStop(.3,'rgba(235,240,255,.05)');glow.addColorStop(1,'rgba(235,240,255,0)');}
+  g.fillStyle=glow;g.beginPath();g.arc(hx,hy,ROUT*O*1.1,0,TAU);g.fill();
+  /* (the rings: hairlines, closer together and brighter the nearer the hole) */
+  g.lineWidth=hair;
+  for(k=0;k<NR;k++){g.strokeStyle='rgba(255,255,255,'+(.03+.11*Math.pow(1-k/(NR-1),1.6)).toFixed(3)+')';g.beginPath();g.arc(hx,hy,ringR(k)*O,0,TAU);g.stroke();}
+  /* (the lights: each runs round its ring, quicker the nearer the hole, comes up slowly and dies away; when it is out it takes a new place and a new colour) */
   g.lineCap='round';
   for(i=0;i<disc.length;i++){p=disc[i];
-    if(dt){p.a+=.17/Math.pow(p.r,1.5)*dt;p.r-=p.v*(.6+.25/p.r)*dt;if(p.r<RIN+.004)seed(p);}
-    heat=unit((RIN+.11-p.r)/.11);edge=Math.min(1,(ROUT-p.r)/.14);if(edge<=0)continue;
-    /* (two spiral arms, turning: a streak is brighter in an arm, and takes the spectrum's colour for its place along the spiral, over the star colour it was fed) */
-    u=(p.a*2+7.5*Math.log(p.r/RIN))/TAU-T*.11;arm=.5+.5*Math.cos(u*TAU);
-    c=mix(mix(p.c,spec(u*.5+p.r*1.5+T*.03),.62),HOT,heat*.8);a=p.al*edge*(.28+.72*arm)*(.55+.45*heat);R=p.r*O;len=p.l*(1+heat);
-    g.lineWidth=p.w*S;g.strokeStyle=ink(c,a*.4);g.beginPath();g.arc(hx,hy,R,p.a-len,p.a);g.stroke();
-    g.strokeStyle=ink(c,a);g.beginPath();g.arc(hx,hy,R,p.a-len*.32,p.a);g.stroke();}
+    if(dt)p.a+=.1/Math.pow(p.r,1.5)*dt;
+    b=Math.sin(T*p.sp+p.ph);if(b<=0){if(p.up&&dt){seed(p);p.ph=-T*p.sp;}continue;}p.up=true;
+    heat=1-p.k/(NR-1);c=mix(p.c,WHITE,.55+.3*heat);a=p.al*b*(.45+.55*heat);R=p.r*O;
+    g.lineWidth=hair;g.strokeStyle=ink(c,a*.35);g.beginPath();g.arc(hx,hy,R,p.a-p.l,p.a);g.stroke();
+    g.lineWidth=hair*1.5;g.strokeStyle=ink(c,a);g.beginPath();g.arc(hx,hy,R,p.a-p.l*.25,p.a);g.stroke();}
+  /* (a star's colour on its way in: one fine thread, paler as it nears the hole) */
   for(i=wisps.length-1;i>=0;i--){p=wisps[i];
     if(dt){p.age+=dt;var f=Math.min(1,p.age/.8);p.r-=(.12+.05/p.r)*f*dt;p.th+=Math.min(3.4,.45/Math.pow(p.r,1.5))*f*dt;
       if(p.r<RIN){fed.push(p.c);if(fed.length>28)fed.shift();wisps.splice(i,1);continue;}
       p.h.push(hx+Math.cos(p.th)*p.r*O+p.jx*(1-f),hy+Math.sin(p.th)*p.r*O+p.jy*(1-f));if(p.h.length>36)p.h.splice(0,2);}
-    var n=p.h.length;if(n<4)continue;
-    a=.6*Math.min(1,p.age/.35)*(.3+.7*unit((p.r-RIN)/.16));c=mix(p.c,HOT,unit((RIN+.1-p.r)/.1)*.7);
-    [[0,.18,.8],[Math.floor(n*.2)*2,.4,1],[Math.floor(n*.38)*2,1,1.3]].forEach(function(q){if(q[0]>n-4)return;
-      g.lineWidth=q[2]*S;g.strokeStyle=ink(c,a*q[1]);g.beginPath();g.moveTo(p.h[q[0]],p.h[q[0]+1]);for(var j=q[0]+2;j<n;j+=2)g.lineTo(p.h[j],p.h[j+1]);g.stroke();});}
-  /* (rings of colour falling in, one after another: each starts faint at the disc's edge, gathers pace and is gone at the rim) */
-  for(k=0;k<5;k++){u=(k/5+T*.085)%1;a=Math.sin(Math.PI*u)*.34*(.5+.5*u);
-    g.lineWidth=(1+2.2*u)*S;g.strokeStyle=ink(spec(k/5+T*.05),a);g.beginPath();g.arc(hx,hy,(RIN+(ROUT-RIN)*Math.pow(1-u,1.7))*O,0,TAU);g.stroke();}
-  /* (the hole itself: black, with its rim of light split into three colours) */
+    n=p.h.length;if(n<4)continue;
+    a=.5*Math.min(1,p.age/.35)*(.3+.7*unit((p.r-RIN)/.16));c=mix(p.c,WHITE,.25+.5*unit((RIN+.14-p.r)/.14));
+    [[0,.25],[Math.floor(n*.3)*2,1]].forEach(function(q){if(q[0]>n-4)return;
+      g.lineWidth=hair;g.strokeStyle=ink(c,a*q[1]);g.beginPath();g.moveTo(p.h[q[0]],p.h[q[0]+1]);for(var j=q[0]+2;j<n;j+=2)g.lineTo(p.h[j],p.h[j+1]);g.stroke();});}
+  /* (the hole itself: black, with one fine white rim and a breath of light round it) */
   g.globalCompositeOperation='source-over';g.fillStyle='#000';g.beginPath();g.arc(hx,hy,RIN*O,0,TAU);g.fill();
   g.globalCompositeOperation='lighter';
-  g.lineWidth=Math.max(5,O*.014);g.strokeStyle='rgba(255,206,150,.14)';g.beginPath();g.arc(hx,hy,RIN*O+g.lineWidth*.4,0,TAU);g.stroke();
-  lw=Math.max(1.4,O*.0036);g.lineWidth=lw;
-  for(k=0;k<3;k++){g.strokeStyle=ink(RIM[k],.85);g.beginPath();g.arc(hx,hy,RIN*O+lw/2+(k-1)*O*.003+Math.sin(T*1.3+k*2.1)*O*.0035,0,TAU);g.stroke();}
-  /* (the flare: a hair of blue-white light across the whole figure, and a soft bloom round it) */
-  if(!flare){flare=g.createRadialGradient(0,0,0,0,0,1);flare.addColorStop(0,'rgba(220,238,255,.95)');flare.addColorStop(.22,'rgba(150,200,255,.5)');flare.addColorStop(1,'rgba(90,150,255,0)');}
-  var fl=.78+.22*Math.sin(T*.9),FW=ROUT*O*1.85;g.fillStyle=flare;
-  g.save();g.translate(hx,hy);g.scale(FW,Math.max(1.5,O*.0045));g.globalAlpha=fl;g.beginPath();g.arc(0,0,1,0,TAU);g.fill();g.restore();
-  g.save();g.translate(hx,hy);g.scale(FW*.6,O*.032);g.globalAlpha=fl*.2;g.beginPath();g.arc(0,0,1,0,TAU);g.fill();g.restore();
-  g.globalAlpha=1;g.globalCompositeOperation='source-over';}
+  g.lineWidth=Math.max(4,O*.01);g.strokeStyle='rgba(255,255,255,.08)';g.beginPath();g.arc(hx,hy,RIN*O+g.lineWidth*.5,0,TAU);g.stroke();
+  g.lineWidth=hair;g.strokeStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(hx,hy,RIN*O+hair/2,0,TAU);g.stroke();
+  g.globalCompositeOperation='source-over';}
 /* The stars' colours. Each star near the hole goes round: full, pulled (its colour leaves in threads), grey, filling. */
 function rgbOf(el){var m=(el.style.backgroundColor||'').match(/[\d.]+/g);return m&&m.length>=3?[+m[0],+m[1],+m[2]]:[244,237,228];}
 function free(o){if(!o.bh)return;o.el.style.backgroundColor=ink(o.bh.rgb,1);o.bh=null;}
@@ -5196,7 +5191,7 @@ function scan(t){var sky=window.psySky;if(!sky||!O)return;var s=sec.getBoundingC
 function live(){return seen&&!document.hidden&&!still()&&!root.classList.contains('fs-locked');}
 function tick(t){raf=0;if(!live()){rest();return;}if(t-tPrev<30){raf=requestAnimationFrame(tick);return;}   /* (thirty drawings a second at most: plenty for a slow swirl, half the work) */
   var dt=Math.min(.05,Math.max(0,(t-tPrev)/1000));tPrev=t;
-  if(t-tScan>110){tScan=t;scan(t);}eye.on=true;eye.x=pageX+hx-sx;eye.y=pageY+hy-sy;eye.r=O;frame(t,dt);raf=requestAnimationFrame(tick);}
+  if(t-tScan>110){tScan=t;scan(t);}frame(t,dt);raf=requestAnimationFrame(tick);}
 function rest(){eye.on=false;wisps.length=0;freeAll();frame(0,0);}
 function kick(){if(!live()){if(raf){cancelAnimationFrame(raf);raf=0;}rest();return;}if(!raf){tPrev=performance.now();raf=requestAnimationFrame(tick);}}
 function start(){if(getComputedStyle(sec).position==='static')sec.style.position='relative';sec.insertBefore(cv,sec.firstChild);place();
