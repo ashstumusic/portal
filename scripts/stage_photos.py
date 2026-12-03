@@ -204,3 +204,8 @@ for src, x0, out in PHOTOS:
     if out == 'ash-stu-smirk.webp': t = match_portrait(t, Image.open(os.path.join(ROOT, 'Images', 'ash-stu-headshot.webp')))
     t.save(os.path.join(EMBED, out), 'WEBP', quality=86, method=6)   # (no camera details carried over)
     print(src, im.size, '->', out, t.size)
+    # (owner, 2026-12-03: "add epk-ash-stu-piano.webp?v=2 to the press kit" - the same square of the blue-light frame at
+    #  its true size, 1656 x 1656, as the kit's PNG for download; the page copy above is its small picture on the card)
+    if out == 'epk-ash-stu-piano.webp':
+        im.crop((x0, y0, x0 + s, y0 + s)).save(os.path.join(ROOT, 'Images', 'press-kit', 'Ash Stu - Live at the Piano.png'), 'PNG', optimize=True)
+        print(src, '->', 'Images/press-kit/Ash Stu - Live at the Piano.png', (s, s))
