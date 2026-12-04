@@ -1188,6 +1188,10 @@ return _npBag.splice(Math.floor(Math.random() * _npBag.length), 1)[0];
 }
 function npNext() {
 if (!pState.playlist.length) return;
+/* (owner, 2026-12-04: "make the navigation be restricted to the epk when controlling an epk track, for instance going next
+   just goes to the next track number in the epk. allow one file type to go to another file type" - after the kit's last
+   song, Next opens the kit's first video; it used to leave the kit for an album) */
+if (pState.kit && !pState.shuffle && pState.plIdx >= pState.playlist.length - 1 && window._kitStep) { window._kitStep('song', pState.plIdx, 1); return; }
 // End of a release: carry straight on into the next one instead of stopping.
 if (!pState.shuffle && pState.plIdx >= pState.playlist.length - 1) { var nr = nextReleaseIdx(); if (nr >= 0) playTrack(nr, 0); return; }
 var nextIdx = pState.shuffle ? npShufflePick() : pState.plIdx + 1;
@@ -1201,6 +1205,7 @@ updatePlayUI();
 function npPrev() {
 if (!pState.playlist.length) return;
 if (npAudio.currentTime > 3) { npAudio.currentTime = 0; return; }
+if (pState.kit && !pState.shuffle && pState.plIdx === 0 && window._kitStep) { window._kitStep('song', 0, -1); return; }   /* (before the kit's first song is the kit's last file) */
 // First song of a release: go back to the last song of the release before it - the mirror of Next carrying on into
 // the following release (it used to jump to the last song of the SAME release, so Next then Previous did not return).
 if (!pState.shuffle && pState.plIdx === 0) {
@@ -1352,6 +1357,7 @@ _lastTimeStore = now;
 });
 npAudio.addEventListener('ended', () => {
 if (pState.repeat) { npAudio.currentTime = 0; var _rp = npAudio.play(); if (_rp && _rp.catch) _rp.catch(function() {}); }
+else if (pState.kit && !pState.shuffle && pState.plIdx >= pState.playlist.length - 1) { npSetPlaying(false); }   // (the kit's last song ends the kit's songs: it does not open a video by itself, nor leave the kit)
 else if (pState.playlist.length > 0) { npNext(); }   // the last song of a release rolls into the next release
 else { npSetPlaying(false); }
 });
@@ -3031,17 +3037,21 @@ function kitDoc(src, name, opener) {
     _kdlg = document.createElement('dialog'); _kdlg.className = 'kit-doc'; _kdlg.setAttribute('aria-labelledby', 'kd-bar-title');
     // (the title in the bar, as the video and photo viewers have it: owner, 2026-11-24, "make the image viewer be the same
     // as the video viewer and document viewer. just a general pagewide media viewer")
-    _kdlg.innerHTML = '<div class="kd-bar"><p class="kp-title kd-bar-title" id="kd-bar-title"></p><a class="rel-lyrics-toggle epk-file-dl kd-dl" download><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>' +
+    _kdlg.innerHTML = '<div class="kd-bar"><p class="kp-title kd-bar-title" id="kd-bar-title"></p><button type="button" class="rel-lyrics-toggle kd-nav kd-prev" aria-label="Previous in the press kit" hidden><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="rel-lyrics-toggle kd-nav kd-next" aria-label="Next in the press kit" hidden><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><a class="rel-lyrics-toggle epk-file-dl kd-dl" download><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>' +
       '<button type="button" class="rel-lyrics-toggle kd-close" aria-label="Close"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<article class="kd-page" tabindex="-1"></article>';
     document.body.appendChild(_kdlg);
     _kdlg.querySelector('.kd-close').addEventListener('click', function() { _kdlg.close(); });
+    /* (a press kit document: Previous and Next step through the kit's files, as in the photo and video viewers) */
+    _kdlg.querySelector('.kd-prev').addEventListener('click', function() { if (window._kitStep) window._kitStep('doc', _kdlg._opener, -1); });
+    _kdlg.querySelector('.kd-next').addEventListener('click', function() { if (window._kitStep) window._kitStep('doc', _kdlg._opener, 1); });
     _kdlg.querySelector('.kd-dl').addEventListener('click', function(e) { e.preventDefault(); var d = this; kitSaveOne(decodeURIComponent(d.getAttribute('href')), d.getAttribute('download'), { text: 1 }, d); });   /* (TXT or PDF) */
     _kdlg.addEventListener('click', function(e) { if (e.target === _kdlg) _kdlg.close(); });   // (a click outside the page closes it)
     _kdlg.addEventListener('close', function() { document.documentElement.classList.remove('kd-open'); if (_kdlg._opener && _kdlg._opener.focus) _kdlg._opener.focus(); });
   }
   var page = _kdlg.querySelector('.kd-page'), dl = _kdlg.querySelector('.kd-dl');
   _kdlg._opener = opener;
+  (function(k) { [].forEach.call(_kdlg.querySelectorAll('.kd-nav'), function(b) { b.hidden = !k; }); })(!!(window._kitStep && opener && opener.closest && opener.closest('#epk .epk-sheet-row')));
   /* (the privacy promise opens here too, on its own: the letter read from its page, no Download - owner, 2026-11-29) */
   page.classList.toggle('kd-privacy', src === '#privacy'); dl.hidden = false;
   if (src === '#privacy') {
@@ -3087,23 +3097,29 @@ function kitPhoto(shots, at, opener) {
     // the media player more standardized across the mediums")
     ['.kp-prev', '.kp-next'].forEach(function(q) { var b = _kpdlg.querySelector(q); b.classList.add('kp-arrow'); _kpdlg.querySelector('.kp-frame').appendChild(b); });
     _kpdlg.querySelector('.kp-close').addEventListener('click', function() { _kpdlg.close(); });
-    _kpdlg.querySelector('.kp-prev').addEventListener('click', function() { kitPhotoShow(_kpAt - 1); });
-    _kpdlg.querySelector('.kp-next').addEventListener('click', function() { kitPhotoShow(_kpAt + 1); });
+    _kpdlg.querySelector('.kp-prev').addEventListener('click', function() { kitPhotoStep(-1); });
+    _kpdlg.querySelector('.kp-next').addEventListener('click', function() { kitPhotoStep(1); });
     _kpdlg.querySelector('.kp-dl').addEventListener('click', function(e) { e.preventDefault(); var d = this; kitSaveOne(decodeURIComponent(d.getAttribute('href')), d.getAttribute('download'), { image: 1 }, d); });
     _kpdlg.addEventListener('click', function(e) { if (e.target === _kpdlg || e.target.classList.contains('kp-stage')) _kpdlg.close(); });
     _kpdlg.addEventListener('keydown', function(e) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); kitPhotoShow(_kpAt - 1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); kitPhotoShow(_kpAt + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); kitPhotoStep(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); kitPhotoStep(1); }
     });
     _kpdlg.querySelector('.kp-img').addEventListener('load', kitPhotoFit);
     addEventListener('resize', function() { if (_kpdlg.open) kitPhotoFit(); }, { passive: true });
     _kpdlg.addEventListener('close', function() { document.documentElement.classList.remove('kd-open'); if (_kpdlg._opener && _kpdlg._opener.focus) _kpdlg._opener.focus({ preventScroll: true }); });
   }
   _kpList = shots; _kpdlg._opener = opener;
-  _kpdlg.classList.toggle('kp-one', shots.length < 2);
+  _kpdlg.classList.toggle('kp-one', shots.length < 2 && !(window._kitStep && shots[0] && shots[0].closest('#epk')));
   kitPhotoShow(at);
   if (!_kpdlg.open) { _kpdlg.showModal(); document.documentElement.classList.add('kd-open'); _kpdlg.querySelector('.kp-close').focus(); }
   kitPhotoFit();
+}
+/* (past the kit's first or last photo, Previous and Next go on to the kit's file before or after the photos) */
+function kitPhotoStep(dir) {
+  var j = _kpAt + dir;
+  if ((j < 0 || j >= _kpList.length) && window._kitStep && _kpList[_kpAt] && _kpList[_kpAt].closest('#epk') && window._kitStep('photo', _kpList[_kpAt], dir)) return;
+  kitPhotoShow(j);
 }
 function kitPhotoFit() {   // as large as the window allows, whole (the small copy is enlarged until the full one arrives)
   var img = _kpdlg.querySelector('.kp-img'), st = _kpdlg.querySelector('.kp-stage'), bar = _kpdlg.querySelector('.kp-bar'), dc = getComputedStyle(_kpdlg);
@@ -4091,8 +4107,8 @@ slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-labe
       // (Play sits on the thumbnail, as each sampler song's Play sits at the start of its row: both rows read Play, title, length, Lyrics, Download)
       '<button type="button" class="rel-lyrics-toggle epk-vplay" aria-label="Play ' + escHtml(v.title) + (meta ? ', ' + escHtml(meta.toLowerCase()) : '') + '"><svg class="lyr-ico" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg></button>' +
       '<p class="epk-shot-name">' + escHtml(v.title) + (v.from ? '<span class="epk-album"><span class="epk-dash"> - </span>from ' + escHtml(v.from) + (v.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(v.length) + '</span>' : '') + '</span>' : '') + '</p>' + (v.note ? '<p class="epk-shot-meta">' + escHtml(v.note) + '</p>' : '') + (v.length ? '<span class="epk-from epk-vlen">' + escHtml(v.length) + '</span>' : '') +   /* (its length in the column the sampler songs' lengths are in) */   /* ("Song - from Album", as on the sampler) */
-      '<div class="epk-video-btns">' + (v.lyricsKey && LYRICS[v.lyricsKey] ? '<button type="button" class="rel-lyrics-toggle epk-vlyr" aria-expanded="false" aria-controls="epk-vlyr-' + i + '" aria-label="Show lyrics for ' + escHtml(v.title) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="11" y2="18"/></svg><svg class="lyr-chev" aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>' : '') +
-      (v.file ? '<a class="rel-lyrics-toggle epk-file-dl" href="' + escHtml(kitUrl(v.file)) + '" download="' + escHtml(v.title) + ' - ash stu (Live).mp4" aria-label="Download the video of ' + escHtml(v.title) + '" title="Download the video of ' + escHtml(v.title) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>' : '') + '</div>' + (v.lyricsKey && LYRICS[v.lyricsKey] ? '<div class="epk-vlyr-panel" id="epk-vlyr-' + i + '" role="region" tabindex="0" aria-label="Lyrics for ' + escHtml(v.title) + '" hidden><p class="epk-vlyr-from">' + (v.from ? 'From ' + escHtml(v.from) : '') + '</p>' + ((LYRICS[v.lyricsKey].lines || []).map(function(l) { return String(l[1] || '').trim(); }).filter(Boolean).map(function(l) { return '<span class="rel-lyric-line">' + escHtml(l) + '</span>'; }).join('')) + '</div>' : '') + '</div>';   /* (owner's request: a Download for the video file in place of the YouTube link) */
+      '<div class="epk-video-btns">' + (false /* (no Lyrics button on a kit video: owner, 2026-12-04) */ ? '<button type="button" class="rel-lyrics-toggle epk-vlyr" aria-expanded="false" aria-controls="epk-vlyr-' + i + '" aria-label="Show lyrics for ' + escHtml(v.title) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="11" y2="18"/></svg><svg class="lyr-chev" aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>' : '') +
+      (v.file ? '<a class="rel-lyrics-toggle epk-file-dl" href="' + escHtml(kitUrl(v.file)) + '" download="' + escHtml(v.title) + ' - ash stu (Live).mp4" aria-label="Download the video of ' + escHtml(v.title) + '" title="Download the video of ' + escHtml(v.title) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>' : '') + '</div>' + (false ? '<div class="epk-vlyr-panel" id="epk-vlyr-' + i + '" role="region" tabindex="0" aria-label="Lyrics for ' + escHtml(v.title) + '" hidden><p class="epk-vlyr-from">' + (v.from ? 'From ' + escHtml(v.from) : '') + '</p>' + ((LYRICS[v.lyricsKey].lines || []).map(function(l) { return String(l[1] || '').trim(); }).filter(Boolean).map(function(l) { return '<span class="rel-lyric-line">' + escHtml(l) + '</span>'; }).join('')) + '</div>' : '') + '</div>';   /* (owner's request: a Download for the video file in place of the YouTube link) */
   }).join('') + '</div></div>' : '') +
   (kitDocs.length ? '<p class="epk-group epk-sheet-h" id="epk-sheet-h">Documents' + '</p>' + kitDocs.map(function(d, k) {   /* (the fact sheet and the lyrics sheet, each in its own row as the songs and videos have theirs: owner's requests; the group renamed "Documents", owner: "rename the file category") */
     return '<div class="epk-sheet-row" id="epk-sheet-' + k + '" role="group" aria-label="' + escHtml(d.label) + '">' +
@@ -4126,6 +4142,40 @@ var setMore = function(open) {
 setMore(false);
 var _rb = card.querySelector('.rel-btns'); _rb.insertBefore(more, _rb.firstChild);   /* (Show first, then Download: owner's request; same order for the keyboard) */
 more.addEventListener('click', function(e) { e.stopPropagation(); setMore(card.classList.contains('kit-collapsed')); });
+/* THE KIT AS ONE LIST (owner, 2026-12-04: "make the navigation be restricted to the epk when controlling an epk track, for
+   instance going next just goes to the next track number in the epk. allow one file type to go to another file type. all
+   just files within the same media player"). The kit's files in the order of its rows - songs, live videos, photos,
+   documents. Previous and Next in whichever player is showing one of them go to the file before or after it in this
+   list, whatever its kind: the player on screen closes and the next file's opens. After the last file comes the first. */
+function kitRing() {
+  var r = songs.map(function(x, i) { return { k: 'song', i: i }; });
+  [].forEach.call(card.querySelectorAll('.epk-video'), function(el) { r.push({ k: 'video', el: el }); });
+  [].forEach.call(card.querySelectorAll('.epk-gallery > .epk-shot'), function(el) { r.push({ k: 'photo', el: el }); });
+  [].forEach.call(card.querySelectorAll('.epk-sheet-row .epk-doc-link'), function(el) { r.push({ k: 'doc', el: el }); });
+  return r;
+}
+function kitVideoOf(el) { return VIDEO_LIST.filter(function(x) { return x.title === el.dataset.video; })[0]; }
+window._kitStep = function(kind, ref, dir) {
+  var r = kitRing(), at = -1;
+  r.forEach(function(x, q) { if (x.k === kind && (kind === 'song' ? x.i === ref : kind === 'video' ? kitVideoOf(x.el) === ref : x.el === ref)) at = q; });
+  if (at < 0 || r.length < 2) return false;
+  var n = r[(at + dir + r.length) % r.length];
+  // (the same player goes on to the next file of its kind without closing)
+  if (n.k === 'song' && kind === 'song') { playKit(n.i); return true; }
+  if (n.k === 'video' && kind === 'video' && _lbOpen) { var nv = kitVideoOf(n.el); if (!nv) return false; _lbIdx = VIDEO_LIST.indexOf(nv); _lbShow(_lbIdx); return true; }
+  if (n.k === 'photo' && kind === 'photo' && _kpdlg && _kpdlg.open) { kitPhotoShow(_kpList.indexOf(n.el)); return true; }
+  if (n.k === 'doc' && kind === 'doc') { kitDoc(n.el.dataset.doc, n.el.dataset.name, n.el); return true; }
+  // (another kind of file: the player on screen closes, the song stops, and the next file's player opens)
+  if (_lbOpen) closeLightbox();
+  if (_kpdlg && _kpdlg.open) _kpdlg.close();
+  if (_kdlg && _kdlg.open) _kdlg.close();
+  if (n.k !== 'song' && !npAudio.paused) { npAudio.pause(); npSetPlaying(false); }
+  if (n.k === 'song') playKit(n.i);
+  else if (n.k === 'video') { var v = kitVideoOf(n.el); if (!v) return false; openLightbox(v, true, true); }
+  else if (n.k === 'photo') { var shots = [].slice.call(card.querySelectorAll('.epk-gallery > .epk-shot')); kitPhoto(shots, shots.indexOf(n.el), n.el.querySelector('.epk-shot-view')); }
+  else kitDoc(n.el.dataset.doc, n.el.dataset.name, n.el);
+  return true;
+};
 function playKit(i) {
   if (!songs.length) return;
   var t = songs[i]; pState.kit = true; pState.releaseIdx = t.releaseIdx;
@@ -4218,16 +4268,8 @@ KIT.files.forEach(function(f, k) {
     sdl.setAttribute('aria-label', 'Download ' + shown); sdl.title = 'Download ' + shown;
     sdl.innerHTML = DL;
     (function(f, sdl) { sdl.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); songDownload({ title: t.title, from: 'From ' + RELEASE_LIST[f.ri].name, file: f.src, fname: f.name, tag: f.tag, entry: has ? entry : null }, sdl); }); })(f, sdl);   /* (the song, its lyrics, or both) */
-    if (has) {
-      wrap.classList.add('has-lyrics');
-      wrap.appendChild(makeLyricsBtn(t.title));
-      var lDiv = document.createElement('div'); lDiv.className = 'rel-lyrics';
-      var lInner = document.createElement('div'); lInner.className = 'rel-lyrics-inner';
-      fillCardLyrics(lInner, entry, t.file); lDiv.appendChild(lInner);
-      // (no separate "Download lyrics" under the words any more: the song's own Download has a Lyrics bubble - owner,
-      // 2026-11-25: "remove the download lyrcs buttons. the download button already allow you to select the lyrics")
-      wrap.appendChild(lDiv);
-    }
+    // (no Lyrics button on a kit song: owner, 2026-12-04, "remove all the lyrics buttons from the audio and video tracks in
+    // the epk". Its words are still in the kit's Lyrics document and in the song's own Download.)
     wrap.appendChild(sdl);
   } else {
     var a = document.createElement('a'); a.className = 'rel-track epk-photo-row'; a.href = href; a.target = '_blank'; a.rel = 'noopener';
@@ -4281,7 +4323,7 @@ card.querySelectorAll('.epk-vlyr').forEach(function(b) {
 });
 // Live videos: the thumbnail and Play open the site's video player on that video
 card.querySelectorAll('.epk-video').forEach(function(el) {
-  var open = function(e) { e.stopPropagation(); var v = VIDEO_LIST.filter(function(x) { return x.title === el.dataset.video; })[0]; if (v) openLightbox(v, true); };   /* (that video alone) */
+  var open = function(e) { e.stopPropagation(); var v = VIDEO_LIST.filter(function(x) { return x.title === el.dataset.video; })[0]; if (v) openLightbox(v, true, true); };   /* (that video, and from it the kit's other files) */
   el.querySelector('.epk-video-thumb').addEventListener('click', open);
   el.querySelector('.epk-vplay').addEventListener('click', open);
   // (and a click anywhere else on the video's row plays it too: owner, 2026-11-25, "make any card clikcable to either
@@ -4392,12 +4434,14 @@ let _lbIdx = 0;
 var _lbPrevFocus = null;
 var _lbOpen = false;
 var _lbWatcher = null;
+var _lbKit = false;
 var _lbSingle = false;   /* (a video opened from the press kit plays on its own: no Previous, Next or dots into the other videos) */
-function openLightbox(v, single) {
+function openLightbox(v, single, kit) {
 if (_lbOpen) return;
 _lbOpen = true;
-_lbSingle = !!single;
+_lbSingle = !!single; _lbKit = !!(single && kit);
 document.getElementById('vid-lightbox').classList.toggle('lb-single', _lbSingle);
+document.getElementById('vid-lightbox').classList.toggle('lb-kit', _lbKit);   /* (a press kit video: Previous and Next step through the kit's files) */
 if (!npAudio.paused) { npAudio.pause(); npSetPlaying(false); }
 _lbPrevFocus = document.activeElement;
 _lbIdx = VIDEO_LIST.indexOf(v);
@@ -4438,8 +4482,9 @@ dotsEl.appendChild(d);
 }
 Array.from(dotsEl.children).forEach((d,i) => { d.classList.toggle('active', i===idx); if (i===idx) d.setAttribute('aria-current','true'); else d.removeAttribute('aria-current'); });
 }
-document.getElementById('lb-prev').disabled = (idx === 0);
-document.getElementById('lb-next').disabled = (idx === VIDEO_LIST.length - 1);
+document.getElementById('lb-prev').disabled = !_lbKit && (idx === 0);
+document.getElementById('lb-next').disabled = !_lbKit && (idx === VIDEO_LIST.length - 1);
+['prev', 'next'].forEach(function(q) { var b = document.getElementById('lb-' + q), t = (q === 'prev' ? 'Previous' : 'Next') + (_lbKit ? ' in the press kit' : ' video'); b.setAttribute('aria-label', t); b.title = t; });
 Array.from(vid.querySelectorAll('track')).forEach(function(t) { t.remove(); });
 if (v.captions) {
 var tr = document.createElement('track');
@@ -4580,10 +4625,11 @@ if (_srAnnounce) { _srAnnounce.textContent = ''; setTimeout(function() { _srAnno
 document.getElementById('lb-retry').addEventListener('click', function() { _lbShow(_lbIdx); document.getElementById('lb-close').focus(); });
 var _lbNavDebounce = 0;
 function lbNav(dir) {
-if (_lbSingle) return;
+if (_lbSingle && !_lbKit) return;
 var now = Date.now();
 if (now - _lbNavDebounce < 300) return;
 _lbNavDebounce = now;
+if (_lbKit) { if (window._kitStep) window._kitStep('video', VIDEO_LIST[_lbIdx], dir); return; }
 const next = _lbIdx + dir;
 if (next < 0 || next >= VIDEO_LIST.length) return;
 _lbIdx = next;
