@@ -472,6 +472,12 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <button type="button" class="np-ctrl" id="np-repeat" aria-label="Repeat" aria-pressed="false">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
     </button>
+    <!-- (owner, 2026-12-04: "add a view album button to the music player" - a button for the album the playing song is from. On
+         the home page it opens Music and goes to that album's card, the song playing on; elsewhere it opens the album's page) -->
+    <button type="button" class="np-ctrl" id="np-view-album" aria-label="View album" hidden>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/></svg>
+      <span class="btn-word" aria-hidden="true">Album</span>
+    </button>
     <div class="np-vol">
       <button type="button" class="np-ctrl" id="np-mute" aria-label="Mute">
         <svg aria-hidden="true" id="np-vol-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none"/></svg>
@@ -863,6 +869,23 @@ if (pState.kit) { var _ki = pState.playlist[pState.plIdx], _kr = _ki && RELEASE_
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx]) return RELEASE_LIST[pState.releaseIdx].art;
 return '';
 }
+/* (the album of the song in the player: a press kit song's own album, looked up from the song, since the kit's list mixes albums) */
+function npRelIdx() { var it = pState.kit ? pState.playlist[pState.plIdx] : null; return it && RELEASE_LIST[it.releaseIdx] ? it.releaseIdx : pState.releaseIdx; }
+function npAlbumSync() {
+  var b = document.getElementById('np-view-album'); if (!b) return;
+  var i = npRelIdx(), rel = i >= 0 ? RELEASE_LIST[i] : null;
+  b.hidden = !rel; if (!rel) return;
+  b.dataset.href = '/' + albumHref(rel); b.setAttribute('aria-label', 'View album ' + rel.name);
+}
+document.addEventListener('click', function(e) {
+  var b = e.target.closest && e.target.closest('#np-view-album'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();   /* (the bar's own click opens the full-screen player: not this button's) */
+  npAlbumSync();
+  var card = document.querySelector('#releases-grid .rel-card[data-release="' + npRelIdx() + '"]');
+  if (!card) { if (b.dataset.href) location.href = b.dataset.href; return; }   /* (no card on this page: the album's own page) */
+  if (window.openSection) openSection('music');
+  setTimeout(function() { card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 60);
+}, true);
 function npTrackLabel() {
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx] && RELEASE_LIST[pState.releaseIdx].type === 'Single') return '';
 return (pState.plIdx >= 0 ? (pState.plIdx + 1) + '. ' : '') ;
@@ -977,6 +1000,7 @@ _npDur.textContent = '·';
 document.getElementById('np-clock-cur').textContent = '0:00'; document.getElementById('np-clock-dur').textContent = '·';
 var art = npGetArt();
 if (_npArt) { _npArt.src = art ? encodeURI(art) : ''; _npArt.hidden = !art; }
+npAlbumSync();
 npUpdateMediaSession(track, album, art);
 try { if (sessionStorage.getItem('ash_src') !== src) sessionStorage.setItem('ash_time','0'); sessionStorage.setItem('ash_track',track); sessionStorage.setItem('ash_album',album||''); sessionStorage.setItem('ash_src',src); } catch(e){}
 npShow();
@@ -1170,7 +1194,7 @@ if (pState.shuffle) { _npHist.push(pState.plIdx); if (_npHist.length > 60) _npHi
 pState.plIdx = nextIdx;
 var item = pState.playlist[nextIdx];
 var rel = RELEASE_LIST[item.releaseIdx];
-npLoad(item.title, pState.kit ? 'Press Kit' : (rel ? rel.name : ''), item.file, true);
+npLoad(item.title, rel ? rel.name : '', item.file, true);   /* (a press kit song is named by its own album too: see playKit) */
 updatePlayUI();
 }
 function npPrev() {
@@ -1190,7 +1214,7 @@ var prevIdx = (pState.shuffle && _npBagFor === pState.playlist && _npHist.length
 pState.plIdx = prevIdx;
 var item = pState.playlist[prevIdx];
 var rel = RELEASE_LIST[item.releaseIdx];
-npLoad(item.title, pState.kit ? 'Press Kit' : (rel ? rel.name : ''), item.file, true);
+npLoad(item.title, rel ? rel.name : '', item.file, true);   /* (a press kit song is named by its own album too: see playKit) */
 updatePlayUI();
 }
 // Shuffle/repeat buttons (bar and full-screen player): class and
@@ -4026,7 +4050,10 @@ function playKit(i) {
   var t = songs[i]; pState.kit = true; pState.releaseIdx = t.releaseIdx;
   pState.playlist = songs.map(function(s) { return { title: s.title, file: s.file, releaseIdx: s.releaseIdx, trackIdx: s.trackIdx }; });
   pState.plIdx = i;
-  npLoad(t.title, 'Press Kit', t.file, true);
+  /* (owner, 2026-12-04: "show the album name instead of press kit in the player" - the player's second line, and the
+     lock screen's, name the album the song is from, as its cover now does) */
+  var kr = RELEASE_LIST[t.releaseIdx];
+  npLoad(t.title, kr ? kr.name : '', t.file, true);
   updatePlayUI();
 }
 function openList() { if (!card.classList.contains('tracks-open')) { card.classList.add('tracks-open'); syncTracklistExpanded(); recalcTracklistHeight(tl); queueMarquees(); } }
