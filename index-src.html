@@ -472,12 +472,6 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <button type="button" class="np-ctrl" id="np-repeat" aria-label="Repeat" aria-pressed="false">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
     </button>
-    <!-- (owner, 2026-12-04: "add a view album button to the music player" - a button for the album the playing song is from. On
-         the home page it opens Music and goes to that album's card, the song playing on; elsewhere it opens the album's page) -->
-    <button type="button" class="np-ctrl" id="np-view-album" aria-label="View album" hidden>
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/></svg>
-      <span class="btn-word" aria-hidden="true">Album</span>
-    </button>
     <div class="np-vol">
       <button type="button" class="np-ctrl" id="np-mute" aria-label="Mute">
         <svg aria-hidden="true" id="np-vol-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none"/></svg>
@@ -550,6 +544,10 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
         </button>
         <input type="range" id="fs-vol-slider" class="vol-slider" min="0" max="1" step="0.01" value="1" aria-label="Volume"/>
       </div>
+      <!-- (owner, 2026-12-04: "add a view album button to the music player", then "i just intended the album button to be in the
+           full screen player. just for the epk tracks" - a press kit song comes from an album the kit does not show; this button,
+           here only and for those songs only, shuts the player and goes to that album's card in Music) -->
+      <button type="button" class="fs-ctrl" id="fs-view-album" aria-label="View album" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/></svg><span class="btn-word" aria-hidden="true">Album</span></button>
       <button type="button" class="fs-ctrl fs-lyrics-toggle" id="fs-lyrics-toggle" aria-label="Lyrics" title="Lyrics" aria-expanded="true" aria-controls="fs-lyrics" hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="11" y2="18"/></svg></button>
     </div>
     <!-- Time-synced lyrics (Apple Music style). Shown for songs that have a
@@ -872,19 +870,22 @@ return '';
 /* (the album of the song in the player: a press kit song's own album, looked up from the song, since the kit's list mixes albums) */
 function npRelIdx() { var it = pState.kit ? pState.playlist[pState.plIdx] : null; return it && RELEASE_LIST[it.releaseIdx] ? it.releaseIdx : pState.releaseIdx; }
 function npAlbumSync() {
-  var b = document.getElementById('np-view-album'); if (!b) return;
-  var i = npRelIdx(), rel = i >= 0 ? RELEASE_LIST[i] : null;
+  var b = document.getElementById('fs-view-album'); if (!b) return;
+  var i = npRelIdx(), rel = pState.kit && i >= 0 ? RELEASE_LIST[i] : null;   /* (press kit songs only: owner's request) */
   b.hidden = !rel; if (!rel) return;
   b.dataset.href = '/' + albumHref(rel); b.setAttribute('aria-label', 'View album ' + rel.name);
 }
 document.addEventListener('click', function(e) {
-  var b = e.target.closest && e.target.closest('#np-view-album'); if (!b) return;
-  e.preventDefault(); e.stopPropagation();   /* (the bar's own click opens the full-screen player: not this button's) */
+  var t = e.target.closest ? e.target : null; if (!t) return;
+  if (t.closest('#np-expand')) { npAlbumSync(); return; }   /* (the full-screen player is about to open: its button is made right for the song) */
+  var b = t.closest('#fs-view-album'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
   npAlbumSync();
   var card = document.querySelector('#releases-grid .rel-card[data-release="' + npRelIdx() + '"]');
   if (!card) { if (b.dataset.href) location.href = b.dataset.href; return; }   /* (no card on this page: the album's own page) */
+  var x = document.getElementById('fs-collapse'); if (x) x.click();   /* (the page behind cannot be seen or scrolled while this player is up) */
   if (window.openSection) openSection('music');
-  setTimeout(function() { card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 60);
+  setTimeout(function() { card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 420);
 }, true);
 function npTrackLabel() {
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx] && RELEASE_LIST[pState.releaseIdx].type === 'Single') return '';
