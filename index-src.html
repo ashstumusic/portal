@@ -3089,10 +3089,21 @@ function kitPhotoShow(i) {
   var km = _kpdlg.querySelector('.kp-meta'), sm = shot.querySelector('.epk-shot-meta'); if (km) km.textContent = sm ? sm.textContent : '';   // (the count beside the name, quieter: "3 of 6")
   if (n > 1) { var kc = document.createElement('span'); kc.className = 'kp-count'; kc.textContent = (_kpAt + 1) + ' of ' + n; kt.appendChild(document.createTextNode(' ')); kt.appendChild(kc); }
   img.alt = (small && small.getAttribute('data-alt')) || 'ash stu - ' + name;
-  img.src = small ? small.currentSrc || small.src : full;
-  var big = new Image(); big.decoding = 'async';
-  big.onload = function() { if (_kpList[_kpAt] === shot) img.src = full; };
-  big.src = full;
+  /* (owner, 2026-12-04: "guitar-1 is a bit glitchy upon first open. it first opens in a square format then adjusts to the
+     wide screen format" - while the full photo loads, the card's small picture stands in for it, and Guitar-1's small
+     picture is a square cut from a wide photo: it stood as a square in the middle of the wide frame, then the whole photo
+     replaced it. A small picture that is a different shape from its photo now fills the photo's frame, out of focus, and
+     the photo comes into focus over it - the frame is the right shape from the first moment. A photo already loaded is
+     simply shown.) */
+  var big = new Image(); big.decoding = 'async'; big.src = full;
+  var dm = sm && /(\d+) × (\d+)/.exec(sm.textContent), sw = small && small.naturalWidth, sh = small && small.naturalHeight;
+  var cut = !!(dm && sw && sh && Math.abs((sw / sh) / (+dm[1] / +dm[2]) - 1) > .03);
+  if (big.complete && big.naturalWidth) { img.classList.remove('kp-soft'); img.src = full; }
+  else {
+    img.classList.toggle('kp-soft', cut);
+    img.src = small ? small.currentSrc || small.src : full;
+    big.onload = function() { if (_kpList[_kpAt] !== shot) return; img.src = full; img.classList.remove('kp-soft'); };
+  }
   var kd = _kpdlg.querySelector('.kp-dl');
   kd.href = dl.getAttribute('href'); kd.setAttribute('download', dl.getAttribute('download')); kd.setAttribute('aria-label', dl.getAttribute('aria-label')); kd.title = dl.getAttribute('aria-label');
 }
