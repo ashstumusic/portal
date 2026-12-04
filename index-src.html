@@ -5333,11 +5333,18 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   /* (owner, 2026-12-03: "sometimes a quote will be just about to change, then i click, so two quotes go by" - the quote
      changing by itself and a tap landing in the same second each brought a new one. A tap within 0.9 s of a change the
      clock made - while that quote is still arriving - now counts as that change: it only starts the 14 s again.) */
-  var qAuto=0,autoQ=function(){qAuto=Date.now();nextQ();};
-  var qt=setInterval(autoQ,14000);
+  /* (owner, 2026-12-03, later: "sometimes a quote will change, then immediately change right after again, so i cant
+     read the other quote" - the clock was a fixed 14 s beat. A beat the browser delivered late (a tab or window it had
+     slowed, a computer just woken) was followed by the next one on the old schedule, moments later. Now every quote is
+     given its own 14 s, counted from the moment it appeared; coming back to the page starts the count again.) */
+  var QS=14000,qShown=Date.now(),qt=0,qAuto=0;
+  var qArm=function(ms){clearTimeout(qt);qt=setTimeout(qTick,ms==null?QS:ms);};
+  var qTick=function(){if(document.hidden){qArm();return;}var left=QS-(Date.now()-qShown);if(left>250){qArm(left);return;}qAuto=qShown=Date.now();nextQ();qArm();};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){qShown=Date.now();qArm();}});
+  qArm();
   /* (a tap on the quote brings the next - at most every 0.14 s, owner 2026-12-02: "increease the click rate of the quotes and images" - and the 14 s count starts again: owner, 2026-11-29) */
   /* (the box every quote sits in is the place to tap - one size for them all, whatever the quote's length: owner, 2026-11-30) */
-  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<140)return;qLast=n;clearInterval(qt);qt=setInterval(autoQ,14000);if(n-qAuto<900){qAuto=0;return;}nextQ();});
+  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<140)return;qLast=n;qArm();if(n-qAuto<900){qAuto=0;return;}qShown=n;nextQ();});
 })();
 if(bot.closest('.about-quote'))return;   /* (in the footer it is set by its own styles, not fitted to the About card) */
 if(!card||!text||!bot)return;   /* (no name line any more: the tagline leads, owner's request) */
