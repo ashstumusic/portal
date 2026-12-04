@@ -856,7 +856,10 @@ if (!rel || !rel.art || !rel.art2x) return '';
 return ' srcset="' + escHtml(encodeURI(rel.art)) + ' 504w, ' + escHtml(encodeURI(rel.art2x)) + ' 800w" sizes="' + sizes + '"';
 }
 function npGetArt() {
-if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=color3';   /* (the press kit's songs all wear Headshot, as in the ZIP) */
+/* (the press kit's songs wore Headshot in the player. Owner, 2026-12-04: "the mini player shows my headshot as the artwork. it should
+   show the tracks album artwork. whatever the track comes with" - each kit song now shows the cover of the album it is from; the kit's
+   list mixes albums, so the cover is looked up from the song that is playing, not from the song the list was started on) */
+if (pState.kit) { var _ki = pState.playlist[pState.plIdx], _kr = _ki && RELEASE_LIST[_ki.releaseIdx]; if (_kr && _kr.art) return _kr.art; }
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx]) return RELEASE_LIST[pState.releaseIdx].art;
 return '';
 }
@@ -2987,6 +2990,13 @@ function kitDocPaper(txt, signed) {
 }
 var _kdlg = null;
 /* any link to the privacy promise opens it in the viewer (a plain click: Ctrl/Cmd-click or a middle click still opens the page) */
+// (owner, 2026-12-04: "dont highlight the tracks upon mouseover, only highlight the play button, but do click the play
+// button if the blank space in the track is clicked" - the row's edges and the gaps between its parts belong to the
+// row's own box, not to any button; a click that lands there presses the row's Play)
+document.addEventListener('click', function(e) {
+  var w = e.target; if (!w || !w.classList || !w.classList.contains('rel-track-wrap')) return;
+  var b = w.querySelector(':scope > .rel-track'); if (b && !b.disabled && b.getAttribute('aria-disabled') !== 'true') b.click();
+});
 document.addEventListener('click', function(e) {
   var a = e.target.closest && e.target.closest('a[href^="/privacy/"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault(); kitDoc('#privacy', 'My privacy & safety promise', a);

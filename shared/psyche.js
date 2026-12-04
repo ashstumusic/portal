@@ -700,7 +700,11 @@
     // page's own length in the very frame the page shortens, before anything is painted: the footer is always the end.)
     const trim = (es) => { const e = es && es[0], bh = Math.ceil((e && e.borderBoxSize && e.borderBoxSize[0] ? e.borderBoxSize[0].blockSize : 0) || doc.body.offsetHeight);
       if (bh > 0 && parseFloat(layer.style.height) > bh) layer.style.height = bh + 'px'; };
-    if ('ResizeObserver' in window) new ResizeObserver((es) => { trim(es); relayout(); }).observe(doc.body);   // (older Safari has none: the resize listener below still covers window changes)
+    if ('ResizeObserver' in window) // (owner, later that day, the same bare strip after closing the music player at the foot of the page: "it takes a long
+    // time to update but eventually does correct itself". The room the page keeps for the player is padding under its
+    // contents, and the watcher was only told when the contents changed size - taking the padding away told it nothing,
+    // so the layer stayed 68px too long until something else moved. It now watches the page's whole box, padding included.)
+    new ResizeObserver((es) => { trim(es); relayout(); }).observe(doc.body, { box: 'border-box' });   // (older Safari has none: the resize listener below still covers window changes)
     addEventListener('resize', relayout, { passive: true });
     (doc.fonts?.ready || Promise.resolve()).then(() => setTimeout(relayout, 300));
     // For the black hole behind the About photos (the orbit script in the page): the stars there are, and where on the
