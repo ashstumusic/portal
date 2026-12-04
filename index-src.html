@@ -3893,7 +3893,7 @@ var inKit = [nSongs + (nSongs === 1 ? '\u00a0audio track' : '\u00a0audio tracks'
 var nVids = KIT.files.filter(function(f) { return f.type === 'video'; }).length;
 if (nVids) inKit.push(nVids + (nVids === 1 ? '\u00a0live video' : '\u00a0live videos'));
 if (nPics) inKit.push(nPics + (nPics === 1 ? '\u00a0photo' : '\u00a0photos'));
-if (sheet) inKit.push('facts'); if (lyricSheet) inKit.push('lyrics');   /* (owner, 2026-12-02: reduce "a fact sheet and a lyrics sheet" to just "artist facts and lyrics"; then "remove the word artist from the press kit descriptions") */   /* (plain words: the fact sheet has its own row when the kit is open, owner's request) */
+var _docs = (sheet ? ['facts'] : []).concat(lyricSheet ? ['lyrics'] : []); if (_docs.length) inKit.unshift(_docs.join(' and '));   /* (owner, 2026-12-03: "put facts and lyrics in the press kit description first" - the two documents lead the line as one item; keep in step with scripts/prerender.py) */   /* (owner, 2026-12-02: reduce "a fact sheet and a lyrics sheet" to just "artist facts and lyrics"; then "remove the word artist from the press kit descriptions") */   /* (plain words: the fact sheet has its own row when the kit is open, owner's request) */
 /* (the bio no longer named on the line: owner, 2026-11-30, 'remove "A bio, " from the press kit description' - it is still in the open kit) */
 var inKitHtml = (inKit.length > 1 ? inKit.slice(0, -1).join(', ') + ' and ' + inKit[inKit.length - 1] : inKit[0]).replace(/^(\d+\u00a0audio tracks?)/, function(m) { return escHtml(m); });
 var facts = '<p class="epk-summary">' + inKitHtml.charAt(0).toUpperCase() + inKitHtml.slice(1) + '.</p>';
