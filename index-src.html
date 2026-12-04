@@ -283,7 +283,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
       <img src="Images/embedded/hero-ash-stu-guitar.webp" srcset="Images/embedded/hero-ash-stu-guitar.webp 1400w, Images/embedded/hero-ash-stu-guitar-2000.webp 2000w" sizes="(max-width: 767px) 100vw, 80vw" alt="ash stu with guitar" data-credit="shown" class="hero-split-photo" loading="eager" fetchpriority="high" width="1400" height="935"/>
       <div class="hero-photo-frame" aria-hidden="true"></div>
     </div>
-    <video class="hero-reel" id="hero-reel" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback width="640" height="360"></video>
+    <video class="hero-reel" id="hero-reel" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback width="1280" height="720"></video>
     <div class="hero-split-overlay">
       <div class="hero-brand" id="hero-brand">
         <h1 class="hero-name" aria-label="ash stu - Outsider Singer-Songwriter"><span aria-hidden="true">ash stu</span><span class="sr-only"> - Outsider Singer-Songwriter</span></h1>
@@ -5527,14 +5527,16 @@ starts, it is shown only after its picture has actually advanced, and whenever i
 until it runs again. "fade out the hero video about 15 seconds sooner": the reel is 15 s shorter.)
 It is not fetched at all with reduced motion, effects off, or data saving on; it stops while the hero is off screen or
 the page is hidden.
-(owner, later still: "remove the guitar hero video" - the reel is the keyboard clip alone, 31 s.) */
+(owner, later still: "remove the guitar hero video" - the reel is the keyboard clip alone, 31 s.)
+(owner, 2026-12-04: "the ai upscaling looks bad" - the file was the 640 x 360 clip squeezed to 208 kbit/s, stretched by the
+browser. It is re-mastered from the original at 1280 x 720; the grain is the stylesheet's, not the file's.) */
 (function(){var v=document.getElementById('hero-reel');if(!v||!v.play)return;
 var root=document.documentElement,rm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 function off(){return rm.matches||root.classList.contains('psy-calm')||(navigator.connection&&navigator.connection.saveData);}
 var seen=true,loaded=false,ready=false,resting=0,OUT=1.5,REST=5000,t0=-1;
 function hide(){v.classList.remove('is-on');}
 function sync(){if(off()||!seen||document.hidden){hide();if(!v.paused)v.pause();return;}
-  if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=3';v.load();return;}
+  if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=4';v.load();return;}
   if(!ready||resting)return;
   t0=v.currentTime;var p=v.play();if(p&&p.catch)p.catch(function(){});}
 v.addEventListener('canplaythrough',function(){if(ready)return;ready=true;sync();});
