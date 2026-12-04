@@ -5519,14 +5519,15 @@ frames; on a slow connection that was black for seconds. Now it is fetched whole
 starts, it is shown only after its picture has actually advanced, and whenever it stalls it fades back to the photo
 until it runs again. "fade out the hero video about 15 seconds sooner": the reel is 15 s shorter.)
 It is not fetched at all with reduced motion, effects off, or data saving on; it stops while the hero is off screen or
-the page is hidden. */
+the page is hidden.
+(owner, later still: "remove the guitar hero video" - the reel is the keyboard clip alone, 31 s.) */
 (function(){var v=document.getElementById('hero-reel');if(!v||!v.play)return;
 var root=document.documentElement,rm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 function off(){return rm.matches||root.classList.contains('psy-calm')||(navigator.connection&&navigator.connection.saveData);}
 var seen=true,loaded=false,ready=false,resting=0,OUT=1.5,REST=5000,t0=-1;
 function hide(){v.classList.remove('is-on');}
 function sync(){if(off()||!seen||document.hidden){hide();if(!v.paused)v.pause();return;}
-  if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=2';v.load();return;}
+  if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=3';v.load();return;}
   if(!ready||resting)return;
   t0=v.currentTime;var p=v.play();if(p&&p.catch)p.catch(function(){});}
 v.addEventListener('canplaythrough',function(){if(ready)return;ready=true;sync();});
