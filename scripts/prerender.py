@@ -236,10 +236,10 @@ def render_kit_shell(page):
     in_kit = [f"{n_songs} {'audio track' if n_songs == 1 else 'audio tracks'}{' with lyrics' if has_lyr else ''}"]
     if n_vids: in_kit.append(f"{n_vids} {'live video' if n_vids == 1 else 'live videos'}")
     if photos: in_kit.append(f"{len(photos)} {'photo' if len(photos) == 1 else 'photos'}")
-    if sheet:
-        in_kit.append('facts')   # (plain words: the fact sheet has its own row in the open kit)
-    if has_lyr:
-        in_kit.append('lyrics')   # (it has its own row beside the fact sheet)
+    # (owner, 2026-12-03: "put facts and lyrics in the press kit description first" - the two documents lead the line, as
+    #  one item: "Facts and lyrics, 3 audio tracks with lyrics, 2 live videos and 5 photos.")
+    docs = (['facts'] if sheet else []) + (['lyrics'] if has_lyr else [])   # (plain words: each has its own row in the open kit)
+    if docs: in_kit.insert(0, ' and '.join(docs))
     # (the bio is no longer named on the line: owner, 2026-11-30 - it is still in the open kit)
     in_kit_html = (', '.join(in_kit[:-1]) + ' and ' + in_kit[-1]) if len(in_kit) > 1 else in_kit[0]
     facts_html = f'<p class="epk-summary">{in_kit_html[:1].upper() + in_kit_html[1:]}.</p>'
