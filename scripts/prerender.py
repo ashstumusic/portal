@@ -125,7 +125,7 @@ def render_release_card(rel, r_idx):
     # (owner, 2026-11-23: "the coming soon tag should be near the top by the release year": a tag in the date line)
     _clock = ('<svg class="soon-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
               'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>')
-    rel_tag = (f'<span class="rel-tag{" rel-tag--out" if _out else ""}">{_clock}<span>{"Not on streaming services yet" if _out else "Coming soon to streaming"}</span></span>'
+    rel_tag = (f'<span class="rel-tag">{_clock}<span>Coming soon to streaming</span></span>'
                if not listen or rel.get('soon') else '')
     status = ''
     if listen:
@@ -234,7 +234,7 @@ def render_kit_shell(page):
     n_vids = len([f for f in files if f.get('type') == 'video'])
     sheet = next((f for f in files if f.get('type') == 'text' and re.search('fact sheet', f.get('name', ''), re.I)), None)
     lead = next((f for f in photos if re.search(r'headshot(?!-\d)', f.get('name', ''), re.I)), None) or next((f for f in photos if not re.search('logo', f.get('name', ''), re.I)), None)
-    in_kit = [f"{n_songs} {'audio track' if n_songs == 1 else 'audio tracks'}{' with lyrics' if has_lyr else ''}"]
+    in_kit = [f"{n_songs} {'audio track' if n_songs == 1 else 'audio tracks'}"]   # (no "with lyrics": owner, 2026-12-04)
     if n_vids: in_kit.append(f"{n_vids} {'live video' if n_vids == 1 else 'live videos'}")
     if photos: in_kit.append(f"{len(photos)} {'photo' if len(photos) == 1 else 'photos'}")
     # (owner, 2026-12-03: "put facts and lyrics in the press kit description first" - the two documents lead the line, as
