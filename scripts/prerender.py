@@ -192,7 +192,8 @@ def render_video_card(v, v_idx):
     # the larger; the thumbnail on the right with nothing over it. Only Play plays (not the card or the thumbnail).
     return (f'<div class="vid-card-wrap">'
             f'<div class="vid-info"><h3 class="vid-title">{esc(v["title"])}</h3>'   # (no "Video · year" line: the section says Videos and every year was the same)
-            + (f'<p class="vid-from">{video_from(v["title"])}</p>' if video_from(v['title']) else '<p class="vid-from vid-from--unreleased">Unreleased</p>')   # (on no release: said so - owner, 2026-11-28, on "Brain Dead Corollary")
+            + (f'<p class="vid-from">{video_from(v["title"])}</p>' if video_from(v['title']) else '<p class="vid-from vid-from--unreleased">Unreleased</p>')
+            + (f'<p class="vid-len"><span class="sr-only">Length </span>{int(v["secs"]) // 60}:{int(v["secs"]) % 60:02d}</p>' if v.get('secs') else '')   # (on no release: said so - owner, 2026-11-28, on "Brain Dead Corollary")
             + '</div>'
             f'<button type="button" class="vid-card" tabindex="-1" aria-hidden="true" data-video-index="{v_idx}">'
             f'<span class="vid-thumb">{thumb_el}</span>'

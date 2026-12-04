@@ -22,6 +22,14 @@ VIDEO_EXTS = ('.mp4', '.mov', '.webm')
 ART_EXTS = ('.webp', '.png', '.jpg', '.jpeg')
 
 
+def video_secs(path):
+    """{'secs': whole seconds} for a video file, or {} if it cannot be read."""
+    try:
+        from mutagen.mp4 import MP4
+        return {'secs': int(round(MP4(path).info.length))}
+    except Exception:
+        return {}
+
 def git_first_added_epoch(path):
     """Epoch timestamp of the first commit that added anything under path.
     Falls back to 0 (sorts last) if the path isn't tracked yet - e.g. it
@@ -287,6 +295,7 @@ def gen_videos():
             'youtube': youtube,
             **({'year': vyear} if vyear else {}),
             'captions': cap.replace(os.sep, '/') if os.path.isfile(cap) else None,
+            **video_secs(path),   # (its length, shown on its row in the Videos list: owner, 2026-12-04)
             'thumb': find_thumb(base),
             # A sharper copy of the thumbnail for high-resolution screens, if one has been made
             # (Video Files/Thumbnails/<name>-1280.webp, the video's own frame at full size); listed only when the file exists.
