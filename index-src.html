@@ -5323,10 +5323,14 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
     hand=[];if(by)hand.push(by.animate([{translate:'0 10px'},{translate:'0 0'}],{duration:760,delay:240,easing:ease,fill:'backwards'}));
     var gone=function(){if(ghost===g){g.remove();ghost=null;}else g.remove();};g.addEventListener('transitionend',function(e){if(e.target===g&&e.propertyName==='opacity')gone();});setTimeout(gone,2000);
   };
-  var qt=setInterval(nextQ,14000);
+  /* (owner, 2026-12-03: "sometimes a quote will be just about to change, then i click, so two quotes go by" - the quote
+     changing by itself and a tap landing in the same second each brought a new one. A tap within 0.9 s of a change the
+     clock made - while that quote is still arriving - now counts as that change: it only starts the 14 s again.) */
+  var qAuto=0,autoQ=function(){qAuto=Date.now();nextQ();};
+  var qt=setInterval(autoQ,14000);
   /* (a tap on the quote brings the next - at most every 0.14 s, owner 2026-12-02: "increease the click rate of the quotes and images" - and the 14 s count starts again: owner, 2026-11-29) */
   /* (the box every quote sits in is the place to tap - one size for them all, whatever the quote's length: owner, 2026-11-30) */
-  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<140)return;qLast=n;clearInterval(qt);qt=setInterval(nextQ,14000);nextQ();});
+  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<140)return;qLast=n;clearInterval(qt);qt=setInterval(autoQ,14000);if(n-qAuto<900){qAuto=0;return;}nextQ();});
 })();
 if(bot.closest('.about-quote'))return;   /* (in the footer it is set by its own styles, not fitted to the About card) */
 if(!card||!text||!bot)return;   /* (no name line any more: the tagline leads, owner's request) */
