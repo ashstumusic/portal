@@ -367,11 +367,11 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   </div>
   <noscript>
   <div class="epk-photos epk-photos-top">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=color3" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot-1.png</span></span>
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-performing.webp?v=5" alt="ash stu performing at the keyboard"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Keyboard-1.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=color3" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-performing.webp?v=5" alt="ash stu performing at the keyboard"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Keyboard.png</span></span>
   </div>
   <div class="epk-photos epk-photos-bottom">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=3" alt="ash stu with his guitar in an alley"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Alley-1.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=3" alt="ash stu with his guitar in an alley"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Guitar-1.png</span></span>
   </div>
   </noscript>
   <!-- What is inside the Press Kit ZIP (owner's request): a card built just like an album's, so it looks and works the same:
@@ -855,7 +855,7 @@ if (!rel || !rel.art || !rel.art2x) return '';
 return ' srcset="' + escHtml(encodeURI(rel.art)) + ' 504w, ' + escHtml(encodeURI(rel.art2x)) + ' 800w" sizes="' + sizes + '"';
 }
 function npGetArt() {
-if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=color3';   /* (the press kit's songs all wear Headshot-1, as in the ZIP) */
+if (pState.kit) return 'Images/embedded/epk-ash-stu-headshot.webp?v=color3';   /* (the press kit's songs all wear Headshot, as in the ZIP) */
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx]) return RELEASE_LIST[pState.releaseIdx].art;
 return '';
 }
@@ -3889,7 +3889,7 @@ var dlName = 'Download the Press Kit';   /* (no file type or size in the press k
 // stay in the page for anyone without JavaScript and step aside once this is drawn.
 var sec = document.getElementById('epk');
 [].slice.call(sec ? sec.querySelectorAll('.epk-photos') : []).forEach(function(p) { if (p.parentNode) p.parentNode.removeChild(p); });
-var lead = photos.filter(function(f) { return /headshot-1/i.test(f.name); })[0] || photos.filter(function(f) { return !/logo/i.test(f.name); })[0];
+var lead = photos.filter(function(f) { return /headshot(?!-\d)/i.test(f.name); })[0] || photos.filter(function(f) { return !/logo/i.test(f.name); })[0];
 var slug = function(x) { return String(x).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
 // One line says what is in the kit (owner's request: no repeated labels), the fact sheet a link inside it, then when it
 // was last updated. The kit's own heading ("Press Kit") and the site's name make a card title unnecessary.
@@ -5352,14 +5352,24 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
      read the other quote" - the clock was a fixed 14 s beat. A beat the browser delivered late (a tab or window it had
      slowed, a computer just woken) was followed by the next one on the old schedule, moments later. Now every quote is
      given its own 14 s, counted from the moment it appeared; coming back to the page starts the count again.) */
-  var QS=14000,qShown=Date.now(),qt=0,qAuto=0;
-  var qArm=function(ms){clearTimeout(qt);qt=setTimeout(qTick,ms==null?QS:ms);};
+  /* (owner, 2026-12-04: "the quote still changes sometimes. one right after the other" - with the quote in view the
+     clock keeps its 14 s, measured; what was left was ARRIVING at a quote part-way through its turn: scrolling down to
+     it, or coming back to the window from another program, and having it change a moment later - one quote glimpsed,
+     the next already there. The 14 s now belongs to the reader, not the quote: the clock runs only while the quote is on
+     screen, and it starts again from nothing each time the quote comes into view and each time the window is come back
+     to. And a tap up to 1.5 s after the clock's own change - it was 0.9 s, shorter than it takes to notice the change
+     and stop a finger - still counts as that change.) */
+  var QS=14000,qShown=Date.now(),qt=0,qAuto=0,qIn=true;
+  var qArm=function(ms){clearTimeout(qt);qt=0;if(!qIn)return;qt=setTimeout(qTick,ms==null?QS:ms);};
   var qTick=function(){if(document.hidden){qArm();return;}var left=QS-(Date.now()-qShown);if(left>250){qArm(left);return;}qAuto=qShown=Date.now();nextQ();qArm();};
-  document.addEventListener('visibilitychange',function(){if(!document.hidden){qShown=Date.now();qArm();}});
+  var qFresh=function(){qShown=Date.now();qArm();};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)qFresh();});
+  addEventListener('focus',qFresh);
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){var on=es[es.length-1].isIntersecting;if(on===qIn)return;qIn=on;if(on)qFresh();else{clearTimeout(qt);qt=0;}},{threshold:.2}).observe(wall);
   qArm();
   /* (a tap on the quote brings the next - at most every 0.14 s, owner 2026-12-02: "increease the click rate of the quotes and images" - and the 14 s count starts again: owner, 2026-11-29) */
   /* (the box every quote sits in is the place to tap - one size for them all, whatever the quote's length: owner, 2026-11-30) */
-  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<140)return;qLast=n;qArm();if(n-qAuto<900){qAuto=0;return;}qShown=n;nextQ();});
+  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<140)return;qLast=n;qShown=n;qArm();if(n-qAuto<1500){qAuto=0;return;}nextQ();});
 })();
 if(bot.closest('.about-quote'))return;   /* (in the footer it is set by its own styles, not fitted to the About card) */
 if(!card||!text||!bot)return;   /* (no name line any more: the tagline leads, owner's request) */
@@ -5435,7 +5445,7 @@ var P='Images/embedded/';
 // written from the ZIP by build-fast.py). Photos show the site's small copy; songs show their album's cover.
 var COVER={'ash stu, Vol. II':'Images/Releases/Ash%20Stu%2C%20Vol.%20II.webp','My Anima':'Images/Releases/My%20Anima.webp'};
 var ALBUM={'Dirge for Ducklings':'ash stu, Vol. II','Summertime Even on the Moon':'ash stu, Vol. II','Still Sad':'My Anima','Worship Song':'My Anima','You Are What You Love':'My Anima'};
-var ALT={'Ash Stu - Keyboard-2.png':'ash stu at the piano on stage','Ash Stu - Keyboard-1.png':'ash stu performing at the keyboard','Ash Stu - Alley-1.png':'ash stu with his guitar in an alley','Ash Stu - Headshot-1.png':'ash stu smiling on an outdoor staircase','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Alley-2.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
+var ALT={'Ash Stu - Keyboard-2.png':'ash stu at the piano on stage','Ash Stu - Keyboard.png':'ash stu performing at the keyboard','Ash Stu - Guitar-1.png':'ash stu with his guitar in an alley','Ash Stu - Headshot.png':'ash stu smiling on an outdoor staircase','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Guitar-2.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
 var _kd=null;try{_kd=JSON.parse(document.getElementById('kit-data').textContent);}catch(e){}
 var items=[];
 ((_kd&&_kd.files)||[]).forEach(function(f){
@@ -5578,7 +5588,7 @@ if(document.readyState==='complete')start();else addEventListener('load',start);
    player's little cover) are left alone. The hero photo and the About portrait have theirs written in the page. */
 (function(){
 var WHO={'Emma Evans':'https://www.linkedin.com/in/emma-evans-13835a245/'};
-var BY=[[/epk-ash-stu-performing|epk-ash-stu-singing|headshot-2|keyboard-1/i,'Emma Evans']];   /* (any case: the full-screen viewer's copy is named in small letters - ash-stu-keyboard-1.webp - and went uncredited. Owner, 2026-12-03: "credit keyboard-1 in fullscreen also") */
+var BY=[[/epk-ash-stu-performing|epk-ash-stu-singing|headshot-2|keyboard(?!-\d)/i,'Emma Evans']];   /* (any case: the full-screen viewer's copy is named in small letters - ash-stu-keyboard-1.webp - and went uncredited. Owner, 2026-12-03: "credit keyboard-1 in fullscreen also") */
 function who(src){src=src||'';for(var i=0;i<BY.length;i++)if(BY[i][0].test(src))return BY[i][1];return '';}
 function mark(im){
   if(im.dataset.credit==='shown')return;

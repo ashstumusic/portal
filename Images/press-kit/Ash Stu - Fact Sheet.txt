@@ -51,10 +51,10 @@ Ash Stu - Fact Sheet.txt
   This file.
 
 Photos folder (PNG), with photo credits:
-  Ash Stu - Headshot-1.png
-  Ash Stu - Keyboard-1.png   Photo: Emma Evans
-  Ash Stu - Alley-1.png
-  Ash Stu - Alley-2.png
+  Ash Stu - Headshot.png
+  Ash Stu - Keyboard.png   Photo: Emma Evans
+  Ash Stu - Guitar-1.png
+  Ash Stu - Guitar-2.png
 
 Emma Evans, photographer: https://www.linkedin.com/in/emma-evans-13835a245/
 
