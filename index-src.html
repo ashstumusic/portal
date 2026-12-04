@@ -283,7 +283,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
       <img src="Images/embedded/hero-ash-stu-guitar.webp" srcset="Images/embedded/hero-ash-stu-guitar.webp 1400w, Images/embedded/hero-ash-stu-guitar-2000.webp 2000w" sizes="(max-width: 767px) 100vw, 80vw" alt="ash stu with guitar" data-credit="shown" class="hero-split-photo" loading="eager" fetchpriority="high" width="1400" height="935"/>
       <div class="hero-photo-frame" aria-hidden="true"></div>
     </div>
-    <video class="hero-reel" id="hero-reel" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback width="640" height="360"></video>
+    <video class="hero-reel" id="hero-reel" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback width="640" height="360"></video>
     <div class="hero-split-overlay">
       <div class="hero-brand" id="hero-brand">
         <h1 class="hero-name" aria-label="ash stu - Outsider Singer-Songwriter"><span aria-hidden="true">ash stu</span><span class="sr-only"> - Outsider Singer-Songwriter</span></h1>
@@ -5510,21 +5510,37 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setup);
 /* The logos keep one fixed order (Apple Music, Spotify, YouTube): they no longer trade places. */
 setup();setTimeout(setup,1500);})();</script>
 <script>/* THE HERO'S LIVE REEL (owner, 2026-12-03: two stage clips, "incorporate these" - as the hero's background, one combined
-clip). A silent 71-second loop of the two clips fades in over the hero photo once the page has loaded and it can play;
-the photo is what loads and paints first, and stays if the reel cannot play. It is not fetched at all with reduced
-motion, effects off, or data saving on; it stops while the hero is off screen or the page is hidden. */
+clip). A silent 56-second reel of the two clips lies over the hero photo. The photo is what loads and paints first and is
+the resting picture: the reel fades in over it only once it is truly running, fades back out to the photo a little
+before its end, rests a few seconds on the photo, and begins again.
+(owner, later that day: "the hero image faded to black and it stayed black and didnt fade to video for a long time" -
+it was shown the moment the browser said "playing", which is before a frame has moved, and the file opened on black
+frames; on a slow connection that was black for seconds. Now it is fetched whole enough to play through before it
+starts, it is shown only after its picture has actually advanced, and whenever it stalls it fades back to the photo
+until it runs again. "fade out the hero video about 15 seconds sooner": the reel is 15 s shorter.)
+It is not fetched at all with reduced motion, effects off, or data saving on; it stops while the hero is off screen or
+the page is hidden. */
 (function(){var v=document.getElementById('hero-reel');if(!v||!v.play)return;
 var root=document.documentElement,rm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 function off(){return rm.matches||root.classList.contains('psy-calm')||(navigator.connection&&navigator.connection.saveData);}
-var seen=true,loaded=false;
-function sync(){if(off()||!seen||document.hidden){v.classList.remove('is-on');if(!v.paused)v.pause();return;}
-  if(!loaded){loaded=true;v.src='/Images/embedded/hero-live-reel.mp4?v=1';}
-  var p=v.play();if(p&&p.catch)p.catch(function(){});}
-v.addEventListener('playing',function(){if(!off())v.classList.add('is-on');});
-v.addEventListener('error',function(){v.classList.remove('is-on');});
+var seen=true,loaded=false,ready=false,resting=0,OUT=1.5,REST=5000,t0=-1;
+function hide(){v.classList.remove('is-on');}
+function sync(){if(off()||!seen||document.hidden){hide();if(!v.paused)v.pause();return;}
+  if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=2';v.load();return;}
+  if(!ready||resting)return;
+  t0=v.currentTime;var p=v.play();if(p&&p.catch)p.catch(function(){});}
+v.addEventListener('canplaythrough',function(){if(ready)return;ready=true;sync();});
+/* (shown only once the picture has moved on a third of a second from where it started, and not in its last moments) */
+v.addEventListener('timeupdate',function(){if(v.paused||off())return;var d=v.duration||0,t=v.currentTime;
+  if(d&&t>=d-OUT){hide();return;}
+  if(t0>=0&&t-t0>.35&&v.readyState>=3){clearTimeout(wt);wt=0;if(!v.classList.contains('is-on'))v.classList.add('is-on');}});
+/* (a wait of a moment - the browser topping up its buffer - is ridden out; only one still going after 0.45 s fades the reel back to the photo) */
+var wt=0;['waiting','stalled'].forEach(function(n){v.addEventListener(n,function(){if(wt||v.readyState>=3&&n==='stalled')return;wt=setTimeout(function(){wt=0;if(v.readyState<3&&!v.paused){hide();t0=v.currentTime;}},450);});});
+['error','emptied'].forEach(function(n){v.addEventListener(n,function(){hide();t0=v.currentTime;});});
+v.addEventListener('ended',function(){hide();resting=setTimeout(function(){resting=0;try{v.currentTime=0;}catch(e){}sync();},REST);});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;sync();},{threshold:.05}).observe(v.parentNode);
 document.addEventListener('visibilitychange',sync);
-new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class']});
+new MutationObserver(function(rs){for(var i=0;i<rs.length;i++)if(rs[i].target===root){sync();return;}}).observe(root,{attributes:true,attributeFilter:['class']});
 if(rm.addEventListener)rm.addEventListener('change',sync);
 function start(){window.whenIdle(sync,2500);}
 if(document.readyState==='complete')start();else addEventListener('load',start);
