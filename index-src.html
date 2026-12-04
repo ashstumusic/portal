@@ -2933,7 +2933,13 @@ var KIT_PAPER_CSS = ':host{background:#fff!important;color:#17191f}' +
   '.rel{line-height:17pt}.rel b{font-size:11.5pt;margin-right:10pt}.rel span{font-size:10pt;color:#6b7380}' +
   '.song{margin:22pt 0 9pt}h3{font-size:17pt;line-height:21pt;letter-spacing:-.2pt;font-weight:700}.song p{font-size:9.5pt;line-height:15pt;font-style:italic;color:#6b7380}' +
   '.line{line-height:15.4pt;padding-left:14pt;text-indent:-14pt}' +
+  /* (owner, 2026-12-03: "make my signature be the color gradient" ... "the signature isnt colored still" - the promise read
+     in this viewer drew it in black. On screen it is now the titles' colours, sliding at their pace, as on the promise
+     page: the picture moved out of its frame and its shape used as a stencil. Printed, it is black ink as before.) */
   '.sig{display:block;width:150pt;max-width:60%;height:auto;margin:4pt 0 8pt -3pt;filter:brightness(0)}' +
+  '@keyframes sigflow{to{background-position:200% 50%}}' +
+  '@media screen and (forced-colors:none){.sig{filter:none;object-position:-300vw 0;background:linear-gradient(100deg,#5EB547 0%,#F9B92E 17%,#F07F24 33%,#D9383F 50%,#94449A 67%,#1A9AD6 83%,#5EB547 100%) 0% 50%/200% 100%;-webkit-mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat;mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat;animation:sigflow 9s steps(54) infinite}}' +
+  '@media (prefers-reduced-motion:reduce){.sig{animation:none}}' +
   '.foot{margin-top:30pt;padding-top:8pt;border-top:.6pt solid #d9dbe3;font-size:8pt;letter-spacing:.2pt;color:#6b7380;line-height:12pt}' +
   '.note{padding:30pt 0;color:#383d47}' +
   '@media (max-width:640px){.sheet{padding:26pt 18pt 22pt}h1{font-size:21pt;line-height:25pt;margin-top:22pt}h3{font-size:15pt;line-height:19pt}.fact{display:block;margin-bottom:5pt}.fact dt{line-height:11pt}.pair{gap:10pt}}';   /* (phones: a fact's label over its value - side by side, "Booking and press" ran into the address) */
