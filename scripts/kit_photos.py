@@ -30,9 +30,9 @@ PORTRAIT = 'ashton2022-1 (1)~2 (alley portrait).jpg'
 
 # (kit file, original, crop box in the original or None for the whole frame, page copy, square box for the page copy or None)
 PHOTOS = [
-    ('Ash Stu - Alley-1.png', DOOR, None, 'epk-ash-stu-alley.webp', (660, 0, 2196, 1536)),
+    ('Ash Stu - Guitar-1.png', DOOR, None, 'epk-ash-stu-alley.webp', (660, 0, 2196, 1536)),
     ('Ash Stu - Headshot-3.png', DOOR, (539, 355, 1399, 1215), 'epk-ash-stu-guitar-door.webp', None),
-    ('Ash Stu - Alley-2.png', PORTRAIT, (0, 0, 1537, 1537), 'epk-ash-stu-alley-portrait.webp', None),   # (trimmed to an exact square: the file is 1538 x 1537)
+    ('Ash Stu - Guitar-2.png', PORTRAIT, (0, 0, 1537, 1537), 'epk-ash-stu-alley-portrait.webp', None),   # (trimmed to an exact square: the file is 1538 x 1537)
 ]
 
 for name, src, box, thumb, tbox in PHOTOS:

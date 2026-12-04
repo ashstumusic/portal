@@ -372,7 +372,7 @@ print(f"Wrote {p_out}: {len(_p)//1024}KB")
 # No ZIP is kept anywhere (owner's request: "just compile it all live, dont pre zip it. that takes up too much storage
 # on github"). The kit is a list of files already on the site, written here into the page (kit-data); pressing Download
 # makes the ZIP in the visitor's browser from them (kitZip in index-src.html). What is in it:
-#   Songs/        the kit's songs (KIT_SONGS), the site's own recordings, labelled "Ash Stu - Press Kit" with Headshot-1
+#   Songs/        the kit's songs (KIT_SONGS), the site's own recordings, labelled "Ash Stu - Press Kit" with Headshot
 #                 as their cover (the label is written in the browser; the sound is the site's file, unchanged)
 #   the fact sheet and the lyrics (plain text, written here into Images/press-kit/)
 #   Photos/       the PNGs in Images/press-kit/
@@ -385,10 +385,10 @@ KIT_SONGS = ["Dirge for Ducklings", "Still Sad", "Summertime Even on the Moon"] 
 # (a fourth: owner, 2026-12-03, "add epk-ash-stu-piano.webp?v=2 to the press kit" - Live at the Piano, made by scripts/stage_photos.py)
 # (the two alley photos and the two keyboard photos named alike, in sequence, each pair side by side: owner, 2026-12-03)
 # (owner, 2026-12-03, later: "remove keyboard-2" - out of the kit; its PNG stays in the folder like the others not named here)
-KIT_PHOTO_ORDER = ["Ash Stu - Headshot-1.png", "Ash Stu - Keyboard-1.png", "Ash Stu - Alley-1.png", "Ash Stu - Alley-2.png"]
+KIT_PHOTO_ORDER = ["Ash Stu - Headshot.png", "Ash Stu - Keyboard.png", "Ash Stu - Guitar-1.png", "Ash Stu - Guitar-2.png"]
 KIT_VIDEOS = ["The Cloud for the Desert", "Theory of Hope"]   # (owner's choice: live solo acoustic performances, the first leads)
 KIT_VIDEO_NOTE = ""   # (owner's request, 2026-11-23: "remove the live, and solo acoustic")
-KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the black and white stairway portrait, 2026-11-28)   # (Headshot-1 as a JPEG: the picture music apps show for the kit's songs)
+KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the black and white stairway portrait, 2026-11-28)   # (Headshot as a JPEG: the picture music apps show for the kit's songs)
 # The artist's facts, as the site states them (About section, contact line). One place to change them: the Fact Sheet
 # and the press kit card are both written from here.
 KIT_FACTS = {
@@ -400,11 +400,11 @@ KIT_FACTS = {
 }
 # Photo credits: shown on each of these photos on the page and listed in the Fact Sheet.
 PHOTOGRAPHERS = {"Emma Evans": "https://www.linkedin.com/in/emma-evans-13835a245/"}   # (her LinkedIn: owner, 2026-11-28)
-_KIT_CREDIT = {"Ash Stu - Headshot-2.png": "Emma Evans", "Ash Stu - Keyboard-1.png": "Emma Evans"}
-_KIT_THUMB = {"Ash Stu - Headshot-1.png": "epk-ash-stu-headshot.webp?v=color3", "Ash Stu - Headshot-2.png": "epk-ash-stu-singing.webp?v=5",
-              "Ash Stu - Headshot-3.png": "epk-ash-stu-guitar-door.webp?v=2", "Ash Stu - Alley-1.png": "epk-ash-stu-alley.webp?v=3",
-              "Ash Stu - Alley-2.png": "epk-ash-stu-alley-portrait.webp?v=3",
-              "Ash Stu - Keyboard-1.png": "epk-ash-stu-performing.webp?v=5",
+_KIT_CREDIT = {"Ash Stu - Headshot-2.png": "Emma Evans", "Ash Stu - Keyboard.png": "Emma Evans"}
+_KIT_THUMB = {"Ash Stu - Headshot.png": "epk-ash-stu-headshot.webp?v=color3", "Ash Stu - Headshot-2.png": "epk-ash-stu-singing.webp?v=5",
+              "Ash Stu - Headshot-3.png": "epk-ash-stu-guitar-door.webp?v=2", "Ash Stu - Guitar-1.png": "epk-ash-stu-alley.webp?v=3",
+              "Ash Stu - Guitar-2.png": "epk-ash-stu-alley-portrait.webp?v=3",
+              "Ash Stu - Keyboard.png": "epk-ash-stu-performing.webp?v=5",
               "Ash Stu - Keyboard-2.png": "epk-ash-stu-piano.webp?v=11"}
 def _kit_view_copy(f):
     """The copy the photo viewer shows: the whole photo at its full size, as a WebP (about a tenth of the PNG).

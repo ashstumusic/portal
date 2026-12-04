@@ -206,9 +206,9 @@ for src, x0, out in PHOTOS:
     t = im.crop((x0, y0, x0 + s, y0 + s)).resize((px, px), Image.LANCZOS)
     if out == 'ash-stu-smirk.webp': t = match_portrait(t, Image.open(os.path.join(ROOT, 'Images', 'ash-stu-headshot.webp')))
     # (owner, 2026-12-03: "make the two alley photos be lit and colored the same ... do the same for the keyboard photos" -
-    #  the blue-light frame takes the light and colour of Keyboard-1, Emma Evans's photo, 85% of the way: the room falls to
+    #  the blue-light frame takes the light and colour of Keyboard, Emma Evans's photo, 85% of the way: the room falls to
     #  black round him and the light on him warms. See scripts/match_photos.py.)
-    #  (then, "normalize the color of all the photos": what is lit is moved toward yellow, as Keyboard-1's light is)
+    #  (then, "normalize the color of all the photos": what is lit is moved toward yellow, as Keyboard's light is)
     #  UNDONE the same day (owner: "keyboard-2 looks like shit"): matching a blue-lit frame to a warm one broke the dark
     #  room into bands and turned the blue lamp purple. Keyboard-2 went back to the original frame. Never match it tone by tone again.
     #  (later that day: "keep polishing keyboard-2 to look like keyboard-1. without pixelating it" - stage_light(): smooth

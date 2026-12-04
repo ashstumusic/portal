@@ -37,13 +37,13 @@ def warm(im, da=0.0, db=0.0, lit=None):
     o=lab(im); w=1.0 if lit is None else np.clip((o[...,0]-lit[0])/float(lit[1]-lit[0]),0,1)
     o[...,1]+=da*w; o[...,2]+=db*w; return rgb(o)
 def stage_light(im, toe=8.0, gamma=1.16, gain=1.10, da=7.0, db=5.0, centre=(0.47, 0.52), seed=7, lamp=None, out=()):
-    """A dim stage frame given a single warm key light and a dark room, as Keyboard-1 has - smoothly. Worked in floating
+    """A dim stage frame given a single warm key light and a dark room, as Keyboard has - smoothly. Worked in floating
     point from start to finish with only smooth curves (no tone-by-tone matching, which is what broke the dark into bands).
     - the murk below `toe` falls away toward black;
     - a gamma deepens the shadows on him and a small gain holds the highlights (contrast as a key light gives it,
       rather than an even lift, which looked flat and over-lit);
     - the light falls off away from `centre` (fractions of the frame), as one lamp's does;
-    - the lit parts move toward the red-amber of Keyboard-1's light - not where the picture is strongly blue, so a
+    - the lit parts move toward the red-amber of Keyboard's light - not where the picture is strongly blue, so a
       blue lamp stays blue;
     - a whisper of noise before rounding to 8 bits, so the soft falloff cannot step."""
     f = np.asarray(im.convert('RGB')).astype(np.float32) / 255.0

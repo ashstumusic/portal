@@ -232,7 +232,7 @@ def render_kit_shell(page):
     has_lyr = any(f.get('type') == 'text' and re.search('lyrics', f.get('name', ''), re.I) for f in files)
     n_vids = len([f for f in files if f.get('type') == 'video'])
     sheet = next((f for f in files if f.get('type') == 'text' and re.search('fact sheet', f.get('name', ''), re.I)), None)
-    lead = next((f for f in photos if re.search('headshot-1', f.get('name', ''), re.I)), None) or next((f for f in photos if not re.search('logo', f.get('name', ''), re.I)), None)
+    lead = next((f for f in photos if re.search(r'headshot(?!-\d)', f.get('name', ''), re.I)), None) or next((f for f in photos if not re.search('logo', f.get('name', ''), re.I)), None)
     in_kit = [f"{n_songs} {'audio track' if n_songs == 1 else 'audio tracks'}{' with lyrics' if has_lyr else ''}"]
     if n_vids: in_kit.append(f"{n_vids} {'live video' if n_vids == 1 else 'live videos'}")
     if photos: in_kit.append(f"{len(photos)} {'photo' if len(photos) == 1 else 'photos'}")
