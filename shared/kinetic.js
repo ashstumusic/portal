@@ -853,6 +853,10 @@
       // below, nine times a second: the picture is the same, the browser gets to rest in between.
       for (const an of all) {
         if (stepped.has(an) || !(an instanceof CSSAnimation) || an.playState !== 'running') continue;
+        // (not the hero reel's film grain: owner, 2026-12-04, "make the grain a higher frame rate". Held to this clock it
+        // changed nine times a second whatever its stylesheet asked - that was the slow, computer-looking flicker. It
+        // runs on the browser's own clock, and only while the reel is showing.)
+        if (an.animationName === 'reel-grain') continue;
         let ok = false;
         try { const kf = an.effect.getKeyframes(); ok = an.effect.getComputedTiming().iterations === Infinity && kf.length > 1 && kf.slice(0, -1).every((k) => /^step/.test(k.easing)); } catch {}
         if (!ok) continue;
