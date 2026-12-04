@@ -450,7 +450,7 @@ def _press_kit():
     songs = [x for x in (find(t) for t in KIT_SONGS) if x]
     for k, (ri, ti, r, t) in enumerate(songs, 1):
         files.append({"path": KIT_TOP + "Songs/" + t["title"] + " - " + r["name"] + ".mp3", "src": t["file"], "type": "song", "title": t["title"],   # ("its name - the album it's from", as listed on the page)
-                      "ri": ri, "ti": ti, "from": r["name"] + (" (" + year_of(r) + ")" if year_of(r) else ""), "length": length(t["file"]), "tag": {"title": t["title"], "album": "Ash Stu - Press Kit", "track": f"{k}/{len(songs)}", "cover": KIT_SONG_COVER}})
+                      "ri": ri, "ti": ti, "from": r["name"] + (" (" + year_of(r) + ")" if year_of(r) else ""), "length": length(t["file"]), "tag": dict(next((z.get("tag") for z in ((r.get("zip") or {}).get("files") or []) if z.get("src") == t["file"] and z.get("tag")), None) or {"title": t["title"], "album": "Ash Stu - Press Kit", "track": f"{k}/{len(songs)}", "cover": KIT_SONG_COVER})})   # (owner, 2026-12-04: each kit song carries its own album's details and cover, as its album download does; the kit label only if the album gives none)
     photos = [f for f in KIT_PHOTO_ORDER if os.path.exists(os.path.join(KIT_DIR, f))]   # (the photos named above, in that order)
     # the two text files
     # the live videos' songs too (owner's request): their words as on the release they are from (lyrics.json, keyed by the
