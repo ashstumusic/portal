@@ -283,6 +283,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
       <img src="Images/embedded/hero-ash-stu-guitar.webp" srcset="Images/embedded/hero-ash-stu-guitar.webp 1400w, Images/embedded/hero-ash-stu-guitar-2000.webp 2000w" sizes="(max-width: 767px) 100vw, 80vw" alt="ash stu with guitar" data-credit="shown" class="hero-split-photo" loading="eager" fetchpriority="high" width="1400" height="935"/>
       <div class="hero-photo-frame" aria-hidden="true"></div>
     </div>
+    <video class="hero-reel" id="hero-reel" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback width="640" height="360"></video>
     <div class="hero-split-overlay">
       <div class="hero-brand" id="hero-brand">
         <h1 class="hero-name" aria-label="ash stu - Outsider Singer-Songwriter"><span aria-hidden="true">ash stu</span><span class="sr-only"> - Outsider Singer-Songwriter</span></h1>
@@ -5508,6 +5509,26 @@ var wasStill=still();new MutationObserver(function(){var now=still();if(now!==wa
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setup);
 /* The logos keep one fixed order (Apple Music, Spotify, YouTube): they no longer trade places. */
 setup();setTimeout(setup,1500);})();</script>
+<script>/* THE HERO'S LIVE REEL (owner, 2026-12-03: two stage clips, "incorporate these" - as the hero's background, one combined
+clip). A silent 71-second loop of the two clips fades in over the hero photo once the page has loaded and it can play;
+the photo is what loads and paints first, and stays if the reel cannot play. It is not fetched at all with reduced
+motion, effects off, or data saving on; it stops while the hero is off screen or the page is hidden. */
+(function(){var v=document.getElementById('hero-reel');if(!v||!v.play)return;
+var root=document.documentElement,rm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+function off(){return rm.matches||root.classList.contains('psy-calm')||(navigator.connection&&navigator.connection.saveData);}
+var seen=true,loaded=false;
+function sync(){if(off()||!seen||document.hidden){v.classList.remove('is-on');if(!v.paused)v.pause();return;}
+  if(!loaded){loaded=true;v.src='/Images/embedded/hero-live-reel.mp4?v=1';}
+  var p=v.play();if(p&&p.catch)p.catch(function(){});}
+v.addEventListener('playing',function(){if(!off())v.classList.add('is-on');});
+v.addEventListener('error',function(){v.classList.remove('is-on');});
+if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;sync();},{threshold:.05}).observe(v.parentNode);
+document.addEventListener('visibilitychange',sync);
+new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class']});
+if(rm.addEventListener)rm.addEventListener('change',sync);
+function start(){window.whenIdle(sync,2500);}
+if(document.readyState==='complete')start();else addEventListener('load',start);
+})();</script>
 <script>/* PHOTO CREDITS (owner's request: "every single image that has a credit, anytime it's displayed, show a little credit
    bubble down in the bottom right hand corner like the profile image does"). Each photo below is matched by its file name
    wherever it appears (the press kit card and its photos, About's small photos as they change, and any added later); a
