@@ -3160,7 +3160,9 @@ function kitId3(tag, cover) {
   function text(id, v) { v = String(v); var b = new Uint8Array(3 + v.length * 2); b[0] = 1; b[1] = 0xFF; b[2] = 0xFE; for (var i = 0; i < v.length; i++) { var c = v.charCodeAt(i); b[3 + i * 2] = c & 255; b[4 + i * 2] = c >>> 8; } frame(id, b); }
   text('TIT2', tag.title); text('TPE1', 'ash stu'); text('TPE2', 'ash stu'); text('TALB', tag.album); text('TRCK', tag.track);
   if (tag.genre) text('TCON', tag.genre);
-  if (tag.year) text('TYER', tag.year);
+  if (tag.year) { text('TYER', tag.year); text('TCOP', tag.year + ' ash stu'); }
+  (function(u) { var b = new Uint8Array(u.length); for (var i = 0; i < u.length; i++) b[i] = u.charCodeAt(i); frame('WOAR', b); })('https://ashstu.art');   // (the artist's site)
+  if (tag.lyrics) { var ly = String(tag.lyrics), lb = new Uint8Array(10 + ly.length * 2); lb.set([1, 101, 110, 103, 0xFF, 0xFE, 0, 0, 0xFF, 0xFE]); for (var q = 0; q < ly.length; q++) { var lc = ly.charCodeAt(q); lb[10 + q * 2] = lc & 255; lb[11 + q * 2] = lc >>> 8; } frame('USLT', lb); }   // (the words, where a player shows them)
   if (cover) { var m = 'image/jpeg', b = new Uint8Array(1 + m.length + 1 + 2 + cover.length); var o = 0; b[o++] = 0; for (var i = 0; i < m.length; i++) b[o++] = m.charCodeAt(i); b[o++] = 0; b[o++] = 3; b[o++] = 0; b.set(cover, o); frame('APIC', b); }
   var h = new Uint8Array(10); h[0] = 73; h[1] = 68; h[2] = 51; h[3] = 3; h[6] = (len >>> 21) & 127; h[7] = (len >>> 14) & 127; h[8] = (len >>> 7) & 127; h[9] = len & 127;
   var out = new Uint8Array(10 + len); out.set(h, 0); var p = 10; parts.forEach(function(x) { out.set(x, p); p += x.length; }); return out;
@@ -3192,7 +3194,7 @@ function kitDecode(u8) {
 function kitWav(ab, tag) {
   var ch = ab.numberOfChannels, n = ab.length, rate = ab.sampleRate, enc = new TextEncoder();
   var info = [];   // (the song's details as a LIST INFO chunk: title, artist, album, track)
-  if (tag) [['INAM', tag.title], ['IART', 'ash stu'], ['IPRD', tag.album], ['ITRK', String(tag.track || '').split('/')[0]]].forEach(function(x) { if (x[1]) { var b = enc.encode(x[1] + '\0'); var pad = b.length & 1; var c = new Uint8Array(8 + b.length + pad); c.set(enc.encode(x[0]), 0); new DataView(c.buffer).setUint32(4, b.length, true); c.set(b, 8); info.push(c); } });
+  if (tag) [['INAM', tag.title], ['IART', 'ash stu'], ['IPRD', tag.album], ['ITRK', String(tag.track || '').split('/')[0]], ['ICRD', tag.year], ['IGNR', tag.genre], ['ICOP', tag.year ? tag.year + ' ash stu' : ''], ['ICMT', 'https://ashstu.art']].forEach(function(x) { if (x[1]) { var b = enc.encode(x[1] + '\0'); var pad = b.length & 1; var c = new Uint8Array(8 + b.length + pad); c.set(enc.encode(x[0]), 0); new DataView(c.buffer).setUint32(4, b.length, true); c.set(b, 8); info.push(c); } });
   var infoLen = info.length ? 4 + info.reduce(function(t, c) { return t + c.length; }, 0) : 0;
   var dataLen = n * ch * 2, head = new DataView(new ArrayBuffer(44 + (infoLen ? 8 + infoLen : 0)));
   var str = function(o, t) { for (var i = 0; i < t.length; i++) head.setUint8(o + i, t.charCodeAt(i)); };
@@ -3389,7 +3391,7 @@ function kitMp3(ab, tag) {
           while (i < l.length && performance.now() - t0 < 30) { var b = r ? enc.encodeBuffer(l.subarray(i, i + block), r.subarray(i, i + block)) : enc.encodeBuffer(l.subarray(i, i + block)); if (b.length) parts.push(new Uint8Array(b)); i += block; }
           if (i < l.length) { setTimeout(turn, 0); return; }
           var e = enc.flush(); if (e.length) parts.push(new Uint8Array(e));
-          var lab = tag ? kitId3(tag, null) : new Uint8Array(0), len = lab.length + parts.reduce(function(t, x) { return t + x.length; }, 0), out = new Uint8Array(len), o = 0;
+          var lab = tag ? kitId3(tag, tag._cover || null) : new Uint8Array(0), len = lab.length + parts.reduce(function(t, x) { return t + x.length; }, 0), out = new Uint8Array(len), o = 0;
           out.set(lab, 0); o = lab.length; parts.forEach(function(x) { out.set(x, o); o += x.length; }); done(out);
         } catch (err) { fail(err); }
       })();
@@ -3573,8 +3575,8 @@ function kitCanWebp() { if (_webpOk === null) { try { var c = document.createEle
 // written into the converted file as EXIF - Artist, Copyright and ImageDescription - which Windows, macOS, phones,
 // Lightroom and the web all read. JPEG: an APP1 segment after the start marker. WebP: an EXIF chunk, with the file
 // switched to the extended layout (VP8X) that announces it.
-function kitExif(credit) {
-  var enc = new TextEncoder(), tags = [[0x010E, 'ash stu. Photo: ' + credit + '.'], [0x013B, credit], [0x8298, 'Photo by ' + credit + '. Used with permission by ash stu.']];
+function kitExif(credit, title) {
+  var enc = new TextEncoder(), tags = credit ? [[0x010E, 'ash stu. Photo: ' + credit + '.'], [0x013B, credit], [0x8298, 'Photo by ' + credit + '. Used with permission by ash stu.']] : [[0x010E, (title || 'ash stu') + '. Press photo. https://ashstu.art']];
   var vals = tags.map(function(t) { return enc.encode(t[1] + '\0'); }), n = tags.length, ifd = 8, dataAt = ifd + 2 + n * 12 + 4, size = dataAt + vals.reduce(function(a, v) { return a + v.length + (v.length & 1); }, 0);
   var b = new Uint8Array(size), d = new DataView(b.buffer);
   b.set([73, 73, 42, 0]); d.setUint32(4, ifd, true); d.setUint16(ifd, n, true);
@@ -3586,15 +3588,15 @@ function kitExif(credit) {
   });
   return b;   // (TIFF data: little-endian, one directory)
 }
-function kitTagJpeg(u8, credit) {
-  if (!credit || u8[0] !== 0xFF || u8[1] !== 0xD8) return u8;
-  var t = kitExif(credit), seg = new Uint8Array(4 + 6 + t.length), d = new DataView(seg.buffer);
+function kitTagJpeg(u8, credit, title) {
+  if ((!credit && !title) || u8[0] !== 0xFF || u8[1] !== 0xD8) return u8;
+  var t = kitExif(credit, title), seg = new Uint8Array(4 + 6 + t.length), d = new DataView(seg.buffer);
   seg[0] = 0xFF; seg[1] = 0xE1; d.setUint16(2, 2 + 6 + t.length); seg.set([69, 120, 105, 102, 0, 0], 4); seg.set(t, 10);
   var out = new Uint8Array(u8.length + seg.length); out.set(u8.subarray(0, 2), 0); out.set(seg, 2); out.set(u8.subarray(2), 2 + seg.length); return out;
 }
-function kitTagWebp(u8, credit, w, h) {
+function kitTagWebp(u8, credit, w, h, title) {
   var str = function(o) { return String.fromCharCode(u8[o], u8[o + 1], u8[o + 2], u8[o + 3]); };
-  if (!credit || str(0) !== 'RIFF' || str(8) !== 'WEBP') return u8;
+  if ((!credit && !title) || str(0) !== 'RIFF' || str(8) !== 'WEBP') return u8;
   var chunks = [], o = 12, dv = new DataView(u8.buffer, u8.byteOffset);
   while (o + 8 <= u8.length) { var id = str(o), len = dv.getUint32(o + 4, true); chunks.push([id, u8.subarray(o + 8, o + 8 + len)]); o += 8 + len + (len & 1); }
   var x = chunks.filter(function(c) { return c[0] === 'VP8X'; })[0];
@@ -3604,21 +3606,21 @@ function kitTagWebp(u8, credit, w, h) {
     x = ['VP8X', vx]; chunks.unshift(x);
   }
   x[1] = new Uint8Array(x[1]); x[1][0] |= 0x08;   // (EXIF present)
-  chunks = chunks.filter(function(c) { return c[0] !== 'EXIF'; }); chunks.push(['EXIF', kitExif(credit)]);
+  chunks = chunks.filter(function(c) { return c[0] !== 'EXIF'; }); chunks.push(['EXIF', kitExif(credit, title)]);
   var total = 4 + chunks.reduce(function(a, c) { return a + 8 + c[1].length + (c[1].length & 1); }, 0), out = new Uint8Array(8 + total), od = new DataView(out.buffer), p = 0;
   out.set([82, 73, 70, 70]); od.setUint32(4, total, true); out.set([87, 69, 66, 80], 8); p = 12;
   chunks.forEach(function(c) { for (var k = 0; k < 4; k++) out[p + k] = c[0].charCodeAt(k); od.setUint32(p + 4, c[1].length, true); out.set(c[1], p + 8); p += 8 + c[1].length + (c[1].length & 1); });
   return out;
 }
 function kitCreditFor(path) { var f = KIT && KIT.files.filter(function(x) { return x.src === path || x.name === String(path).split('/').pop(); })[0]; return f && f.credit || ''; }
-function kitImage(u8, to, credit) {   // a PNG as JPEG (on white) or WebP (keeps see-through parts), full size, with its credit
+function kitImage(u8, to, credit, title) {   // a PNG as JPEG (on white) or WebP (keeps see-through parts), full size, with its credit
   return new Promise(function(ok, no) {
     var url = URL.createObjectURL(new Blob([u8], { type: 'image/png' })), im = new Image();
     im.onload = function() {
       var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; var g = cv.getContext('2d');
       if (to === 'jpg') { g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); }
       g.drawImage(im, 0, 0); URL.revokeObjectURL(url);
-      cv.toBlob(function(b) { if (!b) return no(); b.arrayBuffer().then(function(x) { var u = new Uint8Array(x); ok(to === 'jpg' ? kitTagJpeg(u, credit) : kitTagWebp(u, credit, cv.width, cv.height)); }, no); }, to === 'jpg' ? 'image/jpeg' : 'image/webp', .95);
+      cv.toBlob(function(b) { if (!b) return no(); b.arrayBuffer().then(function(x) { var u = new Uint8Array(x); ok(to === 'jpg' ? kitTagJpeg(u, credit, title) : kitTagWebp(u, credit, cv.width, cv.height, title)); }, no); }, to === 'jpg' ? 'image/jpeg' : 'image/webp', .95);
     };
     im.onerror = function() { URL.revokeObjectURL(url); no(); };
     im.src = url;
@@ -3679,11 +3681,12 @@ function kitDocx(txt, sig) {
   var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>' + body.join('') + '<w:sectPr><w:footerReference w:type="default" r:id="rId9"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1224" w:right="1224" w:bottom="1224" w:left="1224" w:header="720" w:footer="620" w:gutter="0"/></w:sectPr></w:body></w:document>';
   var fo = { sz: 8, c: GREY, sp: 4 }, fld = function(code) { return '<w:fldSimple w:instr=" ' + code + ' ">' + run('1', fo) + '</w:fldSimple>'; };
   var footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + NS + '>' + par(run('ash stu  ·  ' + D.title, fo) + run('Page ', merge(fo, { tab: 1 })) + fld('PAGE') + run(' of ', fo) + fld('NUMPAGES'), { tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', line: 240, bdr: '<w:pBdr><w:top w:val="single" w:sz="4" w:space="8" w:color="D9DCE3"/></w:pBdr>' }) + '</w:ftr>';
-  var types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' + (signed ? '<Default Extension="png" ContentType="image/png"/><Default Extension="svg" ContentType="image/svg+xml"/>' : '') + '<Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>';
-  var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  var types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' + (signed ? '<Default Extension="png" ContentType="image/png"/><Default Extension="svg" ContentType="image/svg+xml"/>' : '') + '<Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+  var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
+  var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + esc('ash stu - ' + D.title) + '</dc:title><dc:creator>ash stu</dc:creator><cp:lastModifiedBy>ash stu</cp:lastModifiedBy></cp:coreProperties>';   // (the document's details: its title and author, as the PDF has)
   var RT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
   var drels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + (signed ? '<Relationship Id="rId1" Type="' + RT + 'image" Target="media/signature.png"/><Relationship Id="rId2" Type="' + RT + 'image" Target="media/signature.svg"/>' : '') + '<Relationship Id="rId9" Type="' + RT + 'footer" Target="footer1.xml"/></Relationships>';
-  var parts = [['[Content_Types].xml', types], ['_rels/.rels', rels], ['word/document.xml', doc], ['word/_rels/document.xml.rels', drels], ['word/footer1.xml', footer]];
+  var parts = [['[Content_Types].xml', types], ['_rels/.rels', rels], ['docProps/core.xml', core], ['word/document.xml', doc], ['word/_rels/document.xml.rels', drels], ['word/footer1.xml', footer]];
   if (signed) parts.push(['word/media/signature.png', sig.png], ['word/media/signature.svg', sig.svg]);
   return kitZipBytes(parts);
 }
@@ -3719,14 +3722,91 @@ function kitSig(f, word) {
     });
   }).catch(function() { return null; });
 }
+// EVERY DOWNLOAD CARRIES ITS DETAILS (owner, 2026-12-04: "ensure all of the audio files and images and everything
+// downloadable is properly formatted with metadata and everything in the file details. ensure every file is embedded with
+// the exact file it should have"). The site's own files are left as they are (the sound and picture are served byte for
+// byte); the details are written into the copy as it is saved: a song's title, artist, album, track, year, genre, cover,
+// words, copyright and site (MP3, M4A, WAV); a video's title, artist, album, year and its own still as cover (MP4, MOV,
+// M4V, and its sound alone); a photo's title, credit and site (PNG, JPEG, WebP); a document's title and author (PDF, DOCX).
+function kitPhotoTitle(src) { return String(src).split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu\b/, 'ash stu'); }
+// A PNG's details: tEXt notes put after its header (Title, Author, Description, Copyright, Source), any it already has kept
+function kitTagPng(u8, credit, title) {
+  try {
+    if (u8.length < 33 || u8[0] !== 0x89 || u8[1] !== 0x50) return u8;
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), has = {}, o = 8;
+    while (o + 12 <= u8.length) { var n = dv.getUint32(o), t = String.fromCharCode(u8[o + 4], u8[o + 5], u8[o + 6], u8[o + 7]); if (t === 'tEXt' || t === 'iTXt') { var k = ''; for (var q = o + 8; q < o + 8 + n && u8[q]; q++) k += String.fromCharCode(u8[q]); has[k] = 1; } if (t === 'IDAT') break; o += 12 + n; }
+    var want = [['Title', title], ['Author', credit], ['Description', credit ? 'ash stu. Photo: ' + credit + '.' : 'ash stu. Press photo.'], ['Copyright', credit ? 'Photo by ' + credit + '. Used with permission by ash stu.' : ''], ['Source', 'https://ashstu.art']].filter(function(x) { return x[1] && !has[x[0]]; });
+    if (!want.length) return u8;
+    var chunks = want.map(function(x) { var body = x[0] + '\0' + x[1], c = new Uint8Array(12 + body.length), cd = new DataView(c.buffer); cd.setUint32(0, body.length); c.set([116, 69, 88, 116], 4); for (var i = 0; i < body.length; i++) c[8 + i] = body.charCodeAt(i) & 255; cd.setUint32(8 + body.length, kitCrc(c.subarray(4, 8 + body.length))); return c; });
+    var add = chunks.reduce(function(a, c) { return a + c.length; }, 0), out = new Uint8Array(u8.length + add), p = 33;
+    out.set(u8.subarray(0, 33), 0); chunks.forEach(function(c) { out.set(c, p); p += c.length; }); out.set(u8.subarray(33), p); return out;
+  } catch (e) { return u8; }
+}
+// An MP4's details (also MOV, M4V and M4A): the list players read (moov > udta > meta > ilst), written in place of any the
+// file had. The picture and sound are not touched; where they follow the list, their recorded places move on by its size.
+function kitMp4Tag(u8, tag, cover) {
+  if (!tag) return u8;
+  try {
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), enc = new TextEncoder();
+    var typ = function(b, o) { return String.fromCharCode(b[o + 4], b[o + 5], b[o + 6], b[o + 7]); };
+    var o = 0, moov = null;
+    while (o + 8 <= u8.length) { var n = dv.getUint32(o), t = typ(u8, o); if (n === 1) { if (t === 'moov') return u8; n = dv.getUint32(o + 8) * 4294967296 + dv.getUint32(o + 12); } else if (n === 0) n = u8.length - o; if (n < 8) return u8; if (t === 'moov') moov = [o, n]; o += n; }
+    if (!moov) return u8;
+    var cat = function(arr) { var len = arr.reduce(function(a, x) { return a + x.length; }, 0), out = new Uint8Array(len), p = 0; arr.forEach(function(x) { out.set(x, p); p += x.length; }); return out; };
+    var box = function(type, parts) { var body = cat(parts), b = new Uint8Array(8 + body.length); new DataView(b.buffer).setUint32(0, b.length); for (var i = 0; i < 4; i++) b[4 + i] = type.charCodeAt(i) & 255; b.set(body, 8); return b; };
+    var data = function(kind, bytes) { var h = new Uint8Array(8); h[3] = kind; return box('data', [h, bytes]); };
+    var items = [], txt = function(k, v) { if (v) items.push(box(k, [data(1, enc.encode(String(v)))])); };
+    txt('\xA9nam', tag.title); txt('\xA9ART', 'ash stu'); txt('aART', 'ash stu'); txt('\xA9alb', tag.album); txt('\xA9day', tag.year); txt('\xA9gen', tag.genre);
+    var tr = String(tag.track || '').split('/'); if (+tr[0]) { var tb = new Uint8Array(8); tb[3] = +tr[0]; tb[5] = +tr[1] || 0; items.push(box('trkn', [data(0, tb)])); }
+    txt('\xA9lyr', tag.lyrics); if (tag.year) txt('cprt', tag.year + ' ash stu'); txt('\xA9cmt', tag.note || 'https://ashstu.art');
+    if (cover && cover.length) items.push(box('covr', [data(cover[0] === 0x89 ? 14 : 13, cover)]));
+    var hdlr = new Uint8Array(25); hdlr.set([109, 100, 105, 114, 97, 112, 112, 108], 8);
+    var udta = box('udta', [box('meta', [new Uint8Array(4), box('hdlr', [hdlr]), box('ilst', items)])]);
+    var kids = [], p = moov[0] + 8, end = moov[0] + moov[1];
+    while (p + 8 <= end) { var kn = dv.getUint32(p); if (kn < 8 || p + kn > end) return u8; if (typ(u8, p) !== 'udta') kids.push(u8.slice(p, p + kn)); p += kn; }
+    if (p !== end) return u8;
+    var nm = box('moov', kids.concat([udta])), delta = nm.length - moov[1], nd = new DataView(nm.buffer);
+    if (delta) (function walk(s, e) {
+      while (s + 8 <= e) {
+        var n = nd.getUint32(s), t = typ(nm, s); if (n < 8 || s + n > e) return;
+        if (t === 'trak' || t === 'mdia' || t === 'minf' || t === 'stbl') walk(s + 8, s + n);
+        else if (t === 'stco') { var c = nd.getUint32(s + 12); for (var i = 0; i < c; i++) { var a = s + 16 + i * 4, v = nd.getUint32(a); if (v > moov[0]) nd.setUint32(a, v + delta); } }
+        else if (t === 'co64') { var c2 = nd.getUint32(s + 12); for (var k = 0; k < c2; k++) { var a2 = s + 16 + k * 8, v2 = nd.getUint32(a2) * 4294967296 + nd.getUint32(a2 + 4); if (v2 > moov[0]) { v2 += delta; nd.setUint32(a2, Math.floor(v2 / 4294967296)); nd.setUint32(a2 + 4, v2 >>> 0); } } }
+        s += n;
+      }
+    })(8, nm.length);
+    return cat([u8.subarray(0, moov[0]), nm, u8.subarray(moov[0] + moov[1])]);
+  } catch (e) { return u8; }
+}
+// A song's full details: what the page was given, plus its words (as on the release)
+function kitTagFull(f) {
+  var t = Object.assign({}, f.tag), e = typeof LYRICS !== 'undefined' && LYRICS && LYRICS[f.src];
+  if (!t.lyrics && e && e.lines && e.lines.length) t.lyrics = e.lines.map(function(l) { return String(Array.isArray(l) ? l[1] : l || ''); }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return t;
+}
+// A video's details and its still (the picture the site shares for it). -> Promise of [tag, cover bytes or null]
+function kitVideoTag(f) {
+  var v = (typeof VIDEO_LIST !== 'undefined' && VIDEO_LIST || []).filter(function(x) { return x.file === f.src; })[0];
+  var title = v ? String(v.title) : f.path.split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/ - ash stu \(Live\)$/i, '');
+  var rel = (typeof RELEASE_LIST !== 'undefined' && RELEASE_LIST || []).filter(function(r) { return (r.tracks || []).concat(r.upcoming || []).some(function(t) { return String(t.title).toLowerCase() === title.toLowerCase(); }); })[0];
+  var tag = { title: title + ' (Live)', album: rel ? rel.name : 'ash stu - Live', year: v && v.year ? String(v.year) : '', genre: 'Outsider', note: 'Live performance. https://ashstu.art' };
+  var still = 'Images/share/video-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.jpg';
+  return fetch(kitUrl(still)).then(function(r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function(b) { return [tag, new Uint8Array(b)]; }, function() { return [tag, null]; });
+}
 // Convert one file as the visitor chose. -> Promise of [bytes, new name]. f: {src, path, tag?, kind?}
 function kitConvert(f, data, fmt, coverBytes) {
   if (f.as) fmt = Object.assign({}, fmt, f.as);   /* (a video's "Just the audio": the video's file, saved as sound) */
   var isMp3 = /\.mp3$/i.test(f.src), isImg = /\.png$/i.test(f.src), isVid = /\.mp4$/i.test(f.src), isTxt = /\.txt$/i.test(f.src);
-  if (isMp3 && fmt.audio && fmt.audio !== 'mp3') return kitAudio(data, fmt.audio, f.tag).then(function(d) { return [d, f.path.replace(/\.mp3$/i, '.' + fmt.audio)]; });
-  if (isImg && fmt.image && fmt.image !== 'png') return kitImage(data, fmt.image, f.credit || kitCreditFor(f.src)).then(function(d) { return [d, f.path.replace(/\.png$/i, '.' + fmt.image)]; });
-  if (isVid && (fmt.video === 'mov' || fmt.video === 'm4v')) return Promise.resolve([kitVideoBrand(data, fmt.video), f.path.replace(/\.mp4$/i, '.' + fmt.video)]);
-  if (isVid && fmt.video && fmt.video !== 'mp4') { var title = f.path.split('/').pop().replace(/\.mp4$/i, ''); return kitVideoSound(data, fmt.video, { title: title, album: 'ash stu - Live', track: '1/1' }).then(function(d) { return [d, f.path.replace(/\.mp4$/i, '.' + fmt.video)]; }); }
+  if (f.tag && isMp3) f = Object.assign({}, f, { tag: kitTagFull(f) });
+  if (isMp3 && fmt.audio && fmt.audio !== 'mp3') return kitAudio(data, fmt.audio, f.tag).then(function(d) { return [fmt.audio === 'm4a' ? kitMp4Tag(d, f.tag, coverBytes) : d, f.path.replace(/\.mp3$/i, '.' + fmt.audio)]; });
+  if (isImg) { var credit = f.credit || kitCreditFor(f.src), ptitle = kitPhotoTitle(f.src);
+    if (fmt.image && fmt.image !== 'png') return kitImage(data, fmt.image, credit, ptitle).then(function(d) { return [d, f.path.replace(/\.png$/i, '.' + fmt.image)]; });
+    return Promise.resolve([kitTagPng(data, credit, ptitle), f.path]); }
+  if (isVid) return kitVideoTag(f).then(function(vt) {
+    if (fmt.video === 'mov' || fmt.video === 'm4v') return [kitVideoBrand(kitMp4Tag(data, vt[0], vt[1]), fmt.video), f.path.replace(/\.mp4$/i, '.' + fmt.video)];
+    if (fmt.video && fmt.video !== 'mp4') { var st = Object.assign({ track: '1/1', _cover: vt[1] }, vt[0]); return kitVideoSound(data, fmt.video, st).then(function(d) { return [fmt.video === 'm4a' ? kitMp4Tag(d, st, vt[1]) : d, f.path.replace(/\.mp4$/i, '.' + fmt.video)]; }); }
+    return [kitMp4Tag(data, vt[0], vt[1]), f.path];
+  });
   if (isTxt && fmt.text === 'docx') return kitSig(f, true).then(function(sig) { return [kitDocx(new TextDecoder().decode(data), sig), f.path.replace(/\.txt$/i, '.docx')]; });
   if (isTxt && fmt.text === 'pdf') return kitSig(f).then(function(sig) { return [kitPdf(new TextDecoder().decode(data), sig), f.path.replace(/\.txt$/i, '.pdf')]; });
   if (f.tag && isMp3) { var lab = kitId3(f.tag, coverBytes), snd = kitSound(data), d = new Uint8Array(lab.length + snd.length); d.set(lab, 0); d.set(snd, lab.length); return Promise.resolve([d, f.path]); }
