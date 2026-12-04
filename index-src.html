@@ -2598,6 +2598,10 @@ cardLyricsKick();
     if (!pin || performance.now() > until || !pin.el.isConnected) return stop();
     var r = pin.el.getBoundingClientRect();
     if (r.height || r.width) {
+      /* (while a fold is drawing the view back to keep the footer at the page's end - see inkFlipRun - the pressed thing
+         rides down with the view: holding it still there is what left bare page under the footer, and the browser moved
+         it anyway the moment the page shortened. It is held again from wherever the fold leaves it.) */
+      if (window._foldPull) pin.top = r.top;
       var shift = r.top - pin.top;
       if (Math.abs(shift) > 1) { var sb = document.documentElement.style.scrollBehavior; document.documentElement.style.scrollBehavior = 'auto'; window.scrollBy(0, shift); document.documentElement.style.scrollBehavior = sb; }
     }
@@ -5234,7 +5238,18 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
   /* (everything moves by one animated length read on the main thread - the clip too - so they stay exactly in step) */
   p.outer.forEach(function(e){e.style.setProperty('translate','0 var(--fold-y, 0px)','important');moved.push(e);
     an.push(e.animate([{'--fold-y':'0px'},{'--fold-y':(-d)+'px'}],{duration:dur,easing:ease,fill:'forwards'}));});
-  var end=function(){if(!K._folding)return;K._folding=false;clearTimeout(K._foldT);
+  /* (owner, 2026-12-04, a screenshot of bare page under the footer: "dont allow the footer to ever do this". With the end
+     of the page on screen, the footer glided up with everything else and left the page's old length showing empty beneath
+     it; then, as the page took its new length, the browser pulled the view back and it all dropped down again. Now the
+     view itself is drawn back, in step with the fold, by exactly as much as the page is about to lose from under it - so
+     the footer never leaves the bottom of the page, and nothing drops at the end. Further up the page nothing changes.) */
+  var pull=Math.min(d,Math.max(0,Math.round(scrollY+innerHeight-(root.scrollHeight-d)))),pulled=0,pullRaf=0;
+  if(pull>0){window._foldPull=(window._foldPull||0)+1;(function step(){var t=an[0]&&an[0].effect&&an[0].effect.getComputedTiming?an[0].effect.getComputedTiming().progress:1;
+    if(t==null)t=1;var want=Math.round(pull*t);if(want!==pulled){scrollBy({top:pulled-want,behavior:'instant'});pulled=want;}
+    if(K._folding&&t<1)pullRaf=requestAnimationFrame(step);})();}
+  var end=function(){if(!K._folding)return;K._folding=false;clearTimeout(K._foldT);cancelAnimationFrame(pullRaf);
+    if(pull>pulled){scrollBy({top:pulled-pull,behavior:'instant'});pulled=pull;}
+    if(pull>0)requestAnimationFrame(function(){requestAnimationFrame(function(){window._foldPull=Math.max(0,(window._foldPull||1)-1);});});
     K.style.removeProperty('height');K.style.removeProperty('max-height');K.style.removeProperty('clip-path');moved.forEach(function(e){e.style.removeProperty('translate');});an.forEach(function(a){try{a.cancel();}catch(e){}});
     /* (scroll anchoring stays off until the page has settled at its new height, or it scrolls the page to keep something below in place) */
     requestAnimationFrame(function(){requestAnimationFrame(function(){root.style.overflowAnchor='';bod.style.overflowAnchor='';});});};
@@ -5536,7 +5551,7 @@ function off(){return rm.matches||root.classList.contains('psy-calm')||(navigato
 var seen=true,loaded=false,ready=false,resting=0,OUT=1.5,REST=5000,t0=-1;
 function hide(){v.classList.remove('is-on');}
 function sync(){if(off()||!seen||document.hidden){hide();if(!v.paused)v.pause();return;}
-  if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=4';v.load();return;}
+  if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=5';v.load();return;}
   if(!ready||resting)return;
   t0=v.currentTime;var p=v.play();if(p&&p.catch)p.catch(function(){});}
 v.addEventListener('canplaythrough',function(){if(ready)return;ready=true;sync();});

@@ -693,7 +693,14 @@
     // instantly as the falling confetti"): it used to wait for the browser's first report of the page's size and 120 ms
     // more. Later changes of the page still go through relayout, which waits for them to stop.
     settle();
-    if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(doc.body);   // (older Safari has none: the resize listener below still covers window changes)
+    // (owner, 2026-12-04, a screenshot of bare page showing under the footer: "dont allow the footer to ever do this". The
+    // stars' layer is as tall as the page was when it was last measured, and it is part of what the browser counts as the
+    // page's length: when the page got shorter - a card or tracklist shutting - the layer stayed long until the page had
+    // been still for 120 ms, and all that time the page ran on, empty, past the footer. Now the layer is cut back to the
+    // page's own length in the very frame the page shortens, before anything is painted: the footer is always the end.)
+    const trim = (es) => { const e = es && es[0], bh = Math.ceil((e && e.borderBoxSize && e.borderBoxSize[0] ? e.borderBoxSize[0].blockSize : 0) || doc.body.offsetHeight);
+      if (bh > 0 && parseFloat(layer.style.height) > bh) layer.style.height = bh + 'px'; };
+    if ('ResizeObserver' in window) new ResizeObserver((es) => { trim(es); relayout(); }).observe(doc.body);   // (older Safari has none: the resize listener below still covers window changes)
     addEventListener('resize', relayout, { passive: true });
     (doc.fonts?.ready || Promise.resolve()).then(() => setTimeout(relayout, 300));
     // For the black hole behind the About photos (the orbit script in the page): the stars there are, and where on the
