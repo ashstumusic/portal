@@ -3077,7 +3077,13 @@ function kitPhotoFit() {   // as large as the window allows, whole (the small co
   var shot = _kpList[_kpAt], dims = shot && shot.querySelector('.epk-shot-meta'), m = dims && /(\d+) × (\d+)/.exec(dims.textContent);
   var nw = m ? +m[1] : img.naturalWidth, nh = m ? +m[2] : img.naturalHeight; if (!nw || !nh || w <= 0 || h <= 0) return;
   var k = Math.min(w / nw, h / nh); img.style.width = Math.floor(nw * k) + 'px'; img.style.height = Math.floor(nh * k) + 'px';
-  bar.style.setProperty('--kp-bar-w', Math.max(Math.floor(nw * k), Math.min(560, w)) + 'px');   /* (the bar as wide as the photo, as the video's is as wide as the video; never too narrow for its buttons) */
+  /* (owner, 2026-12-04: "dont make the header of the media player jump around depending on the aspect ratio of the media.
+     keep it consistent" - the bar was as wide as the photo and sat on top of it, the pair centred in the window: a wide
+     photo's bar was wider and lower than a square one's, so the name and the Close button moved with every Next. The bar
+     is now one width - the stage's - at the top of the window for every photo, the photo is centred in all the room
+     under it, and the size line stays at the foot.) */
+  st.style.height = Math.floor(h) + 'px';
+  bar.style.setProperty('--kp-bar-w', Math.floor(w) + 'px');
 }
 function kitPhotoShow(i) {
   var n = _kpList.length; if (!n) return;
