@@ -6004,7 +6004,7 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen'},
   {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience", by:'Steve Jobs'},
   {t:"…the universe enjoys its elegance being observed.", by:'John Green, The Fault in Our Stars'},   /* (owner, 2026-12-02; it opens with the ellipsis, as given) */
-  {t:"Never lose the childlike wonder. It's just too important. It's what drives us.", by:'Randy Pausch'},   /* (owner, 2026-12-05) */
+  {t:"Never lose the childlike wonder.\nIt's just too important. It's what drives us.", by:'Randy Pausch'},   /* (owner, 2026-12-05; and later that day: "wrap the randy quote before \"it's just" - the first sentence has a line to itself) */
   {t:"The best things in life are truly free", by:'Daniel Johnston, Story of an Artist'}];   /* (the first line only: owner, 2026-12-01) */   /* (no longer one visit in a hundred: as likely as the others - owner, 2026-11-30) */
 (function(){var tg=bot&&bot.querySelector('.bio-tagline');if(!tg)return;
   /* (owner, 2026-12-05: the Guthrie quote "wraps in the middle of 'Yodel it' so the next line start with just 'it.'", and in the Harvey
@@ -6347,16 +6347,19 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
   /* THE SAME GRAIN LIES OVER THE PAGE'S BACKGROUND (owner, 2026-12-05: "apply the hero film grain to the background of the body of the
      site. cover the stars but not the section cards"). A second plate of the same grain is fixed to the window, directly
      above the layer of stars and beneath the page's content, so it covers the dark background and the stars and nothing
-     else: the section cards, the toolbar and the players are all in front of it. It moves and rests with the hero's.
+     else: the section cards, the toolbar and the players are all in front of it. It lies still.
      (Its blend is hard-light: the hero's, overlay, shows nothing on a background that is nearly black.) */
   var bgGrain=document.createElement('i');bgGrain.setAttribute('aria-hidden','true');bgGrain.className='body-grain';
-  bgGrain.style.cssText="position:fixed!important;inset:-128px!important;z-index:0!important;pointer-events:none!important;background:url('/Images/embedded/film-grain.png?v=2') 0 0 / 384px 384px repeat!important;mix-blend-mode:hard-light!important;opacity:.24!important;";
+  bgGrain.style.cssText="position:fixed!important;inset:-128px!important;z-index:0!important;pointer-events:none!important;background:url('/Images/embedded/film-grain.png?v=2') 0 0 / 384px 384px repeat!important;mix-blend-mode:hard-light!important;opacity:.09!important;";   /* (owner, 2026-12-05, once it was live: "the site body film grain is far too intense" - a little over a third of its first strength; and it lies still - see below) */
   function bgPlace(){var st=document.querySelector('body > .cut-stars');if(st){if(st.nextSibling!==bgGrain)st.parentNode.insertBefore(bgGrain,st.nextSibling);}else if(!bgGrain.isConnected)document.body.appendChild(bgGrain);}
   bgPlace();
   function size(){for(var i=0;i<toons.length;i++)toonSize(toons[i]);}
   function boil(){var on=!off();for(var i=0;i<toons.length;i++)[toons[i].ink,toons[i].k].forEach(function(x){if(x)x.style.setProperty('animation',on?'toon-boil .5s steps(1,end) infinite':'none','important');});
     if(grain)grain.style.setProperty('animation',on?'reel-grain .5s steps(1) infinite':'none','important');
-    bgPlace();bgGrain.style.setProperty('animation',on?'reel-grain .5s steps(1) infinite':'none','important');}
+    /* (the same message: "ensure nothing on the site is dangerous to someone with photosensetive epilepsy" - the page's grain does not
+       move. A whole window of grain jumping sixty times a second is far below the flash limits at this strength, but it is
+       the one effect that covers the entire screen for the entire visit, so it is simply still.) */
+    bgPlace();bgGrain.style.setProperty('animation','none','important');}
   size();boil();addEventListener('resize',size);addEventListener('load',size);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
   setInterval(function(){size();boil();},1500);
   new MutationObserver(function(){if(tRun||!v.classList.contains('is-on'))return;tRun=1;requestAnimationFrame(toonStep);}).observe(v,{attributes:true,attributeFilter:['class']});})();

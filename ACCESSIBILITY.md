@@ -177,3 +177,21 @@ sizes and must stay at zero issues. It only catches about half of real problems:
 - A part of a button that looks like its own control (the Tracks bar's "Show" / "Hide" chip) stays part of that one
   button - never a button inside a button.
 
+
+## Flashing and photosensitivity
+Checked 2026-12-05 (owner: "ensure nothing on the site is dangerous to someone with photosensetive epilepsy") against WCAG 2.3.1:
+nothing may flash more than three times in any one second over an area larger than a quarter of a 10-degree field.
+- **Effects the site draws itself.** No animation changes brightness faster than about 1.5 times a second (the badge's
+  little red light is the fastest that changes brightness at all, and it is a dot). The quick ones (the hand-drawn "boil"
+  of the name, icons and quotes) only nudge small shapes a pixel or two. A firework's glow is under 60px across and there
+  is at most one every 1.4 seconds. Never add a blink, strobe or full-area flash; keep any change of brightness slower
+  than 3 a second.
+- **Film grain.** The grain over the hero moves, but it is fine noise that shifts each dot's brightness by a few percent
+  (WCAG excludes fine, balanced noise). The grain over the page's background covers the whole window for the whole visit,
+  so it does **not** move and is very faint (9%).
+- **Videos.** The hero reel and the six music videos were measured frame by frame with `scripts/flash_check.py`
+  (`python3 scripts/flash_check.py "Video Files"/*.mp4`). None contains flashing lights or strobing. Three (The Cloud for the
+  Desert, The Helpful Raven, VCR) are marked FAIL by the script in their last seconds: that is the camera being picked up
+  and shaken against a bright sky, which the script cannot tell from flicker. Run it on every new video and look at
+  whatever it marks.
+- **Reduced motion and "Effects" off** stop the confetti, fireworks, boil, grain movement and reel, as before.
