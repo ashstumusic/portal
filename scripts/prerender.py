@@ -87,6 +87,22 @@ def run_time(secs):
     m = int(round(secs / 60))
     return f'{m // 60} hr {m % 60} min' if m >= 60 else f'{max(m, 1)} min'
 
+def rel_kind(rel):
+    """"LP Album" / "EP Album" in place of a bare "Album" (owner, 2026-12-04); same as relKind in index-src.html."""
+    t = str(rel.get("type", "")); l = t.lower()
+    return 'LP Album' if l in ('album', 'lp') else 'EP Album' if l == 'ep' else t
+
+
+def rel_meta_line(rel):
+    """The line under the latest release's name in the hero (owner, 2026-12-04); same as relMetaLine in index-src.html."""
+    a = [rel_kind(rel)]
+    d = full_date(rel["date"]) if rel.get("date") else str(rel["year"]) if rel.get("year") else ''
+    sm = re.sub(r'<[^>]+>', '', rel_summary(rel, rel.get("upcoming") or []))
+    if d: a.append(d)
+    if sm: a.append(sm)
+    return ' · '.join(a)
+
+
 def rel_summary(rel, upcoming):
     """The line under an album's name (owner, 2026-11-24: "keep polishing the release cards"): how many songs and how
     long, so every album card says the same things in the same place; an album still coming out also says how many are
@@ -148,7 +164,7 @@ def render_release_card(rel, r_idx):
                  'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="rel-tl-word rel-tl-word--show">Expand</span><span class="rel-tl-word rel-tl-word--hide">Close</span><span class="sr-only"> the tracklist for {esc(rel["name"])}</span></span></button>') if tracklist else ''
     return (f'<article class="rel-card" aria-label="{esc(rel["name"])} - {esc(rel["type"])} by ash stu" '
             f'itemscope itemtype="https://schema.org/MusicAlbum">'
-            f'<div class="rel-info"><p class="rel-cat"><span class="rel-cat-main">{esc(rel["type"])}'
+            f'<div class="rel-info"><p class="rel-cat"><span class="rel-cat-main">{esc(rel_kind(rel))}'
             + (f'<span class="rel-year"><span class="rel-sep"> · </span><time itemprop="datePublished" datetime="{rel["date"]}">{full_date(rel["date"])}</time></span>' if rel.get("date")
                else f'<span class="rel-year"><span class="rel-sep"> · </span><time itemprop="datePublished">{rel["year"]}</time></span>' if rel.get("year") else '') +
             f'</span>{rel_tag}</p><h3 class="rel-name" itemprop="name">{esc(rel["name"])}</h3>'
@@ -293,7 +309,12 @@ def inject_featured(page, rel, rel_idx=0):
     )
     page = re.sub(
         r'(<span class="featured-kicker">)[^<]*(</span>)',
-        lambda m: m.group(1) + esc(rel['type']) + m.group(2),
+        lambda m: m.group(1) + esc(rel_kind(rel)) + m.group(2),
+        page, count=1,
+    )
+    page = re.sub(
+        r'(<p class="featured-meta"[^>]*>)[^<]*(</p>)',
+        lambda m: m.group(1) + esc(rel_meta_line(rel)) + m.group(2),
         page, count=1,
     )
     page = re.sub(
