@@ -174,8 +174,8 @@ def video_album(title, upcoming=False):   # the album the song is on (released) 
     return ''
 def video_from(title):
     out, soon = video_album(title), video_album(title, True)
-    if out: return f'From <a href="/albums/{slugify(out)}/">{esc(out)}</a>'
-    if soon: return f'From <a href="/albums/{slugify(soon)}/">{esc(soon)}</a>'
+    if out: return f'<span class="vid-from-word">From </span><a href="/albums/{slugify(out)}/">{esc(out)}</a>'
+    if soon: return f'<span class="vid-from-word">From </span><a href="/albums/{slugify(soon)}/">{esc(soon)}</a>'
     return ''
 def render_video_card(v, v_idx):
     yt_btn = ''

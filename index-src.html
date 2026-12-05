@@ -2866,7 +2866,7 @@ function vidAlbumLine(title) {
   if (!rel && !soon) return '<p class="vid-from vid-from--unreleased">Unreleased</p>';   /* (on no release, said so where the album name goes (owner, 2026-11-28: 'add a note about it being unreleased on the "Brain Dead Corollary" card'); it keeps the card as tall as its neighbours) */
   if (soon) rel = soon;   /* (not out yet: the album it will be on, no "unreleased" tag - owner's request) */
   var slug = String(rel.name).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return '<p class="vid-from">' + 'From' + ' <a href="/albums/' + slug + '/">' + escHtml(rel.name) + '</a></p>';
+  return '<p class="vid-from">' + '<span class="vid-from-word">From </span>' + '<a href="/albums/' + slug + '/">' + escHtml(rel.name) + '</a></p>';
 }
 function renderVideoCard(v, vIdx) {
 // The card's two buttons share one row (owner's request): YouTube first and the larger of the two, since YouTube is
