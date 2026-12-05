@@ -193,7 +193,15 @@
      page, so it is already right in the very first frame; the script then finds nothing to change.) -->
 <style>@layer first-paint { #music .rel-name, #videos .vid-title, #videos .vid-name, .featured-title { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; font-weight: 600 !important; font-synthesis: none !important; letter-spacing: -.01em !important; font-size: clamp(18px, .6vw + 12px, 22px) !important; line-height: 1.25 !important; color: #fff3d2 !important; -webkit-text-fill-color: #fff3d2 !important; }
 .featured-title.featured-title { font-size: clamp(32px, 1vw + 22px, 40px) !important; line-height: 1.15 !important; }
+/* (owner, 2026-12-04 late, screenshot taken in the first second after a reload: "for a second upon reload the featured section looks
+   like this. fix" - the page's script arranges the latest-release column (order, sizes, colours) a moment after the page
+   appears, and until then the column showed half-arranged. Now nothing in it is shown until it is arranged; then it
+   appears complete. If the script never runs, it appears by itself after 2.5 seconds, as it was.) */
+#party:not(.tidy) > :not(canvas) { opacity: 0 !important; }
+#party.tidy > :not(canvas) { transition: opacity .25s ease; }
 h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; font-weight: 700 !important; } }</style>
+<script>setTimeout(function(){var p=document.getElementById('party');if(p)p.classList.add('tidy');},2500);</script>
+<noscript><style>@layer first-paint { #party > * { opacity: 1 !important; } }</style></noscript>
 <link rel="stylesheet" href="styles.css?v=76">
 <link rel="preload" as="image" href="Images/embedded/featured-only-a-baby-vol-2.webp" fetchpriority="high">
 <script>/* Touch vs mouse: a finger press marks the page .touch (hover styles off, so
@@ -6371,7 +6379,27 @@ function glass(){var bars=document.querySelectorAll('.k-si');for(var i=0;i<bars.
 /* (owner, 2026-12-04 late: 'left align the "Listen on" card on the music cards' - on a release's card the streaming plate hugs its
    own buttons and starts at the left, under the release's details, instead of stretching across the card) */
 function listenLeft(){var on=WIDE.matches,bx=document.querySelectorAll('#releases-grid .rel-listen');for(var i=0;i<bx.length;i++){var b=bx[i];if(!!b._ll===on)continue;b._ll=on;var P={'width':'fit-content','max-width':'100%','justify-self':'start','align-self':'flex-start','margin-left':'0','margin-right':'auto'};for(var k in P){if(on)b.style.setProperty(k,P[k],'important');else b.style.removeProperty(k);}}}
-function mark(){q=0;glass();listenLeft();toonTitles();centreBtns();uiTitles();toggles();metaList();heroTidy();apart();var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
+/* (owner, 2026-12-04 late: "polish the press kit card" - 1. with its line of description gone, the empty box that held it still
+   took 35px under the heading; it is closed up, so the heading sits over the buttons as it does on Contact. The rows of the open kit are left as they were.) */
+function kitTidy(){var k=document.getElementById('epk');if(!k)return;var ab=k.querySelectorAll('.epk-about');for(var i=0;i<ab.length;i++){var empty=!ab[i].textContent.trim()&&!ab[i].querySelector('img, button, a');if(empty)ab[i].style.setProperty('display','none','important');else ab[i].style.removeProperty('display');}
+  var bt=k.querySelector('.epk-card > .rel-btns');if(bt)bt.style.setProperty('padding-top',NARROW.matches?'0':'4px','important');}
+/* (owner, 2026-12-04 late, screenshot of a closed release with its streaming card: "find a way to not make this no unbalanced" - the
+   small cover sat in the top corner of a tall card, with the buttons up beside the name and a wide plate hanging below.
+   On a desktop, a release that has a streaming card now has a cover as tall as its name, details and streaming card
+   together, so picture and text end on the same line; and Play, Download and Expand sit at the middle of the card's
+   height. An open release is untouched.) */
+function balance(){var cs=document.querySelectorAll('#releases-grid > article.rel-card');for(var i=0;i<cs.length;i++){var c=cs[i],av=c.querySelector('.rel-avail'),has=WIDE.matches&&!c.classList.contains('tracks-open')&&av&&av.getClientRects().length&&av.querySelector('.rel-listen'),sig=has?'1'+c.clientWidth:'0';if(c._bl===sig)continue;c._bl=sig;
+  var art=c.querySelector('.rel-art-wrap'),info=c.querySelector('.rel-info'),bt=c.querySelector('.rel-btns'),tl=c.querySelector('.rel-tl-toggle'),un=function(e,ps){if(e)ps.forEach(function(x){e.style.removeProperty(x);});};
+  un(art,['width','height','max-width','max-height']);un(c,['grid-template-columns']);un(av,['grid-column']);un(bt,['grid-row']);un(tl,['grid-row']);var im=art&&art.querySelector('img');un(im,['width','height']);
+  if(!has||!art||!info)continue;var I=function(e,pp,v){if(e)e.style.setProperty(pp,v,'important');};
+  var H=160;   /* (the height of a name, a line of details and a streaming card: a fixed size, so it never depends on when it is measured) */
+  I(av,'grid-column','2 / 3');I(bt,'grid-row','1 / 3');I(tl,'grid-row','1 / 3');I(art,'width',H+'px');I(art,'height',H+'px');I(art,'max-width','none');I(art,'max-height','none');I(im,'width','100%');I(im,'height','100%');I(c,'grid-template-columns',H+'px minmax(0, 1fr) auto auto');}}
+/* (owner, same hour: "make the Listen On , Watch On, headings all be formatted the same, cased the same" - there were two: small capitals
+   with wide spacing in the hero and at the head of Music and Videos, and plain "Listen on" on a release's card. Every one
+   is now the first kind: capitals, 12px, bold, widely spaced, on its own line above its buttons, starting at the left.) */
+function labels(){var ls=document.querySelectorAll('.sec-listen-label, .f-listen-label, .rel-listen-label');for(var i=0;i<ls.length;i++){var l=ls[i];if(l._lb)continue;l._lb=1;var P={'text-transform':'uppercase','letter-spacing':'.12em','font-size':'12px','font-weight':'700','line-height':'1','display':'block','width':'100%','text-align':'left','margin':'0 0 10px','padding':'0 0 0 2px','opacity':'1','font-family':'inherit','white-space':'nowrap'};for(var k in P)l.style.setProperty(k,P[k],'important');if(l.closest('.rel-listen'))l.style.setProperty('margin','0 0 2px','important');}}   /* (a release card's plate already leaves a gap under its label) */
+document.addEventListener('click',function(){setTimeout(balance,80);setTimeout(balance,650);},true);   /* (a section or card that has just opened or closed is balanced at once) */
+function mark(){q=0;glass();listenLeft();kitTidy();toonTitles();centreBtns();uiTitles();toggles();metaList();heroTidy();apart();balance();labels();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
   var bs=document.querySelectorAll('input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}
     /* (a song's row redraws its pill when it starts or stops playing: the new pill is painted again, so Pause is as green as Play) */
     else if(k&&k!=='stream'&&b.classList.contains('rel-track')){var f=b.querySelector('.rel-track-word');if(f&&(f.offsetHeight>=30?!f.style.backgroundImage:(f.offsetHeight>0&&!b.querySelector(':scope > i.rtk-wash'))))paint(b,k);}}}
