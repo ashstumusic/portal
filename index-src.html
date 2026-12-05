@@ -208,7 +208,7 @@ html.kit-swap #fs-player, html.kit-swap #fs-player *, html.kit-swap dialog, html
 /* (owner, 2026-12-05, with a picture of the five buttons: "make the mini player have these buttons on mobile. reasonably sized" -
    on phones the bar is three rows: the song and Close; Shuffle, Previous, Play, Next, Repeat in five equal columns; the time line) */
 @media (max-width: 600px) {
-  #player-bar { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; grid-template-rows: 44px 48px auto !important; grid-template-areas: "left left left left close" "shuf prev play next rep" "time time time time time" !important; }
+  #player-bar { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; grid-template-rows: 44px auto 48px !important; grid-template-areas: "left left left left close" "time time time time time" "shuf prev play next rep" !important; }   /* (owner, 2026-12-05 night: "in the music mini player put the runtime tracker line above the navigation controls. just beneath the exit button" - the time line is the middle row; it was the last) */
   #player-bar > #np-play, #player-bar > .np-right > :is(#np-shuffle, #np-prev, #np-next, #np-repeat) { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; width: 100% !important; min-width: 0 !important; max-width: none !important; height: 48px !important; min-height: 48px !important; margin: 0 !important; padding: 0 2px !important; box-sizing: border-box !important; justify-self: stretch !important; }
   #player-bar > #np-play { grid-area: play !important; } #player-bar > .np-right > #np-shuffle { grid-area: shuf !important; } #player-bar > .np-right > #np-prev { grid-area: prev !important; } #player-bar > .np-right > #np-next { grid-area: next !important; } #player-bar > .np-right > #np-repeat { grid-area: rep !important; }
   #player-bar > .np-right > #np-close { justify-self: end !important; }
@@ -269,7 +269,8 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      #1ED760, YouTube and YouTube Music #FF0033, Deezer #A238FF. The logo is the same drawing in white, its inner parts (Spotify's waves,
      YouTube's triangle) showing the tile's colour. The word is white with a dark line round it, since white alone on Spotify's green or
      Apple's red is too faint to read. Under the mouse or keyboard focus the tile still turns gold with black word and logo.) */
-  :is(a, button)[data-brand] { --bw-ink: #fff; --bw-st: 2.5px #0b0b0d; }
+  /* (owner, 2026-12-05 night: "remove the black stroke from the text in the streaming service buttons" - the dark line I had put round the white words is gone; plain white) */
+  :is(a, button)[data-brand] { --bw-ink: #fff; --bw-st: 0 transparent; }
   :is(a, button)[data-brand="apple"] { --bw-bg: linear-gradient(180deg, #FB5C74, #FA233B); --bw-mask: url('/Icons/glyph/apple.svg'); }
   :is(a, button)[data-brand="spotify"] { --bw-bg: #1ED760; --bw-mask: url('/Icons/glyph/spotify.svg'); }
   :is(a, button)[data-brand="youtube"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/youtube.svg'); }
@@ -332,6 +333,36 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
     .rel-track:is(:hover, :focus-visible) > svg :is(polygon, rect, path) { fill: #111 !important; }
     .rel-track.active:not(.is-paused):is(:hover, :focus-visible) > .rel-track-word::before { --lv-on: #111; --lv-off: #111; }
   }
+  /* (the same polish: where a release's Listen-on plate is only as wide as its tiles, each tile is at least 64px, so "Spotify" and "Deezer"
+     have room at their sides; they had 46px) */
+  #releases-grid .rel-listen > .rel-stores { grid-template-columns: repeat(4, minmax(64px, 1fr)) !important; }
+  /* (owner, 2026-12-05 night, a screenshot of a press-kit song row in a narrow window with the mouse on its album link: "fix". There the
+     Play square is the button, so the gold ring round the whole row is not drawn under the mouse (it stays for keyboard focus); and with
+     the mouse on the album's name, which goes to the album, it is that name that lights - Play does not.) */
+  @media (max-width: 600px) {
+    .rel-track:hover:not(:focus-visible) { box-shadow: none !important; outline: none !important; }
+    .rel-track:has(a:hover) > .rtk-wash::after { opacity: 0 !important; }
+    .rel-track:has(a:hover) > :is(svg, .rel-track-word) { color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
+    .rel-track:has(a:hover) > svg :is(polygon, rect, path) { fill: #f5f5f7 !important; }
+    .rel-track a:hover { color: #f7c549 !important; -webkit-text-fill-color: #f7c549 !important; text-decoration-color: #f7c549 !important; }
+  }
+  /* (owner, same night, a screenshot: "make the minimize button the same as the close button" - in a narrow window the video viewer's Close
+     stood alone beside the title, 76px wide, while Minimize was one of four wide buttons in the row beneath. Minimize now stands beside
+     Close, the same 76 by 44, as in the music player and on a wide screen; YouTube, Captions and Download share the row beneath.) */
+  @media (max-width: 700px) {
+    .mp-bar:has(#lb-min:not([hidden])) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px 6px !important; }
+    .mp-bar:has(#lb-min:not([hidden])) > .mp-actions { display: contents !important; }
+    .mp-bar:has(#lb-min:not([hidden])) > .mp-title { order: 0 !important; flex: 1 1 calc(100% - 176px) !important; min-width: 0 !important; width: auto !important; max-width: calc(100% - 170px) !important; }
+    .mp-bar:has(#lb-min:not([hidden])) #lb-min { order: 1 !important; flex: 0 0 76px !important; width: 76px !important; min-width: 76px !important; }
+    .mp-bar:has(#lb-min:not([hidden])) > .mp-close { order: 2 !important; flex: 0 0 76px !important; width: 76px !important; }
+    .mp-bar:has(#lb-min:not([hidden])) > .mp-actions > :not(#lb-min) { order: 3 !important; flex: 1 1 28% !important; width: auto !important; min-width: 0 !important; }
+  }
+  /* (owner, 2026-12-05 night, a screenshot of the mini player: "fix" - its Play was a washed, pale green with black content: an old rule
+     painted it white underneath and the Play green lay thinly over that. It is the same Play green, with light content, as every other
+     Play on the site. On the narrowest phones the five words are a size smaller so "Previous" clears its edges.) */
+  :root.psy #player-bar #np-play:not(:hover):not(:focus-visible):not(.brand-hl) { background-color: #1b1e27 !important; border-color: transparent !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
+  :root.psy #player-bar #np-play:not(:hover):not(:focus-visible):not(.brand-hl) :is(svg, .btn-word) { color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
+  @media (max-width: 350px) { #player-bar :is(#np-play, #np-shuffle, #np-prev, #np-next, #np-repeat) > .btn-word { font-size: 10px !important; letter-spacing: -.01em !important; } }
   /* (the same message: "polish all of the buttons in general. ensure they all are spaced and centered within the perimeter" - on a phone a
      song's Play square is drawn in two layers, its colour and its edge; in a row made taller by a long title the colour sat at the top of
      the row while the edge sat in the middle, so the button looked doubled. The colour is centred with the edge (in the script that places it). And the row's Download
@@ -6784,9 +6815,14 @@ document.addEventListener('click',function(){setTimeout(balance,80);setTimeout(b
    line where the tiles are wide enough; where they are not (narrow phones), every tile in the group puts its logo at
    the same height from the top and starts its name on the same line beneath.) */
 function tileAlign(){var ts=document.querySelectorAll('[data-kind="stream"]'),groups=[];for(var i=0;i<ts.length;i++){var t=ts[i];if(t.closest('nav, .k-menu, #k-menu')||!t.getClientRects().length)continue;var g=t.parentElement;if(groups.indexOf(g)<0)groups.push(g);}
-  groups.forEach(function(g){var w=g.clientWidth;if(g._ta===w)return;g._ta=w;var tl=[].filter.call(g.children,function(x){return x.getAttribute('data-kind')==='stream';}),set=function(one){tl.forEach(function(t){var I=function(p,v){t.style.setProperty(p,v,'important');};I('white-space',one?'nowrap':'normal');I('justify-content',one?'center':'flex-start');I('padding',one?'8px 4px':'10px 4px 8px');
+  groups.forEach(function(g){var w=g.clientWidth;if(g._ta===w)return;g._ta=w;var tl=[].filter.call(g.children,function(x){return x.getAttribute('data-kind')==='stream';}),set=function(one){tl.forEach(function(t){var I=function(p,v){t.style.setProperty(p,v,'important');};I('white-space',one?'nowrap':'normal');I('justify-content',one?'center':'flex-start');I('padding',one?'8px 4px':'10px 6px 8px');
       var ws=t.querySelectorAll('span:not(.pt):not(.sr-only)');for(var z=0;z<ws.length;z++){if(ws[z].closest('.pt'))continue;ws[z].style.setProperty('white-space',one?'nowrap':'normal','important');ws[z].style.setProperty('font-size','12.5px','important');ws[z].style.setProperty('letter-spacing','-.01em','important');ws[z].style.setProperty('line-height','1.15','important');}});};
-    set(true);var fits=tl.every(function(t){return t.scrollWidth<=t.clientWidth+1;});if(!fits)set(false);});}
+    /* (owner, 2026-12-05 night, a screenshot of the Music section's tiles in a narrow window with "YouTube Music" touching both edges of its
+       tile: "optimize and polish". A name counted as fitting if it did not spill out - so it could touch the edges, and in some widths
+       did spill by a hair unnoticed, since a centred name spills to both sides. A name now fits only with 8px clear at each side; if
+       any name in the group cannot, the whole group wraps as it does on a phone.) */
+    set(true);var fits=tl.every(function(t){var rg=document.createRange(),mx=0;var w=t.querySelector('span:not(.pt):not(.sr-only)');rg.selectNodeContents(w||t);var rs=rg.getClientRects();for(var q=0;q<rs.length;q++)if(rs[q].height>6&&rs[q].height<24)mx=Math.max(mx,rs[q].width);if(!w){var pt=t.querySelector('.pt');/* (a bare text node: the widest line box that is not the logo) */mx=0;var tn=[].filter.call(t.childNodes,function(n){return n.nodeType===3&&n.textContent.trim();})[0];if(tn){rg.selectNodeContents(tn);mx=rg.getBoundingClientRect().width;}}return mx+16<=t.clientWidth+.5;});if(!fits)set(false);});}
+/* (the names are measured again once the page's own font has arrived: measured in the stand-in font they are narrower, and a name that "fitted" then touched its tile's edges in the real one) */ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(function(){var ts=document.querySelectorAll('[data-kind="stream"]');for(var i=0;i<ts.length;i++)if(ts[i].parentElement)ts[i].parentElement._ta=0;tileAlign();},60);});
 /* (owner, 2026-12-05: "make the download and play buttons be the same width in the featured section of the home section") */
 function heroEq(){var a=document.getElementById('featured-play')||document.querySelector('.featured-play'),b=document.getElementById('featured-dl');if(!a||!b||a.parentElement!==b.parentElement)return;[a,b].forEach(function(x){x.style.setProperty('flex','1 1 0','important');x.style.setProperty('width','0','important');x.style.setProperty('min-width','0','important');});}
 /* (owner, same hour: "make the youtube button the same as the other buttons in the videos of the media player" - in the player's header the
@@ -6819,7 +6855,7 @@ function mark(){q=0;glass();listenLeft();kitTidy();toonTitles();centreBtns();uiT
    Colour is never the only signal - every button also has its picture and its word (WCAG 1.4.1), which is what keeps
    red and green apart for colour-blind visitors - and white words on every one of these washes pass the 4.5:1
    contrast that WCAG AA asks for. */
-/* (owner, 2026-12-05 night: "make all the play/view buttons color be more distinct from spotifys color" - Play and View are a deep sea green, 0,150,110, now that the Spotify tile beside them is filled with Spotify's bright green; it was the leaf green 94,181,71) */ var COL={play:'0,150,110',close:'217,56,63',download:'0,112,184' /* (owner, 2026-12-05 night: "make the download category be a shade of blue that compliments the shade of green of the play category" - a deep blue of the sea green's own depth and strength; it was the bright cerulean 26,154,214) */,nav:'148,68,154',expand:'240,127,36',tools:'148,163,184'};
+/* (owner, 2026-12-05 night: "make all the play/view buttons color be more distinct from spotifys color" - Play and View are a deep sea green, 0,150,110, now that the Spotify tile beside them is filled with Spotify's bright green; it was the leaf green 94,181,71) */ /* (then, that night: "make the play/view buttons less sea green, less blue" - a true deep green, 30,142,62: no blue in it, and still far darker than Spotify's bright green) */ var COL={play:'30,142,62',close:'217,56,63',download:'0,112,184' /* (owner, 2026-12-05 night: "make the download category be a shade of blue that compliments the shade of green of the play category" - a deep blue of the sea green's own depth and strength; it was the bright cerulean 26,154,214) */,nav:'148,68,154',expand:'240,127,36',tools:'148,163,184'};
 function paint(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.querySelector('.rel-track-word'):b.classList.contains('nav-logo')?b.querySelector('.nav-home'):b,sv=(b.tagName==='INPUT'?b.parentNode:b).querySelectorAll('svg');   /* (the search field is an input: its magnifying glass stands beside it) */
   if(b._kf&&b._kf!==face){b._kf.style.removeProperty('background-image');b._kf.style.removeProperty('box-shadow');}
   /* (owner, 2026-12-04, screenshot of the toolbar logo under the mouse - a gold box with the name gone black: "fix" - the
