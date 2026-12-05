@@ -273,15 +273,12 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   :is(a, button)[data-brand="apple"] { --bw-bg: linear-gradient(180deg, #FB5C74, #FA233B); --bw-mask: url('/Icons/glyph/apple.svg'); }
   :is(a, button)[data-brand="spotify"] { --bw-bg: #1ED760; --bw-mask: url('/Icons/glyph/spotify.svg'); }
   :is(a, button)[data-brand="youtube"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/youtube.svg'); }
-  :is(a, button)[data-brand="ytmusic"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/ytmusic.svg'); }
+  :is(a, button)[data-brand="ytmusic"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/ytmusic.svg?v=2'); }   /* (owner, 2026-12-05 night, with YouTube Music's own icon: "better capture the concentric circles of the youtube music logo" - a solid disc with a fine ring and the triangle inside it, as theirs is; it had been an outline ring round a triangle) */
   :is(a, button)[data-brand="deezer"] { --bw-bg: #A238FF; --bw-mask: url('/Icons/glyph/deezer.svg'); }
   :is(a, button)[data-brand].brand-hl { --bw-ink: #111; --bw-st: 0 transparent; --bw-bg: #f7c549; }
   :is(a, button)[data-brand] .pt { background-image: none !important; background-color: var(--bw-ink) !important; filter: none !important; opacity: 1 !important;
     -webkit-mask: var(--bw-mask) center / contain no-repeat !important; mask: var(--bw-mask) center / contain no-repeat !important; }
-  /* (owner, 2026-12-05 night: "make all of the spotify streaming buttons, the black lines in the middle of the logo, be black" - Spotify's
-     white disc carries its three waves in black, as the real logo does; they had shown the button's green through) */
-  :is(a, button)[data-brand="spotify"]:not(.brand-hl) .pt { -webkit-mask: none !important; mask: none !important; background-color: transparent !important;
-    background-image: url('/Icons/glyph/spotify-white.svg') !important; background-position: center !important; background-size: contain !important; background-repeat: no-repeat !important; }
+  /* (Spotify's waves were black for an hour on 2026-12-05; the owner then: "make the lines in the spotify logo go back from black to transparent" - they show the button's green again) */
   /* (owner, minutes later: "make the deezer logo be black on all of its purple streaming buttons") */
   :is(a, button)[data-brand="deezer"] .pt { background-color: #111 !important; }
   :is(a, button)[data-brand], :is(a, button)[data-brand] span:not(.pt):not(.sr-only) { -webkit-text-stroke: var(--bw-st) !important; paint-order: stroke fill !important; }
@@ -322,6 +319,19 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   dialog.kit-fmt .kf-safe { margin-top: 4px !important; }
   dialog.kit-fmt .kf-btns { position: sticky !important; bottom: -24px !important; z-index: 2 !important; margin: 16px -24px -24px !important; padding: 12px 24px 16px !important;
     background: #24262f !important; box-shadow: 0 -1px 0 rgba(255,255,255,.1), 0 -14px 16px -10px rgba(0,0,0,.45) !important; }
+  /* (owner, 2026-12-05 night, a screenshot of a song row under the mouse in a narrow window, its title black on the dark card: "fix".
+     On a wide screen the whole row turns gold under the mouse, so its words turn black. In the narrow layout only the row's edge turned
+     gold - the words still turned black, on nothing. There the Play square is the button: it turns gold with a black picture and word,
+     like every other button, and the song's name and length keep their own colours.) */
+  @media (max-width: 600px) {
+    .rel-track:is(:hover, :focus-visible) > .rel-track-title { color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
+    .rel-track:is(:hover, :focus-visible) > .rel-track-len { color: #a1aab0 !important; -webkit-text-fill-color: #a1aab0 !important; }
+    .rel-track > .rtk-wash::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #f7c549; opacity: 0; }
+    .rel-track:is(:hover, :focus-visible) > .rtk-wash::after { opacity: 1; }
+    .rel-track:is(:hover, :focus-visible) > :is(svg, .rel-track-word) { color: #111 !important; -webkit-text-fill-color: #111 !important; }
+    .rel-track:is(:hover, :focus-visible) > svg :is(polygon, rect, path) { fill: #111 !important; }
+    .rel-track.active:not(.is-paused):is(:hover, :focus-visible) > .rel-track-word::before { --lv-on: #111; --lv-off: #111; }
+  }
   /* (the same message: "polish all of the buttons in general. ensure they all are spaced and centered within the perimeter" - on a phone a
      song's Play square is drawn in two layers, its colour and its edge; in a row made taller by a long title the colour sat at the top of
      the row while the edge sat in the middle, so the button looked doubled. The colour is centred with the edge (in the script that places it). And the row's Download
