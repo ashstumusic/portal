@@ -115,8 +115,8 @@ def rel_summary(rel, upcoming):
     if rel.get("runtime"):   # (the whole album's length, as the owner gives it in links.txt: "about 30 min")
         t = f'<span class="rp-len"><span class="rp-sep"> · </span>≈ {run_time(rel["runtime"] * 60)}</span>'
     if upcoming:
-        return f'<p class="rel-progress">{len(tr)} of {len(tr) + len(upcoming)} songs out{t}</p>'   # (owner, 2026-12-04: 'remove "the rest coming soon" from my Anima')
-    return f'<p class="rel-progress">{len(tr)} songs{t}</p>'
+        return f'<p class="rel-progress">{len(tr) + len(upcoming)} tracks{t}</p>'   # (owner, 2026-12-05: "just say 10 songs", and "tracks" for "songs")   # (owner, 2026-12-04: 'remove "the rest coming soon" from my Anima')
+    return f'<p class="rel-progress">{len(tr)} tracks{t}</p>'
 
 def render_release_card(rel, r_idx):
     kind_word = ('Single cover: ' if rel['type'] == 'Single'
@@ -151,7 +151,7 @@ def render_release_card(rel, r_idx):
     upcoming = rel.get('upcoming', [])
     if len(rel['tracks']) + len(upcoming) > 1:
         rows = [(t.get('num', i + 1), esc(t['title']) + lyrics_html(t['file'])) for i, t in enumerate(rel['tracks'])]
-        rows += [(u['num'], f'{esc(u["title"])} (not released yet)' + (lyrics_html(u['lyrics']) if u.get('lyrics') else '')) for u in upcoming]
+        rows += [(u['num'], 'Unreleased (not released yet)') for u in upcoming]   # (no name, no lyrics: owner, 2026-12-05)
         items = ''.join(f'<li value="{n}">{title}</li>' for n, title in sorted(rows, key=lambda r: r[0]))
         tracklist = (f'<div class="rel-tracklist" id="tracklist-{r_idx}">'
                      f'<ol aria-label="Tracklist for {esc(rel["name"])}">{items}</ol></div>')
