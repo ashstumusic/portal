@@ -201,7 +201,10 @@
 #party.tidy > :not(canvas) { transition: opacity .25s ease; }
 /* (owner, 2026-12-05: "dont round the corners of any artwork" - an album's cover is a square with square corners wherever it is
    shown: on its card, in the hero, in the row of covers on a folded Music section, in the mini-player and the full player.) */
-.rel-art-wrap, .rel-art, .rel-art-wrap::before, .rel-art-wrap::after, .featured-art-wrap, .featured-art, .featured-art-wrap::before, .featured-art-wrap::after, .fs-art-wrap, .fs-art, .fs-art-placeholder, .np-art, #np-art, .sec-peek img, .sec-peek > * { border-radius: 0 !important; }
+.rel-art-wrap, .rel-art, .rel-art-wrap::before, .rel-art-wrap::after, .featured-art-wrap, .featured-art, .featured-art-wrap::before, .featured-art-wrap::after, .fs-art-wrap, .fs-art, .fs-art-placeholder, .np-art, #np-art, #music .sec-peek img, #music .sec-peek > * { border-radius: 0 !important; }   /* (not video thumbnails - owner, minutes later: "round the youtube thumbnails however, they are not artwork") */
+.vid-thumb, .vid-thumb img, .epk-video-thumb, .epk-video-thumb img, #videos .sec-peek img, #videos .sec-peek > * { border-radius: 10px !important; }
+.vid-thumb, .epk-video-thumb { overflow: hidden !important; }
+html.kit-swap #fs-player, html.kit-swap #fs-player *, html.kit-swap dialog, html.kit-swap dialog *, html.kit-swap dialog::backdrop, html.kit-swap .mp, html.kit-swap .mp * { animation: none !important; transition: none !important; }
 h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; font-weight: 700 !important; } }</style>
 <script>setTimeout(function(){var p=document.getElementById('party');if(p)p.classList.add('tidy');},2500);</script>
 <noscript><style>@layer first-paint { #party > * { opacity: 1 !important; } }</style></noscript>
@@ -364,8 +367,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
         <button type="submit" class="rel-btn rel-dl cf-send"><span class="cf-spin" aria-hidden="true"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span class="btn-word">Send message</span></button>
         <p class="cf-status" role="status" aria-live="polite"></p>
       </div>
-      <!-- (the one place the site takes personal details: a short note on where they go, at the point of sending - owner, 2026-11-29) -->
-      <p class="cf-privacy"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Your name, email and message go only to my inbox, through Formspree. Never shared or sold. <a href="/privacy/">See my privacy &amp; safety promise</a></span></p>
+      <!-- (no note about where the details go: owner, 2026-12-05, "just remove the assurance from the contact card altogether"; the privacy promise is still linked in the footer) -->
     </form>
     <div class="cf-done" id="cf-done" role="status" tabindex="-1" hidden>   <!-- (what the visitor sees once the message is sent: owner, 2026-11-28, "when the message is sent it should show") -->
       <svg class="cf-done-ico" aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>
@@ -1226,7 +1228,7 @@ if (pState.kit && !pState.shuffle && pState.plIdx >= pState.playlist.length - 1 
   /* (owner, 2026-12-04: "in the epk. make the transition between a minimized song and minimized video" - a song playing in
      the mini-player, with no player window open, steps on to the kit's video minimized too: it starts in the small window
      and the mini-player becomes the video's, with no player window opening over the page) */
-  var _mini = !document.querySelector('dialog[open]'); window._kitStep('song', pState.plIdx, 1); if (_mini && typeof lbMinAfterStep === 'function') lbMinAfterStep(); return; }
+  window._kitStep('song', pState.plIdx, 1); return; }
 // End of a release: carry straight on into the next one instead of stopping.
 if (!pState.shuffle && pState.plIdx >= pState.playlist.length - 1) { var nr = nextReleaseIdx(); if (nr >= 0) playTrack(nr, 0); return; }
 var nextIdx = pState.shuffle ? npShufflePick() : pState.plIdx + 1;
@@ -1240,7 +1242,7 @@ updatePlayUI();
 function npPrev() {
 if (!pState.playlist.length) return;
 if (npAudio.currentTime > 3) { npAudio.currentTime = 0; return; }
-if (pState.kit && !pState.shuffle && pState.plIdx === 0 && window._kitStep) { var _mini2 = !document.querySelector('dialog[open]'); window._kitStep('song', 0, -1); if (_mini2 && typeof lbMinAfterStep === 'function') lbMinAfterStep(); return; }   /* (before the kit's first song is the kit's last file) */
+if (pState.kit && !pState.shuffle && pState.plIdx === 0 && window._kitStep) { window._kitStep('song', 0, -1); return; }   /* (before the kit's first song is the kit's last file) */
 // First song of a release: go back to the last song of the release before it - the mirror of Next carrying on into
 // the following release (it used to jump to the last song of the SAME release, so Next then Previous did not return).
 if (!pState.shuffle && pState.plIdx === 0) {
@@ -1955,6 +1957,7 @@ fsOpen();
 // and the click above opens the full-screen player.
 document.getElementById('fs-collapse').addEventListener('click', fsClose);
 document.getElementById('fs-play').addEventListener('click', function() { npToggle(); fsSync(); });
+window._fsApi = { open: fsOpen, close: fsClose, sync: fsSync };   /* (for the press kit's list, which opens and closes the full player as it moves between kinds of file) */
 document.getElementById('fs-prev').addEventListener('click', function() { npPrev(); fsSync(); });
 document.getElementById('fs-next').addEventListener('click', function() { npNext(); fsSync(); });
 document.getElementById('fs-shuffle').addEventListener('click', npShuffleToggle);
@@ -4368,10 +4371,27 @@ window.MediaPlayer = window.MediaPlayer || (function() {
     },
     step: function(kind, ref, dir) {
       var l = api.list(), at = api.find(kind, ref); if (at < 0 || l.length < 2) return false;
-      var n = l[(at + dir + l.length) % l.length];
-      if (n.kind === kind && n.stay && n.stay()) return true;   // (the same viewer goes on to the next file of its kind without closing)
+      /* (owner, 2026-12-05: "in the epk, anytime going from a maximized thing to another thing, always keep it maximized, no matter
+         the filetype, or if its minimized and going left and right keep it minimized no matter the filetype" - the list
+         remembers how the file on show was being shown. Maximized: the next file opens full size, a song in the full
+         player. Minimized (the bar at the bottom, or a video in its small window): the next stays small; files that have
+         no small form - documents and photographs - are passed over, so the bar moves among songs and videos.) */
+      var fsEl = document.getElementById('fs-player'), fsUp = !!(fsEl && fsEl.classList.contains('open')),
+          big = fsUp || !!document.querySelector('dialog[open]'), j = (at + dir + l.length) % l.length, tries = 0;
+      if (!big) while (l[j].kind !== 'song' && l[j].kind !== 'video' && tries++ < l.length) j = (j + dir + l.length) % l.length;
+      /* (owner, 2026-12-05: "in the epk, if going from track to track in the max player, dont go through the whole opening animation for
+         each filetype. its all the same media player. its been open already" - while a maximized player hands over to the
+         next file, nothing animates open or shut: the page is marked for a moment and, while it is, the full song player
+         and the viewers change in a single step.) */
+      if (big) { var R = document.documentElement; R.classList.add('kit-swap'); clearTimeout(api._swapT); api._swapT = setTimeout(function() { R.classList.remove('kit-swap'); }, 700); }
+      var n = l[j], after = function() {
+        var F = window._fsApi; if (big && F) { if (n.kind === 'song') { if (!fsUp) F.open(); else F.sync(); } else if (fsUp) F.close(); }
+        else if (n.kind === 'video' && typeof lbMinAfterStep === 'function') lbMinAfterStep();
+      };
+      if (n.kind === kind && n.stay && n.stay()) { after(); return true; }   // (the same viewer goes on to the next file of its kind without closing)
       if (window.MP) MP.switching = true;                       // (the reader stays up while the file in it changes)
       try { closers.forEach(function(c) { c(n); }); n.open(); } finally { if (window.MP) { MP.switching = false; if (!MP.current()) MP.close(); } }
+      after();
       return true;
     }
   };
@@ -4693,36 +4713,40 @@ function pipBack() { var w = _pipWin, vid = document.getElementById('lb-video') 
   if (vid && _pipPh && _pipPh.parentNode) { _pipPh.parentNode.insertBefore(vid, _pipPh); _pipPh.remove(); vid.controls = true; } _pipPh = null;
   try { w.close(); } catch (e) {} }
 function pipExit() { if (_pipWin) pipBack(); else if (document.pictureInPictureElement) document.exitPictureInPicture().catch(function() {}); }
+/* (owner, 2026-12-05, with a picture of YouTube's mini-player: "simplify the video miniplayer. copy youtubes." - the small window is
+   the video and nothing round it. Over the picture: a cross at the top left to close, at the top right a mark to go
+   back to the full player, and along the bottom three controls - back 10 seconds, play or pause, forward 10 seconds -
+   with a thin line under them showing how far the video has run. No bar of buttons, no slider, no words.) */
 function pipBuild(w, vid, v, on) { var d = w.document; d.body.textContent = ''; d.title = v.title + ' - ash stu'; d.documentElement.lang = 'en';
   var st = d.createElement('style'); st.textContent =
-    'html,body{margin:0;height:100%;background:#0d0f14;color:#f5f5f7;font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}' +
-    'body{display:flex;flex-direction:column}.v{flex:1 1 auto;min-height:0;background:#000}.v video{width:100%;height:100%;object-fit:contain;display:block}' +
-    '.t{display:flex;align-items:center;gap:8px;padding:6px 10px 0}.t span{font-variant-numeric:tabular-nums;min-width:36px;text-align:center;color:rgba(245,245,247,.85)}' +
-    '.t input{flex:1;min-width:0;height:32px;margin:0;accent-color:#f7c549;cursor:pointer}' +
-    '.b{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:4px 8px 8px}' +
-    'button{min-height:52px;border-radius:12px;border:1px solid rgba(var(--c),.9);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:4px 2px;margin:0;background:linear-gradient(180deg,rgba(var(--c),.58),rgba(var(--c),.36));white-space:nowrap;overflow:hidden}' +
-    'button:hover,button:focus-visible{background:#f7c549;color:#111;border-color:#f7c549;outline:none}button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:1px}' +
-    'svg{width:20px;height:20px;flex:none}@media (max-height:230px){button{min-height:40px;flex-direction:row;gap:6px}}@media (max-width:300px){button span{font-size:10.5px}}';
+    'html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font:600 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' +
+    '.v{position:absolute;inset:0;background:#000}.v video{width:100%;height:100%;object-fit:contain;display:block}' +
+    '.s{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0) 34%,rgba(0,0,0,0) 52%,rgba(0,0,0,.66))}' +
+    'button{position:absolute;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7));-webkit-tap-highlight-color:transparent}' +
+    'button:hover{color:#f7c549}button:active{transform:scale(.92)}button:focus-visible{outline:2px solid #f7c549;outline-offset:-4px}' +
+    'svg{width:26px;height:26px;flex:none}.x{top:2px;left:2px}.o{top:2px;right:2px}.o svg,.x svg{width:22px;height:22px}' +
+    '.p{bottom:8px;left:50%;margin-left:-24px}.p svg{width:34px;height:34px}.b{bottom:8px;left:50%;margin-left:-88px}.f{bottom:8px;left:50%;margin-left:40px}' +
+    '.l{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.28)}.l i{display:block;height:100%;width:0;background:#f7c549}' +
+    '@media (max-width:220px){.b{margin-left:-76px}.f{margin-left:28px}}';
   d.head.appendChild(st);
-  var ico = { back: '<path d="M11 5 5 11l6 6"/><path d="M5 11h9a5 5 0 0 1 0 10h-2"/>', fwd: '<path d="m13 5 6 6-6 6"/><path d="M19 11h-9a5 5 0 0 0 0 10h2"/>', open: '<path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M10 20H4v-6"/><path d="M4 20l7-7"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>' };
-  var mk = function(c, pic, word, label, fn) { var b = d.createElement('button'); b.type = 'button'; b.style.setProperty('--c', c); b.setAttribute('aria-label', label);
-    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + pic + '</svg><span>' + word + '</span>'; b.addEventListener('click', fn); return b; };
-  var box = d.createElement('div'); box.className = 'v'; var tl = d.createElement('div'); tl.className = 't'; var row = d.createElement('div'); row.className = 'b';
-  var cur = d.createElement('span'), dur = d.createElement('span'), rng = d.createElement('input'); rng.type = 'range'; rng.min = 0; rng.max = 1000; rng.value = 0; rng.setAttribute('aria-label', 'Seek');
-  tl.appendChild(cur); tl.appendChild(rng); tl.appendChild(dur);
+  var S = function(inner) { return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>'; },
+      TEN = '<text x="12" y="16.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,Arial,sans-serif">10</text>';
+  var mk = function(cls, pic, label, fn) { var b = d.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label); b.title = label; b.innerHTML = S(pic); b.addEventListener('click', fn); return b; };
+  var box = d.createElement('div'); box.className = 'v'; var scrim = d.createElement('div'); scrim.className = 's'; var line = d.createElement('div'); line.className = 'l'; var fill = d.createElement('i'); line.appendChild(fill);
+  line.setAttribute('role', 'progressbar'); line.setAttribute('aria-label', 'Progress'); line.setAttribute('aria-valuemin', '0'); line.setAttribute('aria-valuemax', '100');
   var jump = function(n) { if (vid.duration) vid.currentTime = Math.max(0, Math.min(vid.duration - .2, vid.currentTime + n)); };
-  var play = mk('94,181,71', '', 'Play', 'Play', function() { if (vid.paused) vid.play().catch(function() {}); else vid.pause(); });
-  row.appendChild(mk('148,163,184', ico.back, '\u221210 s', 'Back 10 seconds', function() { jump(-10); })); row.appendChild(play);
-  row.appendChild(mk('148,163,184', ico.fwd, '+10 s', 'Forward 10 seconds', function() { jump(10); }));
-  row.appendChild(mk('240,127,36', ico.open, 'Expand', 'Expand: back into the player', on.expand)); row.appendChild(mk('217,56,63', ico.close, 'Close', 'Close the video', on.close));
-  var drag = false; rng.addEventListener('input', function() { drag = true; if (vid.duration) { vid.currentTime = rng.value / 1000 * vid.duration; cur.textContent = fmtT(vid.currentTime); } }); rng.addEventListener('change', function() { drag = false; });
-  var upd = function() { var D = vid.duration || 0, c = vid.currentTime || 0; cur.textContent = fmtT(c); dur.textContent = D ? fmtT(D) : '·'; if (!drag) rng.value = D ? Math.round(c / D * 1000) : 0; rng.setAttribute('aria-valuetext', fmtT(c) + ' of ' + (D ? fmtT(D) : 'unknown'));
-    var p = vid.paused; if (play._p !== p) { play._p = p; play.setAttribute('aria-label', p ? 'Play' : 'Pause'); play.querySelector('span').textContent = p ? 'Play' : 'Pause'; play.querySelector('svg').innerHTML = p ? '<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>' : '<path d="M8 5v14M16 5v14" stroke-width="3.4"/>'; } };
+  var play = mk('p', '', 'Play', function() { if (vid.paused) vid.play().catch(function() {}); else vid.pause(); });
+  var kids = [mk('x', '<path d="M6 6l12 12M18 6 6 18"/>', 'Close the video', on.close), mk('o', '<path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M10 20H4v-6"/><path d="M4 20l7-7"/>', 'Expand: back into the player', on.expand),
+    mk('b', '<path d="M12 4.5a7.5 7.5 0 1 1-7.1 5"/><path d="M12.4 1.6 9 4.6l3.4 3"/>' + TEN, 'Back 10 seconds', function() { jump(-10); }), play,
+    mk('f', '<path d="M12 4.5a7.5 7.5 0 1 0 7.1 5"/><path d="M11.6 1.6 15 4.6l-3.4 3"/>' + TEN, 'Forward 10 seconds', function() { jump(10); })];
+  var upd = function() { var D = vid.duration || 0, c = vid.currentTime || 0, pc = D ? Math.min(100, c / D * 100) : 0; fill.style.width = pc.toFixed(2) + '%'; line.setAttribute('aria-valuenow', String(Math.round(pc))); line.setAttribute('aria-valuetext', fmtT(c) + ' of ' + (D ? fmtT(D) : 'unknown'));
+    var p = vid.paused; if (play._p !== p) { play._p = p; var t = p ? 'Play' : 'Pause'; play.setAttribute('aria-label', t); play.title = t; play.querySelector('svg').innerHTML = p ? '<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>' : '<path d="M8 5v14M16 5v14" stroke-width="3.6"/>'; } };
   var evs = ['timeupdate', 'durationchange', 'play', 'pause', 'seeked', 'ended']; evs.forEach(function(e) { vid.addEventListener(e, upd); });
   _pipOff = function() { evs.forEach(function(e) { vid.removeEventListener(e, upd); }); };
-  d.addEventListener('keydown', function(e) { if (e.target === rng || e.target.tagName === 'BUTTON') return; if (e.key === ' ' || e.key === 'k') { e.preventDefault(); play.click(); } else if (e.key === 'ArrowLeft') jump(-10); else if (e.key === 'ArrowRight') jump(10); });
+  d.addEventListener('keydown', function(e) { if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; if (e.key === ' ' || e.key === 'k') { e.preventDefault(); play.click(); } else if (e.key === 'ArrowLeft') jump(-10); else if (e.key === 'ArrowRight') jump(10); else if (e.key === 'Escape') on.close(); });
   _pipPh = document.createComment('lb-video'); vid.parentNode.insertBefore(_pipPh, vid); vid.controls = false; box.appendChild(vid);
-  d.body.appendChild(box); d.body.appendChild(tl); d.body.appendChild(row); upd(); }
+  box.addEventListener('dblclick', on.expand);
+  d.body.appendChild(box); d.body.appendChild(scrim); kids.forEach(function(k) { d.body.appendChild(k); }); d.body.appendChild(line); upd(); }
 function lbMinimize() {
   var vid = document.getElementById('lb-video'); if (!vid || !(vid.currentSrc || vid.getAttribute('src'))) return;
   var playing = !vid.paused, args = { v: VIDEO_LIST[_lbIdx], single: _lbSingle, kit: _lbKit };
@@ -4734,7 +4758,7 @@ function lbMinimize() {
     if (vid.readyState >= 1) go(); else vid.addEventListener('loadedmetadata', go, { once: true }); };   /* (the browser's own window needs the video's size first) */
   var dp = window.documentPictureInPicture;
   if (dp && dp.requestWindow) {
-    dp.requestWindow({ width: 400, height: 336 }).then(function(w) { _pipWin = w;
+    dp.requestWindow({ width: 400, height: 225 }).then(function(w) { _pipWin = w;
       pipBuild(w, vid, args.v, { expand: function() { _lbBack = true; pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); }, close: function() { _lbEnd = true; pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); } });
       after();
       w.addEventListener('pagehide', function() { if (_pipWin !== w) return; _lbEnd = true; pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); });   /* (its own X: the video ends) */
@@ -4784,7 +4808,7 @@ function lbMinAfterStep() { if (_lbOpen && _lbKit) { var vid = document.getEleme
     /* (after the kit's last video the mini-player goes round to the kit's first song: minimized, it stays among what plays, and does not open the kit's photographs over the page) */
     var kv = document.querySelectorAll('#epk .epk-video'), last = kv.length && kv[kv.length - 1].getAttribute('data-video') === a.v.title, first = document.querySelector('#epk .rel-track');
     if (last && first) { first.click(); return; }
-    window._kitStep('video', a.v, 1); lbMinAfterStep(); });
+    window._kitStep('video', a.v, 1); });
   cap(_npPlayBtn, 'click', function() { if (vid.paused) vid.play().catch(function() {}); else vid.pause(); });
   cap(document.getElementById('np-close'), 'click', function() { _lbMin = false; _lbMinArgs = null; vid.pause(); vmOff(); npHide(); pipExit(); vid.removeAttribute('src'); vid.load(); });
   cap(document.getElementById('np-expand'), 'click', function() { _lbBack = true; if (_pipWin) { pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); } else if (document.pictureInPictureElement) document.exitPictureInPicture().catch(function() {}); else vid.dispatchEvent(new Event('leavepictureinpicture')); });
