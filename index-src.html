@@ -315,7 +315,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
 <section class="section contact-section sec-fold" id="contact" aria-labelledby="contact-h">   <!-- (its own section again, with its own panel: owner's request; always open, not folded: owner, 2026-11-28, "keep contact always open") -->
   <h2 class="section-h" id="contact-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.6 6.4 8.4 6.6 8.4-6.6"/></svg>Contact</h2>
   <p class="sec-desc" data-desc="contact">For shows, press, or just to say hello.</p>   <!-- (a line on what the section holds: owner, 2026-11-28, "add a small description to each section"; the counts are filled in by scripts/prerender.py) -->
-  <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="contact-body" aria-label="Show Contact"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Show</span></button></div>   <!-- (the email and the message form under a Show: owner, 2026-11-28, "add a expansion to the contact card. put the email and the formspree ui under the expansion") -->
+  <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="contact-body" aria-label="Expand Contact"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Expand</span></button></div>   <!-- (the email and the message form under a Show: owner, 2026-11-28, "add a expansion to the contact card. put the email and the formspree ui under the expansion") -->
   <div class="contact-inner" id="contact-body">
     <!-- (no gold line over the address: owner, 2026-11-25, "remove the yellow line entirely from the contact card"; it read
          "For shows, press, or anything – message directly.") -->
@@ -386,7 +386,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   <h2 class="section-h" id="music-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music</h2>   <!-- ("Music" again: owner, 2026-11-28, "rename the audio tracks section back to music"; the press kit still says Audio Tracks) -->
   <p class="sec-desc" data-desc="music"></p>
   <div class="sec-listen"><span class="sec-listen-label" id="music-listen">Listen on</span><span class="sec-stores" role="group" aria-labelledby="music-listen"><a href="https://music.apple.com/us/artist/ash-stu/1868592370" target="_blank" rel="noopener noreferrer" class="sec-store" aria-label="ash stu on Apple Music"><span class="pt pt--apple" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Apple Music</span></a><a href="https://open.spotify.com/artist/40zDWDI2vFYwdqn80M3odx" target="_blank" rel="noopener noreferrer" class="sec-store" aria-label="ash stu on Spotify"><span class="pt pt--spotify" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Spotify</span></a><a href="https://music.youtube.com/@ash_stu" target="_blank" rel="noopener noreferrer" class="sec-store" aria-label="ash stu on YouTube Music"><span class="pt pt--ytmusic" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">YouTube Music</span></a><a href="https://www.deezer.com/artist/367203012" target="_blank" rel="noopener noreferrer" class="sec-store" aria-label="ash stu on Deezer"><span class="pt pt--deezer" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Deezer</span></a></span></div>   <!-- (the artist pages from the toolbar, at the top of Music: owner, 2026-11-28) -->
-  <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="music-body" aria-label="Show Music"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Show</span></button></div>   <!-- (owner, 2026-11-28: "make each section collapsable beneath a dropdown button, collapsed by default") -->
+  <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="music-body" aria-label="Expand Music"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Expand</span></button></div>   <!-- (owner, 2026-11-28: "make each section collapsable beneath a dropdown button, collapsed by default") -->
   <div class="section-inner" id="music-body">
     <div id="releases-grid" class="releases-grid" aria-label="Discography">
     </div>
@@ -397,7 +397,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   <h2 class="section-h" id="videos-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.4 21.5 7v10l-6-3.4"/></svg>Videos</h2>
   <p class="sec-desc" data-desc="videos"></p>
   <div class="sec-listen sec-listen--one"><span class="sec-listen-label" id="videos-watch">Watch on</span><span class="sec-stores" role="group" aria-labelledby="videos-watch"><a href="https://youtube.com/@ash_stu" target="_blank" rel="noopener noreferrer" class="sec-store" aria-label="ash stu on YouTube"><span class="pt pt--youtube" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">YouTube</span></a></span></div>   <!-- (the YouTube channel at the top of Videos: owner, 2026-11-28) -->
-  <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="videos-body" aria-label="Show Videos"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Show</span></button></div>   <!-- (owner, 2026-11-28: "make each section collapsable beneath a dropdown button, collapsed by default") -->
+  <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="videos-body" aria-label="Expand Videos"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Expand</span></button></div>   <!-- (owner, 2026-11-28: "make each section collapsable beneath a dropdown button, collapsed by default") -->
   <div class="section-inner" id="videos-body">
     <div id="video-grid" class="video-grid" aria-label="Videos by ash stu">
     </div>
@@ -460,9 +460,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <svg aria-hidden="true" id="np-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
   </button>
   <div class="np-right">
-    <button type="button" class="np-ctrl" id="np-prev" aria-label="Previous track">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="19,20 9,12 19,4"/><rect x="5" y="4" width="3" height="16"/></svg>
-    </button>
+    <!-- (owner, 2026-12-04: "remove the previous button from the music miniplayer" - Previous lives in the full-screen player only) -->
     <button type="button" class="np-ctrl" id="np-next" aria-label="Next track">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,4 15,12 5,20"/><rect x="16" y="4" width="3" height="16"/></svg>
     </button>
@@ -1301,7 +1299,6 @@ if (_sv !== null) npAudio.volume = Math.min(1, Math.max(0, parseFloat(_sv)));
 } catch(e){}
 updateVolUI();
 _npPlayBtn.addEventListener('click', npToggle);
-document.getElementById('np-prev').addEventListener('click', npPrev);
 document.getElementById('np-next').addEventListener('click', npNext);
 document.getElementById('np-close').addEventListener('click', npClose);
 document.getElementById('np-shuffle').addEventListener('click', npShuffleToggle);
@@ -2816,8 +2813,8 @@ var n = (rel.tracks || []).length + (rel.upcoming || []).length;
 // (aria-label: the visible words plus which album, e.g. "10 tracks on My Anima": the three buttons otherwise differ only by a number)
 return '<button type="button" class="rel-tl-toggle" aria-expanded="false" aria-controls="tracklist-' + rIdx + '">' +
 '<svg class="rel-tl-ico" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>' +
-'<span class="rel-tl-label">Tracklist</span>' +   /* (no count: owner, 2026-11-28, "remove the songs counter(s) from the music card") */
-'<span class="rel-tl-more"><svg class="rel-tl-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="rel-tl-word rel-tl-word--show">Show tracklist</span><span class="rel-tl-word rel-tl-word--hide">Hide tracklist</span><span class="sr-only"> for ' + escHtml(rel.name) + '</span></span></button>';   /* (named by its own visible words - "Show tracklist for My Anima" - so voice control and the eye agree) */
+'<span class="rel-tl-label"><span class="tlx-show">Expand</span><span class="tlx-hide">Close</span></span>' +   /* (no count: owner, 2026-11-28, "remove the songs counter(s) from the music card") */
+'<span class="rel-tl-more"><svg class="rel-tl-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="rel-tl-word rel-tl-word--show">Expand</span><span class="rel-tl-word rel-tl-word--hide">Close</span><span class="sr-only"> the tracklist for ' + escHtml(rel.name) + '</span></span></button>';   /* (named by its own visible words - "Show tracklist for My Anima" - so voice control and the eye agree) */
 }
 var SOON_ICON = '<svg class="soon-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 // "2026-06-12" -> "June 12, 2026" (read as a calendar date, never shifted by the visitor's time zone)
@@ -2898,7 +2895,7 @@ function relSummary(rel) {
   var secs = tr.reduce(function(n, t) { return n + (t.secs || 0); }, 0), m = Math.round(secs / 60);
   if (rel.runtime) { secs = rel.runtime * 60; m = rel.runtime; }   // (the whole album's length, as given in its links.txt: "about 30 min")
   var t = secs ? '<span class="rp-len"><span class="rp-sep"> · </span>' + (rel.runtime ? 'about ' : '') + (m >= 60 ? Math.floor(m / 60) + ' hr ' + (m % 60) + ' min' : Math.max(m, 1) + ' min') + '</span>' : '';
-  if (up) return '<p class="rel-progress">' + tr.length + ' of ' + (tr.length + up) + ' songs out' + t + '<span class="rp-sep"> · </span><span class="rp-rest">the rest coming soon</span></p>';
+  if (up) return '<p class="rel-progress">' + tr.length + ' of ' + (tr.length + up) + ' songs out' + t + '</p>';   /* (owner, 2026-12-04: 'remove "the rest coming soon" from my Anima') */
   return '<p class="rel-progress">' + tr.length + ' songs' + t + '</p>';
 }
 function zipName(rel) { var n = rel.tracks.length; return 'Download ' + rel.name + ' as a ZIP file (' + n + (n === 1 ? ' song, ' : ' songs, ') + 'about ' + Math.round(rel.zip.bytes / 1048576) + ' MB)'; }
@@ -4259,7 +4256,7 @@ more.innerHTML = '<svg class="rel-dl-ico epk-show-chev" aria-hidden="true" width
 var setMore = function(open) {
   card.classList.toggle('kit-collapsed', !open);
   more.setAttribute('aria-expanded', String(open));
-  more.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' the bio, audio tracks, live videos, photos, fact sheet and lyrics sheet');
+  more.setAttribute('aria-label', (open ? 'Close' : 'Expand') + ' the bio, audio tracks, live videos, photos, fact sheet and lyrics sheet');
   if (open) { openList(); queueMarquees(); }   /* (opening the card opens its tracklist too: owner's request) */
 };
 setMore(false);
@@ -5905,27 +5902,89 @@ browser. It is re-mastered from the original at 1280 x 720; the grain is the sty
 (function(){var v=document.getElementById('hero-reel');if(!v||!v.play)return;
 var root=document.documentElement,rm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 function off(){return rm.matches||root.classList.contains('psy-calm')||(navigator.connection&&navigator.connection.saveData);}
-var seen=true,loaded=false,ready=false,resting=0,OUT=1.5,REST=5000,t0=-1;
+var seen=true,loaded=false,ready=false,resting=0,OUT=2.7,FADE=4000,SLOW=.3,REST=5000,t0=-1,ending=0,armed=0;
+/* THE ENDING (owner, 2026-12-04: "at the end of the hero video, slow it down and make the fade out longer and in sync with
+   the slow down"): over its last 2.7 s of film the reel eases down from full speed to under a third, which takes 4 s of
+   real time, and the fade back to the photo runs over those same 4 s. */
+var box=v.parentNode;
+function endStop(){ending=0;box.classList.remove('reel-ending');try{v.playbackRate=1;}catch(e){}}
+function endStep(now){if(!ending)return;if((v.paused&&!v.ended)||off()){endStop();return;}var p=Math.min(1,(now-ending)/FADE);try{v.playbackRate=1-(1-SLOW)*p;}catch(e){}if(p<1)requestAnimationFrame(endStep);}
+function endStart(){if(ending)return;ending=performance.now();box.classList.add('reel-ending');hide();requestAnimationFrame(endStep);}
 function hide(){v.classList.remove('is-on');}
-function sync(){if(off()||!seen||document.hidden){hide();if(!v.paused)v.pause();return;}
+function sync(){if(off()||!seen||document.hidden){hide();if(ending)endStop();if(!v.paused)v.pause();return;}
   if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=6';v.load();return;}
   if(!ready||resting)return;
   t0=v.currentTime;var p=v.play();if(p&&p.catch)p.catch(function(){});}
 v.addEventListener('canplaythrough',function(){if(ready)return;ready=true;sync();});
 /* (shown only once the picture has moved on a third of a second from where it started, and not in its last moments) */
 v.addEventListener('timeupdate',function(){if(v.paused||off())return;var d=v.duration||0,t=v.currentTime;
-  if(d&&t>=d-OUT){hide();return;}
+  if(d&&t>=d-OUT){endStart();return;}
+  /* (this event comes only four times a second: from just before the ending the clock is read every frame, so the slow-down starts on time and the film runs out as the fade finishes) */
+  if(d&&t>=d-OUT-.7&&!armed){armed=1;(function w(){if(ending||v.paused||off()){armed=0;return;}if(v.currentTime>=v.duration-OUT){armed=0;endStart();return;}requestAnimationFrame(w);})();}
   if(t0>=0&&t-t0>.35&&v.readyState>=3){clearTimeout(wt);wt=0;if(!v.classList.contains('is-on'))v.classList.add('is-on');}});
 /* (a wait of a moment - the browser topping up its buffer - is ridden out; only one still going after 0.45 s fades the reel back to the photo) */
 var wt=0;['waiting','stalled'].forEach(function(n){v.addEventListener(n,function(){if(wt||v.readyState>=3&&n==='stalled')return;wt=setTimeout(function(){wt=0;if(v.readyState<3&&!v.paused){hide();t0=v.currentTime;}},450);});});
 ['error','emptied'].forEach(function(n){v.addEventListener(n,function(){hide();t0=v.currentTime;});});
-v.addEventListener('ended',function(){hide();resting=setTimeout(function(){resting=0;try{v.currentTime=0;}catch(e){}sync();},REST);});
+v.addEventListener('ended',function(){hide();resting=setTimeout(function(){resting=0;endStop();try{v.currentTime=0;}catch(e){}sync();},REST);});
+/* THE NAME TURNS CARTOON WITH THE REEL (owner, 2026-12-04: "when the video fades in, make the ash stu name that is overlayed
+   over it start to look like a 1960s cartoon text effect over the original shape of the letters"). The letters keep their
+   own shape and colours; as the reel fades in they gain what a 1960s title card had - a thick black ink line round each
+   letter, a solid block shadow, and the slight wobble of a line redrawn for every frame. How far it has gone is the
+   reel's own opacity, read each frame, so it comes and goes exactly with the picture (the slow ending included). */
+var nm=document.querySelector('#hero-brand .hero-name'),tn=null,tRun=0,tSeed=0,tLast=0;
+function toonMake(){var d=document.createElement('div');d.innerHTML='<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="name-toon" x="-15%" y="-30%" width="130%" height="160%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="0" result="fat"/><feFlood flood-color="#140c14"/><feComposite in2="fat" operator="in" result="ink"/><feOffset in="fat" dx="3" dy="3" result="off"/><feFlood flood-color="#df2b2c" flood-opacity=".55"/><feComposite in2="off" operator="in" result="block"/><feMerge result="all"><feMergeNode in="block"/><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="1" seed="1" result="n"/><feDisplacementMap in="all" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
+  var f=d.firstChild;document.body.appendChild(f);tn={m:f.querySelector('feMorphology'),o:f.querySelector('feOffset'),fl:f.querySelectorAll('feFlood')[1],t:f.querySelector('feTurbulence'),d:f.querySelector('feDisplacementMap')};}
+function toonStep(now){var a=parseFloat(getComputedStyle(v).opacity)||0;
+  if(a<=.004){nm.classList.remove('toon');if(!v.classList.contains('is-on')){tRun=0;return;}requestAnimationFrame(toonStep);return;}
+  if(a!==tLast){tLast=a;var em=parseFloat(getComputedStyle(nm).fontSize)||96,off=(3+a*em*.04).toFixed(2);
+    tn.m.setAttribute('radius',(a*em*.028).toFixed(2));tn.o.setAttribute('dx',off);tn.o.setAttribute('dy',off);tn.fl.setAttribute('flood-opacity',(.55+.45*a).toFixed(2));tn.d.setAttribute('scale',(a*em*.05).toFixed(2));}
+  if(now-tSeed>125){tSeed=now;tn.t.setAttribute('seed',1+Math.floor(now/125)%7);}   /* (eight drawings a second, as on film shot "on threes") */
+  nm.classList.add('toon');requestAnimationFrame(toonStep);}
+if(nm)new MutationObserver(function(){if(tRun||!v.classList.contains('is-on'))return;if(!tn)toonMake();tRun=1;requestAnimationFrame(toonStep);}).observe(v,{attributes:true,attributeFilter:['class']});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;sync();},{threshold:.05}).observe(v.parentNode);
 document.addEventListener('visibilitychange',sync);
 new MutationObserver(function(rs){for(var i=0;i<rs.length;i++)if(rs[i].target===root){sync();return;}}).observe(root,{attributes:true,attributeFilter:['class']});
 if(rm.addEventListener)rm.addEventListener('change',sync);
 function start(){window.whenIdle(sync,2500);}
 if(document.readyState==='complete')start();else addEventListener('load',start);
+})();</script>
+<script>/* BUTTON KINDS (owner, 2026-12-04: "make the different types of buttons different colors. distinguish streaming buttons
+   from expand buttons from close buttons from download buttons from play/view buttons from settings from nav buttons").
+   Every button and button-like link is marked with what kind it is - data-kind = stream, expand, close, download, play,
+   settings or nav - from what it does and the word it shows; the stylesheet (rule 79) gives each kind its colour.
+   A button's kind can change with its word (Expand becomes Close, Play becomes Pause), so the marks are refreshed a
+   moment after the page changes. */
+(function(){
+var STORE=/(music\.apple|spotify|youtube|youtu\.be|deezer|substack|patreon)\./i;
+function word(b){var w=b.querySelector('.btn-word:not([hidden]), .rel-tl-word--show, .tlx-show');var t=(w&&w.textContent||b.getAttribute('aria-label')||b.textContent||'').trim().toLowerCase();return t;}
+function kind(b){
+  var c=' '+(b.className&&b.className.baseVal!==undefined?b.className.baseVal:b.className||'')+' ',id=b.id||'',h=b.getAttribute('href')||'',t=word(b),ex=b.getAttribute('aria-expanded');
+  if(/ nav-logo /.test(c))return 'nav';   /* (its Home pill takes the colour; the logo beside it is left alone) */
+  if(b.tagName==='A'&&STORE.test(h)||/ (f-store|pt-btn) /.test(c))return 'stream';
+  if(/settings/.test(id+c)||/^settings/.test(t))return 'settings';
+  if(/ (mp-close|kd-close|kp-close) /.test(c)||id==='np-close'||/^(close|✕)/.test(t)||(ex==='true'&&/ (sec-toggle|epk-show|rel-tl-toggle) /.test(c)))return 'close';
+  if(/ (sec-toggle|epk-show|rel-tl-toggle|rel-lyrics-toggle) /.test(c)&&ex!==null&&!b.hasAttribute('download')||/^(expand|lyrics|tracklist)/.test(t))return 'expand';
+  if(b.hasAttribute('download')||/^download/.test(t)||/ (rel-dl|f-dl|kp-dl|lb-dl) /.test(c)&&!/sec-toggle|epk-show/.test(c))return 'download';
+  if(/^(play|pause|view|watch|resume)/.test(t)||/ (rel-track|f-play|rel-play-overlay|epk-vplay|epk-shot-view|epk-doc-link|vid-play) /.test(c)||id==='np-play')return 'play';
+  if(b.closest('header, nav, .site-nav, #tools-menu, .tools-menu')||/ (mp-nav|kd-nav|kp-prev|kp-next) /.test(c)||/^(home|tools|previous|next|back)/.test(t))return 'nav';
+  return '';}
+var q=0;
+function mark(){q=0;var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
+  var bs=document.querySelectorAll('button, a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}}}
+/* (the wash and the picture's colour are written on the button itself: the stylesheet's older rules for each place a
+   button stands would otherwise decide, and differently in each place. The edge colour is left to the stylesheet so the
+   gold edge on hover still shows.) */
+/* (owner, 2026-12-04: "make the colors be one of the color pallet used by the animated gradient on the ash stu logo" - these six are that gradient's six stops, one per kind) */
+var COL={play:'94,181,71',expand:'249,185,46',settings:'240,127,36',close:'217,56,63',nav:'148,68,154',download:'26,154,214'};
+function paint(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.querySelector('.rel-track-word'):b.classList.contains('nav-logo')?b.querySelector('.nav-home'):b,sv=b.querySelectorAll('svg');
+  if(b._kf&&b._kf!==face){b._kf.style.removeProperty('background-image');b._kf.style.removeProperty('box-shadow');}
+  b._kf=face;if(!face)return;
+  if(c){face.style.setProperty('background-image','linear-gradient(rgba('+c+',.17),rgba('+c+',.17))','important');if(face!==b&&b.classList.contains('rel-track'))face.style.setProperty('box-shadow','inset 0 0 0 1px rgba('+c+',.62)','important');}
+  else{face.style.removeProperty('background-image');face.style.removeProperty('box-shadow');}
+  for(var j=0;j<sv.length;j++){if(sv[j].closest('.pt, .party-eq'))continue;if(c)sv[j].style.setProperty('color','rgb('+c+')','important');else sv[j].style.removeProperty('color');}}
+function soon(){if(!q)q=setTimeout(mark,180);}
+mark();addEventListener('load',soon);
+new MutationObserver(function(rs){for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type==='attributes'&&r.attributeName==='data-kind')continue;soon();return;}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-expanded','aria-label','class']});
 })();</script>
 <script>/* PHOTO CREDITS (owner's request: "every single image that has a credit, anytime it's displayed, show a little credit
    bubble down in the bottom right hand corner like the profile image does"). Each photo below is matched by its file name
@@ -6036,7 +6095,7 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
        change after the measurement, so the next thing to measure, the ink pop, made the browser restyle the page again) */
     root.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none';
     sec.classList.toggle('sec-open', open);
-    if (b) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', (open ? 'Hide ' : 'Show ') + name.trim()); var w = b.querySelector('.btn-word'); if (w) w.textContent = open ? 'Hide' : 'Show'; }
+    if (b) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', (open ? 'Close ' : 'Expand ') + name.trim()); var w = b.querySelector('.btn-word'); if (w) w.textContent = open ? 'Close' : 'Expand';   /* (owner, 2026-12-04: "make all the show and hide buttons expand and close buttons") */ }
     if (fold) window.inkFlipRun(fold);
     var moved = head.getBoundingClientRect().top - before; if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
     requestAnimationFrame(function() { requestAnimationFrame(function() { root.style.overflowAnchor = ''; document.body.style.overflowAnchor = ''; }); });

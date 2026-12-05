@@ -99,7 +99,7 @@ def rel_summary(rel, upcoming):
     if rel.get("runtime"):   # (the whole album's length, as the owner gives it in links.txt: "about 30 min")
         t = f'<span class="rp-len"><span class="rp-sep"> · </span>about {run_time(rel["runtime"] * 60)}</span>'
     if upcoming:
-        return f'<p class="rel-progress">{len(tr)} of {len(tr) + len(upcoming)} songs out{t}<span class="rp-sep"> · </span><span class="rp-rest">the rest coming soon</span></p>'
+        return f'<p class="rel-progress">{len(tr)} of {len(tr) + len(upcoming)} songs out{t}</p>'   # (owner, 2026-12-04: 'remove "the rest coming soon" from my Anima')
     return f'<p class="rel-progress">{len(tr)} songs{t}</p>'
 
 def render_release_card(rel, r_idx):
@@ -143,9 +143,9 @@ def render_release_card(rel, r_idx):
     # screen-reader user nothing about what each one opens)
     tl_toggle = (f'<button type="button" class="rel-tl-toggle" aria-expanded="false" aria-controls="tracklist-{r_idx}">'
                  '<svg class="rel-tl-ico" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>'
-                 '<span class="rel-tl-label">Tracklist</span>'
+                 '<span class="rel-tl-label"><span class="tlx-show">Expand</span><span class="tlx-hide">Close</span></span>'
                  '<span class="rel-tl-more"><svg class="rel-tl-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-                 'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="rel-tl-word rel-tl-word--show">Show tracklist</span><span class="rel-tl-word rel-tl-word--hide">Hide tracklist</span><span class="sr-only"> for {esc(rel["name"])}</span></span></button>') if tracklist else ''
+                 'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="rel-tl-word rel-tl-word--show">Expand</span><span class="rel-tl-word rel-tl-word--hide">Close</span><span class="sr-only"> the tracklist for {esc(rel["name"])}</span></span></button>') if tracklist else ''
     return (f'<article class="rel-card" aria-label="{esc(rel["name"])} - {esc(rel["type"])} by ash stu" '
             f'itemscope itemtype="https://schema.org/MusicAlbum">'
             f'<div class="rel-info"><p class="rel-cat"><span class="rel-cat-main">{esc(rel["type"])}'
@@ -259,8 +259,8 @@ def render_kit_shell(page):
         art = ''
         kinds = ('<div class="epk-kinds"><span class="epk-kinds-label" id="epk-kinds-l">In the press kit</span><div class="epk-kinds-grid" role="group" aria-labelledby="epk-kinds-l">'
                  + ''.join(f'<button type="button" class="epk-kind" data-kind="{k}">{_icons[k]}<span class="kit-type-word">{_names[k]}</span></button>' for k in _seen) + '</div></div>') if _seen else ''
-    btns = ('<div class="rel-btns"><button type="button" class="rel-btn rel-dl epk-show" aria-expanded="false" aria-label="Show the bio, audio tracks, live videos, photos, fact sheet and lyrics sheet">'
-            '<svg class="rel-dl-ico epk-show-chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Show</span></button>'
+    btns = ('<div class="rel-btns"><button type="button" class="rel-btn rel-dl epk-show" aria-expanded="false" aria-label="Expand the bio, audio tracks, live videos, photos, fact sheet and lyrics sheet">'
+            '<svg class="rel-dl-ico epk-show-chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Expand</span></button>'
             '<a href="Images/press-kit/Ash%20Stu%20-%20Fact%20Sheet.txt" class="rel-btn rel-dl epk-zip" aria-label="Download the Press Kit" title="Download the Press Kit">'
             '<svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span class="btn-word" aria-hidden="true">Download</span></a>'
             '<p class="epk-progress" role="status" aria-live="polite"></p></div>')
