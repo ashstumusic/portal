@@ -187,8 +187,9 @@ nothing may flash more than three times in any one second over an area larger th
   is at most one every 1.4 seconds. Never add a blink, strobe or full-area flash; keep any change of brightness slower
   than 3 a second.
 - **Film grain.** The grain over the hero moves, but it is fine noise that shifts each dot's brightness by a few percent
-  (WCAG excludes fine, balanced noise). The grain over the page's background covers the whole window for the whole visit,
-  so it does **not** move and is very faint (9%).
+  (WCAG excludes fine, balanced noise). The grain over the page's background covers the whole window for the whole visit;
+  it was made still on 2026-12-05 out of caution and set moving again that evening at the owner's request. At 9% strength over
+  the dark ground a dot can change brightness by about 1.5%, far under the 10% a flash needs.
 - **Videos.** The hero reel and the six music videos were measured frame by frame with `scripts/flash_check.py`
   (`python3 scripts/flash_check.py "Video Files"/*.mp4`). None contains flashing lights or strobing. Three (The Cloud for the
   Desert, The Helpful Raven, VCR) are marked FAIL by the script in their last seconds: that is the camera being picked up
