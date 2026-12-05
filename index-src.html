@@ -263,6 +263,10 @@ dialog.mp > .mp-bar > .mp-actions > a.vid-yt { padding: 4px 8px !important; gap:
 :is(button, a):is(:hover, :focus-visible) :is(.lv-on, .lv-off) { fill: #111 !important; opacity: 1 !important; animation: none !important; transform: none !important; }
 .rel-card.tracks-open > .rel-tl-toggle > .rel-tl-ico { rotate: 180deg !important; }   /* (owner, 2026-12-05: the album's Expand shows "the same down arrow as any other expand button"; it points up for Close, as theirs do) */
 h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; font-weight: 700 !important; }
+  /* (owner, 2026-12-05: "round the corners on the watch on bubbles" - each video's YouTube button, and the Play beside it so the pair
+     match, had squircle corners that read as nearly square next to the round-cornered "Watch on" tile at the head of the section;
+     they now have the same plain round 12px corner as that tile) */
+  #videos .vid-card-wrap :is(a, button).vid-yt, #videos .vid-card-wrap :is(a, button).vid-yt::before, #videos .vid-card-wrap :is(a, button).vid-yt::after { border-radius: 12px !important; corner-shape: round !important; }
 /* (owner, 2026-12-05, screenshot of the Tools panel on an iPad: "fix ipad tools ui" - Settings was the one square-cornered bar in a
    panel of rounded buttons, and its rows ran edge to edge: their words touched the left edge and "On"/"Off" was cut off at the
    right. The Settings bar has the corners and side padding of the search field above it; each row is padded like a button;
