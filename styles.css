@@ -3075,3 +3075,7 @@ main > section:not(:first-child) { content-visibility: auto; contain-intrinsic-s
 /* Closed dialogs skip rendering entirely (they're inert and off-screen);
    opening them renders as before. */
 .fs-player:not(.open) .fs-content, .vid-lightbox:not(.open) .lb-inner { content-visibility: hidden; }
+
+/* Equal-width digits for track numbers and song lengths (owner, 2026-12-05): the ten figures and the colon of the site's
+   own typeface, in its tabular cut. */
+@font-face { font-family: "UINum"; src: url("Fonts/bricolage/BricolageNum.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0030-003A; }

@@ -83,7 +83,7 @@
       "name": "ash stu, Vol. II",
       "albumProductionType": "SelfReleasedAlbum",
       "albumReleaseType": "AlbumRelease",
-      "datePublished": "2026-06-12",
+      "datePublished": "2026-06-04",
       "byArtist": { "@id": "https://ashstu.art/#artist" },
       "image": "https://ashstu.art/Images/Releases/Ash%20Stu%2C%20Vol.%20II.webp",
       "numTracks": 9,
@@ -199,6 +199,9 @@
    appears complete. If the script never runs, it appears by itself after 2.5 seconds, as it was.) */
 #party:not(.tidy) > :not(canvas) { opacity: 0 !important; }
 #party.tidy > :not(canvas) { transition: opacity .25s ease; }
+/* (owner, 2026-12-05: "dont round the corners of any artwork" - an album's cover is a square with square corners wherever it is
+   shown: on its card, in the hero, in the row of covers on a folded Music section, in the mini-player and the full player.) */
+.rel-art-wrap, .rel-art, .rel-art-wrap::before, .rel-art-wrap::after, .featured-art-wrap, .featured-art, .featured-art-wrap::before, .featured-art-wrap::after, .fs-art-wrap, .fs-art, .fs-art-placeholder, .np-art, #np-art, .sec-peek img, .sec-peek > * { border-radius: 0 !important; }
 h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; font-weight: 700 !important; } }</style>
 <script>setTimeout(function(){var p=document.getElementById('party');if(p)p.classList.add('tidy');},2500);</script>
 <noscript><style>@layer first-paint { #party > * { opacity: 1 !important; } }</style></noscript>
@@ -317,7 +320,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <span class="party-eq" aria-hidden="true"><i></i><i></i><i></i><i></i> Now playing</span>   <!-- (shown in the badge's place while playing: CSS order puts it above the cover) -->
     <span class="featured-kicker">Album</span>
     <p class="featured-title">ash stu, Vol. II</p>
-    <p class="featured-meta" style="margin:-4px 0 0!important;padding:0 12px!important;font-size:13.5px!important;line-height:1.35!important;font-weight:600!important;letter-spacing:.01em!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35)!important;text-align:center!important;text-wrap:balance">LP Album · June 12, 2026 · 9 songs · 30 min</p>
+    <p class="featured-meta" style="margin:-4px 0 0!important;padding:0 12px!important;font-size:13.5px!important;line-height:1.35!important;font-weight:600!important;letter-spacing:.01em!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35)!important;text-align:center!important;text-wrap:balance">LP Album · June 4, 2026 · 9 songs · 30 min</p>
     <div class="f-actions">   <!-- (Play and Download side by side under the streaming card, together its width: owner, 2026-11-23, "optimize the formatting") -->
     <button type="button" class="f-play" id="featured-play" aria-label="Play ash stu, Vol. II" title="Play ash stu, Vol. II"><svg class="f-play-ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,3 20,12 6,21"/></svg><span class="btn-word f-play-word" aria-hidden="true">Play</span></button>   <!-- (the featured album's one Play / Pause button: the cover itself plays nothing) -->
     <a href="albums/ash-stu-vol-ii/" class="rel-btn rel-dl f-dl" id="featured-dl" data-live-zip data-rel="1" aria-label="Download ash stu, Vol. II as a ZIP file (9 songs, about 69 MB)" title="Download ash stu, Vol. II as a ZIP file (9 songs, about 69 MB)"><svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span class="btn-word" aria-hidden="true">Download</span></a>   <!-- (the featured album's ZIP, under Play: owner's request; scripts/prerender.py writes in the current album) -->
@@ -2421,7 +2424,7 @@ var hasLyr = !!(entry && entry.lines && entry.lines.length);
    words exist, otherwise Soon. (The screen-reader note sits outside the
    title so the scrolling-title effect never copies it into view.) */
 wrap.innerHTML = '<div class="rel-track rel-track--upcoming" aria-disabled="true" title="Not released yet">' +
-'<span class="rel-track-num">' + trackNum(u.num) + '</span>' +   /* (owner, 2026-12-04: "add a zero in front of the single digit track numbers") */
+'<span class="rel-track-num" style="flex:none;min-width:22px;text-align:right;margin-right:6px">' + trackNum(u.num) + '</span>' +   /* (owner, 2026-12-04: "add a zero in front of the single digit track numbers") */
 '<span class="rel-track-later" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Soon</span>' +
 '<span class="rel-track-title">' + escHtml(u.title) + '</span><span class="sr-only"> (not released yet)</span>' +
 (hasLyr ? '' : '<span class="rel-track-soon" aria-hidden="true">Soon</span>') + '</div>';
@@ -2462,7 +2465,7 @@ row.dataset.release = rIdx;
 row.dataset.track = tIdx;
 row.setAttribute('aria-label', 'Play ' + String(t.title).replace(/<[^>]*>/g, '') + ', track ' + r.num);
 row.innerHTML =
-'<span class="rel-track-num" aria-hidden="true">' + trackNum(r.num) + '</span>' +   /* (owner, 2026-12-04: "add a zero in front of the single digit track numbers") */
+'<span class="rel-track-num" aria-hidden="true" style="flex:none;min-width:22px;text-align:right;margin-right:6px">' + trackNum(r.num) + '</span>' +   /* (owner, 2026-12-04: "add a zero in front of the single digit track numbers") */
 '<svg class="rel-track-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12z" fill="currentColor"/></svg>' +
 '<svg class="rel-track-eq" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="10" width="3" height="10" rx="1"/><rect x="10.5" y="4" width="3" height="16" rx="1"/><rect x="17" y="7" width="3" height="13" rx="1"/></svg>' +
 '<span class="rel-track-word" aria-hidden="true"><span class="rtw-play">Play</span><span class="rtw-on">Pause</span><span class="rtw-off">Play</span></span>' +   /* (a word with the picture: owner's rule; it follows the song's state) */
@@ -3140,7 +3143,12 @@ window.MP = (function() {
 /* (owner, 2026-12-04, screenshot of a row: "polish. especially the runtime numbers" - on the owner's computer the device's
    interface font came out as a coarse typewriter face. The numbers are back in the site's own typeface, using its
    built-in equal-width figures, so they match everything round them and still line up.) */
-function trackCells(t) { return '<span style="display:inline-flex;flex-wrap:nowrap;white-space:nowrap;font-family:inherit;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:\'tnum\' 1,\'lnum\' 1;font-weight:500;letter-spacing:0;line-height:1">' + String(t).replace(/[\d:]/g, function(d) { return '<span style="display:block;flex:none;width:' + (d === ':' ? '.3em' : '.64em') + ';text-align:center">' + d + '</span>'; }) + '</span>'; }
+/* (owner, 2026-12-05, screenshot of a tracklist: "polish the track numbers. and the rest of the row in relation to them" - the digits
+   had each been set in a box of the same width, which left a hole beside every narrow "1" ("0 1"). They are now set in
+   the typeface's own equal-width figures - a digits-only cut of the site's font, Fonts/bricolage/BricolageNum.woff2 -
+   so "01" reads as one number and every column of digits still lines up. The number has its own 22px column, ends
+   12px before Play, and is a quiet grey beside the white title; a song's length is set the same way.) */
+function trackCells(t) { return '<span style="font-family:\'UINum\',\'UI\',system-ui,sans-serif;font-feature-settings:\'tnum\' 1,\'lnum\' 1;font-variant-numeric:tabular-nums lining-nums;font-size:13px;font-weight:600;letter-spacing:0;line-height:1;white-space:nowrap;color:rgba(245,245,247,.56);-webkit-text-fill-color:rgba(245,245,247,.56)">' + String(t) + '</span>'; }
 /* (owner, same evening: "dont vertically stack the digits in the track number. keep both horizontal" - the two cells are held on one line) */
 function trackNum(n) { return trackCells(+n < 10 ? '0' + +n : n); }
 var _kdlg = null;
@@ -4465,7 +4473,7 @@ KIT.files.forEach(function(f, k) {
     row.dataset.release = f.ri; row.dataset.track = f.ti;
     var shown = t.title + ' - from ' + RELEASE_LIST[f.ri].name;   /* (owner's request: every track titled "its name - the album it's from") */
     row.setAttribute('aria-label', 'Play ' + shown + ', track ' + num + '');
-    row.innerHTML = '<span class="rel-track-num" aria-hidden="true">' + trackNum(num) + '</span>' +
+    row.innerHTML = '<span class="rel-track-num" aria-hidden="true" style="flex:none;min-width:22px;text-align:right;margin-right:6px">' + trackNum(num) + '</span>' +
       '<svg class="rel-track-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12z" fill="currentColor"/></svg>' +
       '<svg class="rel-track-eq" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="10" width="3" height="10" rx="1"/><rect x="10.5" y="4" width="3" height="16" rx="1"/><rect x="17" y="7" width="3" height="13" rx="1"/></svg>' +
       '<span class="rel-track-word" aria-hidden="true"><span class="rtw-play">Play</span><span class="rtw-on">Pause</span><span class="rtw-off">Play</span></span>' +   /* (a word with the picture: owner's rule; it follows the song's state) */
@@ -6351,7 +6359,7 @@ function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.
      width between them, in the proportion they had, 56px tall; every step down the column is 16px; corners are 16px on
      the cover and card and 14px on the buttons; and the column sits in the middle of its panel, top to bottom.) */
   if(awW>=360){var tot=W-gap*(bs.length-1);m.forEach(function(x){var st2=x.b.style;st2.setProperty('width',(tot*x.w/sum).toFixed(2)+'px','important');st2.setProperty('height','56px','important');st2.setProperty('border-radius','14px','important');st2.setProperty('justify-content','center','important');});
-    fa.style.setProperty('gap',gap+'px','important');I2(box,'border-radius','16px');if(aw){I2(aw,'border-radius','16px');var im=aw.querySelector('img');if(im)I2(im,'border-radius','16px');}
+    fa.style.setProperty('gap',gap+'px','important');I2(box,'border-radius','16px');
     I2(p,'justify-content','center');var pc=getComputedStyle(p),pt=parseFloat(pc.paddingTop),pb=parseFloat(pc.paddingBottom);if(!p._pad){p._pad=[pt,pb];}var free=p._pad[0]+p._pad[1];}}
 addEventListener('resize',function(){var fa=document.querySelector('#party .f-actions');if(fa)fa._w=0;clearTimeout(heroTidy._t);heroTidy._t=setTimeout(heroTidy,200);});
 /* (owner, 2026-12-04: "ensure the music releases are separated from each other on mobile. and video cards too" - on a phone
@@ -6399,7 +6407,15 @@ function balance(){var cs=document.querySelectorAll('#releases-grid > article.re
    is now the first kind: capitals, 12px, bold, widely spaced, on its own line above its buttons, starting at the left.) */
 function labels(){var ls=document.querySelectorAll('.sec-listen-label, .f-listen-label, .rel-listen-label');for(var i=0;i<ls.length;i++){var l=ls[i];if(l._lb)continue;l._lb=1;var P={'text-transform':'uppercase','letter-spacing':'.12em','font-size':'12px','font-weight':'700','line-height':'1','display':'block','width':'100%','text-align':'left','margin':'0 0 10px','padding':'0 0 0 2px','opacity':'1','font-family':'inherit','white-space':'nowrap'};for(var k in P)l.style.setProperty(k,P[k],'important');if(l.closest('.rel-listen'))l.style.setProperty('margin','0 0 2px','important');}}   /* (a release card's plate already leaves a gap under its label) */
 document.addEventListener('click',function(){setTimeout(balance,80);setTimeout(balance,650);},true);   /* (a section or card that has just opened or closed is balanced at once) */
-function mark(){q=0;glass();listenLeft();kitTidy();toonTitles();centreBtns();uiTitles();toggles();metaList();heroTidy();apart();balance();labels();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
+/* (owner, 2026-12-05, screenshot of four tiles where "YouTube Music" had wrapped: "align the content of these bubbles perfectly" - in
+   every group of streaming tiles the logos stand on one line and the names on one line. Each name is kept to a single
+   line where the tiles are wide enough; where they are not (narrow phones), every tile in the group puts its logo at
+   the same height from the top and starts its name on the same line beneath.) */
+function tileAlign(){var ts=document.querySelectorAll('[data-kind="stream"]'),groups=[];for(var i=0;i<ts.length;i++){var t=ts[i];if(t.closest('nav, .k-menu, #k-menu')||!t.getClientRects().length)continue;var g=t.parentElement;if(groups.indexOf(g)<0)groups.push(g);}
+  groups.forEach(function(g){var w=g.clientWidth;if(g._ta===w)return;g._ta=w;var tl=[].filter.call(g.children,function(x){return x.getAttribute('data-kind')==='stream';}),set=function(one){tl.forEach(function(t){var I=function(p,v){t.style.setProperty(p,v,'important');};I('white-space',one?'nowrap':'normal');I('justify-content',one?'center':'flex-start');I('padding',one?'8px 4px':'10px 4px 8px');
+      var ws=t.querySelectorAll('span:not(.pt):not(.sr-only)');for(var z=0;z<ws.length;z++){if(ws[z].closest('.pt'))continue;ws[z].style.setProperty('white-space',one?'nowrap':'normal','important');ws[z].style.setProperty('font-size','12.5px','important');ws[z].style.setProperty('letter-spacing','-.01em','important');ws[z].style.setProperty('line-height','1.15','important');}});};
+    set(true);var fits=tl.every(function(t){return t.scrollWidth<=t.clientWidth+1;});if(!fits)set(false);});}
+function mark(){q=0;glass();listenLeft();kitTidy();toonTitles();centreBtns();uiTitles();toggles();metaList();heroTidy();apart();balance();labels();tileAlign();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
   var bs=document.querySelectorAll('input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}
     /* (a song's row redraws its pill when it starts or stops playing: the new pill is painted again, so Pause is as green as Play) */
     else if(k&&k!=='stream'&&b.classList.contains('rel-track')){var f=b.querySelector('.rel-track-word');if(f&&(f.offsetHeight>=30?!f.style.backgroundImage:(f.offsetHeight>0&&!b.querySelector(':scope > i.rtk-wash'))))paint(b,k);}}}
@@ -6447,12 +6463,14 @@ function paint(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.queryS
      Before, the desktop cards set the logo beside the name.) */
   if(k==='stream'&&!b.closest('nav, .k-menu, #k-menu')){var S2=function(pp,v){b.style.setProperty(pp,v,'important');};S2('display','flex');S2('flex-direction','column');S2('align-items','center');S2('justify-content','center');S2('gap','5px');S2('text-align','center');S2('height','auto');S2('min-height','60px');S2('padding','8px 6px');S2('line-height','1.15');S2('white-space','normal');
     var kids=b.children;for(var z=0;z<kids.length;z++){kids[z].style.setProperty('margin','0','important');if(!kids[z].classList.contains('sr-only'))kids[z].style.setProperty('text-align','center','important');}}
-  if(k==='stream'){b.style.setProperty('background','#fff','important');b.style.setProperty('color','#111','important');b.style.setProperty('-webkit-text-fill-color','#111','important');b.style.setProperty('opacity','1','important');b.style.setProperty('text-shadow','none','important');
+  /* (owner, 2026-12-05: "make all the streaming buttons the same off white color as the fill of the text of the release titles" -
+     every streaming tile is that cream, #fff3d2, in place of pure white) */
+  if(k==='stream'){b.style.setProperty('background','#fff3d2','important');b.style.setProperty('color','#111','important');b.style.setProperty('-webkit-text-fill-color','#111','important');b.style.setProperty('opacity','1','important');b.style.setProperty('text-shadow','none','important');
     var ws=b.querySelectorAll('span:not(.pt):not(.sr-only)');for(var w=0;w<ws.length;w++){if(ws[w].closest('.pt'))continue;ws[w].style.setProperty('color','#111','important');ws[w].style.setProperty('-webkit-text-fill-color','#111','important');ws[w].style.setProperty('text-shadow','none','important');}
     /* (owner, 2026-12-04: "the white streaming butons should all highlight yellow and turn the text and logo black like the
        rest of the buttons" - under the mouse, or with keyboard focus, the tile fills with the highlight's gold; its word is
        already black and the stylesheet turns its logo black there) */
-    if(!b._h){b._h=1;var on=function(e){if(e.type==='pointerenter'&&e.pointerType&&e.pointerType!=='mouse')return;if(e.type==='focus'&&!b.matches(':focus-visible'))return;b.style.setProperty('background','#f7c549','important');},off=function(){b.style.setProperty('background','#fff','important');};
+    if(!b._h){b._h=1;var on=function(e){if(e.type==='pointerenter'&&e.pointerType&&e.pointerType!=='mouse')return;if(e.type==='focus'&&!b.matches(':focus-visible'))return;b.style.setProperty('background','#f7c549','important');},off=function(){b.style.setProperty('background','#fff3d2','important');};
       b.addEventListener('pointerenter',on);b.addEventListener('pointerleave',off);b.addEventListener('focus',on);b.addEventListener('blur',off);}
     bubble(b);return;}
   /* (owner, 2026-12-04: "make the colored buttons still glassmorphic but more intensely colored or filled" - a deeper wash of the colour, lighter at the top like light on glass; what is behind still shows through) */
