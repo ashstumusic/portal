@@ -5926,21 +5926,41 @@ v.addEventListener('timeupdate',function(){if(v.paused||off())return;var d=v.dur
 var wt=0;['waiting','stalled'].forEach(function(n){v.addEventListener(n,function(){if(wt||v.readyState>=3&&n==='stalled')return;wt=setTimeout(function(){wt=0;if(v.readyState<3&&!v.paused){hide();t0=v.currentTime;}},450);});});
 ['error','emptied'].forEach(function(n){v.addEventListener(n,function(){hide();t0=v.currentTime;});});
 v.addEventListener('ended',function(){hide();resting=setTimeout(function(){resting=0;endStop();try{v.currentTime=0;}catch(e){}sync();},REST);});
-/* THE NAME TURNS CARTOON WITH THE REEL (owner, 2026-12-04: "when the video fades in, make the ash stu name that is overlayed
-   over it start to look like a 1960s cartoon text effect over the original shape of the letters"). The letters keep their
-   own shape and colours; as the reel fades in they gain what a 1960s title card had - a thick black ink line round each
-   letter, a solid block shadow, and the slight wobble of a line redrawn for every frame. How far it has gone is the
-   reel's own opacity, read each frame, so it comes and goes exactly with the picture (the slow ending included). */
-var nm=document.querySelector('#hero-brand .hero-name'),tn=null,tRun=0,tSeed=0,tLast=0;
-function toonMake(){var d=document.createElement('div');d.innerHTML='<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="name-toon" x="-15%" y="-30%" width="130%" height="160%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="0" result="fat"/><feFlood flood-color="#140c14"/><feComposite in2="fat" operator="in" result="ink"/><feOffset in="fat" dx="3" dy="3" result="off"/><feFlood flood-color="#df2b2c" flood-opacity=".55"/><feComposite in2="off" operator="in" result="block"/><feMerge result="all"><feMergeNode in="block"/><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="1" seed="1" result="n"/><feDisplacementMap in="all" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
-  var f=d.firstChild;document.body.appendChild(f);tn={m:f.querySelector('feMorphology'),o:f.querySelector('feOffset'),fl:f.querySelectorAll('feFlood')[1],t:f.querySelector('feTurbulence'),d:f.querySelector('feDisplacementMap')};}
-function toonStep(now){var a=parseFloat(getComputedStyle(v).opacity)||0;
-  if(a<=.004){nm.classList.remove('toon');if(!v.classList.contains('is-on')){tRun=0;return;}requestAnimationFrame(toonStep);return;}
-  if(a!==tLast){tLast=a;var em=parseFloat(getComputedStyle(nm).fontSize)||96,off=(3+a*em*.04).toFixed(2);
-    tn.m.setAttribute('radius',(a*em*.028).toFixed(2));tn.o.setAttribute('dx',off);tn.o.setAttribute('dy',off);tn.fl.setAttribute('flood-opacity',(.55+.45*a).toFixed(2));tn.d.setAttribute('scale',(a*em*.05).toFixed(2));}
-  if(now-tSeed>125){tSeed=now;tn.t.setAttribute('seed',1+Math.floor(now/125)%7);}   /* (eight drawings a second, as on film shot "on threes") */
-  nm.classList.add('toon');requestAnimationFrame(toonStep);}
-if(nm)new MutationObserver(function(){if(tRun||!v.classList.contains('is-on'))return;if(!tn)toonMake();tRun=1;requestAnimationFrame(toonStep);}).observe(v,{attributes:true,attributeFilter:['class']});
+/* THE NAME IS A 1960s TITLE CARD (owner, 2026-12-04: "when the video fades in, make the ash stu name ... look like a 1960s
+   cartoon text effect over the original shape of the letters"; "make the logo always look like that. just make it
+   overlay better when the video fades in"; then "ensure the logo, and the other animations, are high resolution and
+   high quality ... not pixelated or blurry or distorted"). The name - in the hero and in the toolbar - always has the
+   look, and every part of it is real lettering, drawn by the browser from the font at the screen's full sharpness (the
+   first version pushed the finished picture through a filter, which is what made it soft and bent the letters):
+     - the name itself, untouched, on top;
+     - under it the same word in black, thickened evenly all round into the ink line, with a solid red block stepping
+       down to the right - the shadow of a painted title card;
+     - under that, in the hero only, the same shape in cream: a keyline that shows as the reel fades in, because a
+       black line would vanish into the dark film. It is as strong as the reel's own opacity, read each frame.
+   The ink layer "boils" as a hand-inked line does - it shifts under half a pixel, eight drawings a second, without
+   bending a letter - and holds still with reduced motion or effects off. */
+var toons=[],tLast=-1,tRun=0;
+function toonRing(r,col,n,dx,dy){var a=[];for(var i=0;i<n;i++){var t=i/n*6.2832;a.push((dx+Math.cos(t)*r).toFixed(2)+'px '+(dy+Math.sin(t)*r).toFixed(2)+'px 0 '+col);}return a;}
+function toonMake(el,key){var par=el.parentNode,mk=function(z,col){var x=document.createElement('span');x.setAttribute('aria-hidden','true');x.className='toon-layer';x.textContent='ash stu';
+    x.style.cssText='position:absolute!important;margin:0!important;pointer-events:none!important;user-select:none!important;white-space:nowrap!important;background:none!important;-webkit-text-fill-color:'+col+'!important;color:'+col+'!important;z-index:'+z+'!important;filter:none!important;';par.insertBefore(x,el);return x;};
+  par.style.setProperty('position','relative','important');par.style.setProperty('isolation','isolate','important');
+  el.style.setProperty('position','relative','important');el.style.setProperty('z-index','2','important');el.style.setProperty('filter','none','important');
+  var t={el:el,k:key?mk(0,'#fff3d2'):null,ink:mk(1,'#140c14'),em:0,w:0};if(t.k)t.k.style.setProperty('opacity','0','important');toons.push(t);return t;}
+function toonSize(t){var cs=getComputedStyle(t.el),em=parseFloat(cs.fontSize)||96,w=t.el.offsetWidth;if(em===t.em&&w===t.w&&t.l===t.el.offsetLeft&&t.tp===t.el.offsetTop)return;t.em=em;t.w=w;t.l=t.el.offsetLeft;t.tp=t.el.offsetTop;
+  var r=Math.max(1,em*.03),off=Math.max(1.5,em*.05),n=em>60?28:16,steps=Math.max(2,Math.ceil(off)),sh=toonRing(r,'#140c14',n,0,0),i,d;
+  for(i=1;i<=steps;i++){d=r*.55+off*i/steps;sh=sh.concat(toonRing(r*.45,'#df2b2c',8,d,d));}
+  var R=r+Math.max(1.5,em*.024),ks=toonRing(R,'#fff3d2',n,0,0);d=r*.55+off;ks=ks.concat(toonRing(R*.8,'#fff3d2',n,d,d),toonRing(R*.9,'#fff3d2',n,d/2,d/2));
+  [t.ink,t.k].forEach(function(x,ix){if(!x)return;['fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','textTransform','fontFeatureSettings','fontVariationSettings','paddingTop','paddingRight','paddingBottom','paddingLeft','textRendering'].forEach(function(p){x.style[p]=cs[p];});
+    x.style.left=t.l+'px';x.style.top=t.tp+'px';x.style.width=w+'px';x.style.height=t.el.offsetHeight+'px';x.style.boxSizing='border-box';x.style.display='block';x.style.textShadow=(ix?ks:sh).join(',');});}
+function toonKey(a){var t=toons[0];if(!t||!t.k||a===tLast)return;tLast=a;t.k.style.setProperty('opacity',a.toFixed(3),'important');}
+function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonStep);else{tRun=0;toonKey(0);}}
+(function(){var h=document.querySelector('#hero-brand .hero-name'),n=document.querySelector('.nav-logo .hero-name');
+  if(h)toonMake(h,true);if(n)toonMake(n,false);if(!toons.length)return;
+  function size(){for(var i=0;i<toons.length;i++)toonSize(toons[i]);}
+  function boil(){var on=!off();for(var i=0;i<toons.length;i++)[toons[i].ink,toons[i].k].forEach(function(x){if(x)x.style.setProperty('animation',on?'toon-boil .5s steps(1,end) infinite':'none','important');});}
+  size();boil();addEventListener('resize',size);addEventListener('load',size);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
+  setInterval(function(){size();boil();},1500);
+  new MutationObserver(function(){if(tRun||!v.classList.contains('is-on'))return;tRun=1;requestAnimationFrame(toonStep);}).observe(v,{attributes:true,attributeFilter:['class']});})();
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;sync();},{threshold:.05}).observe(v.parentNode);
 document.addEventListener('visibilitychange',sync);
 new MutationObserver(function(rs){for(var i=0;i<rs.length;i++)if(rs[i].target===root){sync();return;}}).observe(root,{attributes:true,attributeFilter:['class']});
@@ -5959,6 +5979,7 @@ var STORE=/(music\.apple|spotify|youtube|youtu\.be|deezer|substack|patreon)\./i;
 function word(b){var w=b.querySelector('.btn-word:not([hidden]), .rel-tl-word--show, .tlx-show');var t=(w&&w.textContent||b.getAttribute('aria-label')||b.textContent||'').trim().toLowerCase();return t;}
 function kind(b){
   var c=' '+(b.className&&b.className.baseVal!==undefined?b.className.baseVal:b.className||'')+' ',id=b.id||'',h=b.getAttribute('href')||'',t=word(b),ex=b.getAttribute('aria-expanded');
+  if(/ (k-search-btn|k-si-input) /.test(c)||/^search/.test(t))return 'search';   /* (owner, 2026-12-04: "make the search bar be counted as a button deserving a unique color as well") */
   if(/ nav-logo /.test(c))return 'nav';   /* (its Home pill takes the colour; the logo beside it is left alone) */
   if(b.tagName==='A'&&STORE.test(h)||/ (f-store|pt-btn) /.test(c))return 'stream';
   if(/settings/.test(id+c)||/^settings/.test(t))return 'settings';
@@ -5970,18 +5991,20 @@ function kind(b){
   return '';}
 var q=0;
 function mark(){q=0;var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
-  var bs=document.querySelectorAll('button, a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}}}
+  var bs=document.querySelectorAll('input.k-si-input, button, a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}}}
 /* (the wash and the picture's colour are written on the button itself: the stylesheet's older rules for each place a
    button stands would otherwise decide, and differently in each place. The edge colour is left to the stylesheet so the
    gold edge on hover still shows.) */
 /* (owner, 2026-12-04: "make the colors be one of the color pallet used by the animated gradient on the ash stu logo" - these six are that gradient's six stops, one per kind) */
-var COL={play:'94,181,71',expand:'249,185,46',settings:'240,127,36',close:'217,56,63',nav:'148,68,154',download:'26,154,214'};
-function paint(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.querySelector('.rel-track-word'):b.classList.contains('nav-logo')?b.querySelector('.nav-home'):b,sv=b.querySelectorAll('svg');
+/* (owner, later: "dont let any of the buttons be yellow since the highlight is gold" - expand moved from the gradient's yellow to its orange; settings, which had the orange, is plain silver) */
+var COL={play:'94,181,71',expand:'240,127,36',settings:'226,232,240',close:'217,56,63',nav:'148,68,154',download:'26,154,214',search:'236,95,164'};   /* (search is pink: the logo's colours were all taken or, for yellow, ruled out) */
+function paint(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.querySelector('.rel-track-word'):b.classList.contains('nav-logo')?b.querySelector('.nav-home'):b,sv=(b.tagName==='INPUT'?b.parentNode:b).querySelectorAll('svg');   /* (the search field is an input: its magnifying glass stands beside it) */
   if(b._kf&&b._kf!==face){b._kf.style.removeProperty('background-image');b._kf.style.removeProperty('box-shadow');}
   b._kf=face;if(!face)return;
   if(c){face.style.setProperty('background-image','linear-gradient(rgba('+c+',.17),rgba('+c+',.17))','important');if(face!==b&&b.classList.contains('rel-track'))face.style.setProperty('box-shadow','inset 0 0 0 1px rgba('+c+',.62)','important');}
   else{face.style.removeProperty('background-image');face.style.removeProperty('box-shadow');}
-  for(var j=0;j<sv.length;j++){if(sv[j].closest('.pt, .party-eq'))continue;if(c)sv[j].style.setProperty('color','rgb('+c+')','important');else sv[j].style.removeProperty('color');}}
+  /* (owner, 2026-12-04: "make the button contents all be white, not the surrounding color" - the picture and word keep the button's own white; only the face and edge carry the kind's colour) */
+  for(var j=0;j<sv.length;j++)sv[j].style.removeProperty('color');}
 function soon(){if(!q)q=setTimeout(mark,180);}
 mark();addEventListener('load',soon);
 new MutationObserver(function(rs){for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type==='attributes'&&r.attributeName==='data-kind')continue;soon();return;}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-expanded','aria-label','class']});
