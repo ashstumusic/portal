@@ -506,14 +506,20 @@ def _press_kit():
         for key, label in (("apple", "Apple Music"), ("spotify", "Spotify"), ("ytmusic", "YouTube Music"), ("deezer", "Deezer")):
             if r.get(key): fs.append(f"  {label + ':':<16}{r[key]}")
     _w = max([len(t["title"] + " - " + r["name"] + ".mp3") for _, _, r, t in songs] or [0]) + 3
+    # IN THIS PRESS KIT (owner, 2026-12-04: "polish the formatting of all of the documents. ensure they are perfect in
+    # every detail"): the four groups in the order the kit shows them - documents, songs, videos, photos - each under a
+    # short heading of the same pattern ("Songs folder: 3 songs (MP3), ...:"), each file on its own line with its detail
+    # at the right.
+    _docs = [("Ash Stu - Fact Sheet.txt", "This file"),
+             ("Ash Stu - Lyrics.txt", "The words to the " + str(len(songs)) + " songs" + (" and the live videos" if vsongs else ""))]
+    _dw = max(len(n) for n, _ in _docs) + 3
     fs += ["", "", "IN THIS PRESS KIT", "-" * 40, "",
-           "Songs folder: a sampler of " + str(len(songs)) + " songs (MP3), each named for the song and the album it is from, with the year and length:",
-           *["  " + (t["title"] + " - " + r["name"] + ".mp3").ljust(_w) + (year_of(r) or "") + ((", " + length(t["file"])) if length(t["file"]) else "") for _, _, r, t in songs], "",
-           "Ash Stu - Lyrics.txt", "  The words to the " + str(len(songs)) + " songs in the Songs folder" + (" and to the songs of the live videos." if vsongs else "."), "",
-           "Ash Stu - Fact Sheet.txt", "  This file.", "",
-           "Photos folder (PNG), with photo credits:", *["  " + (f.ljust(max(map(len, photos)) + 3) + ("Photo: " + _KIT_CREDIT[f] if f in _KIT_CREDIT else "")).rstrip() for f in photos], ""]
+           "Documents: " + str(len(_docs)) + " text files (TXT):", *["  " + n.ljust(_dw) + d for n, d in _docs], "",
+           "Songs folder: " + str(len(songs)) + " songs (MP3), with the year and length:",
+           *["  " + (t["title"] + " - " + r["name"] + ".mp3").ljust(_w) + ", ".join(x for x in (year_of(r) or "", length(t["file"]) or "") if x) for _, _, r, t in songs], ""]
+    _photo_lines = ["Photos folder: " + str(len(photos)) + " photos (PNG), with photo credits:", *["  " + (f.ljust(max(map(len, photos)) + 3) + ("Photo: " + _KIT_CREDIT[f] if f in _KIT_CREDIT else "")).rstrip() for f in photos], ""]
     for _who, _url in PHOTOGRAPHERS.items():
-        if any(_KIT_CREDIT.get(f) == _who for f in photos): fs += [_who + ", photographer: " + _url, ""]
+        if any(_KIT_CREDIT.get(f) == _who for f in photos): _photo_lines += [_who + ", photographer: " + _url, ""]
     vids = []
     _vl = {v["title"]: v for v in _json.load(open(os.path.join(ROOT, "videos.json"), encoding="utf-8"))}
     for title in KIT_VIDEOS:
@@ -532,12 +538,13 @@ def _press_kit():
                      "file": v["file"], "size": f"{_vb / 1048576:.0f} MB"})
     if vids:
         _vw = max(len(v["title"] + " - Ash Stu (Live).mp4") for v in vids) + 3
-        fs += ["Videos folder: " + str(len(vids)) + " live videos (MP4):"]
+        fs += ["Videos folder: " + str(len(vids)) + " live videos (MP4), with the length:"]
         for v in vids:
-            fs += ["  " + (v["title"] + " - Ash Stu (Live).mp4").ljust(_vw) + v["note"].lower() + ((", " + v["length"]) if v["length"] else "")]
+            fs += ["  " + (v["title"] + " - Ash Stu (Live).mp4").ljust(_vw) + ", ".join(x for x in (v["note"].lower(), v["length"]) if x)]   # (no stray comma when there is no note)
         fs += [""]
         for v in vids:   # (in the ZIP too: owner's request)
             files.append({"path": KIT_TOP + "Videos/" + v["title"] + " - Ash Stu (Live).mp4", "src": v["file"], "type": "video"})
+    fs += _photo_lines   # (the photos last, as in the kit)
     fs += ["Free to use for booking, press and promotion of Ash Stu.", ""]
     texts = {"Ash Stu - Fact Sheet.txt": fs, "Ash Stu - Lyrics.txt": lines}
     for name, body in texts.items():

@@ -39,27 +39,25 @@ ash stu, Vol. I  -  album, November 7, 2025, 16 songs
 IN THIS PRESS KIT
 ----------------------------------------
 
-Songs folder: a sampler of 3 songs (MP3), each named for the song and the album it is from, with the year and length:
+Documents: 2 text files (TXT):
+  Ash Stu - Fact Sheet.txt   This file
+  Ash Stu - Lyrics.txt       The words to the 3 songs and the live videos
+
+Songs folder: 3 songs (MP3), with the year and length:
   Dirge for Ducklings - ash stu, Vol. II.mp3           2026, 2:23
   Still Sad - My Anima.mp3                             2026, 3:42
   Summertime Even on the Moon - ash stu, Vol. II.mp3   2026, 4:05
 
-Ash Stu - Lyrics.txt
-  The words to the 3 songs in the Songs folder and to the songs of the live videos.
+Videos folder: 2 live videos (MP4), with the length:
+  The Cloud for the Desert - Ash Stu (Live).mp4   2:18
+  Theory of Hope - Ash Stu (Live).mp4             5:43
 
-Ash Stu - Fact Sheet.txt
-  This file.
-
-Photos folder (PNG), with photo credits:
+Photos folder: 4 photos (PNG), with photo credits:
   Ash Stu - Headshot.png
   Ash Stu - Keyboard.png   Photo: Emma Evans
   Ash Stu - Guitar-1.png
   Ash Stu - Guitar-2.png
 
 Emma Evans, photographer: https://www.linkedin.com/in/emma-evans-13835a245/
-
-Videos folder: 2 live videos (MP4):
-  The Cloud for the Desert - Ash Stu (Live).mp4   , 2:18
-  Theory of Hope - Ash Stu (Live).mp4             , 5:43
 
 Free to use for booking, press and promotion of Ash Stu.
