@@ -517,7 +517,7 @@ def _press_kit():
            "Documents: " + str(len(_docs)) + " text files (TXT):", *["  " + n.ljust(_dw) + d for n, d in _docs], "",
            "Songs folder: " + str(len(songs)) + " songs (MP3), with the year and length:",
            *["  " + (t["title"] + " - " + r["name"] + ".mp3").ljust(_w) + ", ".join(x for x in (year_of(r) or "", length(t["file"]) or "") if x) for _, _, r, t in songs], ""]
-    _photo_lines = ["Photos folder: " + str(len(photos)) + " photos (PNG), with photo credits:", *["  " + (f.ljust(max(map(len, photos)) + 3) + ("Photo: " + _KIT_CREDIT[f] if f in _KIT_CREDIT else "")).rstrip() for f in photos], ""]
+    _photo_lines = ["Photos folder: " + str(len(photos)) + " photographs (PNG), with photo credits:", *["  " + (f.ljust(max(map(len, photos)) + 3) + ("Photo: " + _KIT_CREDIT[f] if f in _KIT_CREDIT else "")).rstrip() for f in photos], ""]
     for _who, _url in PHOTOGRAPHERS.items():
         if any(_KIT_CREDIT.get(f) == _who for f in photos): _photo_lines += [_who + ", photographer: " + _url, ""]
     vids = []
