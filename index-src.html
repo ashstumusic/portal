@@ -278,6 +278,12 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   :is(a, button)[data-brand].brand-hl { --bw-ink: #111; --bw-st: 0 transparent; --bw-bg: #f7c549; }
   :is(a, button)[data-brand] .pt { background-image: none !important; background-color: var(--bw-ink) !important; filter: none !important; opacity: 1 !important;
     -webkit-mask: var(--bw-mask) center / contain no-repeat !important; mask: var(--bw-mask) center / contain no-repeat !important; }
+  /* (owner, 2026-12-05 night: "make all of the spotify streaming buttons, the black lines in the middle of the logo, be black" - Spotify's
+     white disc carries its three waves in black, as the real logo does; they had shown the button's green through) */
+  :is(a, button)[data-brand="spotify"]:not(.brand-hl) .pt { -webkit-mask: none !important; mask: none !important; background-color: transparent !important;
+    background-image: url('/Icons/glyph/spotify-white.svg') !important; background-position: center !important; background-size: contain !important; background-repeat: no-repeat !important; }
+  /* (owner, minutes later: "make the deezer logo be black on all of its purple streaming buttons") */
+  :is(a, button)[data-brand="deezer"] .pt { background-color: #111 !important; }
   :is(a, button)[data-brand], :is(a, button)[data-brand] span:not(.pt):not(.sr-only) { -webkit-text-stroke: var(--bw-st) !important; paint-order: stroke fill !important; }
   /* (the same message as the pause symbols above: a playing row's Pause is two plain bars) */
   .rel-track.active:not(.is-paused):not(:hover, :focus-visible) > .rel-track-word::before { --lv-on: #f5f5f7; --lv-off: #f5f5f7; animation: none !important; background-size: 4px 100%, 4px 100%, 4px 100%, 4px 100% !important; }
@@ -304,6 +310,18 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (owner, 2026-12-05 night: "make the latest release tag backfill be the system grey and make the font white" - the grey of the Tools and
      Settings buttons, as a solid, with white letters (5.5:1); it was gold with black letters) */
   .featured-badge { background: #646e80 !important; background-image: none !important; color: #fff !important; -webkit-text-fill-color: #fff !important; text-shadow: none !important; }
+  /* (owner, 2026-12-05 night: "optimize and polish the package downloader" - the window that asks which formats to download. Its Download
+     and Cancel were the last thing in a scrolling page, so for the press kit on a phone, on a phone held sideways, and by 15px even on
+     a desktop, they were below the window's edge and had to be scrolled to. They are now a foot that is always in view, with the
+     choices scrolling above it; the window may use the whole height of the screen less 16px each side; and the steps between the
+     groups are a little closer so more fits before any scrolling starts.) */
+  dialog.kit-fmt { max-height: calc(100dvh - 32px) !important; margin-top: auto !important; margin-bottom: auto !important; }
+  dialog.kit-fmt > form.kf-page { max-height: calc(100dvh - 34px) !important; overscroll-behavior: contain !important; scrollbar-width: thin; }
+  dialog.kit-fmt .kd-title { margin-bottom: 20px !important; text-wrap: balance; }
+  dialog.kit-fmt .kf-set { margin-bottom: 12px !important; }
+  dialog.kit-fmt .kf-safe { margin-top: 4px !important; }
+  dialog.kit-fmt .kf-btns { position: sticky !important; bottom: -24px !important; z-index: 2 !important; margin: 16px -24px -24px !important; padding: 12px 24px 16px !important;
+    background: #24262f !important; box-shadow: 0 -1px 0 rgba(255,255,255,.1), 0 -14px 16px -10px rgba(0,0,0,.45) !important; }
   /* (the same message: "polish all of the buttons in general. ensure they all are spaced and centered within the perimeter" - on a phone a
      song's Play square is drawn in two layers, its colour and its edge; in a row made taller by a long title the colour sat at the top of
      the row while the edge sat in the middle, so the button looked doubled. The colour is centred with the edge (in the script that places it). And the row's Download
