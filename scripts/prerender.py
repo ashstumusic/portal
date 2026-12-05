@@ -97,7 +97,7 @@ def rel_summary(rel, upcoming):
     secs = sum(t.get("secs", 0) for t in tr)
     t = f'<span class="rp-len"><span class="rp-sep"> · </span>{run_time(secs)}</span>' if secs else ''
     if rel.get("runtime"):   # (the whole album's length, as the owner gives it in links.txt: "about 30 min")
-        t = f'<span class="rp-len"><span class="rp-sep"> · </span>about {run_time(rel["runtime"] * 60)}</span>'
+        t = f'<span class="rp-len"><span class="rp-sep"> · </span>≈ {run_time(rel["runtime"] * 60)}</span>'
     if upcoming:
         return f'<p class="rel-progress">{len(tr)} of {len(tr) + len(upcoming)} songs out{t}</p>'   # (owner, 2026-12-04: 'remove "the rest coming soon" from my Anima')
     return f'<p class="rel-progress">{len(tr)} songs{t}</p>'
