@@ -6142,7 +6142,7 @@ function toonSize(t){var cs=getComputedStyle(t.el),em=parseFloat(cs.fontSize)||9
   for(i=1;i<=steps;i++){d=r*.55+off*i/steps;sh=sh.concat(toonRing(r*.45,'#df2b2c',8,d,d));}
   var R=r+Math.max(1.5,em*.024),ks=toonRing(R,'#fff3d2',n,0,0);d=r*.55+off;ks=ks.concat(toonRing(R*.8,'#fff3d2',n,d,d),toonRing(R*.9,'#fff3d2',n,d/2,d/2));
   [t.ink,t.k].forEach(function(x,ix){if(!x)return;['fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','textTransform','fontFeatureSettings','fontVariationSettings','paddingTop','paddingRight','paddingBottom','paddingLeft','textRendering'].forEach(function(p){x.style[p]=cs[p];});
-    x.style.left=t.l+'px';x.style.top=t.tp+'px';x.style.width=w+'px';x.style.height=t.el.offsetHeight+'px';x.style.boxSizing='border-box';x.style.display='block';x.style.textShadow=ix?'none':sh.join(',');});}
+    x.style.left=t.l+'px';x.style.top=t.tp+'px';x.style.width=w+'px';x.style.height=t.el.offsetHeight+'px';x.style.boxSizing='border-box';x.style.display='block';x.style.textShadow=(ix?ks:sh).join(',');});}
 /* (owner, 2026-12-04: "the name over the video in the home section just doesnt blend quite enough. it doesnt exactly look
    60s like the video does. drop the white outline for sure" - the cream keyline is gone. As the reel comes up the
    name's colours fade toward the reel's own: warmer, less saturated and lower in contrast, like ink printed on the
@@ -6153,7 +6153,9 @@ function toonSize(t){var cs=getComputedStyle(t.el),em=parseFloat(cs.fontSize)||9
    down and to the right: the look of a two-colour print a hair out of register, or of red-and-blue 3-D lettering, as
    on 1950s and 60s posters. It goes as the reel goes.) */
 function toonKey(a){var t=toons[0];if(!t||a===tLast)return;tLast=a;t.el.style.setProperty('filter','none','important');t.ink.style.setProperty('filter','none','important');t.ink.style.setProperty('opacity','1','important');
-  if(t.k){var k=t.k.style;k.setProperty('opacity',a.toFixed(3),'important');k.setProperty('color','#18b7e6','important');k.setProperty('-webkit-text-fill-color','#18b7e6','important');k.setProperty('text-shadow','none','important');k.setProperty('translate','-.085em -.06em','important');}}
+  /* (owner, an hour later, screenshot of the blue second printing: "im not liking this logo effect" - it is gone. Over the reel
+     the name is exactly the name: its own colours, its red block, nothing added and nothing dulled.) */
+  if(t.k)t.k.style.setProperty('opacity','0','important');}
 function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonStep);else{tRun=0;toonKey(0);}}
 (function(){var h=document.querySelector('#hero-brand .hero-name'),n=document.querySelector('.nav-logo .hero-name');
   if(h)toonMake(h,true);if(n)toonMake(n,false);if(!toons.length)return;
@@ -6324,6 +6326,11 @@ function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.
      stores in a single row; Play and Download sit centred beneath, as large as they go without changing shape.) */
   var st=box.querySelector('.f-stores'),awW=aw?Math.round(aw.getBoundingClientRect().width):0;
   if(st&&awW>=360){I2(box,'width',awW+'px');I2(box,'max-width','100%');I2(box,'box-sizing','border-box');I2(box,'align-self','center');I2(box,'margin-left','auto');I2(box,'margin-right','auto');I2(box,'flex','0 0 auto');I2(box,'translate','none');I2(box,'left','auto');I2(st,'width','100%');I2(st,'grid-template-columns','repeat('+st.children.length+', minmax(0, 1fr))');I2(st,'gap','8px');}
+  /* (owner, later, screenshot of the hero: "polish" - "YouTube Music" broke onto two lines while its three neighbours sat on one,
+     so the four names stood at different heights. In the one-row card every name is on one line, at one size, on one
+     baseline; if a name ever cannot fit its tile, that card goes back to wrapping.) */
+  if(st){var tl=st.querySelectorAll('a'),one=awW>=360,fit=true,W1=function(on){for(var z=0;z<tl.length;z++){var w=tl[z].querySelector('.f-store-word')||tl[z];if(on){tl[z].style.setProperty('white-space','nowrap','important');w.style.setProperty('white-space','nowrap','important');w.style.setProperty('font-size','12.5px','important');w.style.setProperty('letter-spacing','-.01em','important');tl[z].style.setProperty('padding','8px 4px','important');}else{tl[z].style.setProperty('white-space','normal','important');w.style.removeProperty('white-space');w.style.removeProperty('font-size');w.style.removeProperty('letter-spacing');}}};
+    W1(one);if(one){for(var z=0;z<tl.length;z++)if(tl[z].scrollWidth>tl[z].clientWidth+1)fit=false;if(!fit)W1(false);}}
   else if(st){['width','max-width','box-sizing','align-self','translate','left','margin-left','margin-right','flex'].forEach(function(x){box.style.removeProperty(x);});['width','grid-template-columns','gap'].forEach(function(x){st.style.removeProperty(x);});}var bs=[].filter.call(fa.children,function(b){return b.getClientRects().length;});if(bs.length<2)return;
   var W=Math.round(box.getBoundingClientRect().width);if(!W||(fa._w===W&&fa._n===bs.length))return;fa._w=W;fa._n=bs.length;
   var P=['width','height','min-height','min-width','max-width','font-size','flex','padding','gap','border-radius'];bs.forEach(function(b){P.forEach(function(x){b.style.removeProperty(x);});[].forEach.call(b.querySelectorAll('svg'),function(v){v.style.removeProperty('width');v.style.removeProperty('height');});});
