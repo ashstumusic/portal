@@ -333,9 +333,10 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
          in CONTACT_FORM_ID below; until then Send opens the visitor's email app with the message already written. -->
     <form class="contact-form" id="contact-form" action="https://formspree.io/f/xjgqwpzj" method="POST" novalidate>
       <p class="contact-form-h" id="contact-form-h">Or write it here</p>
-      <div class="cf-row">
+      <div class="cf-row" style="display:block!important">
         <label class="cf-field"><span class="cf-label">Name</span><input type="text" name="name" autocomplete="name" required maxlength="120" placeholder="Your name"/></label>
-        <label class="cf-field"><span class="cf-label">Email</span><input type="email" name="email" autocomplete="email" required maxlength="200" inputmode="email" placeholder="you@example.com"/></label>
+        <!-- (owner, 2026-12-04: "remove the email entry for the built in messenger. i want it to be accesible for those without an
+             email" - a name and a message are all it asks for; anyone who wants an answer can say in the message how to reach them) -->
       </div>
       <label class="cf-field"><span class="cf-label">Message</span><textarea name="message" rows="5" required maxlength="5000" placeholder="Your message here"></textarea></label>
       <input type="text" name="_gotcha" class="cf-trap" tabindex="-1" autocomplete="off" aria-hidden="true"/>
@@ -959,7 +960,9 @@ function npSyncMediaState() {
    navigator.mediaSession.setPositionState({ duration: npAudio.duration || 0, playbackRate: 1, position: npAudio.currentTime || 0 });
  } catch (err) {}
 }
+var _msLast = null, _msVid = false;
 function npUpdateMediaSession(track, album, art) {
+ _msLast = [track, album, art];
  if (!('mediaSession' in navigator)) return;
  var ms = navigator.mediaSession;
  ms.metadata = new MediaMetadata({
@@ -1202,7 +1205,11 @@ if (!pState.playlist.length) return;
 /* (owner, 2026-12-04: "make the navigation be restricted to the epk when controlling an epk track, for instance going next
    just goes to the next track number in the epk. allow one file type to go to another file type" - after the kit's last
    song, Next opens the kit's first video; it used to leave the kit for an album) */
-if (pState.kit && !pState.shuffle && pState.plIdx >= pState.playlist.length - 1 && window._kitStep) { window._kitStep('song', pState.plIdx, 1); return; }
+if (pState.kit && !pState.shuffle && pState.plIdx >= pState.playlist.length - 1 && window._kitStep) {
+  /* (owner, 2026-12-04: "in the epk. make the transition between a minimized song and minimized video" - a song playing in
+     the mini-player, with no player window open, steps on to the kit's video minimized too: it starts in the small window
+     and the mini-player becomes the video's, with no player window opening over the page) */
+  var _mini = !document.querySelector('dialog[open]'); window._kitStep('song', pState.plIdx, 1); if (_mini && typeof lbMinAfterStep === 'function') lbMinAfterStep(); return; }
 // End of a release: carry straight on into the next one instead of stopping.
 if (!pState.shuffle && pState.plIdx >= pState.playlist.length - 1) { var nr = nextReleaseIdx(); if (nr >= 0) playTrack(nr, 0); return; }
 var nextIdx = pState.shuffle ? npShufflePick() : pState.plIdx + 1;
@@ -1216,7 +1223,7 @@ updatePlayUI();
 function npPrev() {
 if (!pState.playlist.length) return;
 if (npAudio.currentTime > 3) { npAudio.currentTime = 0; return; }
-if (pState.kit && !pState.shuffle && pState.plIdx === 0 && window._kitStep) { window._kitStep('song', 0, -1); return; }   /* (before the kit's first song is the kit's last file) */
+if (pState.kit && !pState.shuffle && pState.plIdx === 0 && window._kitStep) { var _mini2 = !document.querySelector('dialog[open]'); window._kitStep('song', 0, -1); if (_mini2 && typeof lbMinAfterStep === 'function') lbMinAfterStep(); return; }   /* (before the kit's first song is the kit's last file) */
 // First song of a release: go back to the last song of the release before it - the mirror of Next carrying on into
 // the following release (it used to jump to the last song of the SAME release, so Next then Previous did not return).
 if (!pState.shuffle && pState.plIdx === 0) {
@@ -2898,7 +2905,7 @@ function relSummary(rel) {
   if (!tr.length || (tr.length === 1 && !up)) return '';
   var secs = tr.reduce(function(n, t) { return n + (t.secs || 0); }, 0), m = Math.round(secs / 60);
   if (rel.runtime) { secs = rel.runtime * 60; m = rel.runtime; }   // (the whole album's length, as given in its links.txt: "about 30 min")
-  var t = secs ? '<span class="rp-len"><span class="rp-sep"> · </span>' + (rel.runtime ? 'about ' : '') + (m >= 60 ? Math.floor(m / 60) + ' hr ' + (m % 60) + ' min' : Math.max(m, 1) + ' min') + '</span>' : '';
+  var t = secs ? '<span class="rp-len"><span class="rp-sep"> · </span>' + (rel.runtime ? '\u2248\u00a0' : '') + (m >= 60   /* (owner, 2026-12-04: 'replace the word "about" in my animas video card with an approx symbol \u2248') */ ? Math.floor(m / 60) + ' hr ' + (m % 60) + ' min' : Math.max(m, 1) + ' min') + '</span>' : '';
   if (up) return '<p class="rel-progress">' + tr.length + ' of ' + (tr.length + up) + ' songs out' + t + '</p>';   /* (owner, 2026-12-04: 'remove "the rest coming soon" from my Anima') */
   return '<p class="rel-progress">' + tr.length + ' songs' + t + '</p>';
 }
@@ -3102,7 +3109,11 @@ window.MP = (function() {
 /* (owner, 2026-12-04: "add a zero in front of the single digit track numbers"; then, with a screenshot of 05 ... 15: "align
    each digit wtich each other, all are two digits" - the font's 1 is narrower than its other digits, so 11 stood apart
    from 10 and 12. Each digit now stands in its own cell of the same width, so the tens line up and the units line up.) */
-function trackCells(t) { return '<span style="display:inline-flex;flex-wrap:nowrap;white-space:nowrap">' + String(t).replace(/[\d:]/g, function(d) { return '<span style="display:block;flex:none;width:' + (d === ':' ? '.32em' : '.62em') + ';text-align:center">' + d + '</span>'; }) + '</span>'; }
+/* (owner, 2026-12-04, screenshot of a tracklist: "polish the look of the track numbers" - the numbers and lengths are set in
+   the device's own interface font with its equal-width figures, so a 1 fills its cell like any other digit (10 no
+   longer reads "1 0"); a little smaller, medium weight and quieter than the titles, with a hair of space after them
+   so they do not touch the Play pill) */
+function trackCells(t) { return '<span style="display:inline-flex;flex-wrap:nowrap;white-space:nowrap;font-family:system-ui,-apple-system,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:\'tnum\' 1,\'lnum\' 1;font-weight:600;font-size:.94em;letter-spacing:0;line-height:1;opacity:.82">' + String(t).replace(/[\d:]/g, function(d) { return '<span style="display:block;flex:none;width:' + (d === ':' ? '.3em' : '.6em') + ';text-align:center">' + d + '</span>'; }) + '</span>'; }
 /* (owner, same evening: "dont vertically stack the digits in the track number. keep both horizontal" - the two cells are held on one line) */
 function trackNum(n) { return trackCells(+n < 10 ? '0' + +n : n); }
 var _kdlg = null;
@@ -4617,36 +4628,139 @@ var _lbSingle = false;   /* (a video opened from the press kit plays on its own:
 /* MINIMIZE. The player's Minimize button puts the video in the browser's own small floating window (Picture-in-Picture)
    and closes the player, so the page can be used while the video carries on. Bringing it back from the small window
    reopens the player at the same moment; closing the small window ends the video. Starting a song pauses it. */
-var _lbMin = false, _lbMinArgs = null;
+var _lbMin = false, _lbMinArgs = null, _lbBack = false, _vm = null, _vmTick = null;
+function vmOn(v) { var tr = document.getElementById('np-track'), al = document.getElementById('np-album');
+  _vm = { title: v.title, t: tr.textContent, a: al.textContent, art: _npArt.getAttribute('src'), artHidden: _npArt.hidden, dur: _npDur.textContent, shown: npBar.classList.contains('show') };
+  tr.textContent = v.title; al.textContent = 'Video'; if (v.thumb) { _npArt.src = encodeURI(v.thumb); _npArt.hidden = false; }
+  /* (a press kit video keeps Next: it steps on through the kit - the next video, or round to the kit's first song) */
+  (_lbMinArgs && _lbMinArgs.kit ? ['np-shuffle', 'np-repeat'] : ['np-next', 'np-shuffle', 'np-repeat']).forEach(function(id) { var b = document.getElementById(id); if (b) b.style.setProperty('display', 'none', 'important'); });
+  npBar.classList.add('np-video'); npShow(); if (_vmTick) _vmTick(); }
+function vmOff(songStarted) { if (!_vm) return; var m = _vm, tr = document.getElementById('np-track'), al = document.getElementById('np-album'); _vm = null;
+  ['np-next', 'np-shuffle', 'np-repeat'].forEach(function(id) { var b = document.getElementById(id); if (b) b.style.removeProperty('display'); });
+  npBar.classList.remove('np-video');
+  if (_msVid) { _msVid = false; if (_msLast) npUpdateMediaSession.apply(null, _msLast); if (typeof npSyncMediaState === 'function') npSyncMediaState(); }   /* (the lock screen and headphone buttons are the song's again) */
+  if (tr.textContent === m.title) { tr.textContent = m.t; al.textContent = m.a; if (m.art !== null) _npArt.src = m.art; _npArt.hidden = m.artHidden; }   /* (unless a song has already put its own name there) */
+  if (songStarted) return;
+  var d = npAudio.duration || 0, pct = d ? npAudio.currentTime / d : 0; _npFill.style.transform = 'scaleX(' + pct + ')'; _npThumb.style.transform = 'translateX(' + (pct * 100) + '%)';
+  var c = fmtT(npAudio.currentTime || 0); _npCur.textContent = c; _npClockCur.textContent = c; _npDur.textContent = m.dur; _npClockDur.textContent = m.dur;
+  _npIcon.innerHTML = PLAY; _npPlayBtn.setAttribute('aria-label', 'Play' + (m.t ? ' ' + m.t : '')); if (npAudio.paused) npHide(); }
+/* THE SMALL WINDOW IS THE SITE'S OWN WHERE IT CAN BE (owner, 2026-12-04, screenshot of the browser's floating video window:
+   "optimize the video mini player ui for a user first interface, easier to access buttons on a small window on a small
+   screen"). The browser's own floating window cannot be restyled: its buttons are small and sit on the picture. Where
+   the browser lets a page fill the floating window itself (Chrome and Edge on a computer), the site draws it: the video
+   on top, uncovered; under it one long seek line with the time at each end, then five large buttons in a row, each a
+   picture over a word - −10 s, Play/Pause, +10 s, Expand (back into the player) and Close. Elsewhere (phones,
+   Safari) the browser's own window is used, and it is told about the video - its name, picture and running time, with
+   Back 10 / Forward 10 in place of Previous / Next - so its time line works and it shows only what applies. */
+var _pipWin = null, _pipPh = null, _pipOff = null, _lbEnd = false;
+function pipBack() { var w = _pipWin, vid = document.getElementById('lb-video') || (w && w.document.querySelector('video')); if (!w) return; _pipWin = null;
+  if (_pipOff) { _pipOff(); _pipOff = null; }
+  if (vid && _pipPh && _pipPh.parentNode) { _pipPh.parentNode.insertBefore(vid, _pipPh); _pipPh.remove(); vid.controls = true; } _pipPh = null;
+  try { w.close(); } catch (e) {} }
+function pipExit() { if (_pipWin) pipBack(); else if (document.pictureInPictureElement) document.exitPictureInPicture().catch(function() {}); }
+function pipBuild(w, vid, v, on) { var d = w.document; d.body.textContent = ''; d.title = v.title + ' - ash stu'; d.documentElement.lang = 'en';
+  var st = d.createElement('style'); st.textContent =
+    'html,body{margin:0;height:100%;background:#0d0f14;color:#f5f5f7;font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}' +
+    'body{display:flex;flex-direction:column}.v{flex:1 1 auto;min-height:0;background:#000}.v video{width:100%;height:100%;object-fit:contain;display:block}' +
+    '.t{display:flex;align-items:center;gap:8px;padding:6px 10px 0}.t span{font-variant-numeric:tabular-nums;min-width:36px;text-align:center;color:rgba(245,245,247,.85)}' +
+    '.t input{flex:1;min-width:0;height:32px;margin:0;accent-color:#f7c549;cursor:pointer}' +
+    '.b{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:4px 8px 8px}' +
+    'button{min-height:52px;border-radius:12px;border:1px solid rgba(var(--c),.9);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:4px 2px;margin:0;background:linear-gradient(180deg,rgba(var(--c),.58),rgba(var(--c),.36));white-space:nowrap;overflow:hidden}' +
+    'button:hover,button:focus-visible{background:#f7c549;color:#111;border-color:#f7c549;outline:none}button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:1px}' +
+    'svg{width:20px;height:20px;flex:none}@media (max-height:230px){button{min-height:40px;flex-direction:row;gap:6px}}@media (max-width:300px){button span{font-size:10.5px}}';
+  d.head.appendChild(st);
+  var ico = { back: '<path d="M11 5 5 11l6 6"/><path d="M5 11h9a5 5 0 0 1 0 10h-2"/>', fwd: '<path d="m13 5 6 6-6 6"/><path d="M19 11h-9a5 5 0 0 0 0 10h2"/>', open: '<path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M10 20H4v-6"/><path d="M4 20l7-7"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>' };
+  var mk = function(c, pic, word, label, fn) { var b = d.createElement('button'); b.type = 'button'; b.style.setProperty('--c', c); b.setAttribute('aria-label', label);
+    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + pic + '</svg><span>' + word + '</span>'; b.addEventListener('click', fn); return b; };
+  var box = d.createElement('div'); box.className = 'v'; var tl = d.createElement('div'); tl.className = 't'; var row = d.createElement('div'); row.className = 'b';
+  var cur = d.createElement('span'), dur = d.createElement('span'), rng = d.createElement('input'); rng.type = 'range'; rng.min = 0; rng.max = 1000; rng.value = 0; rng.setAttribute('aria-label', 'Seek');
+  tl.appendChild(cur); tl.appendChild(rng); tl.appendChild(dur);
+  var jump = function(n) { if (vid.duration) vid.currentTime = Math.max(0, Math.min(vid.duration - .2, vid.currentTime + n)); };
+  var play = mk('94,181,71', '', 'Play', 'Play', function() { if (vid.paused) vid.play().catch(function() {}); else vid.pause(); });
+  row.appendChild(mk('148,163,184', ico.back, '\u221210 s', 'Back 10 seconds', function() { jump(-10); })); row.appendChild(play);
+  row.appendChild(mk('148,163,184', ico.fwd, '+10 s', 'Forward 10 seconds', function() { jump(10); }));
+  row.appendChild(mk('240,127,36', ico.open, 'Expand', 'Expand: back into the player', on.expand)); row.appendChild(mk('217,56,63', ico.close, 'Close', 'Close the video', on.close));
+  var drag = false; rng.addEventListener('input', function() { drag = true; if (vid.duration) { vid.currentTime = rng.value / 1000 * vid.duration; cur.textContent = fmtT(vid.currentTime); } }); rng.addEventListener('change', function() { drag = false; });
+  var upd = function() { var D = vid.duration || 0, c = vid.currentTime || 0; cur.textContent = fmtT(c); dur.textContent = D ? fmtT(D) : '·'; if (!drag) rng.value = D ? Math.round(c / D * 1000) : 0; rng.setAttribute('aria-valuetext', fmtT(c) + ' of ' + (D ? fmtT(D) : 'unknown'));
+    var p = vid.paused; if (play._p !== p) { play._p = p; play.setAttribute('aria-label', p ? 'Play' : 'Pause'); play.querySelector('span').textContent = p ? 'Play' : 'Pause'; play.querySelector('svg').innerHTML = p ? '<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>' : '<path d="M8 5v14M16 5v14" stroke-width="3.4"/>'; } };
+  var evs = ['timeupdate', 'durationchange', 'play', 'pause', 'seeked', 'ended']; evs.forEach(function(e) { vid.addEventListener(e, upd); });
+  _pipOff = function() { evs.forEach(function(e) { vid.removeEventListener(e, upd); }); };
+  d.addEventListener('keydown', function(e) { if (e.target === rng || e.target.tagName === 'BUTTON') return; if (e.key === ' ' || e.key === 'k') { e.preventDefault(); play.click(); } else if (e.key === 'ArrowLeft') jump(-10); else if (e.key === 'ArrowRight') jump(10); });
+  _pipPh = document.createComment('lb-video'); vid.parentNode.insertBefore(_pipPh, vid); vid.controls = false; box.appendChild(vid);
+  d.body.appendChild(box); d.body.appendChild(tl); d.body.appendChild(row); upd(); }
 function lbMinimize() {
-  var vid = document.getElementById('lb-video');
-  if (!document.pictureInPictureEnabled || !vid.requestPictureInPicture || !vid.currentSrc) return;
+  var vid = document.getElementById('lb-video'); if (!vid || !(vid.currentSrc || vid.getAttribute('src'))) return;
   var playing = !vid.paused, args = { v: VIDEO_LIST[_lbIdx], single: _lbSingle, kit: _lbKit };
-  vid.requestPictureInPicture().then(function() {
-    _lbMin = true; _lbMinArgs = args;
+  var after = function() { _lbMin = true; _lbMinArgs = args; _lbEnd = false; vmOn(args.v); if (_msVideoOn) _msVideoOn();
     var d = document.getElementById('vid-lightbox').closest('dialog'); if (d && d.open) d.close(); else closeLightbox();
-    if (playing) setTimeout(function() { if (_lbMin && vid.paused) vid.play().catch(function() {}); }, 60);   /* (the video is moved back into the page as the player closes, which pauses it) */
-  }).catch(function() {});
+    if (playing) setTimeout(function() { if (_lbMin && vid.paused) vid.play().catch(function() {}); }, 60); };   /* (the video is moved as the player closes, which pauses it) */
+  var native = function() { if (!document.pictureInPictureEnabled || !vid.requestPictureInPicture) return;
+    var go = function() { vid.requestPictureInPicture().then(after).catch(function() {}); };
+    if (vid.readyState >= 1) go(); else vid.addEventListener('loadedmetadata', go, { once: true }); };   /* (the browser's own window needs the video's size first) */
+  var dp = window.documentPictureInPicture;
+  if (dp && dp.requestWindow) {
+    dp.requestWindow({ width: 400, height: 336 }).then(function(w) { _pipWin = w;
+      pipBuild(w, vid, args.v, { expand: function() { _lbBack = true; pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); }, close: function() { _lbEnd = true; pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); } });
+      after();
+      w.addEventListener('pagehide', function() { if (_pipWin !== w) return; _lbEnd = true; pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); });   /* (its own X: the video ends) */
+    }).catch(native);
+    return; }
+  native();
 }
+var _msVideoOn = null;
+function lbMinAfterStep() { if (_lbOpen && _lbKit) { var vid = document.getElementById('lb-video'); if (vid && vid.paused) vid.play().catch(function() {}); lbMinimize(); } }
 (function() {
   var vid = document.getElementById('lb-video'), b = document.getElementById('lb-min'); if (!vid || !b) return;
-  if (document.pictureInPictureEnabled && vid.requestPictureInPicture) b.hidden = false;
+  if ((document.pictureInPictureEnabled && vid.requestPictureInPicture) || (window.documentPictureInPicture && documentPictureInPicture.requestWindow)) b.hidden = false;
   b.addEventListener('click', function(e) { e.stopPropagation(); lbMinimize(); });
   vid.addEventListener('leavepictureinpicture', function() {
-    if (!_lbMin) return; var a = _lbMinArgs, t = vid.currentTime; _lbMin = false; _lbMinArgs = null;
+    if (!_lbMin) return; var a = _lbMinArgs, t = vid.currentTime, back = _lbBack, end = _lbEnd; _lbMin = false; _lbMinArgs = null; _lbBack = false; _lbEnd = false; vmOff();
     setTimeout(function() {
       if (_lbOpen) return;
-      if (vid.paused || vid.ended || !a || !a.v) { vid.pause(); vid.removeAttribute('src'); vid.load(); return; }   /* (the small window was closed: the video ends) */
+      if (end || (!back && (vid.paused || vid.ended)) || !a || !a.v) { vid.pause(); vid.removeAttribute('src'); vid.load(); return; }   /* (the small window was closed: the video ends) */
       vid.pause(); openLightbox(a.v, a.single, a.kit);   /* (brought back to the page: the player opens again where it was) */
       var seek = function() { vid.removeEventListener('loadedmetadata', seek); try { vid.currentTime = t; } catch (e) {} vid.play().catch(function() {}); };
       if (vid.readyState >= 1) seek(); else vid.addEventListener('loadedmetadata', seek);
     }, 200);
   });
-  npAudio.addEventListener('play', function() { if (_lbMin && !vid.paused) vid.pause(); });
+  /* (a song started while a video is minimized: the video ends and the mini-player is the song's again) */
+  npAudio.addEventListener('play', function() { if (!_lbMin) return; _lbMin = false; _lbMinArgs = null; vid.pause(); vmOff(true); pipExit(); });
+  /* THE MINI-PLAYER FOLLOWS A MINIMIZED VIDEO (owner, 2026-12-04: "the runtime tracker in the video mini player isnt working").
+     While a video is minimized the bar at the foot of the page is that video's: its name, its picture, its running time
+     and progress line, Play/Pause, seeking along the line, and Close. Pressing its name brings the video back into the
+     player. It used to go on showing the last song, with a time that never moved. */
+  var tick = function() { if (!_lbMin || !_vm) return; var d = vid.duration || 0, c = vid.currentTime || 0, pct = d ? c / d : 0;
+    _npFill.style.transform = 'scaleX(' + pct + ')'; _npThumb.style.transform = 'translateX(' + (pct * 100) + '%)';
+    var a = fmtT(c), b = d ? fmtT(d) : '\u00b7'; if (_npCur.textContent !== a) { _npCur.textContent = a; _npClockCur.textContent = a; } if (_npDur.textContent !== b) { _npDur.textContent = b; _npClockDur.textContent = b; }
+    _npIcon.innerHTML = vid.paused ? PLAY : PAUSE; _npPlayBtn.setAttribute('aria-label', (vid.paused ? 'Play ' : 'Pause ') + _vm.title); };
+  _vmTick = tick;
+  var msPos = function() { if (!_msVid || !('mediaSession' in navigator)) return; var ms = navigator.mediaSession; ms.playbackState = vid.paused ? 'paused' : 'playing';
+    try { var D = vid.duration || 0; if (D && isFinite(D)) ms.setPositionState({ duration: D, playbackRate: vid.playbackRate || 1, position: Math.min(vid.currentTime || 0, D) }); } catch (e) {} };
+  _msVideoOn = function() { if (!('mediaSession' in navigator) || !_lbMinArgs) return; var ms = navigator.mediaSession, v = _lbMinArgs.v; _msVid = true;
+    try { ms.metadata = new MediaMetadata({ title: v.title, artist: 'ash stu', album: 'Video', artwork: v.thumb ? [{ src: new URL(encodeURI(v.thumb), location.href).href, sizes: '576x324' }] : [] }); } catch (e) {}
+    var set = function(a, f) { try { ms.setActionHandler(a, f); } catch (e) {} }, jump = function(n) { if (vid.duration) vid.currentTime = Math.max(0, Math.min(vid.duration - .2, vid.currentTime + n)); };
+    set('play', function() { vid.play().catch(function() {}); }); set('pause', function() { vid.pause(); });
+    set('seekbackward', function(d) { jump(-((d && d.seekOffset) || 10)); }); set('seekforward', function(d) { jump((d && d.seekOffset) || 10); });
+    set('seekto', function(d) { if (d && isFinite(d.seekTime)) vid.currentTime = d.seekTime; }); set('previoustrack', null); set('nexttrack', null); msPos(); };
+  ['play', 'pause', 'seeked', 'durationchange', 'ratechange'].forEach(function(ev) { vid.addEventListener(ev, msPos); });
+  ['timeupdate', 'durationchange', 'play', 'pause', 'seeked', 'ended'].forEach(function(ev) { vid.addEventListener(ev, tick); });
+  var cap = function(el, ev, fn) { if (el) el.addEventListener(ev, function(e) { if (!_lbMin) return; e.preventDefault(); e.stopImmediatePropagation(); fn(e); }, true); };
+  cap(document.getElementById('np-next'), 'click', function() { var a = _lbMinArgs; if (!a || !a.kit || !window._kitStep) return;
+    /* (after the kit's last video the mini-player goes round to the kit's first song: minimized, it stays among what plays, and does not open the kit's photographs over the page) */
+    var kv = document.querySelectorAll('#epk .epk-video'), last = kv.length && kv[kv.length - 1].getAttribute('data-video') === a.v.title, first = document.querySelector('#epk .rel-track');
+    if (last && first) { first.click(); return; }
+    window._kitStep('video', a.v, 1); lbMinAfterStep(); });
+  cap(_npPlayBtn, 'click', function() { if (vid.paused) vid.play().catch(function() {}); else vid.pause(); });
+  cap(document.getElementById('np-close'), 'click', function() { _lbMin = false; _lbMinArgs = null; vid.pause(); vmOff(); npHide(); pipExit(); vid.removeAttribute('src'); vid.load(); });
+  cap(document.getElementById('np-expand'), 'click', function() { _lbBack = true; if (_pipWin) { pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); } else if (document.pictureInPictureElement) document.exitPictureInPicture().catch(function() {}); else vid.dispatchEvent(new Event('leavepictureinpicture')); });
+  var track = document.getElementById('np-bar-track'), seekTo = function(e) { var r = track.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); if (vid.duration) { vid.currentTime = f * vid.duration; tick(); } };
+  var drag = false; cap(track, 'pointerdown', function(e) { drag = true; seekTo(e); });
+  addEventListener('pointermove', function(e) { if (drag && _lbMin) seekTo(e); }); addEventListener('pointerup', function() { drag = false; });
+  cap(track, 'click', function() {}); cap(track, 'mousedown', function() {}); cap(track, 'touchstart', function() {});
 })();
 function openLightbox(v, single, kit) {
 if (_lbOpen) return;
-if (_lbMin) { _lbMin = false; _lbMinArgs = null; if (document.pictureInPictureElement) document.exitPictureInPicture().catch(function() {}); }
+if (_lbMin) { _lbMin = false; _lbMinArgs = null; vmOff(); pipExit(); }
 _lbOpen = true;
 _lbSingle = !!single; _lbKit = !!(single && kit);
 document.getElementById('vid-lightbox').classList.toggle('lb-single', _lbSingle);
@@ -4658,7 +4772,7 @@ if (_lbIdx < 0) _lbIdx = 0;
 _lbShow(_lbIdx);
 const lb = document.getElementById('vid-lightbox');
 lb.classList.add('open');
-MP.mount(lb, { title: document.getElementById('lb-title'), actions: [document.getElementById('lb-yt'), document.getElementById('lb-cc'), document.getElementById('lb-min'), document.getElementById('lb-dl')], prev: document.getElementById('lb-prev'), next: document.getElementById('lb-next'),
+MP.mount(lb, { title: document.getElementById('lb-title'), actions: [document.getElementById('lb-yt'), document.getElementById('lb-cc'), document.getElementById('lb-dl'), document.getElementById('lb-min')]   /* (owner, 2026-12-04: "make the minimize button ... be like the close button, and be near the close button" - last, so it stands beside Close) */, prev: document.getElementById('lb-prev'), next: document.getElementById('lb-next'),
   nav: function() { return !(_lbSingle && !_lbKit) && VIDEO_LIST.length > 1; }, shut: closeLightbox });
 lb.setAttribute('aria-hidden', 'false');
 lb.inert = false;
@@ -6013,7 +6127,8 @@ function toonSize(t){var cs=getComputedStyle(t.el),em=parseFloat(cs.fontSize)||9
    name's colours fade toward the reel's own: warmer, less saturated and lower in contrast, like ink printed on the
    same old film stock; they return to full colour as the reel leaves. Colour only - the letters stay sharp.) */
 function toonKey(a){var t=toons[0];if(!t||a===tLast)return;tLast=a;if(t.k)t.k.style.setProperty('opacity','0','important');
-  var f=a>.004?'sepia('+(.42*a).toFixed(3)+') saturate('+(1-.34*a).toFixed(3)+') contrast('+(1-.12*a).toFixed(3)+') brightness('+(1-.05*a).toFixed(3)+')':'none';
+  /* (owner, later: "the colors on the logo while the video is playing in the hero is a little too dull" - the fade is now about half as strong: still a touch warmer and softer than at rest, but the colours stay clearly themselves) */
+  var f=a>.004?'sepia('+(.18*a).toFixed(3)+') saturate('+(1-.1*a).toFixed(3)+') contrast('+(1-.05*a).toFixed(3)+') brightness('+(1-.02*a).toFixed(3)+')':'none';
   t.el.style.setProperty('filter',f,'important');t.ink.style.setProperty('filter',f,'important');t.ink.style.setProperty('opacity',(1-.1*a).toFixed(3),'important');}
 function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonStep);else{tRun=0;toonKey(0);}}
 (function(){var h=document.querySelector('#hero-brand .hero-name'),n=document.querySelector('.nav-logo .hero-name');
@@ -6053,7 +6168,7 @@ function kind(b){
   if(/ (k-search-btn|k-si-input) /.test(c)||/^search/.test(t))return 'tools';   /* (owner, 2026-12-04: "put the search bar in the same category as the tools and make them the same color" - search, Settings and the Tools button are one kind) */
   if(/ nav-logo /.test(c))return 'nav';   /* (its Home pill takes the colour; the logo beside it is left alone) */
   if(b.tagName==='A'&&STORE.test(h)&&(b.querySelector('.pt')||/ (rel-btn|f-store|sec-store|vid-yt) /.test(c))||/ (f-store|pt-btn|sec-store) /.test(c))return 'stream';
-  if(id==='lb-min')return 'tools';
+  if(id==='lb-min')return 'close';   /* (owner: "make the minimize button ... be like the close button" - both put the player away, so both wear Close's colour) */
   if(/^close/.test(t)&&id!=='nav-toggle')return 'close';
   if(/settings/.test(id+c)||/^settings/.test(t)||id==='nav-toggle'||/^(tools|open tools)/.test(t))return 'tools';
   if(/ (mp-close|kd-close|kp-close) /.test(c)||id==='np-close'||/^(close|✕)/.test(t)||(ex==='true'&&/ (sec-toggle|epk-show|rel-tl-toggle) /.test(c)))return 'close';
@@ -6098,9 +6213,10 @@ function toonTitles(){var src=document.querySelector('#hero-brand .hero-name');i
     ink.style.cssText='position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none!important;user-select:none!important;color:#0b0b0d!important;-webkit-text-fill-color:#0b0b0d!important;background:none!important;';ink.style.setProperty('text-shadow',TSH,'important');
     /* (owner, minutes later: "maybe invert the colors on the release titles fill/stroke" - cream letters, marker-black line) */
     face.style.cssText='position:relative!important;color:#fff3d2!important;-webkit-text-fill-color:#fff3d2!important;background:none!important;text-shadow:none!important;';
-    el.style.setProperty('font-family',cs.fontFamily,'important');el.style.setProperty('font-weight',cs.fontWeight,'important');el.style.setProperty('filter','none','important');el.style.setProperty('text-shadow','none','important');el.style.setProperty('letter-spacing','.045em','important');el.style.setProperty('overflow','visible','important');
+    /* (owner, 2026-12-04, late: "make the music and video releas titles be the system font" - the titles keep their cream letters and black line but are set in the device's own interface font, like the section titles) */
+    el.style.setProperty('font-family',typeof APF==='string'?APF:UIF,'important');el.style.setProperty('font-weight','600','important');el.style.setProperty('font-synthesis','none','important');el.style.setProperty('filter','none','important');el.style.setProperty('text-shadow','none','important');el.style.setProperty('letter-spacing','-.01em','important');el.style.setProperty('overflow','visible','important');
     /* (the logo's lettering is narrow and carries an ink line: at the 16px of a plain title it could not be read, so a release's name is set larger) */
-    if(!el.classList.contains('featured-title')){el.style.setProperty('font-size','clamp(22px, 1.6vw + 12px, 28px)','important');el.style.setProperty('line-height','1.25','important');}}}
+    if(!el.classList.contains('featured-title')){el.style.setProperty('font-size','clamp(18px, .6vw + 12px, 22px)','important');el.style.setProperty('line-height','1.25','important');}}}
 var q=0;
 /* (owner, 2026-12-04: "vertically center all the buttons in the row" - rule 83 in system.css tells the story; the values are
    set here because older rules outrank a new stylesheet rule) */
@@ -6112,10 +6228,29 @@ if(WIDE.addEventListener)WIDE.addEventListener('change',function(){centreBtns();
 /* (owner, 2026-12-04: "make the section card titles font be the same as the font of the titles of the media in the media
    player. make that the system ui font" - both already shared the site's own interface typeface; both are now set in the
    device's own interface font: San Francisco on Apple devices, Segoe on Windows, Roboto on Android, the desktop's own on Linux) */
-var UIF='system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-function uiTitles(){var t=document.querySelectorAll('h2.section-h, .mp-title, .kd-bar-title, .kp-title, #lb-title, .kd-title');for(var i=0;i<t.length;i++){if(t[i]._ui)continue;t[i]._ui=1;t[i].style.setProperty('font-family',UIF,'important');
-  var k=t[i].querySelectorAll('span:not(.sr-only), b, em');for(var j=0;j<k.length;j++)k[j].style.setProperty('font-family',UIF,'important');}}
-function mark(){q=0;toonTitles();centreBtns();uiTitles();var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
+/* (then: "change the system font to something closer to the brand inspiration and philosphy and direction" - Righteous was
+   tried and refused; the owner chose Cabin Sketch from samples: rule 86 in system.css. The device's own font is the
+   fallback while it loads.) */
+var UIF='"SectionHead", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+/* (owner, 2026-12-04, last word on it: "for the section headings the cabinsketch font is fine, but the music and video releases
+   need to have a system font that is as close to apple default as possible" - a section's heading is Cabin Sketch; the
+   name of a release or a video, on its card and in the media player, is set in Apple's own system face where the
+   device has it (San Francisco), and elsewhere in the nearest thing the device carries: Helvetica Neue, Inter, Segoe,
+   Roboto. Semibold with slightly tight spacing, as Apple sets its own titles.) */
+var APF='-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+function uiTitles(){var t=document.querySelectorAll('h2.section-h, .mp-title, .kd-bar-title, .kp-title, #lb-title, .kd-title');for(var i=0;i<t.length;i++){if(t[i]._ui)continue;t[i]._ui=1;var sec=t[i].matches('h2.section-h');t[i].style.setProperty('font-family',sec?UIF:APF,'important');t[i].style.setProperty('font-weight',sec?'700':'600','important');if(!sec)UIFK=APF;else UIFK=UIF;t[i].style.setProperty('font-synthesis','none','important');
+  var k=t[i].querySelectorAll('span:not(.sr-only), b, em');for(var j=0;j<k.length;j++)k[j].style.setProperty('font-family',UIFK,'important');}}
+var UIFK=UIF;
+/* (owner, 2026-12-04: "upon highlight, make toggle buttons change colors to something to stand out against the background" -
+   an on/off button (Captions, Shuffle, Repeat, Mute and the like) carries no kind colour, and under the mouse it barely
+   changed. It now fills with the highlight's gold and its word and picture turn black, like every other button; its
+   own on/off look returns when the mouse leaves.) */
+function toggles(){var t=document.querySelectorAll('button[aria-pressed]:not([data-kind]), [role="switch"]:not([data-kind])');for(var i=0;i<t.length;i++){(function(b){if(b._tg)return;b._tg=1;
+  var P=['background','color','-webkit-text-fill-color','border-color','box-shadow'],on=function(e){if(e.type==='pointerenter'&&e.pointerType&&e.pointerType!=='mouse')return;if(e.type==='focus'&&!b.matches(':focus-visible'))return;if(b.getAttribute('data-kind'))return;
+      b.style.setProperty('background','#f7c549','important');b.style.setProperty('color','#111','important');b.style.setProperty('-webkit-text-fill-color','#111','important');b.style.setProperty('border-color','#f7c549','important');b.style.setProperty('box-shadow','0 0 0 1px rgba(17,17,17,.35) inset','important');var sv=b.querySelectorAll('svg, span');for(var z=0;z<sv.length;z++){sv[z].style.setProperty('color','#111','important');sv[z].style.setProperty('-webkit-text-fill-color','#111','important');}b._hl=1;},
+    off=function(){if(!b._hl)return;b._hl=0;for(var k=0;k<P.length;k++)b.style.removeProperty(P[k]);var sv=b.querySelectorAll('svg, span');for(var z=0;z<sv.length;z++){sv[z].style.removeProperty('color');sv[z].style.removeProperty('-webkit-text-fill-color');}};
+  b.addEventListener('pointerenter',on);b.addEventListener('pointerleave',off);b.addEventListener('focus',on);b.addEventListener('blur',off);})(t[i]);}}
+function mark(){q=0;toonTitles();centreBtns();uiTitles();toggles();var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
   var bs=document.querySelectorAll('input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}
     /* (a song's row redraws its pill when it starts or stops playing: the new pill is painted again, so Pause is as green as Play) */
     else if(k&&k!=='stream'&&b.classList.contains('rel-track')){var f=b.querySelector('.rel-track-word');if(f&&(f.offsetHeight>=30?!f.style.backgroundImage:(f.offsetHeight>0&&!b.querySelector(':scope > i.rtk-wash'))))paint(b,k);}}}
@@ -6466,7 +6601,7 @@ plain icon, still. */
     if (!shapes.length) return;
     var runs = [];
     shapes.forEach(function(sh) { subpaths(sh).forEach(function(r) {
-      var L = r.el.getTotalLength(), n = Math.max(8, Math.ceil(L / .2)), pts = [];
+      var L = r.el.getTotalLength(), n = Math.max(12, Math.ceil(L / .1)), pts = [];
       for (var i = 0; i <= n; i++) { var q = r.el.getPointAtLength(L * i / n); pts.push([q.x, q.y]); }
       runs.push({ pts: pts, closed: r.closed });
       if (r.temp) r.el.remove();
@@ -6481,11 +6616,15 @@ plain icon, still. */
           var x = p[0], y = p[1];
           /* (a slow wave across the drawing, about a whole icon long, different on each of the four frames; up to about .4 of
              the 24-unit drawing, half a pixel on screen) */
-          var dx = .3 * Math.sin(k[0] * x + k[1] * y + k[2]) + .12 * Math.sin(.9 * y - .5 * x + k[5]);
-          var dy = .3 * Math.sin(k[3] * x + k[4] * y + k[5]) + .12 * Math.sin(.8 * x + .6 * y + k[2]);
-          return (i ? 'L' : 'M') + (x + dx).toFixed(2) + ' ' + (y + dy).toFixed(2);
+          /* (owner, 2026-12-04: "clean up the section logos and the stars. ensure each frame is high resolution. not pixelation.
+             every detail having intention and purpose and direction" - one slow wave only, less than half as deep as before:
+             the second, shorter ripple is gone, since it read as a kink in the line and not as a hand redrawing it. The
+             points are written to a thousandth of a unit and joined round, so a curve is a curve at any zoom.) */
+          var dx = .13 * Math.sin(k[0] * x + k[1] * y + k[2]);
+          var dy = .13 * Math.sin(k[3] * x + k[4] * y + k[5]);
+          return (i ? 'L' : 'M') + (x + dx).toFixed(3) + ' ' + (y + dy).toFixed(3);
         }).join('') + (r.closed ? 'Z' : '');
-        var path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); g.appendChild(path);
+        var path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); path.setAttribute('stroke-linejoin', 'round'); path.setAttribute('stroke-linecap', 'round'); g.appendChild(path);
       });
       svg.appendChild(g);
     });
@@ -6507,13 +6646,13 @@ Send. Until CONTACT_FORM_ID is set it opens the visitor's email app with the mes
     if (f.elements._gotcha.value) return;
     var bad = [].slice.call(f.querySelectorAll('input[required], textarea[required]')).filter(function(i) { return !i.checkValidity() || !i.value.trim(); });
     [].slice.call(f.querySelectorAll('.cf-field')).forEach(function(l) { l.classList.toggle('cf-bad', bad.indexOf(l.querySelector('input, textarea')) >= 0); });
-    if (bad.length) { say(bad[0].type === 'email' && bad[0].value ? 'That email address doesn’t look right.' : 'Please fill in your name, email and message.', 'err'); bad[0].focus(); return; }
-    var name = f.elements.name.value.trim(), from = f.elements.email.value.trim(), msg = f.elements.message.value.trim();
+    if (bad.length) { say(bad[0].type === 'email' && bad[0].value ? 'That email address doesn’t look right.' : 'Please fill in your name and message.', 'err'); bad[0].focus(); return; }
+    var name = f.elements.name.value.trim(), from = f.elements.email ? f.elements.email.value.trim() : '', msg = f.elements.message.value.trim();
     /* (the fields' own limits, held here too: maxlength only stops typing and pasting, not a value set by a script) */
     var long = [].slice.call(f.querySelectorAll('input[maxlength], textarea[maxlength]')).filter(function(i) { return i.value.length > +i.getAttribute('maxlength'); })[0];
     if (long) { say('That is longer than the form takes (' + long.getAttribute('maxlength') + ' characters). Please shorten it, or email ashstumusic@gmail.com.', 'err'); long.focus(); return; }
     if (!CONTACT_FORM_ID) {
-      location.href = 'mailto:ashstumusic@gmail.com?subject=' + encodeURIComponent('Message from ' + name) + '&body=' + encodeURIComponent(msg + '\n\n' + name + '\n' + from);
+      location.href = 'mailto:ashstumusic@gmail.com?subject=' + encodeURIComponent('Message from ' + name) + '&body=' + encodeURIComponent(msg + '\n\n' + name + (from ? '\n' + from : ''));
       say('Your email app is opening with the message written out.', 'ok'); return;
     }
     /* (sending: the button turns and says so, the fields dim and hold still; sent: the form gives way to a clear "Message
@@ -6529,7 +6668,7 @@ Send. Until CONTACT_FORM_ID is set it opens the visitor's email app with the mes
       .then(function(r) { return r.json().catch(function() { return {}; }).then(function(j) { if (!r.ok || j.ok === false) throw j; }); })
       .then(function() {
         end(); f.reset(); say('');
-        if (window.kSound) window.kSound.done(); done.querySelector('.cf-done-p').textContent = 'Thanks, ' + name.split(' ')[0] + '. Ash will reply to ' + from + '.';
+        if (window.kSound) window.kSound.done(); done.querySelector('.cf-done-p').textContent = 'Thanks, ' + name.split(' ')[0] + (from ? '. Ash will reply to ' + from + '.' : '. Ash has your message.');   /* (no address is asked for any more, so none is promised a reply) */
         f.hidden = true; done.hidden = false; try { done.focus({ preventScroll: true }); } catch (e) {}
         var nb = (document.querySelector('.nav') || { getBoundingClientRect: function() { return { bottom: 0 }; } }).getBoundingClientRect().bottom, dr = done.getBoundingClientRect();
         if (dr.top < nb + 16 || dr.bottom > innerHeight) scrollTo({ top: dr.top + scrollY - nb - 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });   /* (the panel in view, under the toolbar) */
