@@ -3093,3 +3093,7 @@ main > section:not(:first-child) { content-visibility: auto; contain-intrinsic-s
 @keyframes lvA { 0%, 100% { transform: scaleY(.35); } 20% { transform: scaleY(.8); } 40% { transform: scaleY(.5); } 60% { transform: scaleY(1); } 80% { transform: scaleY(.25); } }
 @keyframes lvB { 0%, 100% { transform: scaleY(.9); } 20% { transform: scaleY(.45); } 40% { transform: scaleY(1); } 60% { transform: scaleY(.3); } 80% { transform: scaleY(.7); } }
 @media (prefers-reduced-motion: reduce) { .lv-on { animation: none; transform: scaleY(.7); } }
+
+/* (the featured cover's sweep of light: the title's own - .toon-sheen - over the picture, same timing) */
+.art-sheen { position: absolute; inset: 0; z-index: 2; pointer-events: none; background-image: linear-gradient(105deg, rgba(255,255,255,0) 42%, rgba(255,255,255,.8) 50%, rgba(255,255,255,0) 58%); background-size: 300% 100%; background-position: 100% 0; background-repeat: no-repeat; }
+@media (prefers-reduced-motion: no-preference) { :root:not(.psy-calm) .art-sheen { animation: toonSheen 4.5s cubic-bezier(.4,0,.2,1) 1.2s infinite; } }
