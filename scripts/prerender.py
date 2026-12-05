@@ -259,7 +259,7 @@ def render_kit_shell(page):
     if docs: in_kit.insert(0, ' and '.join(docs))
     # (the bio is no longer named on the line: owner, 2026-11-30 - it is still in the open kit)
     in_kit_html = (', '.join(in_kit[:-1]) + ' and ' + in_kit[-1]) if len(in_kit) > 1 else in_kit[0]
-    facts_html = f'<p class="epk-summary">{in_kit_html[:1].upper() + in_kit_html[1:]}.</p>'
+    facts_html = ''   # (no line of description under any section's heading: owner, 2026-12-04)
     # the card's heading, as an album card's: the update date in the gold line, the name as the title
     upd = f'<span class="rel-year"> <time datetime="{esc(kit["updated"])}">{full_date(kit["updated"])}</time></span>' if kit.get('updated') else ''
     info = ''   # (no "Updated" date: owner, 2026-11-25, "remove the date updated on the epk"; no "ash stu" title: owner, 2026-11-23)
