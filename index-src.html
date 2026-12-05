@@ -2976,7 +2976,7 @@ var KIT_PAPER_CSS = ':host{background:#fff!important;color:#17191f}' +
   '.gap{height:9pt}.ind{margin-left:14pt}.lead{font-size:12.5pt;line-height:18.5pt;color:#383d47;margin-bottom:6pt}.b{font-weight:700}' +
   'h2{font-size:9.5pt;line-height:12pt;font-weight:700;letter-spacing:1.3pt;text-transform:uppercase;margin:16pt 0 12pt;padding-bottom:5pt;border-bottom:.6pt solid #d9dbe3}' +
   'h2::before,.song::before{content:"";display:block;width:22pt;height:2.5pt;background:var(--h);margin-bottom:10pt}' +
-  '.fact{display:grid;grid-template-columns:150pt minmax(0,1fr);line-height:16.5pt}.fact.wide{display:block}.fact.wide dd{margin-left:14pt}' +
+  '.fact{display:grid;grid-template-columns:150pt minmax(0,1fr);line-height:16.5pt}.fact.ind{grid-template-columns:136pt minmax(0,1fr)}.fact.wide{display:block}.fact.wide dd{margin-left:14pt}' +
   'dt{font-size:7.5pt;font-weight:700;letter-spacing:.7pt;text-transform:uppercase;color:#6b7380}' +
   '.pair{display:flex;justify-content:space-between;gap:18pt;line-height:16.5pt}.pair .r{font-size:9.5pt;color:#6b7380;white-space:nowrap;flex:none}' +
   '.rel{line-height:17pt}.rel b{font-size:11.5pt;margin-right:10pt}.rel span{font-size:10pt;color:#6b7380}' +
@@ -2991,7 +2991,7 @@ var KIT_PAPER_CSS = ':host{background:#fff!important;color:#17191f}' +
   '@media (prefers-reduced-motion:reduce){.sig{animation:none}}' +
   '.foot{margin-top:30pt;padding-top:8pt;border-top:.6pt solid #d9dbe3;font-size:8pt;letter-spacing:.2pt;color:#6b7380;line-height:12pt}' +
   '.note{padding:30pt 0;color:#383d47}' +
-  '@media (max-width:640px){.sheet{padding:26pt 18pt 22pt}h1{font-size:21pt;line-height:25pt;margin-top:22pt}h3{font-size:15pt;line-height:19pt}.fact{display:block;margin-bottom:5pt}.fact dt{line-height:11pt}.pair{gap:10pt}}';   /* (phones: a fact's label over its value - side by side, "Booking and press" ran into the address) */
+  '@media (max-width:640px){.sheet{padding:26pt 18pt 22pt}h1{font-size:21pt;line-height:25pt;margin-top:22pt}h3{font-size:15pt;line-height:19pt}.fact{display:block;margin-bottom:5pt}.fact dt{line-height:11pt}.pair{gap:0 10pt;flex-wrap:wrap}.pair .r{white-space:normal;margin-left:auto;text-align:right}}';   /* (phones: a fact's label over its value - side by side, "Booking and press" ran into the address) */
 function kitPaper(page, html) {
   var root = page.shadowRoot || page.attachShadow({ mode: 'open' });
   root.innerHTML = '<style>' + KIT_PAPER_CSS + '</style><div class="sheet">' + html + '</div>';
@@ -3057,7 +3057,7 @@ window.MP = (function() {
       var b = e.key === 'ArrowLeft' ? prevB : nextB; if (b.hidden || b.disabled) return;
       e.preventDefault(); e.stopPropagation(); b.click();
     });
-    dlg.addEventListener('close', function() { var c = cur; if (!c) return; cur = null; restore(); c.shut(); });
+    dlg.addEventListener('close', function() { document.documentElement.classList.remove('mp-open'); var c = cur; if (!c) return; cur = null; restore(); c.shut(); });
   }
   function restore() { if (obs) { obs.disconnect(); obs = null; } homes.forEach(function(h) { h.parent.appendChild(h.node); }); homes = []; }
   function sync() {
@@ -3081,6 +3081,7 @@ window.MP = (function() {
     (o.watch || []).concat([o.prev, o.next, pane]).forEach(function(n) { if (n) obs.observe(n, { attributes: true }); });
     sync();
     if (!dlg.open) { dlg.showModal(); dlg.querySelector('.mp-close').focus(); }
+    document.documentElement.classList.add('mp-open');   /* (owner, 2026-12-04: "dont allow the page to scroll while the media player is open") */
   };
   api.sync = sync;
   api.left = function(pane) {   // (a pane has shut itself)
@@ -3658,7 +3659,7 @@ function kitPdf(txt, sig) {
       text(b.s.toUpperCase(), ML, y - 9.5, 'F2', 9.5, INK, 1.3); y -= 16; rect(ML, y, CW, .6, RULE); y -= 12; sp = -9;   // (the blank line after a heading is its own spacing)
     }
     else if (b.t === 'fact') {
-      var lab = b.k.toUpperCase(), tab = x + 150, wide = wid(lab, 'F2', 7.5, .7) > 140, vx = wide ? x + 14 : tab, isU = KIT_URL.test(b.v) && !/\s/.test(b.v);
+      var lab = b.k.toUpperCase(), tab = ML + 150,   /* (one column of values down the whole sheet: an indented fact's value lines up with the others - owner, 2026-12-04, "ensure they are perfect in every detail") */ wide = wid(lab, 'F2', 7.5, .7) > 140, vx = wide ? x + 14 : tab, isU = KIT_URL.test(b.v) && !/\s/.test(b.v);
       var vs = wrap(b.v, 'F1', 10.5, ML + CW - vx); need(16.5 * (vs.length + (wide ? 1 : 0)));
       text(lab, x, y - 9.8, 'F2', 7.5, GREY, .7); if (wide) y -= 14;
       vs.forEach(function(ln) { rich(ln, vx, y - 10.5, 'F1', 10.5, INK, isU ? b.v : null); y -= 16.5; });
@@ -3799,7 +3800,7 @@ function kitDocx(txt, sig) {
         body.push('<w:p><w:pPr><w:keepNext/><w:spacing w:before="80" w:after="80"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="1" name="Signature" descr="Ashton Stubblefield\'s signature"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="signature"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"><a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rId2"/></a:ext></a:extLst></a:blip><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'); signed = true; }
     }
     else if (b.t === 'h') { body.push(par(run(b.s, { b: 1, sz: 9.5, caps: 1, sp: 26 }), { keep: 1, before: 480, after: 160, line: 240, bdr: '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="5" w:color="' + KIT_HUES[hn++ % 6] + '"/></w:pBdr>' })); sp = -1; }
-    else if (b.t === 'fact') { var tab = left + 2700;
+    else if (b.t === 'fact') { var tab = 2700;   /* (one column of values, indented or not) */
       body.push(par(run(b.k, { b: 1, sz: 7.5, caps: 1, c: GREY, sp: 14 }) + rich(b.v, { tab: 1 }), { before: before, line: 330, tabs: '<w:tab w:val="left" w:pos="' + tab + '"/>', ind: '<w:ind w:left="' + tab + '" w:hanging="' + (tab - left) + '"/>' })); }
     else if (b.t === 'pair') body.push(par(rich(b.a, {}) + run(b.b, { tab: 1, sz: 9.5, c: GREY }), { before: before, line: 330, tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', ind: left ? '<w:ind w:left="' + left + '"/>' : '' }));
     else if (b.t === 'rel') body.push(par(run(b.a, { b: 1, sz: 11.5 }) + run('   ' + b.b, { sz: 10, c: GREY }), { before: before, line: 340 }));
@@ -4241,6 +4242,9 @@ slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-labe
 var card = slot.firstChild, tl = card.querySelector('.rel-tracklist');
 if (sec) sec.classList.add('epk-merged');
 (function() { var g = card.querySelector('.epk-gallery'), h = card.querySelector('.epk-sampler-h'), l = card.querySelector('.rel-tracklist'); var ph = card.querySelector('.epk-photos-h'); if (g && h && l) { card.insertBefore(h, ph || g); card.insertBefore(l, ph || g); } var vv = card.querySelector('.epk-videos'); if (vv && ph) card.insertBefore(vv, ph); var bh = card.querySelector('.epk-bio-h'), bd = card.querySelector('.epk-bio'), sh = card.querySelector('.epk-sampler-h'); if (bh && bd && sh) { card.insertBefore(bh, sh); card.insertBefore(bd, sh); }   /* (then the live videos, then the photos: owner's request) */ })();   /* (the sampler comes first: owner's request) */
+/* (owner, 2026-12-04: "list the documents section first in the epk" - the fact sheet and the lyrics sheet now come
+   straight after the bio, before the audio tracks, the live videos and the photos) */
+(function() { var sh = card.querySelector('.epk-sampler-h'), dh = card.querySelector('.epk-sheet-h'); if (!sh || !dh) return; card.insertBefore(dh, sh); [].forEach.call(card.querySelectorAll('.epk-sheet-row'), function(r) { card.insertBefore(r, sh); }); })();
 // Show / Hide (owner's request: "make the press kit collapsed by default. replace the play button with a show button"):
 // the card opens on its summary (who, the facts, Listen on, Download); Show brings in the photos, the live videos and
 // the tracks, Hide puts them away. The songs still play from the tracklist.
@@ -4322,14 +4326,14 @@ MediaPlayer.onClose(function(n) { if (n.kind !== 'song' && !npAudio.paused) { np
 /* The press kit hands the player its files, in the order of its rows. */
 MediaPlayer.use(function() {
   var shots = [].slice.call(card.querySelectorAll('.epk-gallery > .epk-shot')), l = [];
+  [].forEach.call(card.querySelectorAll('.epk-sheet-row .epk-doc-link'), function(el) {   /* (the documents first, as on the page) */
+    var go = function() { kitDoc(el.dataset.doc, el.dataset.name, el); return true; };
+    l.push({ kind: MediaPlayer.kindOf(el.dataset.name) === 'file' ? 'doc' : 'doc', is: function(r) { return r === el; }, stay: go, open: go }); });
   songs.forEach(function(x, i) { l.push({ kind: 'song', is: function(r) { return r === i; }, stay: function() { playKit(i); return true; }, open: function() { playKit(i); } }); });
   [].forEach.call(card.querySelectorAll('.epk-video'), function(el) { var v = kitVideoOf(el); if (!v) return;
     l.push({ kind: 'video', is: function(r) { return r === v; }, stay: function() { if (!_lbOpen) return false; _lbIdx = VIDEO_LIST.indexOf(v); _lbShow(_lbIdx); return true; }, open: function() { openLightbox(v, true, true); } }); });
   shots.forEach(function(el, q) {
     l.push({ kind: 'photo', is: function(r) { return r === el; }, stay: function() { if (!(_kpdlg && _kpdlg.open)) return false; kitPhotoShow(_kpList.indexOf(el)); return true; }, open: function() { kitPhoto(shots, q, el.querySelector('.epk-shot-view')); } }); });
-  [].forEach.call(card.querySelectorAll('.epk-sheet-row .epk-doc-link'), function(el) {
-    var go = function() { kitDoc(el.dataset.doc, el.dataset.name, el); return true; };
-    l.push({ kind: MediaPlayer.kindOf(el.dataset.name) === 'file' ? 'doc' : 'doc', is: function(r) { return r === el; }, stay: go, open: go }); });
   return l;
 });
 window._kitStep = MediaPlayer.step;
