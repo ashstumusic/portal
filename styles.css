@@ -3079,3 +3079,17 @@ main > section:not(:first-child) { content-visibility: auto; contain-intrinsic-s
 /* Equal-width digits for track numbers and song lengths (owner, 2026-12-05): the ten figures and the colon of the site's
    own typeface, in its tabular cut. */
 @font-face { font-family: "UINum"; src: url("Fonts/bricolage/BricolageNum.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0030-003A; }
+
+/* (the two gold levels inside a playing row's pause symbol: registered so they glide between heights) */
+@property --lv1 { syntax: "<percentage>"; inherits: false; initial-value: 55%; }
+@property --lv2 { syntax: "<percentage>"; inherits: false; initial-value: 85%; }
+
+/* (the same levels inside an album card's Pause symbol) */
+.lv-off { opacity: .32; }
+.lv-on { fill: #f7c549; transform-box: fill-box; transform-origin: 50% 100%; animation: lvA 1.1s ease-in-out infinite; }
+.lv-on.lv-b { animation-name: lvB; }
+:is(button, a):is(:hover, :focus-visible) .lv-on { fill: #111; animation: none; transform: none; }
+:is(button, a):is(:hover, :focus-visible) .lv-off { opacity: 1; fill: #111; }
+@keyframes lvA { 0%, 100% { transform: scaleY(.35); } 20% { transform: scaleY(.8); } 40% { transform: scaleY(.5); } 60% { transform: scaleY(1); } 80% { transform: scaleY(.25); } }
+@keyframes lvB { 0%, 100% { transform: scaleY(.9); } 20% { transform: scaleY(.45); } 40% { transform: scaleY(1); } 60% { transform: scaleY(.3); } 80% { transform: scaleY(.7); } }
+@media (prefers-reduced-motion: reduce) { .lv-on { animation: none; transform: scaleY(.7); } }
