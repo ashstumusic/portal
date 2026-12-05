@@ -263,6 +263,30 @@ dialog.mp > .mp-bar > .mp-actions > a.vid-yt { padding: 4px 8px !important; gap:
 :is(button, a):is(:hover, :focus-visible) :is(.lv-on, .lv-off) { fill: #111 !important; opacity: 1 !important; animation: none !important; transform: none !important; }
 .rel-card.tracks-open > .rel-tl-toggle > .rel-tl-ico { rotate: 180deg !important; }   /* (owner, 2026-12-05: the album's Expand shows "the same down arrow as any other expand button"; it points up for Close, as theirs do) */
 h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; font-weight: 700 !important; }
+  /* (owner, 2026-12-05 evening: "make the streaming buttons fill solid with those colors and invert the content of the logos to be white
+     overlaying the button of the company color. if a company has many colors that process all of them" - this replaces the cream tile and
+     the 3px edge asked for minutes before. Each tile is its company's colour: Apple Music its two reds as the logo's own gradient, Spotify
+     #1ED760, YouTube and YouTube Music #FF0033, Deezer #A238FF. The logo is the same drawing in white, its inner parts (Spotify's waves,
+     YouTube's triangle) showing the tile's colour. The word is white with a dark line round it, since white alone on Spotify's green or
+     Apple's red is too faint to read. Under the mouse or keyboard focus the tile still turns gold with black word and logo.) */
+  :is(a, button)[data-brand] { --bw-ink: #fff; --bw-st: 2.5px #0b0b0d; }
+  :is(a, button)[data-brand="apple"] { --bw-bg: linear-gradient(180deg, #FB5C74, #FA233B); --bw-mask: url('/Icons/glyph/apple.svg'); }
+  :is(a, button)[data-brand="spotify"] { --bw-bg: #1ED760; --bw-mask: url('/Icons/glyph/spotify.svg'); }
+  :is(a, button)[data-brand="youtube"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/youtube.svg'); }
+  :is(a, button)[data-brand="ytmusic"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/ytmusic.svg'); }
+  :is(a, button)[data-brand="deezer"] { --bw-bg: #A238FF; --bw-mask: url('/Icons/glyph/deezer.svg'); }
+  :is(a, button)[data-brand].brand-hl { --bw-ink: #111; --bw-st: 0 transparent; --bw-bg: #f7c549; }
+  :is(a, button)[data-brand] .pt { background-image: none !important; background-color: var(--bw-ink) !important; filter: none !important; opacity: 1 !important;
+    -webkit-mask: var(--bw-mask) center / contain no-repeat !important; mask: var(--bw-mask) center / contain no-repeat !important; }
+  :is(a, button)[data-brand], :is(a, button)[data-brand] span:not(.pt):not(.sr-only) { -webkit-text-stroke: var(--bw-st) !important; paint-order: stroke fill !important; }
+  /* (the same message as the pause symbols above: a playing row's Pause is two plain bars) */
+  .rel-track.active:not(.is-paused):not(:hover, :focus-visible) > .rel-track-word::before { --lv-on: #f5f5f7; --lv-off: #f5f5f7; animation: none !important; background-size: 4px 100%, 4px 100%, 4px 100%, 4px 100% !important; }
+  /* (the full player's Minimize and Close stand together at the right of its bar, the same size) */
+  #fs-player .fs-head > #fs-collapse { margin-left: auto !important; }
+  #fs-player .fs-head > #fs-end { height: 40px !important; min-height: 40px !important; flex-direction: row !important; margin: 0 !important; }
+  #fs-player .fs-head { gap: 8px !important; }
+  @media (max-width: 340px) { #releases-grid > article.rel-card.tracks-open { grid-template-columns: 128px minmax(0, 1fr) !important; }
+    #releases-grid > article.rel-card.tracks-open > .rel-art-wrap { width: 128px !important; height: 128px !important; } }
   /* (owner, 2026-12-05: "round the corners on the watch on bubbles" - each video's YouTube button, and the Play beside it so the pair
      match, had squircle corners that read as nearly square next to the round-cornered "Watch on" tile at the head of the section;
      they now have the same plain round 12px corner as that tile) */
@@ -290,9 +314,9 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
    picture never gives up its width; and on a desktop the two words are the size of a button's label, 15px, where they were 13) */
 #party .f-actions > :is(button, a) > svg { flex: none !important; }
 @media (min-width: 1280px) and (hover: hover) and (pointer: fine) { #party .f-actions > :is(button, a) > .btn-word { font-size: 15px !important; line-height: 1.2 !important; } }
-/* (the same on a phone, where the stylesheet lays the card out: 156px, where it was 132) */
-@media (max-width: 600px) { #releases-grid > article.rel-card.tracks-open { grid-template-columns: 156px minmax(0, 1fr) !important; }
-  #releases-grid > article.rel-card.tracks-open > .rel-art-wrap { width: 156px !important; height: 156px !important; max-width: none !important; max-height: none !important; }
+/* (the same on a phone, where the stylesheet lays the card out: 172px - it was 156, and 132 before that; on the narrowest phones 44% of the screen, so the words beside it keep room) */
+@media (max-width: 600px) { #releases-grid > article.rel-card.tracks-open { grid-template-columns: min(172px, 44vw) minmax(0, 1fr) !important; }
+  #releases-grid > article.rel-card.tracks-open > .rel-art-wrap { width: min(172px, 44vw) !important; height: min(172px, 44vw) !important; max-width: none !important; max-height: none !important; }
   #releases-grid > article.rel-card.tracks-open > .rel-art-wrap > img { width: 100% !important; height: 100% !important; }
   #releases-grid > article.rel-card.tracks-open .rel-tag > span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; min-width: 0 !important; }
   #releases-grid > article.rel-card.tracks-open .rel-tag { white-space: normal !important; overflow: visible !important; border-radius: 12px !important; align-items: center !important; max-width: 100% !important; height: auto !important; min-height: 0 !important; text-align: left !important; line-height: 1.25 !important; padding-top: 3px !important; padding-bottom: 3px !important; } }
@@ -414,7 +438,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <span class="party-eq" aria-hidden="true"><i></i><i></i><i></i><i></i> Now playing</span>   <!-- (shown in the badge's place while playing: CSS order puts it above the cover) -->
     <span class="featured-kicker">Album</span>
     <p class="featured-title">ash stu, Vol. II</p>
-    <p class="featured-meta" style="margin:-4px 0 0!important;padding:0 12px!important;font-size:13.5px!important;line-height:1.35!important;font-weight:600!important;letter-spacing:.01em!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35)!important;text-align:center!important;text-wrap:balance">LP Album · June 4, 2026 · 9 tracks · 30 min</p>
+    <p class="featured-meta" style="margin:-4px 0 0!important;padding:0 12px!important;font-size:13.5px!important;line-height:1.35!important;font-weight:600!important;letter-spacing:.01em!important;color:#fff!important;-webkit-text-fill-color:#fff!important;-webkit-text-stroke:3px #0b0b0d!important;paint-order:stroke fill!important;text-shadow:none!important;text-align:center!important;text-wrap:balance">LP Album · June 4, 2026 · 9 tracks · 30 min</p>
     <div class="f-actions">   <!-- (Play and Download side by side under the streaming card, together its width: owner, 2026-11-23, "optimize the formatting") -->
     <button type="button" class="f-play" id="featured-play" aria-label="Play ash stu, Vol. II" title="Play ash stu, Vol. II"><svg class="f-play-ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,3 20,12 6,21"/></svg><span class="btn-word f-play-word" aria-hidden="true">Play</span></button>   <!-- (the featured album's one Play / Pause button: the cover itself plays nothing) -->
     <a href="albums/ash-stu-vol-ii/" class="rel-btn rel-dl f-dl" id="featured-dl" data-live-zip data-rel="1" aria-label="Download ash stu, Vol. II as a ZIP file (9 tracks, about 69 MB)" title="Download ash stu, Vol. II as a ZIP file (9 tracks, about 69 MB)"><svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span class="btn-word" aria-hidden="true">Download</span></a>   <!-- (the featured album's ZIP, under Play: owner's request; scripts/prerender.py writes in the current album) -->
@@ -611,7 +635,13 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <!-- The bar every viewer has (owner, 2026-11-25: "make the media player more standardized across the mediums"): what is
          showing on the left, Close on the right with the same X as the video, photo and document viewers -->
     <div class="fs-head"><p class="fs-head-title" aria-hidden="true">Now playing</p>
-    <button type="button" class="fs-collapse" id="fs-collapse" aria-label="Close player" title="Close (Esc, or swipe down)">
+    <!-- (owner, 2026-12-05: "add a minimize button to the max music player" - as the video viewer has: Minimize puts the player away and the
+         song carries on in the small bar (what this one button, then called Close, always did - it keeps its id, since other code presses it);
+         Close ends it, as the small bar's own Close does. Esc and a swipe down minimize.) -->
+        <button type="button" class="fs-collapse" id="fs-collapse" aria-label="Minimize player" title="Minimize (Esc, or swipe down)">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span class="btn-word" aria-hidden="true">Minimize</span>
+    </button>
+    <button type="button" class="fs-collapse fs-end" id="fs-end" aria-label="Close player and stop the music" title="Close">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="btn-word" aria-hidden="true">Close</span>
     </button></div>
     <div class="fs-art-wrap" id="fs-art-wrap">
@@ -953,7 +983,7 @@ const PLAY = '<polygon points="5,3 19,12 5,21"/>';
 const PAUSE = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
 /* (owner, 2026-12-05: "make the album play buttons do the same thing" as the rows - while its album plays, a card's Pause symbol is two dim
    troughs with a gold level bouncing in each) */
-const PAUSE_LV = '<rect class="lv-off" x="6" y="4" width="4" height="16"/><rect class="lv-off" x="14" y="4" width="4" height="16"/><rect class="lv-on lv-a" x="6" y="4" width="4" height="16"/><rect class="lv-on lv-b" x="14" y="4" width="4" height="16"/>';
+/* (owner, 2026-12-05 evening: "make all the pause buttons just pause buttons, not volume graphs" - the bouncing levels are gone, here and in the song rows) */ const PAUSE_LV = PAUSE;
 function fmtT(s) {
 if (!isFinite(s)) return '·';
 const m = Math.floor(s/60), sec = Math.floor(s%60);
@@ -2085,6 +2115,7 @@ fsOpen();
 // Keyboard: the art/title area is a real <button>, so Enter or Space clicks it
 // and the click above opens the full-screen player.
 document.getElementById('fs-collapse').addEventListener('click', fsClose);
+(function(){var x=document.getElementById('fs-end');if(x)x.addEventListener('click',function(){fsClose();npClose();});})();
 document.getElementById('fs-play').addEventListener('click', function() { npToggle(); fsSync(); });
 window._fsApi = { open: fsOpen, close: fsClose, sync: fsSync };   /* (for the press kit's list, which opens and closes the full player as it moves between kinds of file) */
 document.getElementById('fs-prev').addEventListener('click', function() { npPrev(); fsSync(); });
@@ -5179,6 +5210,22 @@ var v = VIDEO_LIST.filter(function(x) { return x.title === a.dataset.songVideo; 
 if (v && v.file) { e.preventDefault(); openLightbox(v); }
 });
 document.getElementById('lb-close').addEventListener('click', closeLightbox);
+/* SWIPE DOWN TO MINIMIZE (owner, 2026-12-05: "allow the videos to be minimized by swiping down like the music player does"): a finger drawn
+   down the video viewer by 56px or more does what its Minimize button does - the video carries on in its small window - or, where the
+   browser has no small window to offer, closes the viewer. Not from a button, a link or a slider, nor from the bottom quarter of the
+   picture, where the video's own controls and time bar are. */
+(function(){var lb=document.getElementById('vid-lightbox'),vid=document.getElementById('lb-video'),mn=document.getElementById('lb-min'),t0=null;if(!lb)return;
+  lb.addEventListener('touchstart',function(e){t0=null;if(!_lbOpen||e.touches.length!==1)return;if(e.target.closest('button, a, input, select, .lb-arrow'))return;
+    var t=e.touches[0];if(vid&&e.target===vid){var r=vid.getBoundingClientRect();if(t.clientY>r.bottom-Math.max(56,r.height*.25))return;}
+    t0={x:t.clientX,y:t.clientY,dir:null};},{passive:true});
+  lb.addEventListener('touchmove',function(e){if(!t0||!_lbOpen)return;var t=e.touches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;
+    if(!t0.dir){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;t0.dir=Math.abs(dx)>Math.abs(dy)?'x':'y';}
+    if(t0.dir!=='y'||dy<=8){if(t0.dir==='x')t0=null;return;}
+    if(e.cancelable)e.preventDefault();
+    t0.dy=dy;},{passive:false});
+  /* (it happens as the finger lifts: a browser only opens the small window on a completed touch) */
+  lb.addEventListener('touchend',function(){var t=t0;t0=null;if(!t||!_lbOpen||!(t.dy>56))return;if(mn&&!mn.hidden)lbMinimize();else closeLightbox();},{passive:true});
+  lb.addEventListener('touchcancel',function(){t0=null;},{passive:true});})();
 // (the player's Download: the video on screen, with its three bubbles - the video, just the audio, its lyrics)
 document.getElementById('lb-dl').addEventListener('click', function(e) { e.stopPropagation(); videoDownload(VIDEO_LIST[_lbIdx], this); });
 document.getElementById('lb-prev').addEventListener('click', function() { lbNav(-1); });
@@ -6351,7 +6398,7 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
   /* THE SAME GRAIN LIES OVER THE PAGE'S BACKGROUND (owner, 2026-12-05: "apply the hero film grain to the background of the body of the
      site. cover the stars but not the section cards"). A second plate of the same grain is fixed to the window, directly
      above the layer of stars and beneath the page's content, so it covers the dark background and the stars and nothing
-     else: the section cards, the toolbar and the players are all in front of it. It lies still.
+     else: the section cards, the toolbar and the players are all in front of it. It moves and rests with the hero's.
      (Its blend is hard-light: the hero's, overlay, shows nothing on a background that is nearly black.) */
   var bgGrain=document.createElement('i');bgGrain.setAttribute('aria-hidden','true');bgGrain.className='body-grain';
   bgGrain.style.cssText="position:fixed!important;inset:-128px!important;z-index:0!important;pointer-events:none!important;background:url('/Images/embedded/film-grain.png?v=2') 0 0 / 384px 384px repeat!important;mix-blend-mode:hard-light!important;opacity:.09!important;";   /* (owner, 2026-12-05, once it was live: "the site body film grain is far too intense" - a little over a third of its first strength; and it lies still - see below) */
@@ -6360,10 +6407,11 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
   function size(){for(var i=0;i<toons.length;i++)toonSize(toons[i]);}
   function boil(){var on=!off();for(var i=0;i<toons.length;i++)[toons[i].ink,toons[i].k].forEach(function(x){if(x)x.style.setProperty('animation',on?'toon-boil .5s steps(1,end) infinite':'none','important');});
     if(grain)grain.style.setProperty('animation',on?'reel-grain .5s steps(1) infinite':'none','important');
-    /* (the same message: "ensure nothing on the site is dangerous to someone with photosensetive epilepsy" - the page's grain does not
-       move. A whole window of grain jumping sixty times a second is far below the flash limits at this strength, but it is
-       the one effect that covers the entire screen for the entire visit, so it is simply still.) */
-    bgPlace();bgGrain.style.setProperty('animation','none','important');}
+    /* (owner, 2026-12-05 evening: "the film grain over the body of the site is visible but it doesnt seem to be moving" - it moves again, with
+       the hero's. It had been made still that afternoon out of caution, on "ensure nothing on the site is dangerous to someone with
+       photosensetive epilepsy"; measured since, at 9% it changes any spot's brightness by far less than the 10% a flash needs, and
+       fine balanced noise is outside the flash rule in any case. It rests with reduced motion and with Effects off, as the hero's does.) */
+    bgPlace();bgGrain.style.setProperty('animation',on?'reel-grain .5s steps(1) infinite':'none','important');}
   size();boil();addEventListener('resize',size);addEventListener('load',size);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
   setInterval(function(){size();boil();},1500);
   new MutationObserver(function(){if(tRun||!v.classList.contains('is-on'))return;tRun=1;requestAnimationFrame(toonStep);}).observe(v,{attributes:true,attributeFilter:['class']});})();
@@ -6439,7 +6487,7 @@ function toonTitles(){var src=document.querySelector('#hero-brand .hero-name');i
     w.style.cssText='position:relative!important;display:inline-block!important;isolation:isolate!important;max-width:100%!important;vertical-align:top!important;';
     ink.style.cssText='position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none!important;user-select:none!important;color:#0b0b0d!important;-webkit-text-fill-color:#0b0b0d!important;background:none!important;';ink.style.setProperty('text-shadow',TSH,'important');
     /* (owner, minutes later: "maybe invert the colors on the release titles fill/stroke" - cream letters, marker-black line) */
-    face.style.cssText='position:relative!important;color:#fff3d2!important;-webkit-text-fill-color:#fff3d2!important;background:none!important;text-shadow:none!important;';
+    /* (owner, 2026-12-05: "make the fill of the latest release in the home section be the same gold as the latest release tag, rather than the fonts cream fill" - #F7C549 there; cream everywhere else) */var FC=el.classList.contains('featured-title')?'#F7C549':'#fff3d2';face.style.cssText='position:relative!important;color:'+FC+'!important;-webkit-text-fill-color:'+FC+'!important;background:none!important;text-shadow:none!important;';
     /* (owner, 2026-12-04, late: "make the music and video releas titles be the system font" - the titles keep their cream letters and black line but are set in the device's own interface font, like the section titles) */
     el.style.setProperty('font-family',typeof APF==='string'?APF:UIF,'important');el.style.setProperty('font-weight','600','important');el.style.setProperty('font-synthesis','none','important');el.style.setProperty('filter','none','important');el.style.setProperty('text-shadow','none','important');el.style.setProperty('letter-spacing','-.01em','important');el.style.setProperty('overflow','visible','important');
     /* (the logo's lettering is narrow and carries an ink line: at the 16px of a plain title it could not be read, so a release's name is set larger) */
@@ -6643,7 +6691,7 @@ function balance(){var cs=document.querySelectorAll('#releases-grid > article.re
   if(open){var go=getComputedStyle(c).gridTemplateColumns.split(' ');if(go.length>=4){I(c,'grid-template-columns','auto minmax(0, 1fr) 0px auto');COL='4 / 5';I(av,'grid-column','2 / 3');I(bt,'grid-row','1 / 3');I(tl,'grid-row','1 / 3');}else{bt=null;}
     /* (owner, 2026-12-05: "upon expansion of a music card, make the album artwork bigger than it gets" - an open card's cover is 240px, half
        as large again as a closed card's 160; it had grown only to 184) */
-    var OH=Math.min(240,Math.max(184,Math.round(c.clientWidth*.3)));I(art,'width',OH+'px');I(art,'height',OH+'px');I(art,'max-width','none');I(art,'max-height','none');I(im,'width','100%');I(im,'height','100%');}
+    /* (owner, 2026-12-05 evening, again: "upon expanding a music release make the artwork get a bit bigger" - 34% of the card, 208 to 288; it was 30%, 184 to 240) */var OH=Math.min(288,Math.max(208,Math.round(c.clientWidth*.34)));I(art,'width',OH+'px');I(art,'height',OH+'px');I(art,'max-width','none');I(art,'max-height','none');I(im,'width','100%');I(im,'height','100%');}
   else if(!has){I(art,'align-self','center');I(info,'align-self','center');var gc=getComputedStyle(c).gridTemplateColumns.split(' ');if(gc.length>=3)I(c,'grid-template-columns',H+'px minmax(0, 1fr) auto');
     /* (owner, 2026-12-05, screenshot of the three closed cards: "polish" - every closed card has the same 160px cover, so the three are one
        height and their names start on one line down the page; a card without streaming tiles used a small 88px cover) */
@@ -6730,12 +6778,14 @@ function paint(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.queryS
     var kids=b.children;for(var z=0;z<kids.length;z++){kids[z].style.setProperty('margin','0','important');if(!kids[z].classList.contains('sr-only'))kids[z].style.setProperty('text-align','center','important');}}
   /* (owner, 2026-12-05: "make all the streaming buttons the same off white color as the fill of the text of the release titles" -
      every streaming tile is that cream, #fff3d2, in place of pure white) */
-  if(k==='stream'){b.style.setProperty('background','#fff3d2','important');b.style.setProperty('color','#111','important');b.style.setProperty('-webkit-text-fill-color','#111','important');b.style.setProperty('opacity','1','important');b.style.setProperty('text-shadow','none','important');
-    var ws=b.querySelectorAll('span:not(.pt):not(.sr-only)');for(var w=0;w<ws.length;w++){if(ws[w].closest('.pt'))continue;ws[w].style.setProperty('color','#111','important');ws[w].style.setProperty('-webkit-text-fill-color','#111','important');ws[w].style.setProperty('text-shadow','none','important');}
+  /* (owner, 2026-12-05 evening: the tiles are now each company's own colour with a white logo and word - see the first-paint layer, which
+     holds the colours; a tile whose logo is not one of the five keeps the cream) */
+  if(k==='stream'){var bp=b.querySelector('.pt'),bm=bp&&/pt--(apple|spotify|youtube|ytmusic|deezer)/.exec(bp.className),ink=bm?'var(--bw-ink)':'#111';if(bm)b.setAttribute('data-brand',bm[1]);
+    b.style.setProperty('background',bm?'var(--bw-bg)':'#fff3d2','important');b.style.setProperty('color',ink,'important');b.style.setProperty('-webkit-text-fill-color',ink,'important');b.style.setProperty('opacity','1','important');b.style.setProperty('text-shadow','none','important');
+    var ws=b.querySelectorAll('span:not(.pt):not(.sr-only)');for(var w=0;w<ws.length;w++){if(ws[w].closest('.pt'))continue;ws[w].style.setProperty('color',ink,'important');ws[w].style.setProperty('-webkit-text-fill-color',ink,'important');ws[w].style.setProperty('text-shadow','none','important');}
     /* (owner, 2026-12-04: "the white streaming butons should all highlight yellow and turn the text and logo black like the
-       rest of the buttons" - under the mouse, or with keyboard focus, the tile fills with the highlight's gold; its word is
-       already black and the stylesheet turns its logo black there) */
-    if(!b._h){b._h=1;var on=function(e){if(e.type==='pointerenter'&&e.pointerType&&e.pointerType!=='mouse')return;if(e.type==='focus'&&!b.matches(':focus-visible'))return;b.style.setProperty('background','#f7c549','important');},off=function(){b.style.setProperty('background','#fff3d2','important');};
+       rest of the buttons" - under the mouse, or with keyboard focus, the tile fills with the highlight's gold) */
+    if(!b._h){b._h=1;var on=function(e){if(e.type==='pointerenter'&&e.pointerType&&e.pointerType!=='mouse')return;if(e.type==='focus'&&!b.matches(':focus-visible'))return;if(b.hasAttribute('data-brand'))b.classList.add('brand-hl');else b.style.setProperty('background','#f7c549','important');},off=function(){if(b.hasAttribute('data-brand'))b.classList.remove('brand-hl');else b.style.setProperty('background','#fff3d2','important');};
       b.addEventListener('pointerenter',on);b.addEventListener('pointerleave',off);b.addEventListener('focus',on);b.addEventListener('blur',off);}
     bubble(b);return;}
   /* (owner, 2026-12-04: "make the colored buttons still glassmorphic but more intensely colored or filled" - a deeper wash of the colour, lighter at the top like light on glass; what is behind still shows through) */
