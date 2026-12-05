@@ -6398,6 +6398,11 @@ function paint(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.queryS
   b._kf=face;if(!face)return;
   /* (owner, 2026-12-04: "make the streaming service buttons white backfill white black text" - a store's button is a white
      tile with black words; its logo keeps the store's own colours) */
+  /* (owner, 2026-12-04, screenshot of the hero: "polish. all streaming buttons must be vertically stacked" - every streaming
+     button, wherever it is, is the same tile: its logo on top, its name centred beneath, as in the toolbar and on phones.
+     Before, the desktop cards set the logo beside the name.) */
+  if(k==='stream'&&!b.closest('nav, .k-menu, #k-menu')){var S2=function(pp,v){b.style.setProperty(pp,v,'important');};S2('display','flex');S2('flex-direction','column');S2('align-items','center');S2('justify-content','center');S2('gap','5px');S2('text-align','center');S2('height','auto');S2('min-height','60px');S2('padding','8px 6px');S2('line-height','1.15');S2('white-space','normal');
+    var kids=b.children;for(var z=0;z<kids.length;z++){kids[z].style.setProperty('margin','0','important');if(!kids[z].classList.contains('sr-only'))kids[z].style.setProperty('text-align','center','important');}}
   if(k==='stream'){b.style.setProperty('background','#fff','important');b.style.setProperty('color','#111','important');b.style.setProperty('-webkit-text-fill-color','#111','important');b.style.setProperty('opacity','1','important');b.style.setProperty('text-shadow','none','important');
     var ws=b.querySelectorAll('span:not(.pt):not(.sr-only)');for(var w=0;w<ws.length;w++){if(ws[w].closest('.pt'))continue;ws[w].style.setProperty('color','#111','important');ws[w].style.setProperty('-webkit-text-fill-color','#111','important');ws[w].style.setProperty('text-shadow','none','important');}
     /* (owner, 2026-12-04: "the white streaming butons should all highlight yellow and turn the text and logo black like the
