@@ -3507,33 +3507,89 @@ function kitUrl(p) { return String(p).split('/').map(encodeURIComponent).join('/
 // capital labels beside the facts, file details set to the right, each song under its own bar, links in the PDF's blue,
 // the promise signed under "Sincerely,", and the PDF's foot line. One long sheet rather than cut into pages. It is drawn
 // in a closed-off part of the page (a shadow root), so none of the site's own styles reach it and it cannot disturb them.
-var KIT_PAPER_CSS = ':host{background:#fff!important;color:#17191f}' +
+/* THE ASH STU DOCUMENT STANDARD (owner, 2026-12-06: "polish all of the documents. their style and general rules for formatting.
+   define it all and polish it all. make these look like they came from a fortune 500 company. but still in my brand direction").
+   Every document - the fact sheet, the lyrics, the privacy promise, and any text file added to the press kit - is set by these
+   rules, in all three of its forms: the page in the viewer, the PDF and the Word file. All three read their numbers from KIT_DOC,
+   so they cannot drift apart.
+   PAGE      US Letter, 612 x 792pt. 1in (72pt) margins left and right; the text column is 468pt. Every page starts 0.75in (54pt)
+             from the top - the letterhead on the first. Text never runs below 1in from the foot; the footer sits in that margin.
+   TYPE      One family, Helvetica (Arial in Word), in a fixed scale:
+               title 26/31 bold, tracked -0.4pt          introduction 12/17.5, soft ink
+               section heading 8pt bold capitals, +1.3pt  song title 15/19 bold, tracked -0.2pt
+               body and lists 10/15                       lyric lines 10/14.5, a wrapped line hangs 12pt in
+               labels 7pt bold capitals, +0.8pt, grey     side notes 9pt grey; release notes 9.5pt grey
+               dates and sources 8.5pt grey               footer 7.5pt grey, +0.3pt
+   COLOUR    Ink #17191F for text; soft ink #3A3F4A for introductions; grey #5F6673 for labels and notes (6.0:1 on white);
+             hairlines #D9DBE3; links #0F6699 (6.4:1). The six brand colours - green, yellow, orange, red, purple, blue, in that
+             order - appear only in the logo's letters and in the short bar over each heading, one colour per heading in turn.
+   LETTERHEAD  The stacked "ash / stu" logo (18pt bold, one brand colour per letter, 13.5pt between its lines, "stu" spaced to the
+             width of "ash") at the left. At the right, on the same two lines: what the document is - PRESS KIT or PRIVACY - in
+             label capitals, then ashstu.art. A hairline under both, then the title.
+   HEADINGS  A section opens 26pt below what came before: an 18 x 2pt bar in the next brand colour, the heading in spaced
+             capitals, a hairline under it, then 12pt to the text. A song opens 30pt below: the bar, its title, and where it is
+             from in italic grey. A heading is never left alone at the foot of a page.
+   SONGS     A song is kept whole on one page whenever it fits on one.
+   FACTS     A label column 136pt wide (labels in label capitals), values in body type, one value column down the whole document.
+   LISTS     Indented 12pt; a note that belongs to an item (a length, a credit) is set right, in grey.
+   LINKS     In link blue, never underlined on paper. Web addresses are shown short - no https://, no www., no tracking string after
+             a "?" when the address is long - and lead to the full address.
+   LETTERS   Signed in black under "Sincerely,", the printed name about 5pt under the signature's lowest stroke.
+   FOOTER    A hairline, then "ash stu · <title> · ashstu.art" at the left and "Page n of N" at the right, on every page.
+   (In Word the logo is a picture, drawn from the same letters: Word cuts off the tops of letters set as tightly as the logo's.) */
+var KIT_DOC = {
+  W: 612, H: 792, M: 72, HEAD: 54,
+  INK: '17191F', SOFT: '3A3F4A', GREY: '5F6673', RULE: 'D9DBE3', LINK: '0F6699',
+  title: [26, 31], lead: [12, 17.5], body: [10, 15], line: [10, 14.5], h2: 8, song: [15, 19], from: 9.5, label: 7, note: 9, rel: [11, 9.5], meta: 8.5, foot: 7.5,
+  logo: 18, logoLead: 13.5, labelCol: 136, ind: 12, sectionBefore: 26, songBefore: 30, gap: 8
+};
+function kitShowUrl(u) {   // (a web address as it is shown: short; the link keeps all of it)
+  if (!/^https?:/.test(u)) return u;
+  var s = u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  if (s.length > 44 && s.indexOf('?') > 0) s = s.slice(0, s.indexOf('?'));
+  return s;
+}
+function kitDocKind(title) { return /promise|privacy/i.test(title) ? 'PRIVACY' : 'PRESS KIT'; }
+// The stacked logo drawn as a picture, for Word: the same letters, colours and spacing as the PDF's. -> { png, w, h } in points
+function kitLogoPng() {
+  var K = KIT_DOC, S = 12, cv = document.createElement('canvas'), g = cv.getContext('2d'), F = 'bold ' + (K.logo * S) + 'px Helvetica, Arial, sans-serif';
+  g.font = F; var w = function(t) { return g.measureText(t).width / S; };
+  var tr = -.4, wA = w('ash') + tr * 2, asc = Math.max(g.measureText('h').actualBoundingBoxAscent, g.measureText('t').actualBoundingBoxAscent) / S;
+  var top = asc + .5, W = Math.ceil(wA + 1), H = Math.ceil(top + K.logoLead + 1);
+  cv.width = W * S; cv.height = H * S; g = cv.getContext('2d'); g.font = F; g.textBaseline = 'alphabetic';
+  var k = 0;
+  [['ash', top], ['stu', top + K.logoLead]].forEach(function(r) {
+    var x = 0, xs = (wA - (w(r[0]) + tr * 2)) / (r[0].length - 1);
+    r[0].split('').forEach(function(ch) { g.fillStyle = '#' + KIT_HUES[k++ % 6]; g.fillText(ch, x * S, r[1] * S); x += w(ch) + tr + xs; });
+  });
+  var b = atob(cv.toDataURL('image/png').split(',')[1]), u8 = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
+  return { png: u8, w: W, h: H };
+}
+var KIT_PAPER_CSS = (function(K) { var c = function(h) { return '#' + h; };
+  return ':host{background:#fff!important;color:' + c(K.INK) + '}' +
   '*{box-sizing:border-box;margin:0;padding:0}' +
-  '.sheet{max-width:612pt;margin:0 auto;padding:40pt 64pt 30pt;background:#fff;color:#17191f;font:10.5pt/15.8pt Helvetica,Arial,sans-serif;text-align:left;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}' +
-  'a{color:#0f6699;text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}a:focus-visible{outline:2pt solid #0f6699;outline-offset:1pt}' +
-  '.head{display:flex;justify-content:space-between;align-items:last baseline;gap:12pt;padding-bottom:4pt;border-bottom:.6pt solid #d9dbe3}.brand{display:inline-block;font-weight:800;font-size:18pt;letter-spacing:-.4pt;line-height:13.5pt}.brand .l{display:block;white-space:nowrap}.site{font-size:9pt;letter-spacing:.3pt;color:#6b7380}' +
-  '.hues{display:flex;height:2.5pt;margin-top:8pt}.hues i{flex:1}' +
-  'h1{font-size:28pt;line-height:33pt;letter-spacing:-.5pt;font-weight:700;margin:30pt 0 12pt}' +
-  '.meta{font-size:9.5pt;letter-spacing:.2pt;color:#6b7380;margin-bottom:6pt}.from{font-size:10pt;font-style:italic;color:#6b7380;margin-bottom:8pt}' +
-  '.gap{height:9pt}.ind{margin-left:14pt}.lead{font-size:12.5pt;line-height:18.5pt;color:#383d47;margin-bottom:6pt}.b{font-weight:700}' +
-  'h2{font-size:9.5pt;line-height:12pt;font-weight:700;letter-spacing:1.3pt;text-transform:uppercase;margin:16pt 0 12pt;padding-bottom:5pt;border-bottom:.6pt solid #d9dbe3}' +
-  'h2::before,.song::before{content:"";display:block;width:22pt;height:2.5pt;background:var(--h);margin-bottom:10pt}' +
-  '.fact{display:grid;grid-template-columns:150pt minmax(0,1fr);line-height:16.5pt}.fact.ind{grid-template-columns:136pt minmax(0,1fr)}.fact.wide{display:block}.fact.wide dd{margin-left:14pt}' +
-  'dt{font-size:7.5pt;font-weight:700;letter-spacing:.7pt;text-transform:uppercase;color:#6b7380}' +
-  '.pair{display:flex;justify-content:space-between;gap:18pt;line-height:16.5pt}.pair .r{font-size:9.5pt;color:#6b7380;white-space:nowrap;flex:none}' +
-  '.rel{line-height:17pt}.rel b{font-size:11.5pt;margin-right:10pt}.rel span{font-size:10pt;color:#6b7380}' +
-  '.song{margin:22pt 0 9pt}h3{font-size:17pt;line-height:21pt;letter-spacing:-.2pt;font-weight:700}.song p{font-size:9.5pt;line-height:15pt;font-style:italic;color:#6b7380}' +
-  '.line{line-height:15.4pt;padding-left:14pt;text-indent:-14pt}' +
-  /* (owner, 2026-12-03: "make my signature be the color gradient" ... "the signature isnt colored still" - the promise read
-     in this viewer drew it in black. On screen it is now the titles' colours, sliding at their pace, as on the promise
-     page: the picture moved out of its frame and its shape used as a stencil. Printed, it is black ink as before.) */
-  '.sig{display:block;width:150pt;max-width:60%;height:auto;margin:4pt 0 -6pt -3pt;filter:brightness(0)}' +   // (owner, 2026-12-06: "make my signature black on the promise doc. and tighten the signature and the print name together vertically" - black like the PDF and Word copies; the picture's own empty foot (15% of it, 6.9pt) is no longer topped up with 8pt more: the printed name sits about 5pt under the lowest stroke)
-  '@keyframes sigflow{to{background-position:200% 50%}}' +
-  '@media screen and (forced-colors:none){.sig{filter:none;object-position:-300vw 0;background: #17191f;-webkit-mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat;mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat;animation:none}}' +
-  '@media (prefers-reduced-motion:reduce){.sig{animation:none}}' +
-  '.foot{margin-top:30pt;padding-top:8pt;border-top:.6pt solid #d9dbe3;font-size:8pt;letter-spacing:.2pt;color:#6b7380;line-height:12pt}' +
-  '.note{padding:30pt 0;color:#383d47}' +
-  '@media (max-width:640px){.sheet{padding:26pt 18pt 22pt}h1{font-size:21pt;line-height:25pt;margin-top:22pt}h3{font-size:15pt;line-height:19pt}.fact{display:block;margin-bottom:5pt}.fact dt{line-height:11pt}.pair{gap:0 10pt;flex-wrap:wrap}.pair .r{white-space:normal;margin-left:auto;text-align:right}}';   /* (phones: a fact's label over its value - side by side, "Booking and press" ran into the address) */
+  '.sheet{max-width:' + K.W + 'pt;margin:0 auto;padding:' + K.HEAD + 'pt ' + K.M + 'pt 36pt;background:#fff;color:' + c(K.INK) + ';font:' + K.body[0] + 'pt/' + K.body[1] + 'pt Helvetica,Arial,sans-serif;text-align:left;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}' +
+  'a{color:' + c(K.LINK) + ';text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}a:focus-visible{outline:2pt solid ' + c(K.LINK) + ';outline-offset:1pt}' +
+  '.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12pt;padding-bottom:9pt;border-bottom:.6pt solid ' + c(K.RULE) + '}' +
+  '.brand{display:inline-block;font-weight:700;font-size:' + K.logo + 'pt;letter-spacing:-.4pt;line-height:' + K.logoLead + 'pt}.brand .l{display:block;white-space:nowrap}' +
+  '.who{text-align:right;line-height:' + K.logoLead + 'pt}.who .doc{display:block;font-size:' + K.label + 'pt;font-weight:700;letter-spacing:1.2pt;color:' + c(K.GREY) + '}.who .site{display:block;font-size:' + K.meta + 'pt;letter-spacing:.2pt;color:' + c(K.GREY) + '}' +
+  'h1{font-size:' + K.title[0] + 'pt;line-height:' + K.title[1] + 'pt;letter-spacing:-.4pt;font-weight:700;margin:26pt 0 10pt}' +
+  '.meta{font-size:' + K.meta + 'pt;letter-spacing:.2pt;color:' + c(K.GREY) + ';margin-bottom:8pt}.from{font-size:' + K.from + 'pt;font-style:italic;color:' + c(K.GREY) + ';margin-bottom:8pt}' +
+  '.gap{height:' + K.gap + 'pt}.ind{margin-left:' + K.ind + 'pt}.lead{font-size:' + K.lead[0] + 'pt;line-height:' + K.lead[1] + 'pt;color:' + c(K.SOFT) + ';margin-bottom:8pt}.b{font-weight:700}' +
+  'h2{font-size:' + K.h2 + 'pt;line-height:10pt;font-weight:700;letter-spacing:1.3pt;text-transform:uppercase;margin:' + K.sectionBefore + 'pt 0 12pt;padding-bottom:5pt;border-bottom:.6pt solid ' + c(K.RULE) + '}' +
+  'h2::before,.song::before{content:"";display:block;width:18pt;height:2pt;background:var(--h);margin-bottom:8pt}' +
+  '.fact{display:grid;grid-template-columns:' + K.labelCol + 'pt minmax(0,1fr);line-height:' + K.body[1] + 'pt}.fact.ind{grid-template-columns:' + (K.labelCol - K.ind) + 'pt minmax(0,1fr)}.fact.wide{display:block}.fact.wide dd{margin-left:' + K.ind + 'pt}' +
+  'dt{font-size:' + K.label + 'pt;font-weight:700;letter-spacing:.8pt;text-transform:uppercase;color:' + c(K.GREY) + '}' +
+  '.pair{display:flex;justify-content:space-between;gap:18pt;line-height:' + K.body[1] + 'pt}.pair .r{font-size:' + K.note + 'pt;color:' + c(K.GREY) + ';white-space:nowrap;flex:none}' +
+  '.rel{line-height:17pt}.rel b{font-size:' + K.rel[0] + 'pt;margin-right:8pt}.rel span{font-size:' + K.rel[1] + 'pt;color:' + c(K.GREY) + '}' +
+  '.song{margin:' + K.songBefore + 'pt 0 8pt}h3{font-size:' + K.song[0] + 'pt;line-height:' + K.song[1] + 'pt;letter-spacing:-.2pt;font-weight:700}.song p{font-size:' + K.from + 'pt;line-height:14pt;font-style:italic;color:' + c(K.GREY) + '}' +
+  '.line{line-height:' + K.line[1] + 'pt;padding-left:' + K.ind + 'pt;text-indent:-' + K.ind + 'pt}' +
+  '.sig{display:block;width:150pt;max-width:60%;height:auto;margin:4pt 0 -6pt -3pt;filter:brightness(0)}' +   // (owner, 2026-12-06: "make my signature black on the promise doc. and tighten the signature and the print name together vertically")
+  '@media screen and (forced-colors:none){.sig{filter:none;object-position:-300vw 0;background:' + c(K.INK) + ';-webkit-mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat;mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat}}' +
+  '.foot{display:flex;justify-content:space-between;gap:12pt;margin-top:36pt;padding-top:8pt;border-top:.6pt solid ' + c(K.RULE) + ';font-size:' + K.foot + 'pt;letter-spacing:.3pt;color:' + c(K.GREY) + ';line-height:11pt}' +
+  '.note{padding:30pt 0;color:' + c(K.SOFT) + '}' +
+  '@media (max-width:640px){.sheet{padding:26pt 18pt 22pt}h1{font-size:21pt;line-height:25pt;margin-top:20pt}h3{font-size:14pt;line-height:18pt}.fact{display:block;margin-bottom:5pt}.fact dt{line-height:11pt}.pair{gap:0 10pt;flex-wrap:wrap}.pair .r{white-space:normal;margin-left:auto;text-align:right}}';   /* (phones: a fact's label over its value) */
+})(KIT_DOC);
 function kitPaper(page, html) {
   var root = page.shadowRoot || page.attachShadow({ mode: 'open' });
   root.innerHTML = '<style>' + KIT_PAPER_CSS + '</style><div class="sheet">' + html + '</div>';
@@ -3543,18 +3599,18 @@ function kitPaper(page, html) {
 function kitPaperNote(page, html) { kitPaper(page, '<p class="note">' + html + '</p>'); }
 function kitDocPaper(txt, signed) {
   var D = kitDocParse(txt), out = [], hn = 0, skip = false;
+  var a = function(u, shown) { return '<a href="' + escHtml(kitHref(u)) + '" target="_blank" rel="noopener noreferrer">' + escHtml(shown) + '</a>'; };
   var rich = function(s, full) {
-    if (full) return '<a href="' + escHtml(kitHref(full)) + '" target="_blank" rel="noopener noreferrer">' + escHtml(s) + '</a>';
-    return s.split(KIT_URL).map(function(p, k) { if (!(k % 2)) return escHtml(p); var u = p.replace(/[.,;)]+$/, ''); return '<a href="' + escHtml(kitHref(u)) + '" target="_blank" rel="noopener noreferrer">' + escHtml(u) + '</a>' + escHtml(p.slice(u.length)); }).join('');
+    if (full) return a(full, kitShowUrl(full));
+    return s.split(KIT_URL).map(function(p, k) { if (!(k % 2)) return escHtml(p); var u = p.replace(/[.,;)]+$/, ''); return a(u, kitShowUrl(u)) + escHtml(p.slice(u.length)); }).join('');
   };
   var hue = function() { return ' style="--h:#' + KIT_HUES[hn++ % 6] + '"'; };
-  /* (owner, 2026-12-06: "for all the documents. dont do the colorbar. rather color the header name ash stu. one letter per color in the pallet. vertically stack ash and stu to make a corporate letter logo") */
-  var kl = 0, klet = function(w, ex) { return w.split('').map(function(c, i) { return '<span style="color:#' + KIT_HUES[kl++ % 6] + (ex && i < w.length - 1 ? ';letter-spacing:' + ex : '') + '">' + c + '</span>'; }).join(''); };   // ("stu" spaced to the width of "ash": 2pt more after its first two letters, from Arial Bold's letter widths - see the Word letterhead)
-  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu"><span aria-hidden="true"><span class="l">' + klet('ash') + '</span><span class="l">' + klet('stu', '1.6pt') + '</span></span></span><a class="site" href="https://ashstu.art">ashstu.art</a></div>');
+  var kl = 0, klet = function(w, ex) { return w.split('').map(function(c, i) { return '<span style="color:#' + KIT_HUES[kl++ % 6] + (ex && i < w.length - 1 ? ';letter-spacing:' + ex : '') + '">' + c + '</span>'; }).join(''); };   // ("stu" spaced to the width of "ash": 2pt more after its first two letters, from Arial Bold's letter widths)
+  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu"><span aria-hidden="true"><span class="l">' + klet('ash') + '</span><span class="l">' + klet('stu', '1.6pt') + '</span></span></span><span class="who"><span class="doc">' + kitDocKind(D.title) + '</span><a class="site" href="https://ashstu.art">ashstu.art</a></span></div>');
   out.push('<h1>' + escHtml(D.title) + '</h1>');
   D.blocks.forEach(function(b) {
     var ind = b.ind ? ' ind' : '';
-    if (b.t === 'gap') { if (!skip) out.push('<div class="gap"></div>'); skip = false; return; }   // (the blank line after a heading is the heading's own spacing, as in the PDF)
+    if (b.t === 'gap') { if (!skip) out.push('<div class="gap"></div>'); skip = false; return; }   // (the blank line after a heading is the heading's own spacing)
     skip = false;
     if (b.t === 'meta') out.push('<p class="meta">' + escHtml(b.s) + '</p>');
     else if (b.t === 'from') out.push('<p class="from">' + escHtml(b.s) + '</p>');
@@ -3569,7 +3625,7 @@ function kitDocPaper(txt, signed) {
     else if (b.t === 'song') { out.push('<div class="song"' + hue() + '><h3>' + escHtml(b.s) + '</h3>' + (b.from ? '<p>' + escHtml(b.from) + '</p>' : '') + '</div>'); skip = true; }
     else if (b.t === 'line') out.push('<p class="line">' + rich(b.s) + '</p>');
   });
-  out.push('<p class="foot">ash stu  ·  ' + escHtml(D.title) + '</p>');
+  out.push('<p class="foot"><span>ash stu  ·  ' + escHtml(D.title) + '  ·  ashstu.art</span></p>');
   return out.join('');
 }
 /* THE MEDIA READER (owner, 2026-12-04: "i dont just mean the same layout. i mean the same reader ... make the mediaplayer a
@@ -4162,18 +4218,21 @@ var KIT_HUES = ['61BB46', 'FDB827', 'F5821F', 'E03A3E', '963D97', '009DDC'];   /
 var KIT_URL = /(https?:\/\/[^\s]+|[\w.+-]+@[\w-]+\.[\w.]+)/;
 function kitHref(u) { return /^https?:/.test(u) ? u : 'mailto:' + u; }
 function kitPdf(txt, sig) {
-  var D = kitDocParse(txt), cv = document.createElement('canvas').getContext('2d');
-  var W = 612, H = 792, ML = 64, CW = W - 2 * ML, TOP = H - 64, BOT = 66;
-  var INK = [.09, .10, .12], SOFT = [.22, .24, .28], GREY = [.42, .45, .50], RULE = [.85, .86, .89], LINK = [.06, .40, .60];
-  var HUE = KIT_HUES.map(function(h) { return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]; });
+  var K = KIT_DOC, D = kitDocParse(txt), cv = document.createElement('canvas').getContext('2d');
+  var W = K.W, H = K.H, ML = K.M, CW = W - 2 * ML, TOP = H - K.HEAD, BOT = K.M;
+  var rgb = function(h) { return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]; };
+  var INK = rgb(K.INK), SOFT = rgb(K.SOFT), GREY = rgb(K.GREY), RULE = rgb(K.RULE), LINK = rgb(K.LINK);
+  var HUE = KIT_HUES.map(rgb);
   var css = { F1: '', F2: 'bold ', F3: 'italic ' };
   var wid = function(t, f, s, tr) { cv.font = css[f] + '100px Helvetica, Arial, sans-serif'; return cv.measureText(t).width * s / 100 + (tr || 0) * t.length; };
   var wrap = function(t, f, s, lim) {
     var words = t.split(/(\s+)/), cur = '', out = [];
     words.forEach(function(w) {
       var test = cur + w; if (wid(test, f, s) > lim && cur.trim()) { out.push(cur.replace(/\s+$/, '')); cur = w.replace(/^\s+/, ''); } else cur = test;
-      while (wid(cur, f, s) > lim && cur.length > 1) {   // (a word longer than the line, like a long web address: split it)
-        var k = cur.length; while (k > 1 && wid(cur.slice(0, k), f, s) > lim) k--; out.push(cur.slice(0, k)); cur = cur.slice(k);
+      while (wid(cur, f, s) > lim && cur.length > 1) {   // (a word longer than the line: split it, at a "/" if there is one)
+        var k = cur.length; while (k > 1 && wid(cur.slice(0, k), f, s) > lim) k--;
+        var sl = cur.lastIndexOf('/', k - 1); if (sl > 0) k = sl + 1;
+        out.push(cur.slice(0, k)); cur = cur.slice(k);
       }
     });
     out.push(cur.replace(/\s+$/, '')); return out;
@@ -4184,76 +4243,83 @@ function kitPdf(txt, sig) {
   var pages = [], pg = null, y = 0;
   var newPage = function() { pg = { ops: [], links: [] }; pages.push(pg); y = TOP; };
   var need = function(h) { if (y - h < BOT) newPage(); };
-  var text = function(s, x, yy, f, size, c, tr) { if (s) pg.ops.push('BT /' + f + ' ' + size + ' Tf ' + col(c) + ' rg ' + (tr || 0) + ' Tc 1 0 0 1 ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ' Tm (' + enc(s) + ') Tj ET'); };
-  var rect = function(x, yy, w, h, c) { pg.ops.push(col(c) + ' rg ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(2) + ' re f'); };
-  // (a line with its web and e-mail addresses in the link colour, each a working link; `full`: the whole line is one piece of this address)
-  var rich = function(s, x, yy, f, size, c, full) {
-    var parts = full ? ['', s] : s.split(KIT_URL), cx = x;
-    parts.forEach(function(p, k) { if (!p) return; var w = wid(p, f, size);
-      if (k % 2) { var u = full || p.replace(/[.,;)]+$/, ''); text(p, cx, yy, f, size, LINK); pg.links.push([cx, yy - 2.5, cx + w, yy + size * .82, kitHref(u)]); } else text(p, cx, yy, f, size, c);
-      cx += w; });
+  var text = function(s, x, yy, f, size, c, tr) { if (s) pg.ops.push('BT /' + f + ' ' + size + ' Tf ' + col(c) + ' rg ' + (tr || 0) + ' Tc 1 0 0 1 ' + x.toFixed(2) + ' ' + yy.toFixed(2) + ' Tm (' + enc(s) + ') Tj ET'); };
+  var rect = function(x, yy, w, h, c) { pg.ops.push(col(c) + ' rg ' + x.toFixed(2) + ' ' + yy.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re f'); };
+  // (a line's web and e-mail addresses: shown short in link blue, each a working link to the full address. Lines are wrapped on what is shown)
+  var show = function(s, full) { return full ? kitShowUrl(full) : s.split(KIT_URL).map(function(p, k) { if (!(k % 2)) return p; var u = p.replace(/[.,;)]+$/, ''); return kitShowUrl(u) + p.slice(u.length); }).join(''); };
+  var targets = function(s, full) { var m = {}; if (full) m[kitShowUrl(full)] = full; else s.split(KIT_URL).forEach(function(p, k) { if (k % 2) { var u = p.replace(/[.,;)]+$/, ''); m[kitShowUrl(u)] = u; } }); return m; };
+  var rich = function(ln, x, yy, f, size, c, map) {
+    var keys = Object.keys(map).sort(function(a, b) { return b.length - a.length; }), cx = x, rest = ln;
+    while (rest) {
+      var at = -1, hit = null; keys.forEach(function(k) { var i = rest.indexOf(k); if (i >= 0 && (at < 0 || i < at)) { at = i; hit = k; } });
+      if (at < 0) { text(rest, cx, yy, f, size, c); break; }
+      var pre = rest.slice(0, at); if (pre) { text(pre, cx, yy, f, size, c); cx += wid(pre, f, size); }
+      var w = wid(hit, f, size); text(hit, cx, yy, f, size, LINK); pg.links.push([cx, yy - 2.5, cx + w, yy + size * .82, kitHref(map[hit])]); cx += w; rest = rest.slice(at + hit.length);
+    }
   };
-  // the letterhead
+  // THE LETTERHEAD: the stacked logo at the left; what the document is, and the site, at the right on the same two lines; a hairline
   newPage();
-  // ("ash" over "stu", each letter one of the six colours in order: owner, 2026-12-06 - no colour bar)
-  /* (owner, 2026-12-06, screenshot of it: "align and polish the corporate logo" - "stu" is drawn to the width of "ash", the extra shared out
-     between its letters, so the two lines make one square-edged block) */
-  var kk = 0, wA = wid('ash', 'F2', 18); [['ash', H - 48], ['stu', H - 61.5]].forEach(function(r) { var x = ML, xs = (wA - wid(r[0], 'F2', 18)) / (r[0].length - 1); r[0].split('').forEach(function(ch) { text(ch, x, r[1], 'F2', 18, HUE[kk++ % 6], -.4); x += wid(ch, 'F2', 18) - .4 + xs; }); });
-  var site = 'ashstu.art', sw = wid(site, 'F1', 9, .3); text(site, ML + CW - sw, H - 61.5, 'F1', 9, GREY, .3); pg.links.push([ML + CW - sw, H - 64.5, ML + CW, H - 52.5, 'https://ashstu.art']);   // (owner, 2026-12-06: "vertically tighten the two lines of the corporate logo" - "stu" 13.5pt under "ash", was 15.5; the site name, rule and title come up with it)
-  rect(ML, H - 68, CW, .6, RULE);
-  y = H - 64 - 30;
-  wrap(D.title, 'F2', 28, CW).forEach(function(x) { text(x, ML, y - 26, 'F2', 28, INK, -.5); y -= 33; });
-  y -= 6;
+  var L1 = H - K.HEAD - 13, L2 = L1 - K.logoLead;
+  var kk = 0, wA = wid('ash', 'F2', K.logo); [['ash', L1], ['stu', L2]].forEach(function(r) { var x = ML, xs = (wA - wid(r[0], 'F2', K.logo)) / (r[0].length - 1); r[0].split('').forEach(function(ch) { text(ch, x, r[1], 'F2', K.logo, HUE[kk++ % 6], -.4); x += wid(ch, 'F2', K.logo) - .4 + xs; }); });
+  var kind = kitDocKind(D.title), kw = wid(kind, 'F2', K.label, 1.2) - 1.2; text(kind, ML + CW - kw, L1, 'F2', K.label, GREY, 1.2);
+  var site = 'ashstu.art', sw = wid(site, 'F1', K.meta, .2) - .2; text(site, ML + CW - sw, L2, 'F1', K.meta, GREY, .2); pg.links.push([ML + CW - sw, L2 - 2.5, ML + CW, L2 + 8, 'https://ashstu.art']);
+  rect(ML, L2 - 9.5, CW, .6, RULE);
+  y = L2 - 9.5 - 26;
+  wrap(D.title, 'F2', K.title[0], CW).forEach(function(x) { text(x, ML, y - 19, 'F2', K.title[0], INK, -.4); y -= K.title[1]; });
+  y -= 4;
   var sp = 0, hn = 0, sigAt = null;
-  D.blocks.forEach(function(b) {
-    if (b.t === 'gap') { sp = Math.max(sp, 9); return; }
+  // (the height of a song - its heading and every line down to the next heading - so it can be kept whole on one page)
+  var songH = function(bi) { var h = 11 + 8, b0 = D.blocks[bi]; h += wrap(b0.s, 'F2', K.song[0], CW).length * K.song[1] + (b0.from ? 14 : 0);
+    for (var j = bi + 1; j < D.blocks.length && D.blocks[j].t !== 'song' && D.blocks[j].t !== 'h'; j++) { var q = D.blocks[j]; h += q.t === 'gap' ? K.gap : q.t === 'line' ? wrap(show(q.s), 'F1', K.line[0], CW - K.ind).length * K.line[1] : K.body[1]; } return h; };
+  D.blocks.forEach(function(b, bi) {
+    if (b.t === 'gap') { sp = Math.max(sp, K.gap); return; }
     if (y < TOP) y -= sp; sp = 0;
-    var x = ML + (b.ind ? 14 : 0), lim = CW - (b.ind ? 14 : 0);
-    if (b.t === 'meta') { text(b.s, ML, y - 9.5, 'F1', 9.5, GREY, .2); y -= 20; }
-    else if (b.t === 'from') { text(b.s, ML, y - 10, 'F3', 10, GREY); y -= 22; }
+    var x = ML + (b.ind ? K.ind : 0), lim = CW - (b.ind ? K.ind : 0), BS = K.body[0], BL = K.body[1];
+    if (b.t === 'meta') { text(b.s, ML, y - K.meta, 'F1', K.meta, GREY, .2); y -= 16; }
+    else if (b.t === 'from') { text(b.s, ML, y - K.from, 'F3', K.from, GREY); y -= 18; }
     else if (b.t === 'p') {
-      var f = !b.lead && /:$/.test(b.s) ? 'F2' : 'F1', size = b.lead ? 12.5 : 10.5, ld = b.lead ? 18.5 : 15.8, c = b.lead ? SOFT : INK, signing = sig && b.s === 'Sincerely,', sh = signing ? sig.pt * sig.h / sig.w : 0;
-      var ls = wrap(b.s, f, size, lim); if (signing) need(ld + sh + 29);   // (the signature and the name under it stay with "Sincerely,")
-      ls.forEach(function(ln) { need(ld); rich(ln, x, y - size, f, size, c); y -= ld; });
-      if (b.lead) y -= 6;
-      if (signing) { sigAt = [pg, y - 4]; y -= sh - 1; }   // (the name's capitals about 5pt under the signature's lowest stroke, as in the viewer and the Word copy)
+      var f = !b.lead && /:$/.test(b.s) ? 'F2' : 'F1', size = b.lead ? K.lead[0] : BS, ld = b.lead ? K.lead[1] : BL, c = b.lead ? SOFT : INK, signing = sig && b.s === 'Sincerely,', sh = signing ? sig.pt * sig.h / sig.w : 0;
+      var map = targets(b.s), ls = wrap(show(b.s), f, size, lim); if (signing) need(ld + sh + 29);   // (the signature and the name under it stay with "Sincerely,")
+      ls.forEach(function(ln) { need(ld); rich(ln, x, y - size, f, size, c, map); y -= ld; });
+      if (b.lead) y -= 8;
+      if (signing) { sigAt = [pg, y - 4]; y -= sh - 1; }   // (the name's capitals about 5pt under the signature's lowest stroke)
     }
     else if (b.t === 'h') {
-      if (y < TOP) y -= 16; need(70);
-      rect(ML, y - 2.5, 22, 2.5, HUE[hn++ % 6]); y -= 12;
-      text(b.s.toUpperCase(), ML, y - 9.5, 'F2', 9.5, INK, 1.3); y -= 16; rect(ML, y, CW, .6, RULE); y -= 12; sp = -9;   // (the blank line after a heading is its own spacing)
+      if (y < TOP) y -= K.sectionBefore; need(70);   // (a heading never alone at the foot of a page)
+      rect(ML, y - 2, 18, 2, HUE[hn++ % 6]); y -= 10;
+      text(b.s.toUpperCase(), ML, y - 8, 'F2', K.h2, INK, 1.3); y -= 13; rect(ML, y, CW, .6, RULE); y -= 12; sp = -K.gap;   // (the blank line after a heading is its own spacing)
     }
     else if (b.t === 'fact') {
-      var lab = b.k.toUpperCase(), tab = ML + 150,   /* (one column of values down the whole sheet: an indented fact's value lines up with the others - owner, 2026-12-04, "ensure they are perfect in every detail") */ wide = wid(lab, 'F2', 7.5, .7) > 140, vx = wide ? x + 14 : tab, isU = KIT_URL.test(b.v) && !/\s/.test(b.v);
-      var vs = wrap(b.v, 'F1', 10.5, ML + CW - vx); need(16.5 * (vs.length + (wide ? 1 : 0)));
-      text(lab, x, y - 9.8, 'F2', 7.5, GREY, .7); if (wide) y -= 14;
-      vs.forEach(function(ln) { rich(ln, vx, y - 10.5, 'F1', 10.5, INK, isU ? b.v : null); y -= 16.5; });
+      var lab = b.k.toUpperCase(), tab = ML + K.labelCol, wide = wid(lab, 'F2', K.label, .8) > K.labelCol - 10, vx = wide ? x + K.ind : tab, isU = KIT_URL.test(b.v) && !/\s/.test(b.v);
+      var fm = targets(b.v, isU ? b.v : null), vs = wrap(show(b.v, isU ? b.v : null), 'F1', BS, ML + CW - vx); need(BL * (vs.length + (wide ? 1 : 0)));
+      text(lab, x, y - 9.6, 'F2', K.label, GREY, .8); if (wide) y -= 13;
+      vs.forEach(function(ln) { rich(ln, vx, y - BS, 'F1', BS, INK, fm); y -= BL; });
     }
     else if (b.t === 'pair') {
-      var bw = wid(b.b, 'F1', 9.5), as = wrap(b.a, 'F1', 10.5, lim - bw - 18); need(16.5 * as.length);
-      as.forEach(function(ln, k) { rich(ln, x, y - 10.5, 'F1', 10.5, INK); if (!k) text(b.b, ML + CW - bw, y - 10.5, 'F1', 9.5, GREY); y -= 16.5; });
+      var bw = wid(b.b, 'F1', K.note), pm = targets(b.a), as = wrap(show(b.a), 'F1', BS, lim - bw - 18); need(BL * as.length);
+      as.forEach(function(ln, k) { rich(ln, x, y - BS, 'F1', BS, INK, pm); if (!k) text(b.b, ML + CW - bw, y - BS, 'F1', K.note, GREY); y -= BL; });
     }
     else if (b.t === 'rel') {
-      need(20); text(b.a, ML, y - 11.5, 'F2', 11.5, INK); var aw = wid(b.a, 'F2', 11.5) + 10;
-      wrap(b.b, 'F1', 10, CW - aw).forEach(function(ln) { text(ln, ML + aw, y - 11.5, 'F1', 10, GREY); y -= 17; });
+      need(20); text(b.a, ML, y - K.rel[0], 'F2', K.rel[0], INK); var aw = wid(b.a, 'F2', K.rel[0]) + 8;
+      wrap(b.b, 'F1', K.rel[1], CW - aw).forEach(function(ln) { text(ln, ML + aw, y - K.rel[0], 'F1', K.rel[1], GREY); y -= 17; });
     }
     else if (b.t === 'song') {
-      if (y < TOP) y -= 22; need(130);
-      rect(ML, y - 2.5, 22, 2.5, HUE[hn++ % 6]); y -= 13;
-      wrap(b.s, 'F2', 17, CW).forEach(function(ln) { text(ln, ML, y - 16, 'F2', 17, INK, -.2); y -= 21; });
-      if (b.from) { text(b.from, ML, y - 10, 'F3', 9.5, GREY); y -= 15; }
-      y -= 9; sp = -9;
+      if (y < TOP) y -= K.songBefore; need(Math.min(songH(bi), TOP - BOT - 1));
+      rect(ML, y - 2, 18, 2, HUE[hn++ % 6]); y -= 11;
+      wrap(b.s, 'F2', K.song[0], CW).forEach(function(ln) { text(ln, ML, y - 14, 'F2', K.song[0], INK, -.2); y -= K.song[1]; });
+      if (b.from) { text(b.from, ML, y - K.from, 'F3', K.from, GREY); y -= 14; }
+      y -= 8; sp = -K.gap;
     }
     else if (b.t === 'line') {
-      wrap(b.s, 'F1', 10.5, CW - 14).forEach(function(ln, k) { need(15.4); rich(ln, ML + (k ? 14 : 0), y - 10.5, 'F1', 10.5, INK); y -= 15.4; });
+      var lm = targets(b.s); wrap(show(b.s), 'F1', K.line[0], CW - K.ind).forEach(function(ln, k) { need(K.line[1]); rich(ln, ML + (k ? K.ind : 0), y - K.line[0], 'F1', K.line[0], INK, lm); y -= K.line[1]; });
     }
   });
-  // the footer of every page
-  pages.forEach(function(p, n) { pg = p; rect(ML, 48, CW, .6, RULE); text('ash stu  ·  ' + D.title, ML, 34, 'F1', 8, GREY, .2); var pn = 'Page ' + (n + 1) + ' of ' + pages.length; text(pn, ML + CW - wid(pn, 'F1', 8, .2), 34, 'F1', 8, GREY, .2); });
+  // THE FOOTER of every page
+  pages.forEach(function(p, n) { pg = p; rect(ML, 50, CW, .6, RULE); text('ash stu  ·  ' + D.title + '  ·  ashstu.art', ML, 38, 'F1', K.foot, GREY, .3); var pn = 'Page ' + (n + 1) + ' of ' + pages.length, pw = wid(pn, 'F1', K.foot, .3) - .3; text(pn, ML + CW - pw, 38, 'F1', K.foot, GREY, .3); });
   var objs = [], add = function(o) { objs.push(o); return objs.length; };
   var cat = add(''), pagesId = add(''), base = function(n) { return add('<< /Type /Font /Subtype /Type1 /BaseFont /' + n + ' /Encoding /WinAnsiEncoding >>'); };
   var f1 = base('Helvetica'), f2 = base('Helvetica-Bold'), f3 = base('Helvetica-Oblique');
-  var info = add('<< /Title (' + enc('ash stu - ' + D.title) + ') /Author (ash stu) >>');
+  var info = add('<< /Title (' + enc('ash stu - ' + D.title) + ') /Author (ash stu) /Subject (' + enc(kind === 'PRIVACY' ? 'Privacy' : 'Press kit') + ') /Creator (ashstu.art) >>');
   var kids = [];
   pages.forEach(function(p) {
     var c = p.ops.join('\n');
@@ -4263,7 +4329,7 @@ function kitPdf(txt, sig) {
     var an = p.links.map(function(l) { return '<< /Type /Annot /Subtype /Link /Rect [' + l.slice(0, 4).map(function(v) { return v.toFixed(1); }).join(' ') + '] /Border [0 0 0] /A << /S /URI /URI (' + enc(l[4]) + ') >> >>'; }).join(' ');
     kids.push(add('<< /Type /Page /Parent ' + pagesId + ' 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 ' + f1 + ' 0 R /F2 ' + f2 + ' 0 R /F3 ' + f3 + ' 0 R >> >> /Contents ' + cs + ' 0 R' + (an ? ' /Annots [' + an + ']' : '') + ' >>'));
   });
-  objs[cat - 1] = '<< /Type /Catalog /Pages ' + pagesId + ' 0 R /Lang (en) >>';
+  objs[cat - 1] = '<< /Type /Catalog /Pages ' + pagesId + ' 0 R /Lang (en) /ViewerPreferences << /DisplayDocTitle true >> >>';
   objs[pagesId - 1] = '<< /Type /Pages /Kids [' + kids.map(function(k) { return k + ' 0 R'; }).join(' ') + '] /Count ' + kids.length + ' >>';
   var out = '%PDF-1.4\n', offs = [];
   objs.forEach(function(o, k) { offs.push(out.length); out += (k + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
@@ -4336,59 +4402,70 @@ function kitVideoBrand(u8, to) {
   if (to === 'mov') for (var o = 16; o + 4 <= size; o += 4) put(o, 'qt  ');
   return out;
 }
-// A text file as a Word document (DOCX): its title and headings in bold, every line a paragraph
+// A text file as a Word document (DOCX), set by the document standard (KIT_DOC): the same letterhead, type, colours and spacing
+// as the PDF, in Arial. Lines are set at exact heights, as in the PDF; the logo is a picture (see the standard's last note).
 function kitDocx(txt, sig) {
-  var D = kitDocParse(txt), body = [], signed = false, hn = 0, sp = 0, CWT = 9792;   // (the text's width in twentieths of a point: a letter page with 0.85 inch margins)
-  var INK = '17191F', SOFT = '383D47', GREY = '6B7280', LINK = '0F6699';
+  var K = KIT_DOC, D = kitDocParse(txt), body = [], signed = false, hn = 0, sp = 0, T = function(pt) { return Math.round(pt * 20); }, CWT = T(K.W - 2 * K.M);
+  var INK = K.INK, SOFT = K.SOFT, GREY = K.GREY, LINK = K.LINK;
   var esc = function(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var run = function(t, o) { o = o || {};
-    return '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.caps ? '<w:caps/>' : '') + '<w:color w:val="' + (o.c || INK) + '"/>' + (o.sp ? '<w:spacing w:val="' + o.sp + '"/>' : '') + '<w:sz w:val="' + Math.round((o.sz || 10.5) * 2) + '"/>' + (o.u ? '<w:u w:val="single"/>' : '') + '</w:rPr>' + (o.tab ? '<w:tab/>' : '') + '<w:t xml:space="preserve">' + esc(t) + '</w:t></w:r>'; };
+    return '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.caps ? '<w:caps/>' : '') + '<w:color w:val="' + (o.c || INK) + '"/>' + (o.sp ? '<w:spacing w:val="' + o.sp + '"/>' : '') + '<w:sz w:val="' + Math.round((o.sz || K.body[0]) * 2) + '"/>' + (o.shd ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.shd + '"/>' : '') + '</w:rPr>' + (o.tab ? '<w:tab/>' : '') + '<w:t xml:space="preserve">' + esc(t) + '</w:t></w:r>'; };
   var merge = function(o, x) { var r = {}, k; for (k in o) r[k] = o[k]; for (k in x) r[k] = x[k]; return r; };
-  var link = function(t, url, o) { return '<w:fldSimple w:instr=" HYPERLINK &quot;' + esc(kitHref(url)) + '&quot; ">' + run(t, merge(o, { c: LINK, u: 1, tab: 0 })) + '</w:fldSimple>'; };
-  var rich = function(t, o) { o = o || {}; var tab = o.tab; return t.split(KIT_URL).map(function(p, k) { if (!p) return ''; var r = k % 2 ? (tab ? run('', merge(o, { tab: 1 })) : '') + link(p, p.replace(/[.,;)]+$/, ''), o) : run(p, merge(o, { tab: tab })); tab = 0; return r; }).join(''); };
+  var link = function(t, url, o) { return '<w:fldSimple w:instr=" HYPERLINK &quot;' + esc(kitHref(url)) + '&quot; ">' + run(t, merge(o, { c: LINK, tab: 0 })) + '</w:fldSimple>'; };
+  var rich = function(t, o, full) { o = o || {}; var tab = o.tab;
+    if (full) return (tab ? run('', merge(o, { tab: 1 })) : '') + link(kitShowUrl(full), full, o);
+    return t.split(KIT_URL).map(function(p, k) { if (!p) return ''; var u = p.replace(/[.,;)]+$/, ''), r = k % 2 ? (tab ? run('', merge(o, { tab: 1 })) : '') + link(kitShowUrl(u), u, o) + (p.length > u.length ? run(p.slice(u.length), o) : '') : run(p, merge(o, { tab: tab })); tab = 0; return r; }).join(''); };
   var par = function(inner, o) { o = o || {};
-    return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.bdr || '') + (o.tabs ? '<w:tabs>' + o.tabs + '</w:tabs>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="' + (o.line || 300) + '" w:lineRule="' + (o.exact ? 'exact' : 'auto') + '"/>' + (o.ind || '') + '</w:pPr>' + inner + '</w:p>'; };
-  // the letterhead: the name, the site, the rule in six colours, the title
-  var wk = 0, wlet = function(w, ex) { return w.split('').map(function(c, i) { return run(c, { b: 1, sz: 18, c: KIT_HUES[wk++ % 6], sp: ex && i < w.length - 1 ? ex : 0 }); }).join(''); };   // ("stu" spaced out to the width of "ash": Arial Bold's advances, a 556 s 556 h 611 / s 556 t 333 u 611, leave stu 4pt short at 18pt - 2pt, 40 twentieths, after each of its first two letters)   // ("ash" over "stu", one colour per letter: owner, 2026-12-06)
-  body.push(par(wlet('ash'), { after: 0, line: 270, exact: 1 }));   // (15.5pt from line to line, as in the PDF)
-  body.push(par(wlet('stu', 40) + run('', { tab: 1, sz: 9 }) + link('ashstu.art', 'https://ashstu.art', { sz: 9 }), { tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', after: 120, line: 270, exact: 1, bdr: '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="D9DBE3"/></w:pBdr>' }));
-  body.push(par(run(D.title, { b: 1, sz: 28, sp: -8 }), { before: 420, after: 160, line: 252 }));
-  D.blocks.forEach(function(b) {
-    if (b.t === 'gap') { sp = Math.max(sp, 180); return; }
-    var before = Math.max(0, sp), left = b.ind ? 280 : 0; sp = 0;
-    if (b.t === 'meta') body.push(par(run(b.s, { sz: 9.5, c: GREY, sp: 4 }), { before: before, after: 120 }));
-    else if (b.t === 'from') body.push(par(run(b.s, { i: 1, sz: 10, c: GREY }), { before: before, after: 160 }));
+    return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.bdr || '') + (o.tabs ? '<w:tabs>' + o.tabs + '</w:tabs>' : '') + '<w:spacing w:before="' + Math.max(0, o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="' + T(o.line || K.body[1]) + '" w:lineRule="' + (o.auto ? 'auto' : 'exact') + '"/>' + (o.ind || '') + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + inner + '</w:p>'; };
+  // (the short bar in a brand colour over a heading: a run of fixed spaces shaded in the colour, 18 x 2pt)
+  var bar = function(before) { return par(run(' '.repeat(32), { sz: 2, shd: KIT_HUES[hn++ % 6] }), { keep: 1, before: before, line: 2 }); };
+  var drawing = function(id, name, descr, rid, svgRid, wPt, hPt, crop) { var cx = Math.round(wPt * 12700), cy = Math.round(hPt * 12700);
+    return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + id + '" name="' + name + '" descr="' + esc(descr) + '"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="' + id + '" name="' + name + '"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + rid + '">' + (svgRid ? '<a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="' + svgRid + '"/></a:ext></a:extLst>' : '') + '</a:blip>' + (crop || '') + '<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'; };
+  // THE LETTERHEAD: a borderless two-cell table - the logo at the left, what the document is and the site at the right, both cells
+  // standing on the hairline under them
+  var logo = null; try { logo = kitLogoPng(); } catch (e) {}
+  var kind = kitDocKind(D.title), cellPr = function(w) { return '<w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/><w:tcBorders><w:bottom w:val="single" w:sz="5" w:space="0" w:color="' + K.RULE + '"/></w:tcBorders><w:tcMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/><w:bottom w:w="' + T(9.5) + '" w:type="dxa"/></w:tcMar><w:vAlign w:val="bottom"/></w:tcPr>'; };
+  var left = logo ? par(drawing(2, 'logo', 'ash stu', 'rId3', null, logo.w, logo.h), { auto: 1, line: 12 }) : par(run('ash stu', { b: 1, sz: K.logo }), { line: 22 });
+  var right = par(run(kind, { b: 1, sz: K.label, c: GREY, sp: 24 }), { jc: 'right', line: K.logoLead }) + par('<w:fldSimple w:instr=" HYPERLINK &quot;https://ashstu.art&quot; ">' + run('ashstu.art', { sz: K.meta, c: GREY, sp: 4 }) + '</w:fldSimple>', { jc: 'right', line: K.logoLead });
+  body.push('<w:tbl><w:tblPr><w:tblW w:w="' + CWT + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="' + (CWT / 2) + '"/><w:gridCol w:w="' + (CWT / 2) + '"/></w:tblGrid><w:tr><w:tc>' + cellPr(CWT / 2) + left + '</w:tc><w:tc>' + cellPr(CWT / 2) + right + '</w:tc></w:tr></w:tbl>');
+  body.push(par(run(D.title, { b: 1, sz: K.title[0], sp: -8 }), { before: T(26 - 6), after: T(4), line: K.title[1] }));
+  var lastLine = {}; D.blocks.forEach(function(b, bi) { if (b.t === 'line') { var n = D.blocks.slice(bi + 1).filter(function(q) { return q.t !== 'gap'; })[0]; if (!n || n.t !== 'line') lastLine[bi] = 1; } });
+  D.blocks.forEach(function(b, bi) {
+    if (b.t === 'gap') { sp = Math.max(sp, T(K.gap)); return; }
+    var before = Math.max(0, sp), ind = b.ind ? T(K.ind) : 0; sp = 0;
+    if (b.t === 'meta') body.push(par(run(b.s, { sz: K.meta, c: GREY, sp: 4 }), { before: before, after: T(8), line: 13 }));
+    else if (b.t === 'from') body.push(par(run(b.s, { i: 1, sz: K.from, c: GREY }), { before: before, after: T(8), line: 14 }));
     else if (b.t === 'p') {
-      body.push(par(rich(b.s, b.lead ? { sz: 12.5, c: SOFT } : { b: /:$/.test(b.s) }), { before: before, after: b.lead ? 120 : 0, line: b.lead ? 340 : 320, ind: left ? '<w:ind w:left="' + left + '"/>' : '', keep: sig && b.s === 'Sincerely,' }));
-      /* (a signed letter: the signature under "Sincerely," - the vector itself for Words that read one (2016 on), a picture of it for the rest) */
-      if (sig && sig.png && b.s === 'Sincerely,') { var cx = Math.round(sig.pt * 12700), cy = Math.round(cx * sig.h / sig.w);
-        cy = Math.round(cy * .85); body.push('<w:p><w:pPr><w:keepNext/><w:spacing w:before="80" w:after="0"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="1" name="Signature" descr="Ashton Stubblefield\'s signature"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="signature"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"><a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rId2"/></a:ext></a:extLst></a:blip><a:srcRect b="15000"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'); signed = true; }
+      body.push(par(rich(b.s, b.lead ? { sz: K.lead[0], c: SOFT } : { b: /:$/.test(b.s) }), { before: before, after: b.lead ? T(8) : 0, line: b.lead ? K.lead[1] : K.body[1], ind: ind ? '<w:ind w:left="' + ind + '"/>' : '', keep: sig && b.s === 'Sincerely,' }));
+      /* (a signed letter: the signature under "Sincerely," - the vector itself for Words that read one (2016 on), a picture of it for the rest; its empty foot cropped) */
+      if (sig && sig.png && b.s === 'Sincerely,') { body.push(par(drawing(1, 'signature', "Ashton Stubblefield's signature", 'rId1', 'rId2', sig.pt, sig.pt * sig.h / sig.w * .85, '<a:srcRect b="15000"/>'), { keep: 1, before: T(4), auto: 1, line: 12 })); signed = true; }
     }
-    else if (b.t === 'h') { body.push(par(run(b.s, { b: 1, sz: 9.5, caps: 1, sp: 26 }), { keep: 1, before: 480, after: 160, line: 240, bdr: '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="5" w:color="' + KIT_HUES[hn++ % 6] + '"/></w:pBdr>' })); sp = -1; }
-    else if (b.t === 'fact') { var tab = 2700;   /* (one column of values, indented or not) */
-      body.push(par(run(b.k, { b: 1, sz: 7.5, caps: 1, c: GREY, sp: 14 }) + rich(b.v, { tab: 1 }), { before: before, line: 330, tabs: '<w:tab w:val="left" w:pos="' + tab + '"/>', ind: '<w:ind w:left="' + tab + '" w:hanging="' + (tab - left) + '"/>' })); }
-    else if (b.t === 'pair') body.push(par(rich(b.a, {}) + run(b.b, { tab: 1, sz: 9.5, c: GREY }), { before: before, line: 330, tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', ind: left ? '<w:ind w:left="' + left + '"/>' : '' }));
-    else if (b.t === 'rel') body.push(par(run(b.a, { b: 1, sz: 11.5 }) + run('   ' + b.b, { sz: 10, c: GREY }), { before: before, line: 340 }));
+    else if (b.t === 'h') { body.push(bar(T(K.sectionBefore))); body.push(par(run(b.s, { b: 1, sz: K.h2, caps: 1, sp: 26 }), { keep: 1, before: T(8), after: T(12), line: 10, bdr: '<w:pBdr><w:bottom w:val="single" w:sz="5" w:space="5" w:color="' + K.RULE + '"/></w:pBdr>' })); sp = -1; }
+    else if (b.t === 'fact') { var tab = T(K.labelCol), isU = KIT_URL.test(b.v) && !/\s/.test(b.v);
+      body.push(par(run(b.k, { b: 1, sz: K.label, caps: 1, c: GREY, sp: 16 }) + rich(b.v, { tab: 1 }, isU ? b.v : null), { before: before, tabs: '<w:tab w:val="left" w:pos="' + tab + '"/>', ind: '<w:ind w:left="' + tab + '" w:hanging="' + (tab - ind) + '"/>' })); }
+    else if (b.t === 'pair') body.push(par(rich(b.a, {}) + run(b.b, { tab: 1, sz: K.note, c: GREY }), { before: before, tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', ind: ind ? '<w:ind w:left="' + ind + '"/>' : '' }));
+    else if (b.t === 'rel') body.push(par(run(b.a, { b: 1, sz: K.rel[0] }) + run('  ' + b.b, { sz: K.rel[1], c: GREY }), { before: before, line: 17 }));
     else if (b.t === 'song') {
-      /* (a bar of colour down the left of each song's heading: Word has no short rule to set over it as the PDF does) */
-      var bar = '<w:pBdr><w:left w:val="single" w:sz="24" w:space="10" w:color="' + KIT_HUES[hn++ % 6] + '"/></w:pBdr>', bi = '<w:ind w:left="200"/>';
-      body.push(par(run(b.s, { b: 1, sz: 17, sp: -4 }), { keep: 1, before: 560, after: b.from ? 0 : 180, line: 252, bdr: bar, ind: bi }));
-      if (b.from) body.push(par(run(b.from, { i: 1, sz: 9.5, c: GREY }), { keep: 1, after: 180, line: 260, bdr: bar, ind: bi }));
+      body.push(bar(T(K.songBefore)));
+      body.push(par(run(b.s, { b: 1, sz: K.song[0], sp: -4 }), { keep: 1, before: T(7), after: b.from ? 0 : T(8), line: K.song[1] }));
+      if (b.from) body.push(par(run(b.from, { i: 1, sz: K.from, c: GREY }), { keep: 1, after: T(8), line: 14 }));
       sp = -1;
     }
-    else if (b.t === 'line') body.push(par(rich(b.s, {}), { before: before, line: 308, ind: '<w:ind w:left="280" w:hanging="280"/>' }));
+    else if (b.t === 'line') body.push(par(rich(b.s, {}), { keep: !lastLine[bi], before: before, line: K.line[1], ind: '<w:ind w:left="' + T(K.ind) + '" w:hanging="' + T(K.ind) + '"/>' }));
   });
   var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
-  var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>' + body.join('') + '<w:sectPr><w:footerReference w:type="default" r:id="rId9"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1224" w:right="1224" w:bottom="1224" w:left="1224" w:header="720" w:footer="620" w:gutter="0"/></w:sectPr></w:body></w:document>';
-  var fo = { sz: 8, c: GREY, sp: 4 }, fld = function(code) { return '<w:fldSimple w:instr=" ' + code + ' ">' + run('1', fo) + '</w:fldSimple>'; };
-  var footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + NS + '>' + par(run('ash stu  ·  ' + D.title, fo) + run('Page ', merge(fo, { tab: 1 })) + fld('PAGE') + run(' of ', fo) + fld('NUMPAGES'), { tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', line: 240, bdr: '<w:pBdr><w:top w:val="single" w:sz="4" w:space="8" w:color="D9DCE3"/></w:pBdr>' }) + '</w:ftr>';
-  var types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' + (signed ? '<Default Extension="png" ContentType="image/png"/><Default Extension="svg" ContentType="image/svg+xml"/>' : '') + '<Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+  var M = T(K.M);
+  var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>' + body.join('') + '<w:sectPr><w:footerReference w:type="default" r:id="rId9"/><w:pgSz w:w="' + T(K.W) + '" w:h="' + T(K.H) + '"/><w:pgMar w:top="' + T(K.HEAD) + '" w:right="' + M + '" w:bottom="' + M + '" w:left="' + M + '" w:header="' + T(36) + '" w:footer="' + T(36) + '" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  var fo = { sz: K.foot, c: GREY, sp: 6 }, fld = function(code) { return '<w:fldSimple w:instr=" ' + code + ' ">' + run('1', fo) + '</w:fldSimple>'; };
+  var footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + NS + '>' + par(run('ash stu  ·  ' + D.title + '  ·  ashstu.art', fo) + run('Page ', merge(fo, { tab: 1 })) + fld('PAGE') + run(' of ', fo) + fld('NUMPAGES'), { tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', line: 11, bdr: '<w:pBdr><w:top w:val="single" w:sz="5" w:space="8" w:color="' + K.RULE + '"/></w:pBdr>' }) + '</w:ftr>';
+  var types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/>' + (signed ? '<Default Extension="svg" ContentType="image/svg+xml"/>' : '') + '<Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
   var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
-  var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + esc('ash stu - ' + D.title) + '</dc:title><dc:creator>ash stu</dc:creator><cp:lastModifiedBy>ash stu</cp:lastModifiedBy></cp:coreProperties>';   // (the document's details: its title and author, as the PDF has)
+  var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + esc('ash stu - ' + D.title) + '</dc:title><dc:subject>' + (kind === 'PRIVACY' ? 'Privacy' : 'Press kit') + '</dc:subject><dc:creator>ash stu</dc:creator><cp:lastModifiedBy>ash stu</cp:lastModifiedBy></cp:coreProperties>';
   var RT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
-  var drels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + (signed ? '<Relationship Id="rId1" Type="' + RT + 'image" Target="media/signature.png"/><Relationship Id="rId2" Type="' + RT + 'image" Target="media/signature.svg"/>' : '') + '<Relationship Id="rId9" Type="' + RT + 'footer" Target="footer1.xml"/></Relationships>';
+  var drels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + (signed ? '<Relationship Id="rId1" Type="' + RT + 'image" Target="media/signature.png"/><Relationship Id="rId2" Type="' + RT + 'image" Target="media/signature.svg"/>' : '') + (logo ? '<Relationship Id="rId3" Type="' + RT + 'image" Target="media/logo.png"/>' : '') + '<Relationship Id="rId9" Type="' + RT + 'footer" Target="footer1.xml"/></Relationships>';
   var parts = [['[Content_Types].xml', types], ['_rels/.rels', rels], ['docProps/core.xml', core], ['word/document.xml', doc], ['word/_rels/document.xml.rels', drels], ['word/footer1.xml', footer]];
   if (signed) parts.push(['word/media/signature.png', sig.png], ['word/media/signature.svg', sig.svg]);
+  if (logo) parts.push(['word/media/logo.png', logo.png]);
   return kitZipBytes(parts);
 }
 function kitZipBytes(entries) {   // a small ZIP (stored) from [name, text] pairs
