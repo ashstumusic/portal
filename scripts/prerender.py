@@ -166,7 +166,7 @@ def render_release_card(rel, r_idx):
                  '<svg class="rel-tl-ico" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>'
                  '<span class="rel-tl-label"><span class="tlx-show">Expand</span><span class="tlx-hide">Close</span></span>'
                  '<span class="rel-tl-more"><svg class="rel-tl-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-                 'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="rel-tl-word rel-tl-word--show">Expand</span><span class="rel-tl-word rel-tl-word--hide">Close</span><span class="sr-only"> the tracklist for {esc(rel["name"])}</span></span></button>') if tracklist else ''
+                 f'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="rel-tl-word rel-tl-word--show">Expand</span><span class="rel-tl-word rel-tl-word--hide">Close</span><span class="sr-only"> the tracklist for {esc(rel["name"])}</span></span></button>') if tracklist else ''
     return (f'<article class="rel-card" aria-label="{esc(rel["name"])} - {esc(rel["type"])} by ash stu" '
             f'itemscope itemtype="https://schema.org/MusicAlbum">'
             f'<div class="rel-info"><p class="rel-cat"><span class="rel-cat-main">{esc(rel_kind(rel))}'
