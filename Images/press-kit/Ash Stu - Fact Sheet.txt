@@ -52,11 +52,10 @@ Videos folder: 2 live videos (MP4), with the length:
   The Cloud for the Desert - Ash Stu (Live).mp4   2:18
   Theory of Hope - Ash Stu (Live).mp4             5:43
 
-Photos folder: 4 photographs (PNG), with photo credits:
+Photos folder: 3 photographs (PNG), with photo credits:
   Ash Stu - Headshot.png
   Ash Stu - Keyboard.png   Photo: Emma Evans
-  Ash Stu - Guitar-1.png
-  Ash Stu - Guitar-2.png
+  Ash Stu - Guitar.png
 
 Emma Evans, photographer: https://www.linkedin.com/in/emma-evans-13835a245/
 

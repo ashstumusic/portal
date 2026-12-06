@@ -335,7 +335,8 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   }
   /* (the same polish: where a release's Listen-on plate is only as wide as its tiles, each tile is at least 64px, so "Spotify" and "Deezer"
      have room at their sides; they had 46px) */
-  #releases-grid .rel-listen > .rel-stores { grid-template-columns: repeat(4, minmax(64px, 1fr)) !important; }
+  #releases-grid .rel-listen { min-width: min(290px, 100%) !important; box-sizing: border-box !important; }   /* (the plate, not the tiles, carries the least width: on an iPad the tiles' own 64px each pushed Deezer out of the plate and onto Close - second reviews, owner: "fix") */
+  #releases-grid .rel-listen > .rel-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100% !important; }
   /* (owner, 2026-12-05 night, a screenshot of a press-kit song row in a narrow window with the mouse on its album link: "fix". There the
      Play square is the button, so the gold ring round the whole row is not drawn under the mouse (it stays for keyboard focus); and with
      the mouse on the album's name, which goes to the album, it is that name that lights - Play does not.) */
@@ -411,6 +412,24 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #player-bar #np-expand > .np-open > .np-open-word::after { content: "Expand"; }   /* (written by the stylesheet so the page's button-colouring script does not take the whole song strip for an Expand button and paint it orange) */
   /* (owner, 2026-12-05 night: "cut the jitter from the quotes" - the quote at the foot of the page, and everything in it, stands still) */
   .about-quote, .about-quote *, .about-quote *::before, .about-quote *::after { animation: none !important; }
+  /* (owner, 2026-12-05 night, of the second round of reviews: "fix")
+     1. Phones and iPads, the video viewer: Previous and Next stood at mid-height on top of the picture; they stand at the foot of the
+        viewer, clear of it. The sing-along line's dark plate is not drawn while it is empty (it was a small dark pill on the picture). */
+  @media (max-width: 900px) { dialog.mp > .mp-nav { top: auto !important; bottom: max(16px, env(safe-area-inset-bottom)) !important; translate: none !important; transform: none !important; } }
+  #lb-karaoke .kk-line:empty { visibility: hidden !important; }
+  /* 2. The full song player is solid: lines of the page showed faintly through it. */
+  #fs-player { background-color: rgb(12, 13, 18) !important; }
+  /* 3. In the one-column song player the song's name, time line and controls are as wide as the lyrics and Listen-on row beneath them. */
+  @media (max-width: 900px) {
+    #fs-player .fs-content > :is(.fs-info, .fs-progress, .fs-controls, .fs-vol-row) { width: 100% !important; max-width: 392px !important; margin-left: auto !important; margin-right: auto !important; align-self: center !important; box-sizing: border-box !important; }
+  }
+  /* 5. An open album's Close was pale pink on iPads and desktops (white painted under the Close red, as the players' Play had been);
+        it is the same dark red as every other Close. */
+  #releases-grid .rel-tl-toggle:not(:hover):not(:focus-visible):not(.brand-hl) { background-color: #1b1e27 !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
+  /* 6. Phones: the page no longer shows in the gap under the floating mini player; the bar's own dark runs down to the screen's edge. */
+  @media (max-width: 600px) { #player-bar { box-shadow: 0 14px 0 0 rgb(14, 15, 20), 0 -6px 24px rgba(0, 0, 0, .45) !important; } }
+  /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
+  #music .sec-listen > .sec-stores { gap: 8px !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
   /* (the same message: "polish all of the buttons in general. ensure they all are spaced and centered within the perimeter" - on a phone a
      song's Play square is drawn in two layers, its colour and its edge; in a row made taller by a long title the colour sat at the top of
      the row while the edge sat in the middle, so the button looked doubled. The colour is centred with the edge (in the script that places it). And the row's Download
@@ -4990,9 +5009,31 @@ function vmOn(v) { var tr = document.getElementById('np-track'), al = document.g
   _vm = { title: v.title, t: tr.textContent, a: al.textContent, art: _npArt.getAttribute('src'), artHidden: _npArt.hidden, dur: _npDur.textContent, shown: npBar.classList.contains('show') };
   tr.textContent = v.title; al.textContent = '';   /* (owner, 2026-12-05: 'remove the "video" text beneath the video title in the video miniplayer bar') */ if (v.thumb) { _npArt.src = encodeURI(v.thumb); _npArt.hidden = false; }
   /* (a press kit video keeps Next: it steps on through the kit - the next video, or round to the kit's first song) */
-  (_lbMinArgs && _lbMinArgs.kit ? ['np-shuffle', 'np-repeat'] : ['np-prev', 'np-next', 'np-shuffle', 'np-repeat']).forEach(function(id) { var b = document.getElementById(id); if (b) b.style.setProperty('display', 'none', 'important'); });
+  /* (owner, 2026-12-05 night: "add the same buttons the music mini player bar has to the mini video player. like back and forward" - a video
+     from the Videos section keeps Shuffle, Previous, Next and Repeat, and they work on the videos; a video opened by itself has only Repeat) */
+  var _vmHide = _lbMinArgs && _lbMinArgs.kit ? ['np-shuffle', 'np-repeat'] : (_lbMinArgs && _lbMinArgs.single ? ['np-prev', 'np-next', 'np-shuffle'] : []);
+  _vmHide.forEach(function(id) { var b = document.getElementById(id); if (b) b.style.setProperty('display', 'none', 'important'); });
+  _vm.btn = ['np-shuffle', 'np-repeat'].map(function(id) { var b = document.getElementById(id); return b ? [b, b.getAttribute('aria-pressed'), b.classList.contains('active')] : null; });
+  _vmShuf = false; var _vv = document.getElementById('lb-video'); if (_vv) _vv.loop = false; vmMark();
   npBar.classList.add('np-video'); npShow(); if (_vmTick) _vmTick(); }
+var _vmShuf = false;
+function vmMark() { var vid = document.getElementById('lb-video'); [['np-shuffle', _vmShuf], ['np-repeat', !!(vid && vid.loop)]].forEach(function(q) { var b = document.getElementById(q[0]); if (b) { b.setAttribute('aria-pressed', String(q[1])); b.classList.toggle('active', q[1]); } }); }
+/* (the small video goes on to another video without leaving its small window) */
+function lbMinStep(dir) { var a = _lbMinArgs, vid = document.getElementById('lb-video') || (_pipWin && _pipWin.document.querySelector('video')); if (!_lbMin || !a || a.kit || a.single || !vid) return;
+  var n = VIDEO_LIST.length, i = VIDEO_LIST.indexOf(a.v), j; if (n < 2 || i < 0) return;
+  if (_vmShuf) { do { j = Math.floor(Math.random() * n); } while (j === i); } else j = (i + dir + n) % n;
+  var v = VIDEO_LIST[j]; a.v = v; _lbIdx = j;
+  [].slice.call(document.querySelectorAll('#videos .vid-card-wrap')).forEach(function(c, q) { c.classList.toggle('now-playing', q === j); });
+  Array.from(vid.querySelectorAll('track')).forEach(function(t) { t.remove(); });
+  try { kkLoad(v); } catch (e) {}
+  if (v.thumb2x || v.thumb) vid.setAttribute('poster', encPath(v.thumb2x || v.thumb)); else vid.removeAttribute('poster');
+  var loop = vid.loop; vid.src = encPath(v.file); vid.loop = loop; vid.play().catch(function() {});
+  var tr = document.getElementById('np-track'); if (_vm) _vm.title = v.title; tr.textContent = v.title; if (v.thumb) { _npArt.src = encodeURI(v.thumb); _npArt.hidden = false; }
+  if (_pipWin) { try { _pipWin.document.title = v.title + ' - ash stu'; } catch (e) {} }
+  if (_msVideoOn) _msVideoOn(); }
 function vmOff(songStarted) { if (!_vm) return; var m = _vm, tr = document.getElementById('np-track'), al = document.getElementById('np-album'); _vm = null;
+  (m.btn || []).forEach(function(q) { if (!q) return; if (q[1] === null) q[0].removeAttribute('aria-pressed'); else q[0].setAttribute('aria-pressed', q[1]); q[0].classList.toggle('active', q[2]); });
+  var _vv = document.getElementById('lb-video'); if (_vv) _vv.loop = false;
   ['np-prev', 'np-next', 'np-shuffle', 'np-repeat'].forEach(function(id) { var b = document.getElementById(id); if (b) b.style.removeProperty('display'); });
   npBar.classList.remove('np-video');
   if (_msVid) { _msVid = false; if (_msLast) npUpdateMediaSession.apply(null, _msLast); if (typeof npSyncMediaState === 'function') npSyncMediaState(); }   /* (the lock screen and headphone buttons are the song's again) */
@@ -5029,6 +5070,7 @@ function pipBuild(w, vid, v, on) { var d = w.document; d.body.textContent = ''; 
     'svg{width:26px;height:26px;flex:none}.x{top:2px;left:2px}.o{top:2px;right:2px}.o svg,.x svg{width:22px;height:22px}' +
     '.p{bottom:8px;left:50%;margin-left:-24px}.p svg{width:34px;height:34px}.b{bottom:8px;left:50%;margin-left:-88px}.f{bottom:8px;left:50%;margin-left:40px}' +
     '.l{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.28)}.l i{display:block;height:100%;width:0;background:#f7c549}' +
+    '.pv{bottom:8px;left:50%;margin-left:-152px}.nx{bottom:8px;left:50%;margin-left:104px}@media (max-width:310px){.pv,.nx{display:none}}' +
     '@media (max-width:220px){.b{margin-left:-76px}.f{margin-left:28px}}';
   d.head.appendChild(st);
   var S = function(inner) { return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>'; },
@@ -5041,6 +5083,7 @@ function pipBuild(w, vid, v, on) { var d = w.document; d.body.textContent = ''; 
   var kids = [mk('x', '<path d="M6 6l12 12M18 6 6 18"/>', 'Close the video', on.close), mk('o', '<path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M10 20H4v-6"/><path d="M4 20l7-7"/>', 'Expand: back into the player', on.expand),
     mk('b', '<path d="M12 4.5a7.5 7.5 0 1 1-7.1 5"/><path d="M12.4 1.6 9 4.6l3.4 3"/>' + TEN, 'Back 10 seconds', function() { jump(-10); }), play,
     mk('f', '<path d="M12 4.5a7.5 7.5 0 1 0 7.1 5"/><path d="M11.6 1.6 15 4.6l-3.4 3"/>' + TEN, 'Forward 10 seconds', function() { jump(10); })];
+  if (on.step) { kids.push(mk('pv', '<path d="M18 5v14L8 12z" fill="currentColor"/><path d="M6 5v14"/>', 'Previous video', function() { on.step(-1); }), mk('nx', '<path d="M6 5v14l10-7z" fill="currentColor"/><path d="M18 5v14"/>', 'Next video', function() { on.step(1); })); }
   var upd = function() { var D = vid.duration || 0, c = vid.currentTime || 0, pc = D ? Math.min(100, c / D * 100) : 0; fill.style.width = pc.toFixed(2) + '%'; line.setAttribute('aria-valuenow', String(Math.round(pc))); line.setAttribute('aria-valuetext', fmtT(c) + ' of ' + (D ? fmtT(D) : 'unknown'));
     var p = vid.paused; if (play._p !== p) { play._p = p; var t = p ? 'Play' : 'Pause'; play.setAttribute('aria-label', t); play.title = t; play.querySelector('svg').innerHTML = p ? '<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>' : '<path d="M8 5v14M16 5v14" stroke-width="3.6"/>'; } };
   var evs = ['timeupdate', 'durationchange', 'play', 'pause', 'seeked', 'ended']; evs.forEach(function(e) { vid.addEventListener(e, upd); });
@@ -5061,7 +5104,7 @@ function lbMinimize() {
   var dp = window.documentPictureInPicture;
   if (dp && dp.requestWindow) {
     dp.requestWindow({ width: 400, height: 225 }).then(function(w) { _pipWin = w;
-      pipBuild(w, vid, args.v, { expand: function() { _lbBack = true; pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); }, close: function() { _lbEnd = true; pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); } });
+      pipBuild(w, vid, args.v, { step: (!args.kit && !args.single && VIDEO_LIST.length > 1) ? function(n) { lbMinStep(n); } : null, expand: function() { _lbBack = true; pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); }, close: function() { _lbEnd = true; pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); } });
       after();
       w.addEventListener('pagehide', function() { if (_pipWin !== w) return; _lbEnd = true; pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); });   /* (its own X: the video ends) */
     }).catch(native);
@@ -5102,11 +5145,14 @@ function lbMinAfterStep() { if (_lbOpen && _lbKit) { var vid = document.getEleme
     var set = function(a, f) { try { ms.setActionHandler(a, f); } catch (e) {} }, jump = function(n) { if (vid.duration) vid.currentTime = Math.max(0, Math.min(vid.duration - .2, vid.currentTime + n)); };
     set('play', function() { vid.play().catch(function() {}); }); set('pause', function() { vid.pause(); });
     set('seekbackward', function(d) { jump(-((d && d.seekOffset) || 10)); }); set('seekforward', function(d) { jump((d && d.seekOffset) || 10); });
-    set('seekto', function(d) { if (d && isFinite(d.seekTime)) vid.currentTime = d.seekTime; }); set('previoustrack', null); set('nexttrack', null); msPos(); };
+    set('seekto', function(d) { if (d && isFinite(d.seekTime)) vid.currentTime = d.seekTime; }); var many = !_lbMinArgs.kit && !_lbMinArgs.single && VIDEO_LIST.length > 1; set('previoustrack', many ? function() { lbMinStep(-1); } : null); set('nexttrack', many ? function() { lbMinStep(1); } : null); msPos(); };
   ['play', 'pause', 'seeked', 'durationchange', 'ratechange'].forEach(function(ev) { vid.addEventListener(ev, msPos); });
   ['timeupdate', 'durationchange', 'play', 'pause', 'seeked', 'ended'].forEach(function(ev) { vid.addEventListener(ev, tick); });
   var cap = function(el, ev, fn) { if (el) el.addEventListener(ev, function(e) { if (!_lbMin) return; e.preventDefault(); e.stopImmediatePropagation(); fn(e); }, true); };
-  cap(document.getElementById('np-next'), 'click', function() { var a = _lbMinArgs; if (!a || !a.kit || !window._kitStep) return;
+  cap(document.getElementById('np-prev'), 'click', function() { var a = _lbMinArgs; if (!a) return; if (a.kit) { if (window._kitStep) window._kitStep('video', a.v, -1); return; } lbMinStep(-1); });
+  cap(document.getElementById('np-shuffle'), 'click', function() { _vmShuf = !_vmShuf; vmMark(); });
+  cap(document.getElementById('np-repeat'), 'click', function() { vid.loop = !vid.loop; vmMark(); });
+  cap(document.getElementById('np-next'), 'click', function() { var a = _lbMinArgs; if (a && !a.kit) { lbMinStep(1); return; } if (!a || !a.kit || !window._kitStep) return;
     /* (after the kit's last video the mini-player goes round to the kit's first song: minimized, it stays among what plays, and does not open the kit's photographs over the page) */
     var kv = document.querySelectorAll('#epk .epk-video'), last = kv.length && kv[kv.length - 1].getAttribute('data-video') === a.v.title, first = document.querySelector('#epk .rel-track');
     if (last && first) { first.click(); return; }
@@ -6238,13 +6284,14 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
     g.style.cssText='position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;pointer-events:none!important;margin:0!important;opacity:1!important;translate:0 0!important;transition:none!important';g.appendChild(old);
     var ease='cubic-bezier(.22,.61,.36,1)',out='380ms cubic-bezier(.4,0,.6,1)',set=function(k,v,el){(el||tg).style.setProperty(k,v,'important');};
     wall.appendChild(g);put(tg,q);
-    set('transition','none');set('opacity','0');set('translate','0 14px');void tg.offsetWidth;
-    set('transition','opacity 680ms '+ease+' 160ms, translate 680ms '+ease+' 160ms');set('opacity','1');set('translate','0 0');
-    set('transition','opacity '+out+', translate '+out,g);set('opacity','0',g);set('translate','0 -12px',g);
+    /* (owner, 2026-12-05 night: "get rid of the jitter upon clicking a quote. just fade up in a stable manner" - nothing moves any more: the quote that is leaving fades out where it stands, and the next fades up in the same place) */
+    set('transition','none');set('opacity','0');set('translate','0 0');void tg.offsetWidth;
+    set('transition','opacity 620ms '+ease+' 240ms');set('opacity','1');
+    set('transition','opacity 260ms cubic-bezier(.4,0,.6,1)',g);set('opacity','0',g);
     /* (each is tidied when its own movement ends, however late the browser began it; the timers are only a net) */
     handT=setTimeout(handRest,2600);var tgEnd=function(e){if(e.target===tg&&e.propertyName==='opacity'){tg.removeEventListener('transitionend',tgEnd);if(ghost===g||!ghost){clearTimeout(handT);handRest();}}};tg.addEventListener('transitionend',tgEnd);
     var by=tg.querySelector('.bio-tagline-by');
-    hand=[];if(by)hand.push(by.animate([{translate:'0 10px'},{translate:'0 0'}],{duration:760,delay:240,easing:ease,fill:'backwards'}));
+    hand=[];
     var gone=function(){if(ghost===g){g.remove();ghost=null;}else g.remove();};g.addEventListener('transitionend',function(e){if(e.target===g&&e.propertyName==='opacity')gone();});setTimeout(gone,2000);
   };
   /* (owner, 2026-12-03: "sometimes a quote will be just about to change, then i click, so two quotes go by" - the quote
@@ -6347,7 +6394,7 @@ var P='Images/embedded/';
 // written from the ZIP by build-fast.py). Photos show the site's small copy; songs show their album's cover.
 var COVER={'ash stu, Vol. II':'Images/Releases/Ash%20Stu%2C%20Vol.%20II.webp','My Anima':'Images/Releases/My%20Anima.webp'};
 var ALBUM={'Dirge for Ducklings':'ash stu, Vol. II','Summertime Even on the Moon':'ash stu, Vol. II','Still Sad':'My Anima','Worship Song':'My Anima','You Are What You Love':'My Anima'};
-var ALT={'Ash Stu - Keyboard-2.png':'ash stu at the piano on stage','Ash Stu - Keyboard.png':'ash stu performing at the keyboard','Ash Stu - Guitar-1.png':'ash stu with his guitar in an alley','Ash Stu - Headshot.png':'ash stu smiling on an outdoor staircase','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Guitar-2.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
+var ALT={'Ash Stu - Keyboard-2.png':'ash stu at the piano on stage','Ash Stu - Keyboard.png':'ash stu performing at the keyboard','Ash Stu - Guitar.png':'ash stu with his guitar in an alley','Ash Stu - Headshot.png':'ash stu smiling on an outdoor staircase','Ash Stu - Headshot-2.png':'ash stu singing into a microphone on stage','Ash Stu - Headshot-3.png':'ash stu playing guitar by a wooden door','ash stu - Guitar in Alley (Wide).png':'ash stu with his guitar in an alley','Ash Stu - Guitar-2.png':'ash stu leaning on a brick wall in an alley with his guitar, looking at the camera'};
 var _kd=null;try{_kd=JSON.parse(document.getElementById('kit-data').textContent);}catch(e){}
 var items=[];
 ((_kd&&_kd.files)||[]).forEach(function(f){
@@ -6710,12 +6757,19 @@ function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.
      different widths down one column. On a desktop the streaming card is now exactly as wide as the cover, with its
      stores in a single row; Play and Download sit centred beneath, as large as they go without changing shape.) */
   var st=box.querySelector('.f-stores'),awW=aw?Math.round(aw._cardW||aw._natW||aw.getBoundingClientRect().width):0;
-  if(st&&awW>=360){I2(box,'width',awW+'px');I2(box,'max-width','100%');I2(box,'box-sizing','border-box');I2(box,'align-self','center');I2(box,'margin-left','auto');I2(box,'margin-right','auto');I2(box,'flex','0 0 auto');I2(box,'translate','none');I2(box,'left','auto');I2(st,'width','100%');I2(st,'grid-template-columns','repeat('+st.children.length+', minmax(0, 1fr))');I2(st,'gap','8px');}
+  /* (second reviews: on an iPad the artwork is narrow but the screen is not - the four stores keep one row there too, in a 400px plate, where they had stood two by two) */
+  var wide=innerWidth>=700&&p.clientWidth>=440;   /* (only where the panel itself is wide: a landscape iPad's panel is a narrow column beside the photo) */if(st&&(awW>=360||wide)){I2(box,'width',Math.max(awW,wide?400:0)+'px');I2(box,'max-width','100%');I2(box,'box-sizing','border-box');I2(box,'align-self','center');I2(box,'margin-left','auto');I2(box,'margin-right','auto');I2(box,'flex','0 0 auto');I2(box,'translate','none');I2(box,'left','auto');I2(st,'width','100%');I2(st,'grid-template-columns','repeat('+st.children.length+', minmax(0, 1fr))');I2(st,'gap','8px');}
   /* (owner, later, screenshot of the hero: "polish" - "YouTube Music" broke onto two lines while its three neighbours sat on one,
      so the four names stood at different heights. In the one-row card every name is on one line, at one size, on one
      baseline; if a name ever cannot fit its tile, that card goes back to wrapping.) */
-  if(st){var tl=st.querySelectorAll('a'),one=awW>=360,fit=true,W1=function(on){for(var z=0;z<tl.length;z++){var w=tl[z].querySelector('.f-store-word')||tl[z];if(on){tl[z].style.setProperty('white-space','nowrap','important');w.style.setProperty('white-space','nowrap','important');w.style.setProperty('font-size','12.5px','important');w.style.setProperty('letter-spacing','-.01em','important');tl[z].style.setProperty('padding','8px 4px','important');}else{tl[z].style.setProperty('white-space','normal','important');w.style.removeProperty('white-space');w.style.removeProperty('font-size');w.style.removeProperty('letter-spacing');}}};
+  if(st){var tl=st.querySelectorAll('a'),one=awW>=360||wide,fit=true,W1=function(on){for(var z=0;z<tl.length;z++){var w=tl[z].querySelector('.f-store-word')||tl[z];if(on){tl[z].style.setProperty('white-space','nowrap','important');w.style.setProperty('white-space','nowrap','important');w.style.setProperty('font-size','12.5px','important');w.style.setProperty('letter-spacing','-.01em','important');tl[z].style.setProperty('padding','8px 4px','important');}else{tl[z].style.setProperty('white-space','normal','important');w.style.removeProperty('white-space');w.style.removeProperty('font-size');w.style.removeProperty('letter-spacing');}}};
     W1(one);if(one){for(var z=0;z<tl.length;z++)if(tl[z].scrollWidth>tl[z].clientWidth+1)fit=false;if(!fit)W1(false);}}
+  /* (owner, 2026-12-05 night, of the second reviews: "fix" - on an iPad the cover was the size it is on a phone, 190px, with empty panel
+     beneath the buttons. There it grows into the room the panel has left, up to 340px, once, after everything else is in place.) */
+  if(aw&&wide&&innerWidth<1100&&aw._grew!==innerWidth){var kids=[].filter.call(p.children,function(k){return k.tagName!=='CANVAS'&&k.getClientRects().length&&getComputedStyle(k).position!=='absolute';}),lastB=0;kids.forEach(function(k){lastB=Math.max(lastB,k.getBoundingClientRect().bottom);});
+    var pr=p.getBoundingClientRect(),firstT=kids.length?kids[0].getBoundingClientRect().top:pr.top,free=Math.floor(pr.bottom-lastB-Math.max(20,firstT-pr.top)),cur=aw.getBoundingClientRect().width;
+    if(cur>0&&lastB>0){aw._grew=innerWidth;var nw=Math.round(Math.min(340,cur+Math.max(0,free)));if(nw>cur+8){aw._natW=nw;I2(aw,'width',nw+'px');I2(aw,'height',nw+'px');}}}
+  if(st){}   /* (keeps the 'else' that follows where it was: it never runs) */
   else if(st){['width','max-width','box-sizing','align-self','translate','left','margin-left','margin-right','flex'].forEach(function(x){box.style.removeProperty(x);});['width','grid-template-columns','gap'].forEach(function(x){st.style.removeProperty(x);});}var bs=[].filter.call(fa.children,function(b){return b.getClientRects().length;});if(bs.length<2)return;
   var W=Math.round(box.getBoundingClientRect().width);if(!W||(fa._w===W&&fa._n===bs.length))return;fa._w=W;fa._n=bs.length;
   var P=['width','height','min-height','min-width','max-width','font-size','flex','padding','gap','border-radius'];bs.forEach(function(b){P.forEach(function(x){b.style.removeProperty(x);});[].forEach.call(b.querySelectorAll('svg'),function(v){v.style.removeProperty('width');v.style.removeProperty('height');});});
