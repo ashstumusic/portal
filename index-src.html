@@ -363,6 +363,54 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   :root.psy #player-bar #np-play:not(:hover):not(:focus-visible):not(.brand-hl) { background-color: #1b1e27 !important; border-color: transparent !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
   :root.psy #player-bar #np-play:not(:hover):not(:focus-visible):not(.brand-hl) :is(svg, .btn-word) { color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
   @media (max-width: 350px) { #player-bar :is(#np-play, #np-shuffle, #np-prev, #np-next, #np-repeat) > .btn-word { font-size: 10px !important; letter-spacing: -.01em !important; } }
+  /* (owner, 2026-12-05 night: "optimiz and polish the media player" - the full song player.
+     Play was the same washed pale green the mini player's had been (white painted under the Play green): it is the Play green with light
+     content, as everywhere. The time at the left of the line no longer sits under the line's knob when a song starts. On the smallest
+     phones, and a phone on its side, the controls were 43px wide with their words against the edges: the song's name, the line and
+     both rows of controls take the full width there, and the words are a size smaller.) */
+  :root.psy #fs-player #fs-play:not(:hover):not(:focus-visible):not(.brand-hl) { background-color: #1b1e27 !important; border-color: transparent !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
+  :root.psy #fs-player #fs-play:not(:hover):not(:focus-visible):not(.brand-hl) :is(svg, span) { color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
+  #fs-player .fs-progress { column-gap: 16px !important; }
+  @media (max-width: 360px), (max-height: 480px) and (max-width: 900px) {
+    #fs-player .fs-content > :is(.fs-info, .fs-progress, .fs-controls, .fs-vol-row) { width: 100% !important; max-width: 340px !important; margin-left: auto !important; margin-right: auto !important; align-self: center !important; box-sizing: border-box !important; }
+    #fs-player :is(.fs-controls, .fs-vol-row) > button > span { font-size: 10.5px !important; letter-spacing: -.01em !important; }
+  }
+  /* (owner, 2026-12-05 night: "gather opinions about each detail of the whole site. compile and assess how to improve", then, of the list:
+     "no description or bio. do the rest". Six outside reviews; what they agreed on, less whatever the owner had already settled.)
+     1. The toolbar is solid: words of the page showed through it as they scrolled beneath ("Download" beside the logo on a phone). */
+  :root.psy nav.nav, nav.nav { background-color: rgb(20, 22, 29) !important; }
+  /* 2. An album's own Close / Expand bar: its picture and word are full-strength, as on every other button (they were dimmed to 68%). */
+  .rel-tl-toggle :is(.rel-tl-more, .rel-tl-word, svg) { color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; opacity: 1 !important; }
+  .rel-tl-toggle:is(:hover, :focus-visible, .brand-hl) :is(.rel-tl-more, .rel-tl-word, svg) { color: #111 !important; -webkit-text-fill-color: #111 !important; }
+  /* 3. The album under a song's name in both players is written as the album is ("ash stu, Vol. II"), not in capitals. */
+  #fs-album, #np-album { text-transform: none !important; letter-spacing: .01em !important; }
+  /* 4. Captions says whether it is on or off in words; it was only a white button. */
+  #lb-cc[aria-pressed="true"] > .btn-word::after { content: " on"; }
+  #lb-cc[aria-pressed="false"] > .btn-word::after { content: " off"; }
+  /* 5. The words that stand in an empty box before anything is typed are lighter, so they can be read. */
+  .contact-form :is(input, textarea)::placeholder, .nav input::placeholder, #k-menu input::placeholder { color: rgba(245, 245, 247, .78) !important; -webkit-text-fill-color: rgba(245, 245, 247, .78) !important; opacity: 1 !important; }
+  /* 6. Phones, a video's row: its name had 100px between the picture and two buttons, so it broke onto three lines and the line beneath
+     ran into Play. The picture and the name take the first line at full width; Play and YouTube share the second, equal. */
+  @media (max-width: 600px) {
+    #video-grid > .vid-card-wrap { grid-template-columns: 64px minmax(0, 1fr) !important; grid-template-rows: auto auto !important; gap: 8px 10px !important; align-items: center !important; }
+    #video-grid > .vid-card-wrap > .vid-card { grid-area: 1 / 1 !important; }
+    #video-grid > .vid-card-wrap > .vid-info { grid-area: 1 / 2 !important; width: auto !important; max-width: none !important; }
+    #video-grid > .vid-card-wrap > .vid-btns { grid-area: 2 / 1 / 3 / -1 !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px 2px !important; padding: 0 !important; margin: 0 !important; left: auto !important; translate: none !important; width: auto !important; min-width: 0 !important; max-width: 100% !important; justify-self: stretch !important; position: static !important; box-sizing: border-box !important; }
+    #video-grid > .vid-card-wrap > .vid-btns > * { grid-area: auto !important; width: auto !important; min-width: 0 !important; max-width: none !important; height: 60px !important; min-height: 60px !important; justify-self: stretch !important; position: static !important; box-sizing: border-box !important; }
+    #video-grid > .vid-card-wrap > .vid-btns > .vid-play { order: -1 !important; margin-right: 0 !important; }
+    /* 7. Phones, a song that is not out yet: its row is its number's place, "Soon" and "Unreleased" on one slim line (it was as tall as a
+       song with buttons, so six of them made a long empty stretch in My Anima). */
+    .rel-track-wrap:has(> .rel-track--upcoming) { min-height: 40px !important; padding-top: 2px !important; padding-bottom: 2px !important; }
+    .rel-track-wrap > .rel-track--upcoming { min-height: 36px !important; height: 36px !important; }
+    .rel-track-wrap > .rel-track--upcoming::before { height: 36px !important; top: 0 !important; }
+    .rel-track-wrap > .rel-track--upcoming > .rel-track-later { height: 36px !important; min-height: 36px !important; flex-direction: row !important; gap: 4px !important; }
+  }
+  #player-bar #np-expand > .np-open { flex: none !important; margin-left: auto !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; width: 60px !important; height: 44px !important; border-radius: 12px !important; background: linear-gradient(rgba(240, 127, 36, .58), rgba(240, 127, 36, .36)) !important; box-shadow: inset 0 0 0 1px rgba(240, 127, 36, .62) !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; font: 600 11px/13px "UI", system-ui, sans-serif !important; }
+  #player-bar #np-expand:is(:hover, :focus-visible) > .np-open { background: #f7c549 !important; color: #111 !important; -webkit-text-fill-color: #111 !important; box-shadow: none !important; }
+  #player-bar #np-expand > .np-info { min-width: 0 !important; flex: 1 1 auto !important; }
+  #player-bar #np-expand > .np-open > .np-open-word::after { content: "Expand"; }   /* (written by the stylesheet so the page's button-colouring script does not take the whole song strip for an Expand button and paint it orange) */
+  /* (owner, 2026-12-05 night: "cut the jitter from the quotes" - the quote at the foot of the page, and everything in it, stands still) */
+  .about-quote, .about-quote *, .about-quote *::before, .about-quote *::after { animation: none !important; }
   /* (the same message: "polish all of the buttons in general. ensure they all are spaced and centered within the perimeter" - on a phone a
      song's Play square is drawn in two layers, its colour and its edge; in a row made taller by a long title the colour sat at the top of
      the row while the edge sat in the middle, so the button looked doubled. The colour is centred with the edge (in the script that places it). And the row's Download
@@ -680,6 +728,8 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
       <span id="np-track">·</span>
       <span id="np-album" aria-hidden="true"></span>
     </span>
+    <!-- (reviews, 2026-12-05 night: nothing on the mini player said it opens the full player and the lyrics - the song's name is the button, with no picture and word of its own) -->
+    <span class="np-open" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span class="np-open-word"></span></span>
   </button>
   <button type="button" id="np-play" aria-label="Play">
     <svg aria-hidden="true" id="np-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
