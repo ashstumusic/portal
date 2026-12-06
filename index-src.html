@@ -475,16 +475,20 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
     background: radial-gradient(ellipse 85% 80% at 50% 50%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .4) 100%) !important;
     box-shadow: inset 0 0 160px rgba(255, 150, 210, .10), inset 0 0 60px rgba(120, 200, 255, .10) !important; }
   @media (forced-colors: active) { body::before { display: none !important; } }
+  /* (owner, 2026-12-05 night, two iPad screenshots: "this is what the ipad looks like. fix" - Safari (every browser on an iPad or iPhone,
+     and Safari on a Mac) draws the glow's see-through layer as a full blur over the whole picture, smearing the video. There the bloom is
+     left out; the stronger colour, the halo and the corners stay.) */
+  @supports (font: -apple-system-body) { #latest :is(.hero-split-overlay, .hero-reel-shade)::before { display: none !important; } }
   @keyframes crt-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .97; } }
   @media (prefers-reduced-motion: reduce) { #latest :is(.hero-split-overlay, .hero-reel-shade)::after { animation: none !important; } }
   @media (forced-colors: active) { #latest :is(.hero-split-overlay, .hero-reel-shade)::before, #latest :is(.hero-split-overlay, .hero-reel-shade)::after { display: none !important; } }
   /* (owner, 2026-12-05 night: "make all the streaming buttons resonably tightened horizontally, optimize them all. some are too wide") on
-     desktops and tablets each streaming button is as wide as its own name plus 12px either side (at least 64px), and the "Listen on" /
+     desktops and tablets each streaming button is as wide as the longest name in its row plus 12px either side (at least 64px) - every button in a row the same width (owner, later: "make all the streaming service buttons be the same width in any row") - and the "Listen on" /
      "Watch on" card closes round them: the Music header's were 114px each and the Videos header's lone YouTube 134px, with Spotify and
      Deezer carrying 70px of empty fill. The toolbar's stay 78px equals (owner's earlier choice: "a row of equals"). The home screen's card stays the width of the
      cover (owner's earlier request); phones keep four even tiles across, which are already tight. */
   @media (min-width: 901px) {
-    :is(#music .sec-listen > .sec-stores, #videos .sec-listen > .sec-stores, #releases-grid .rel-listen > .rel-stores) { grid-template-columns: none !important; grid-auto-flow: column !important; grid-auto-columns: max-content !important; width: max-content !important; max-width: 100% !important; justify-content: start !important; }
+    :is(#music .sec-listen > .sec-stores, #videos .sec-listen > .sec-stores, #releases-grid .rel-listen > .rel-stores) { grid-template-columns: none !important; grid-auto-flow: column !important; grid-auto-columns: 1fr !important; width: max-content !important; max-width: 100% !important; justify-content: start !important; }
     :is(#music .sec-listen, #videos .sec-listen, #releases-grid .rel-listen) { width: max-content !important; max-width: 100% !important; min-width: 0 !important; }
     :is(#music .sec-stores, #videos .sec-stores, #releases-grid .rel-stores) > a { width: auto !important; min-width: 64px !important; max-width: none !important; padding-left: 12px !important; padding-right: 12px !important; box-sizing: border-box !important; }
   }
