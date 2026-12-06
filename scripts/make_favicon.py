@@ -18,7 +18,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 TILE = '#FFFFFF'   # (white, with a black outline round the letters: owner, 2026-11-28; was the toolbar's glass grey)
 OUTLINE = '#111111'   # (the toolbar's glass, made solid: its buttons' white 10% over the bar's rgb(20 22 29) - owner, 2026-11-28)
-BANDS = ('#5EB547', '#F9B92E', '#F07F24', '#D9383F', '#94449A', '#1A9AD6')   # leaf, sunflower, tangerine, brick, plum, cerulean
+BANDS = ('#61BB46', '#FDB827', '#F5821F', '#E03A3E', '#963D97', '#009DDC')   # leaf, sunflower, tangerine, brick, plum, cerulean
 # (the wordmark's own lettering, Boiled Pasta, so the icon looks like the name: owner, 2026-11-28, "make the favicon look more like this")
 font = TTFont(os.path.join(ROOT, 'Fonts', 'xperimental', 'Boiled-Pasta.ttf')); gs = font.getGlyphSet(); cmap = font.getBestCmap()
 hmtx = font['hmtx']

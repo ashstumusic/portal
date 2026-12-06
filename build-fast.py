@@ -26,6 +26,7 @@ FONT_FILES = [
     "Fonts/youngserif/YoungSerif-Regular.ttf",   # release/video titles (OFL, see Fonts/youngserif/OFL.txt)
     "Fonts/fraunces/Fraunces-Regular-opsz.ttf",  # no longer used by the site's stylesheet (lyrics are in SF Compact Text); still read by scripts/build_lyrics_pages.py
     "Fonts/sf/SF-Pro.ttf",                     # UI: Apple's SF Pro, normal width, all weights (owner, 2026-12-05: "use these as the system fonts", with permission)
+    "Fonts/sf/SF-Pro-Italic.ttf",              # its italic, for book titles in the quote credits
     "Fonts/sf/SF-Compact-Text.ttf",            # body text and lyrics: Apple's SF Compact Text, regular (same message)
     "Fonts/nationalpark/NationalPark-VF.ttf",  # category labels such as "ALBUM" (OFL, see Fonts/nationalpark/OFL.txt)
     "Fonts/battambang/Battambang-Bold.ttf",  # release titles (OFL, see Fonts/battambang/OFL.txt)
