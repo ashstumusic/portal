@@ -519,6 +519,28 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #releases-grid .rel-listen--off { position: relative !important; }
   #releases-grid .rel-listen--off > .rel-tag--in { position: absolute !important; top: 5px !important; right: 8px !important; margin: 0 !important; height: 22px !important; padding: 0 8px 0 6px !important; gap: 5px !important; font-size: 11px !important; line-height: 22px !important; display: inline-flex !important; align-items: center !important; white-space: nowrap !important; }
   #releases-grid .rel-listen--off > .rel-tag--in > svg { width: 13px !important; height: 13px !important; flex: none !important; }
+  /* (owner, 2026-12-06: "fix", of the fourth round of reviews) */
+  /* 3. the desktop toolbar keeps its streaming buttons still: no sliding 140px when the name fades in on scrolling */
+  :root.psy .nav.pf-left:not(.pf-flow) .nav-platforms { translate: none !important; }
+  /* 4. the page has room below for the mini player; the scrolling song name fades at its ends instead of being cut */
+  html.player-on body { padding-bottom: calc(var(--np-h, 0px) + 8px) !important; }
+  #player-bar :is(.np-title, #np-title) { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%) !important; }
+  /* 5. the video player is solid black while a video loads, never a see-through hole; the page behind is dimmed further on tablets and phones */
+  #lb-video { background: #000 !important; }
+  @media (max-width: 1099px) { dialog.mp { background: rgba(8, 10, 14, .94) !important; } }
+  /* 7. grey "Listen on" buttons: words and logos readable (about 3.5:1), and every logo on one level */
+  #releases-grid .rel-stores > .rel-off { color: #8B93A5 !important; -webkit-text-fill-color: #8B93A5 !important; justify-content: flex-start !important; padding-top: 10px !important; }
+  /* 8. search hints and the menu's Settings word at 4.5:1 or better */
+  :root.psy .k-si-input::placeholder { color: #E6E8EC !important; -webkit-text-fill-color: #E6E8EC !important; opacity: 1 !important; }
+  .k-settings-btn .btn-word { color: #fff !important; -webkit-text-fill-color: #fff !important; opacity: 1 !important; }
+  /* 3. tablets and phones: Home is as tall as Tools (44px, same top), and the name stands 12px from it */
+  @media (max-width: 1099px) { :root.psy .nav .nav-home { height: 44px !important; min-height: 44px !important; top: 0 !important; bottom: auto !important; margin-top: 0 !important; margin-bottom: 0 !important; translate: none !important; } :root.psy .nav .nav-logo .hero-brand { margin-left: 7px !important; } }
+  /* 10. tablets: the contact form takes the card's full width */
+  @media (min-width: 601px) and (max-width: 1099px) { #contact .contact-inner > form { width: 100% !important; max-width: none !important; } }
+  /* 10. Copy and Send an email are slate buttons like every other action */
+  #contact :is(.contact-copy, .contact-email-link) { background: linear-gradient(180deg, rgba(148, 163, 184, .58), rgba(148, 163, 184, .36)) !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border-radius: 12px !important; }
+  #contact :is(.contact-copy, .contact-email-link) * { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  .site-foot .foot-copy { margin: 6px 0 0 !important; font-size: 12px !important; color: #9AA1AE !important; text-align: center !important; }
   /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
   #music .sec-listen > .sec-stores { gap: 8px !important; } @media (max-width: 900px) { #music .sec-listen > .sec-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   /* (owner, 2026-12-05, screenshot of the search bar under the mouse: "fix" - the field turns gold like every button, but its hint,
@@ -830,6 +852,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
      section above: owner, 2026-11-28. One of the TAGLINES below is chosen on each visit) -->
 <footer class="site-foot" aria-label="Privacy">
   <p class="foot-privacy"><a href="/privacy/">My privacy &amp; safety promise</a></p>
+  <p class="foot-copy">&copy; 2026 ash stu</p>
 </footer>
 <div id="player-bar" role="region" aria-label="Now playing">
   <div id="np-bar-progress">
@@ -980,7 +1003,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     </div>
     <div class="lb-video-wrap">
       <button type="button" class="lb-arrow lb-arrow-prev" id="lb-prev" aria-label="Previous video" title="Previous video"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
-      <video id="lb-video" controls preload="none" playsinline webkit-playsinline aria-label="Video player" alt="Video player"></video>
+      <video id="lb-video" controls preload="none" playsinline webkit-playsinline aria-label="Video player"></video>
       <!-- Sing-along captions (owner's request): the line being sung, and a ball that bounces onto each word as it is sung, timed
            word by word from the isolated vocals (Video Files/Captions/<video>.words.json, made by scripts/caption_words.py). -->
       <div class="lb-karaoke" id="lb-karaoke" aria-hidden="true" hidden><div class="kk-line"></div><span class="kk-ball"></span></div>
@@ -7103,15 +7126,23 @@ function oneWatch(){var box=document.querySelector('#videos .sec-listen--one');i
    along the name. Holds still with reduced motion. The name is still read as one word: the letters sit in a part hidden from screen
    readers, beside the words themselves. */
 var NAME_PAL=['#61BB46','#FDB827','#F5821F','#E03A3E','#963D97','#009DDC'],_nameStep=0,_nameEls=[];
+/* (reviews, 2026-12-06: the player's video is named after the song it is showing, not just "Video player") */
+(function(){var t=document.getElementById('lb-title'),v=document.getElementById('lb-video');if(!t||!v)return;var f=function(){var n=(t.textContent||'').trim();v.setAttribute('aria-label',n?'Video: '+n:'Video player');};new MutationObserver(f).observe(t,{childList:true,characterData:true,subtree:true});f();})();
+/* (reviews: the mini player no longer covers the end of the page - while it shows, the page gains room below equal to its height) */
+(function(){var bar=document.getElementById('player-bar');if(!bar||!window.ResizeObserver)return;var set=function(){var r=bar.getBoundingClientRect();document.documentElement.style.setProperty('--np-h',(bar.classList.contains('show')?Math.max(0,Math.round(innerHeight-r.top)):0)+'px');};new ResizeObserver(set).observe(bar);new MutationObserver(set).observe(bar,{attributes:true,attributeFilter:['class','style']});addEventListener('resize',set);set();})();
+/* (reviews: confetti keeps clear of the latest release's column - the tag, cover, name and buttons - drawing only either side of it) */
+function confettiClear(){var p=document.getElementById('party'),aw=p&&p.querySelector('.featured-art-wrap');if(!aw)return;var pr=p.getBoundingClientRect(),ar=aw.getBoundingClientRect();if(!pr.width)return;var l=Math.max(0,ar.left-pr.left-16),r=Math.min(pr.width,ar.right-pr.left+16);
+  [].forEach.call(p.querySelectorAll('.confetti-canvas'),function(c){var m='linear-gradient(90deg, #000 0, #000 '+(l-24)+'px, transparent '+l+'px, transparent '+r+'px, #000 '+(r+24)+'px, #000 100%)';c.style.setProperty('-webkit-mask-image',m,'important');c.style.setProperty('mask-image',m,'important');});}
 function nameLetters(){[].forEach.call(document.querySelectorAll('.hero-name'),function(n){if(n._nl)return;n._nl=1;
     var host=n.querySelector(':scope > span[aria-hidden="true"]');
     if(!host){var txt=n.textContent;host=document.createElement('span');host.setAttribute('aria-hidden','true');var sr=document.createElement('span');sr.className='sr-only';sr.textContent=txt;n.textContent='';n.appendChild(host);n.appendChild(sr);host.textContent=txt;}
     var t=host.textContent,k=0;host.textContent='';
     for(var i=0;i<t.length;i++){var c=t[i];if(c===' '){host.appendChild(document.createTextNode(' '));continue;}var sp=document.createElement('span');sp.className='name-l';sp.textContent=c;sp._k=k++;host.appendChild(sp);_nameEls.push(sp);}});
   nameTint();
-  if(!nameLetters._t&&!matchMedia('(prefers-reduced-motion: reduce)').matches){nameLetters._t=setInterval(function(){if(document.hidden)return;_nameStep=(_nameStep+1)%6;nameTint();},3000);}}
+  if(!nameLetters._t){nameLetters._t=setInterval(function(){if(document.hidden)return;   /* (reviews, 2026-12-06: the colours stop whenever Effects is off or reduced motion is asked for, also when that changes mid-visit; they rest on the first colours) */
+    if(document.documentElement.classList.contains('psy-calm')||matchMedia('(prefers-reduced-motion: reduce)').matches){if(_nameStep){_nameStep=0;nameTint();}return;}_nameStep=(_nameStep+1)%6;nameTint();},3000);}}
 function nameTint(){for(var i=0;i<_nameEls.length;i++){var sp=_nameEls[i],c=NAME_PAL[(sp._k+_nameStep)%6];sp.style.setProperty('color',c,'important');sp.style.setProperty('-webkit-text-fill-color',c,'important');}}
-function mark(){q=0;glass();listenLeft();kitTidy();toonTitles();centreBtns();oneWatch();plates();nameLetters();uiTitles();toggles();metaList();heroTidy();heroFit();heroEq();mpYt();apart();balance();labels();tileAlign();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
+function mark(){q=0;glass();listenLeft();kitTidy();toonTitles();centreBtns();oneWatch();plates();nameLetters();confettiClear();uiTitles();toggles();metaList();heroTidy();heroFit();heroEq();mpYt();apart();balance();labels();tileAlign();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
   var bs=document.querySelectorAll('input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}
     /* (a song's row redraws its pill when it starts or stops playing: the new pill is painted again, so Pause is as green as Play) */
     else if(k&&k!=='stream'&&b.classList.contains('rel-track')){var f=b.querySelector('.rel-track-word');if(f&&(f.offsetHeight>=30?!f.style.backgroundImage:(f.offsetHeight>0&&!b.querySelector(':scope > i.rtk-wash'))))paint(b,k);}}}
