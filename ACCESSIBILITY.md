@@ -156,6 +156,7 @@ sizes and must stay at zero issues. It only catches about half of real problems:
 - Touch targets are 44px on touch screens (sliders are the exception: 24px minimum, because a taller hit strip
   would overlap the buttons beside them).
 - Text contrast is at least 4.5:1, measured on the real background. For glass panels, measure against a white
+  - Known exception (2026-12-05): the white words on the streaming buttons, which are filled with each company's own colour at the owner's request. White on Spotify's green is about 1.9:1, on Apple Music's red about 3.5:1, on YouTube's red about 3.9:1, on Deezer's purple about 4.2:1 (estimates). Each button also carries the company's logo, and its link has a spoken name.
   page behind them (the worst case).
 - Focus is always visible: gold fill with a white ring, or a 3px white outline.
 

@@ -392,7 +392,7 @@ KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the black an
 # The artist's facts, as the site states them (About section, contact line). One place to change them: the Fact Sheet
 # and the press kit card are both written from here.
 KIT_FACTS = {
-    "pitch": "Outsider singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton Stubblefield.",
+    "pitch": "Singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton Stubblefield.",   # (no genre word: owner, 2026-12-05, of the reviews - "do the rest")
     "from": "Guthrie, Oklahoma",
     "aka": "Ashton Stubblefield",
     "email": (re.search(r'mailto:([^"?]+)', open(os.path.join(ROOT, "index-src.html"), encoding="utf-8").read()) or [None, ""])[1],
@@ -483,7 +483,7 @@ def _press_kit():
     lines += ["", "-" * 40, "Ash Stu  -  " + KIT_FACTS["site"], ""]
     F = KIT_FACTS
     fs = ["ASH STU - FACT SHEET", "", F["pitch"], "",
-          "Artist:              Ash Stu", "Formerly known as:   " + F["aka"], "From:                " + F["from"], "",
+          "Artist:              ash stu", "Formerly known as:   " + F["aka"], "From:                " + F["from"], "",
           "Booking and press:   " + F["email"], "Website:             " + F["site"], ""]
     # the artist's own pages (what a booker or writer looks up first), read from the site's "sameAs" list in
     # index-src.html so the two never drift apart; one line per service (the first link wins)
