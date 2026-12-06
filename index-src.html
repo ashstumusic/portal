@@ -274,7 +274,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   :is(a, button)[data-brand="apple"] { --bw-bg: linear-gradient(180deg, #FB5C74, #FA233B); --bw-mask: url('/Icons/glyph/apple.svg'); }
   :is(a, button)[data-brand="spotify"] { --bw-bg: #1AA34A;   /* (owner, 2026-12-05 evening: "change the spotify button fill color a little bit so that the white text is more visible but the company brand is not unrecognizably altered" - Spotify's bright green, a step deeper: white on it goes from 1.9:1 to 3.3:1) */ --bw-mask: url('/Icons/glyph/spotify.svg'); }
   :is(a, button)[data-brand="youtube"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/youtube.svg'); }
-  :is(a, button)[data-brand="ytmusic"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/ytmusic.svg?v=2'); }   /* (owner, 2026-12-05 night, with YouTube Music's own icon: "better capture the concentric circles of the youtube music logo" - a solid disc with a fine ring and the triangle inside it, as theirs is; it had been an outline ring round a triangle) */
+  :is(a, button)[data-brand="ytmusic"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/ytmusic.svg?v=3'); }   /* (owner, 2026-12-05 night, with YouTube Music's own icon: "better capture the concentric circles of the youtube music logo" - a solid disc with a fine ring and the triangle inside it, as theirs is; it had been an outline ring round a triangle) */
   :is(a, button)[data-brand="deezer"] { --bw-bg: #A238FF; --bw-mask: url('/Icons/glyph/deezer.svg'); }
   :is(a, button)[data-brand].brand-hl { --bw-ink: #111; --bw-st: 0 transparent; --bw-bg: #f7c549; }
   :is(a, button)[data-brand] .pt { background-image: none !important; background-color: var(--bw-ink) !important; filter: none !important; opacity: 1 !important;
@@ -445,6 +445,11 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (owner, 2026-12-05 night: "make the LATEST RELEASE text red" - red on the badge's grey was 1.1:1, so the badge takes the toolbar's dark
      and its word a bright red, #FF3B3D: 5.1:1, in the family of the logo's red) */
   #party .featured-badge { background: rgb(30, 34, 43) !important; background-image: linear-gradient(180deg, rgb(48, 54, 66), rgb(30, 34, 43)) !important;   /* (and then: "make the tag darker") */   /* (then: "make the latest release tag backfill be the same as the play and download buttons" - their slate) */ color: #ff3b3d !important; -webkit-text-fill-color: #ff3b3d !important; }
+  /* (owner, 2026-12-05 late: "polish the latest release tag. make it more ledgible from a distance") larger, heavier capitals (13px, 800,
+     opened to .14em), a brighter red that reads 5.6:1 on the dark pill (it was 4.4:1), the light dot a touch larger, and the pill's padding on
+     the 4px grid with even room round the words */
+  #party .featured-badge { font-size: 13px !important; font-weight: 800 !important; letter-spacing: .14em !important; line-height: 16px !important; padding: 6px 14px 6px 12px !important; gap: 8px !important; color: #ff6b6b !important; -webkit-text-fill-color: #ff6b6b !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 2px 8px rgba(0, 0, 0, .35) !important; }
+  #party .featured-badge > .party-dot { width: 10px !important; height: 10px !important; flex: none !important; }
   /* (owner, 2026-12-05 night, screenshot of an open album: "fix the close text font color" - once an album was opened, its Close word went
      near-black on the dark red; it is white like every other button's word, except under the pointer, where the gold takes dark ink) */
   #releases-grid .rel-tl-toggle:not(:hover):not(:focus-visible):not(.brand-hl) :is(.rel-tl-label, .tlx-hide, .tlx-show, .rel-tl-word) { color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
@@ -460,7 +465,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
     mix-blend-mode: screen !important; opacity: .55 !important; }
   #latest .hero-split-overlay::after, #latest .hero-reel-shade::after { content: "" !important; position: absolute !important; inset: 0 !important; z-index: 4 !important; pointer-events: none !important;
     background: radial-gradient(ellipse 80% 75% at 50% 48%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .38) 100%) !important;
-    box-shadow: inset 0 0 120px rgba(255, 150, 210, .14), inset 0 0 40px rgba(120, 200, 255, .16) !important;
+    box-shadow: none !important;   /* (owner, later: "fix the left side of the video in the home section hero is fading out to white on the edge" - the pink-and-blue halo inside the edges lifted the black of the reel to a grey haze along every edge; it is gone, the darker corners stay) */
     animation: crt-breathe 6s ease-in-out infinite !important; }
   #latest .hero-split-overlay::after { display: none !important; } #latest .hero-reel-shade::after { z-index: auto !important; }   /* (the halo and corners are drawn once, on the layer that covers the whole reel down to the wave - drawn on the shorter overlay they left an edge 56px above the wave. Owner: "apply the crt thing to the space below the section too") */   /* (the reel runs 56px below the overlay, under the wave's edge: the glow carries on there - owner: "apply the crt thing to the space below the section too") */
   #latest .hero-reel-shade::before { content: "" !important; position: absolute !important; inset: 0 !important; pointer-events: none !important; clip-path: inset(calc(100% - 56px) 0 0 0) !important;
@@ -500,6 +505,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #lb-cc.lb-cc-over > * { font-size: 13px !important; line-height: 1 !important; }
   @media (hover: hover) and (pointer: fine) { #lb-cc.lb-cc-over { opacity: 0 !important; } .lb-video-wrap:hover > #lb-cc.lb-cc-over, #lb-cc.lb-cc-over:focus-visible { opacity: 1 !important; } }
   #videos .sec-store.yt-watch::before { content: "Watch on" / ""; display: block !important; font: 700 10px/1 var(--font-ui) !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: currentColor !important; -webkit-text-fill-color: currentColor !important; opacity: .92 !important; margin: 0 0 2px !important; white-space: nowrap !important; }
+  .bio-tagline-by > cite.by-book { font-style: italic !important; font-synthesis: none !important; }
   /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
   #music .sec-listen > .sec-stores { gap: 8px !important; } @media (max-width: 900px) { #music .sec-listen > .sec-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   /* (owner, 2026-12-05, screenshot of the search bar under the mouse: "fix" - the field turns gold like every button, but its hint,
@@ -4054,7 +4060,7 @@ function kitDocParse(txt) {
   var first = B.filter(function(x) { return x.t !== 'gap'; })[0]; if (first && first.t === 'p') first.lead = true;
   return { title: title, blocks: B, lyric: lyric };
 }
-var KIT_HUES = ['5EB547', 'F9B92E', 'F07F24', 'D9383F', '94449A', '1A9AD6'];   // (the retro colours)
+var KIT_HUES = ['61BB46', 'FDB827', 'F5821F', 'E03A3E', '963D97', '009DDC'];   // (owner, 2026-12-05 late: "ensure the documents color bar shows one of each of" the six-colour Apple stripes - green (top + leaf), yellow, orange, red, purple, blue (bottom); one segment each, in that order. Used by the documents' bar, their heading rules and the Word and PDF copies)
 var KIT_URL = /(https?:\/\/[^\s]+|[\w.+-]+@[\w-]+\.[\w.]+)/;
 function kitHref(u) { return /^https?:/.test(u) ? u : 'mailto:' + u; }
 function kitPdf(txt, sig) {
@@ -5512,7 +5518,7 @@ else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); f
 const cvs = document.getElementById('confetti-canvas');
 if (!cvs || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 /* Bright so they read on the teal panel: gold, red, pink, sky blue, orange. */
-const COLORS = ['#5EB547','#F9B92E','#F07F24','#D9383F','#94449A','#1A9AD6'];   /* (the retro colours: owner, 2026-11-28) */
+const COLORS = ['#61BB46','#FDB827','#F5821F','#E03A3E','#963D97','#009DDC'];   /* (the retro colours: owner, 2026-11-28) */
 const COUNT = window.matchMedia('(min-width: 601px)').matches ? 45 : 20;
 const ctx = cvs.getContext('2d', { desynchronized: true, alpha: true });
 /* Fireworks get their own canvas, layered behind the album cover (confetti stays in front). */
@@ -5535,7 +5541,7 @@ const bursts = [];
    bursts into a ring of sparks that fall, flicker and fade. One every
    1.4-3s, anywhere in the panel, always behind its content. */
 /* each firework is two of the four colours of the name's gradient (gold, pink, orange, sky blue) - nothing else */
-const FW_COLORS = [['#5EB547','#F9B92E'],['#F9B92E','#F07F24'],['#F07F24','#D9383F'],['#D9383F','#94449A'],['#94449A','#1A9AD6'],['#1A9AD6','#5EB547']];
+const FW_COLORS = [['#61BB46','#FDB827'],['#FDB827','#F5821F'],['#F5821F','#E03A3E'],['#E03A3E','#963D97'],['#963D97','#009DDC'],['#009DDC','#61BB46']];
 const rockets = [], sparks = [], flashes = [];
 let nextFirework = 600;
 function launchFirework() {
@@ -6308,22 +6314,22 @@ if(!bot)return;   /* (the duck line and tagline are pinned - see #pinned-bio-hea
 function makeHi(){var _tg=bot&&bot.querySelector('.bio-tagline');if(!_tg||_tg.classList.contains('is-hi'))return false;
   /* (one visit in a hundred: Daniel Johnston's two lines in place of "HI, HOW ARE YOU" - owner, 2026-11-28) */
   _tg.dataset.measure=_tg.textContent;_tg.classList.add('is-hi','is-long');
-  _tg.innerHTML='\u201CThe best things in life are truly free\u201D<span class="bio-tagline-by">\u2014 Daniel Johnston, Story of an Artist</span>';return true;}
+  _tg.innerHTML='\u201CThe best things in life are truly free\u201D<span class="bio-tagline-by">\u2014 Daniel Johnston, \u201CStory of an Artist\u201D</span>';return true;}
 /* (the line at the foot of the page is one of these, each as likely as the others: owner, 2026-11-28. A long one wraps
    onto a few balanced lines at a reading size instead of being shrunk onto one) */
 /* (each verbatim from its source, in quotation marks: owner, 2026-11-28. Geffen - PBS American Masters, "Inventing David
    Geffen" (2012); Jobs - interview with Steven Levy, late November 1983, transcript in Levy's "Insanely Great"; Johnston -
    "Story of an Artist", 1982) */
 /* (credits: the name only, first and last - owner, 2026-11-30, "stip all the quotes down to just first name last name nothing else"; the sources stay noted above) */
-var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 Well, for years I was smart. I recommend pleasant. You may quote me.", by:'Elwood Dowd, Harvey'},   /* (James Stewart's Elwood, in Mary Chase's Harvey: owner, 2026-11-28) */
-  {t:"Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung, Memories, Dreams, Reflections'},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
-  {t:"I don't believe in Beatles, I just believe in me", by:'John Lennon, God'},   /* ("God", 1970: owner, 2026-11-28) */
+var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 Well, for years I was smart. I recommend pleasant. You may quote me.", by:'Elwood Dowd', w:'Harvey', i:1},   /* (James Stewart's Elwood, in Mary Chase's Harvey: owner, 2026-11-28) */
+  {t:"Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'Carl Jung', w:'Memories, Dreams, Reflections', i:1},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
+  {t:"I don't believe in Beatles, I just believe in me", by:'John Lennon', w:'\u201CGod\u201D'}   /* (a song too: the same quotation marks) */,   /* ("God", 1970: owner, 2026-11-28) */
   {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
   {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen'},
   {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience", by:'Steve Jobs'},
-  {t:"…the universe enjoys its elegance being observed.", by:'John Green, The Fault in Our Stars'},   /* (owner, 2026-12-02; it opens with the ellipsis, as given) */
-  {t:"Never lose the childlike wonder.\nIt's just too important. It's what drives us.", by:'Randy Pausch'},   /* (owner, 2026-12-05; and later that day: "wrap the randy quote before \"it's just" - the first sentence has a line to itself) */
-  {t:"The best things in life are truly free", by:'Daniel Johnston, Story of an Artist'}];   /* (the first line only: owner, 2026-12-01) */   /* (no longer one visit in a hundred: as likely as the others - owner, 2026-11-30) */
+  {t:"…the universe enjoys its elegance being observed.", by:'John Green', w:'The Fault in Our Stars', i:1},   /* (owner, 2026-12-02; it opens with the ellipsis, as given) */
+  {t:"Never lose the childlike wonder.\nIt's just too important. It's what drives us.", by:'Randy Pausch', w:'\u201CReally Achieving Your Childhood Dreams\u201D'},   /* (owner, 2026-12-05 late: "update the quote credit: — Randy Pausch, 'Really Achieving Your Childhood Dreams'" - his last lecture's title, in quotation marks) */   /* (owner, 2026-12-05; and later that day: "wrap the randy quote before \"it's just" - the first sentence has a line to itself) */
+  {t:"The best things in life are truly free", by:'Daniel Johnston', w:'\u201CStory of an Artist\u201D'}   /* (a song title, in quotation marks: owner, 2026-12-05 late) */];   /* (the first line only: owner, 2026-12-01) */   /* (no longer one visit in a hundred: as likely as the others - owner, 2026-11-30) */
 (function(){var tg=bot&&bot.querySelector('.bio-tagline');if(!tg)return;
   /* (owner, 2026-12-05: the Guthrie quote "wraps in the middle of 'Yodel it' so the next line start with just 'it.'", and in the Harvey
      quote "the I starts on another line then wraps to 'recommend pleasant'" - a sentence never breaks before its last word when
@@ -6334,7 +6340,7 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
     if(w.length>1){var a=w.pop();w.push(w.pop()+N+a);}return w.join(' ');}).join(' ');}
   function put(el,q){el.textContent='';('\u201C'+q.t+'\u201D').split('\n').forEach(function(l,i){if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(glue(l)));});   /* (a quote of two lines keeps its line break) */
     el.classList.toggle('is-long',q.t.length>48);
-    if(q.by){var c=document.createElement('span');c.className='bio-tagline-by';c.textContent='\u2014 '+q.by;el.appendChild(c);}}   /* (a quote carries its speaker: owner, 2026-11-28) */
+    if(q.by){var c=document.createElement('span');c.className='bio-tagline-by';c.textContent='\u2014 '+q.by;if(q.w){c.appendChild(document.createTextNode(', '));var wk=document.createElement(q.i?'cite':'span');wk.textContent=q.w;if(q.i)wk.className='by-book';c.appendChild(wk);}el.appendChild(c);}}   /* (owner, 2026-12-05 late: "make all the books credits italicized" - a book's (or play's) title is set in italics; songs and the lecture keep plain type) */   /* (a quote carries its speaker: owner, 2026-11-28) */
   /* (owner, 2026-12-05: "better shuffle the order of the quotes" - they were shown in the list's order from a random start; now each round is
      dealt in a fresh random order, every quote once before any comes again, and a new round never opens with the quote just shown) */
   var bag=[],deal=function(last){var i,j,x;bag=TAGLINES.map(function(_,k){return k;});for(i=bag.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));x=bag[i];bag[i]=bag[j];bag[j]=x;}
@@ -6764,7 +6770,7 @@ function toonTitles(){var src=document.querySelector('#hero-brand .hero-name');i
        letters stand on the light, many-coloured panel) */
     ink.style.setProperty('display','none','important');   /* (and then: "in the featured section make the release title not have a black outline" - the home screen's title too) */
     /* (owner, minutes later: "maybe invert the colors on the release titles fill/stroke" - cream letters, marker-black line) */
-    /* (owner, 2026-12-05: "make the fill of the latest release in the home section be the same gold as the latest release tag, rather than the fonts cream fill" - #F7C549 there; cream everywhere else) */var FC=el.classList.contains('featured-title')?'#F7C549':'#fff3d2';   /* (owner, 2026-12-05 late: "make the release in the featured section of the home sections title be yellow" - the site's gold again) */   /* (owner, 2026-12-05 night, "polish the featured section": the home screen's name is black like the Play and Download beside it - the gold, without its line, was 2.6:1 on the panel) */face.style.cssText='position:relative!important;color:'+FC+'!important;-webkit-text-fill-color:'+FC+'!important;background:none!important;text-shadow:none!important;';
+    /* (owner, 2026-12-05: "make the fill of the latest release in the home section be the same gold as the latest release tag, rather than the fonts cream fill" - #F7C549 there; cream everywhere else) */var FC=el.classList.contains('featured-title')?'#FFF1A8':'#fff3d2';   /* (owner, 2026-12-05 late: "find the optimal color fo the release title in the featured section" - measured against the panel behind the title at four screen sizes over nine seconds of its moving colour: the site gold was 2.2:1 at worst, below the 3:1 large bold text needs; this pale yellow is the most yellow that still clears 3:1 everywhere (3.2:1 at worst, 3.3 typical). Black would read best (5:1) and white next (3.6:1), but the owner wants it yellow.) */   /* (owner, 2026-12-05 late: "make the release in the featured section of the home sections title be yellow" - the site's gold again) */   /* (owner, 2026-12-05 night, "polish the featured section": the home screen's name is black like the Play and Download beside it - the gold, without its line, was 2.6:1 on the panel) */face.style.cssText='position:relative!important;color:'+FC+'!important;-webkit-text-fill-color:'+FC+'!important;background:none!important;text-shadow:none!important;';
     /* (owner, 2026-12-04, late: "make the music and video releas titles be the system font" - the titles keep their cream letters and black line but are set in the device's own interface font, like the section titles) */
     el.style.setProperty('font-family',typeof APF==='string'?APF:UIF,'important');el.style.setProperty('font-weight',el.classList.contains('featured-title')?'700':'600','important');   /* (owner, 2026-12-05 night: "make the latest release in the featured section title be bold") */el.style.setProperty('font-synthesis','none','important');el.style.setProperty('filter','none','important');el.style.setProperty('text-shadow','none','important');el.style.setProperty('letter-spacing','-.01em','important');el.style.setProperty('overflow','visible','important');
     /* (the logo's lettering is narrow and carries an ink line: at the 16px of a plain title it could not be read, so a release's name is set larger) */
@@ -6874,7 +6880,7 @@ function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.
      width between them, in the proportion they had, 56px tall; every step down the column is 16px; corners are 16px on
      the cover and card and 14px on the buttons; and the column sits in the middle of its panel, top to bottom.) */
   if(awW>=360){var tot=W-gap*(bs.length-1);m.forEach(function(x){var st2=x.b.style;st2.setProperty('width',(tot*x.w/sum).toFixed(2)+'px','important');st2.setProperty('height','56px','important');st2.setProperty('border-radius','12px','important');st2.setProperty('justify-content','center','important');});
-    fa.style.setProperty('gap',gap+'px','important');I2(box,'border-radius','16px');
+    fa.style.setProperty('gap',gap+'px','important');I2(box,'border-radius','20px');
     I2(p,'justify-content','center');var pc=getComputedStyle(p),pt=parseFloat(pc.paddingTop),pb=parseFloat(pc.paddingBottom);if(!p._pad){p._pad=[pt,pb];}var free=p._pad[0]+p._pad[1];}}
 addEventListener('resize',function(){var fa=document.querySelector('#party .f-actions');if(fa)fa._w=0;clearTimeout(heroTidy._t);heroTidy._t=setTimeout(heroTidy,200);});
 /* (owner, 2026-12-05, screenshot of the home screen on an iPad with Play and Download running off the bottom: "ensure the content of
@@ -7030,11 +7036,23 @@ function mpYt(){var ys=document.querySelectorAll('dialog.mp > .mp-bar > .mp-acti
    all in one") the Videos card's "Watch on" box and its YouTube button are one button: the red YouTube tile carries the words "Watch on"
    above its logo and name, and the box around it is gone. The box's own label stays for screen readers, so the button is still announced
    as being in "Watch on". */
+/* (owner, 2026-12-05 late, screenshot of the home screen's "Listen on" card: "polish all containers like this") every "Listen on" card - the
+   home screen's, the Music header's and each album's - is drawn to one set of measures: 8px inside on the sides and bottom, 10px above the
+   label, 10px from the label to the buttons, the label starting exactly on the first button's edge, 8px between buttons (6px on a phone),
+   12px button corners inside 20px card corners (12 + 8: the two curves share a centre). They had been 16 or 20px corners, 10 or 12px
+   button corners, 4 to 8px between buttons, 7 to 15px under the label and the label 2px off the buttons' edge. */
+function plates(){var ph=innerWidth<=600,I=function(e,k,v){if(e)e.style.setProperty(k,v,'important');};
+  [].forEach.call(document.querySelectorAll('#party .featured-btns, #music .sec-listen, #releases-grid .rel-listen'),function(box){
+    var lab=box.querySelector('.f-listen-label, .sec-listen-label, .rel-listen-label'),grid=box.querySelector('.f-stores, .sec-stores, .rel-stores');if(!grid)return;
+    I(box,'padding','10px 8px 8px');I(box,'border-radius','20px');I(box,'row-gap','0');I(box,'gap','0');
+    if(lab){I(lab,'margin','0 0 10px');I(lab,'padding','0');I(lab,'text-indent','0');I(lab,'line-height','12px');I(lab,'height','12px');I(lab,'text-align','left');}
+    I(grid,'column-gap',ph?'6px':'8px');I(grid,'row-gap',ph?'6px':'8px');I(grid,'margin','0');
+    [].forEach.call(grid.children,function(t){I(t,'border-radius','12px');});});}
 function oneWatch(){var box=document.querySelector('#videos .sec-listen--one');if(!box)return;var a=box.querySelector('a.sec-store'),lab=box.querySelector('.sec-listen-label'),I=function(e,k,v){if(e)e.style.setProperty(k,v,'important');};
   ['background','backdrop-filter','-webkit-backdrop-filter','box-shadow'].forEach(function(k){I(box,k,'none');});I(box,'padding','0');I(box,'border-color','transparent');I(box,'width','max-content');
   if(lab){var P={'position':'absolute','width':'1px','height':'1px','overflow':'hidden','clip':'rect(0 0 0 0)','clip-path':'inset(50%)','white-space':'nowrap','margin':'0','padding':'0'};for(var k in P)I(lab,k,P[k]);}
   if(a){a.classList.add('yt-watch');I(a,'padding','10px 16px 10px');I(a,'min-width','96px');I(a,'width','auto');I(a,'gap','4px');}}
-function mark(){q=0;glass();listenLeft();kitTidy();toonTitles();centreBtns();oneWatch();uiTitles();toggles();metaList();heroTidy();heroFit();heroEq();mpYt();apart();balance();labels();tileAlign();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
+function mark(){q=0;glass();listenLeft();kitTidy();toonTitles();centreBtns();oneWatch();plates();uiTitles();toggles();metaList();heroTidy();heroFit();heroEq();mpYt();apart();balance();labels();tileAlign();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
   var bs=document.querySelectorAll('input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}
     /* (a song's row redraws its pill when it starts or stops playing: the new pill is painted again, so Pause is as green as Play) */
     else if(k&&k!=='stream'&&b.classList.contains('rel-track')){var f=b.querySelector('.rel-track-word');if(f&&(f.offsetHeight>=30?!f.style.backgroundImage:(f.offsetHeight>0&&!b.querySelector(':scope > i.rtk-wash'))))paint(b,k);}}}

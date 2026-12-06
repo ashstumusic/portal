@@ -85,7 +85,7 @@
     const soft = 'filter' in ctx, src = soft ? doc.createElement('canvas') : null, sctx = soft ? src.getContext('2d') : null;
     if (!soft) cv.classList.add('psy-field--cssblur');   // a browser whose canvas cannot blur keeps the CSS blur
     // (only the retro spectrum - leaf, sunflower, tangerine, brick, plum, cerulean - round and back: owner, 2026-11-28)
-    const STOPS = [[94, 181, 71], [249, 185, 46], [240, 127, 36], [217, 56, 63], [148, 68, 154], [26, 154, 214], [94, 181, 71]];
+    const STOPS = [[97, 187, 70], [253, 184, 39], [245, 130, 31], [224, 58, 62], [150, 61, 151], [0, 157, 220], [97, 187, 70]];
     const LUT = new Uint8ClampedArray(256 * 3);
     for (let i = 0; i < 256; i++) {
       const f = (i / 255) * (STOPS.length - 1), k = Math.min(STOPS.length - 2, Math.floor(f)), u = f - k;
@@ -236,8 +236,8 @@
   const stars = STARS_PINNED ? { redraw() {} } : (() => {
     const FRAMES = 3, DESIGNS = 6;   // six hand-drawn hollow stars
     // Each star is chalked in a faint version of one of these colours
-    // (#5EB547 #F9B92E #F07F24 #D9383F #94449A #1A9AD6 #6B2222, each 40% of the way to white).
-    const COLORS = ['#9ED391', '#FBD582', '#F6B27C', '#E8888C', '#BF8FC2', '#76C2E6', '#A67A7A'];   // (the retro colours, faint: owner, 2026-11-28)
+    // (#61BB46 #FDB827 #F5821F #E03A3E #963D97 #009DDC #6B2222, each 40% of the way to white).
+    const COLORS = ['#61BB46', '#FDB827', '#F5821F', '#E03A3E', '#963D97', '#009DDC'];   // (owner, 2026-12-05 late: "ensure the rainbow haze and stars and the logo gradient is restricted to this pallet" - the six stripes exactly: green, yellow, orange, red, purple, blue; they were faint tints of the old six plus a brown-red. The pick is still one rnd() per star, so no star moves)
     let seed = 11;   // fixed seed: the same sky on every visit
     const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const snap = (v, s) => Math.round(v / s) * s;
