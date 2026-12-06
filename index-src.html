@@ -7118,7 +7118,12 @@ function plates(){var ph=innerWidth<=600,I=function(e,k,v){if(e)e.style.setPrope
     I(grid,'column-gap',ph?'6px':'8px');I(grid,'row-gap',ph?'6px':'8px');I(grid,'margin','0');
     [].forEach.call(grid.children,function(t){I(t,'border-radius','12px');});
     /* (a grey card on a wide screen: its buttons take the width of a live album's buttons, and the card closes round them) */
-    if(box.classList.contains('rel-listen--off')&&innerWidth>900){var live=document.querySelector('#releases-grid .rel-listen:not(.rel-listen--off) .rel-stores > a'),tw=live?Math.round(live.getBoundingClientRect().width):0;if(tw>40){var n=grid.children.length;I(grid,'grid-auto-columns',tw+'px');I(grid,'grid-template-columns','none');I(grid,'width',(n*tw+(n-1)*8)+'px');I(box,'width',(n*tw+(n-1)*8+16)+'px');}}
+    if(box.classList.contains('rel-listen--off')&&innerWidth>900){var live=document.querySelector('#releases-grid .rel-listen:not(.rel-listen--off) .rel-stores > a'),tw=live?Math.round(live.getBoundingClientRect().width):0;if(tw>40){var n=grid.children.length,par=box.parentElement,pc=getComputedStyle(par),room=par.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight),c=n;
+      /* (owner, 2026-12-06, iPad screenshot of an opened album: Deezer stuck out of the grey card) an opened album has less room beside its
+         bigger cover, so the buttons narrow to fit; where they would get too narrow for their names they go two by two */
+      if(room>0&&n*tw+(n-1)*8+16>room){tw=Math.floor((room-16-(n-1)*8)/n);if(tw<100){c=2;tw=Math.floor((room-16-8)/2);}}
+      var rows=Math.ceil(n/c);I(grid,'grid-template-columns','repeat('+c+','+tw+'px)');I(grid,'grid-auto-columns',tw+'px');I(grid,'grid-auto-flow',rows>1?'row':'column');I(grid,'width',(c*tw+(c-1)*8)+'px');I(box,'width',(c*tw+(c-1)*8+16)+'px');
+      [].forEach.call(grid.children,function(t){I(t,'white-space',tw<100?'normal':'nowrap');I(t,'padding-left',tw<116?'4px':'12px');I(t,'padding-right',tw<116?'4px':'12px');});}}
     else if(box.classList.contains('rel-listen--off'))box.style.removeProperty('width');});}
 function oneWatch(){var box=document.querySelector('#videos .sec-listen--one');if(!box)return;var a=box.querySelector('a.sec-store'),lab=box.querySelector('.sec-listen-label'),I=function(e,k,v){if(e)e.style.setProperty(k,v,'important');};
   ['background','backdrop-filter','-webkit-backdrop-filter','box-shadow'].forEach(function(k){I(box,k,'none');});I(box,'padding','0');I(box,'border-color','transparent');I(box,'width','max-content');
