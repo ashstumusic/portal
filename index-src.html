@@ -511,12 +511,16 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
     :is(#music .sec-stores, #videos .sec-stores, #releases-grid .rel-stores) > a { width: auto !important; min-width: 64px !important; max-width: none !important; padding-left: 12px !important; padding-right: 12px !important; box-sizing: border-box !important; }
   }
   #vid-lightbox .lb-video-wrap { position: relative !important; }
-  #lb-cc.lb-cc-over { position: absolute !important; right: 12px !important; bottom: 52px !important; left: auto !important; top: auto !important; z-index: 4 !important; display: flex !important; flex-direction: row !important; align-items: center !important; gap: 6px !important; width: auto !important; min-width: 0 !important; height: 36px !important; min-height: 36px !important; max-height: 36px !important; padding: 0 12px !important; margin: 0 !important; border-radius: 10px !important; font-size: 13px !important; white-space: nowrap !important; box-shadow: 0 2px 10px rgba(0, 0, 0, .45) !important; transition: opacity .2s cubic-bezier(.16, 1, .3, 1) !important; }
-  #lb-cc.lb-cc-over[hidden] { display: none !important; }
-  #lb-cc.lb-cc-over[aria-pressed="false"] { background: rgba(20, 22, 29, .78) !important; background-image: none !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
-  #lb-cc.lb-cc-over > svg { width: 18px !important; height: 18px !important; margin: 0 !important; }
-  #lb-cc.lb-cc-over > * { font-size: 13px !important; line-height: 1 !important; }
-  @media (hover: hover) and (pointer: fine) { #lb-cc.lb-cc-over { opacity: 0 !important; } .lb-video-wrap:hover > #lb-cc.lb-cc-over, #lb-cc.lb-cc-over:focus-visible { opacity: 1 !important; } }
+  :root.psy dialog.mp #vid-lightbox .lb-video-wrap.lb-video-wrap { width: min(100% - 48px, (100vh - 168px) * 16 / 9) !important; width: min(100% - 48px, (100dvh - 168px) * 16 / 9) !important; max-height: calc(100vh - 168px) !important; }
+  @media (max-width: 600px) { :root.psy dialog.mp #vid-lightbox .lb-video-wrap.lb-video-wrap { width: min(100%, (100vh - 202px) * 16 / 9) !important; } }
+  #vid-lightbox .lb-under { display: flex !important; justify-content: flex-end !important; width: min(100% - 48px, (100vh - 168px) * 16 / 9) !important; width: min(100% - 48px, (100dvh - 168px) * 16 / 9) !important; margin: 8px auto 0 !important; }
+  @media (max-width: 600px) { #vid-lightbox .lb-under { width: min(100%, (100vh - 202px) * 16 / 9) !important; } }
+  #lb-cc.lb-cc-under { position: static !important; display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 6px !important; width: auto !important; min-width: 0 !important; height: 44px !important; min-height: 44px !important; padding: 0 14px !important; margin: 0 !important; border-radius: 12px !important; white-space: nowrap !important; opacity: 1 !important; }
+  #lb-cc.lb-cc-under[hidden] { display: none !important; }
+  #lb-cc.lb-cc-under > svg { width: 18px !important; height: 18px !important; margin: 0 !important; opacity: 1 !important; }
+  #lb-cc.lb-cc-under > * { font-size: 13px !important; line-height: 1 !important; }
+  /* (off: the slate of the site's other buttons; on: lit, as Shuffle and Repeat are when on) */
+  #lb-cc.lb-cc-under[aria-pressed="false"]:not(:hover):not(:focus-visible) { background: linear-gradient(180deg, rgba(148, 163, 184, .58), rgba(148, 163, 184, .36)) !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14) !important; }
   #videos .sec-store.yt-watch::before { content: "Watch on" / ""; display: block !important; font: 700 10px/1 var(--font-ui) !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: currentColor !important; -webkit-text-fill-color: currentColor !important; opacity: .92 !important; margin: 0 0 2px !important; white-space: nowrap !important; }
   .bio-tagline-by > cite.by-book { font-style: italic !important; font-synthesis: none !important; }
   .hero-name:has(.name-l) { background-image: none !important; animation: none !important; }
@@ -536,7 +540,13 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* 3. the desktop toolbar keeps its streaming buttons still: no sliding 140px when the name fades in on scrolling */
   :root.psy .nav.pf-left:not(.pf-flow) .nav-platforms { translate: none !important; }
   /* 4. the page has room below for the mini player; the scrolling song name fades at its ends instead of being cut */
-  html.player-on body { padding-bottom: calc(var(--np-h, 0px) + 8px) !important; }
+  /* (owner, 2026-12-06, iPad screenshot after scrolling hard past the end: "never allow this to happen" - under the footer showed a band of
+     the page's background: the room kept for the mini player, and Safari's bounce past the end. Nothing shows under the footer now: the
+     room for the player is the footer's own, and the footer's colour carries on a full screen below it (a shadow, which adds nothing to
+     the page's length), so a bounce only shows more footer. (The toolbar is fixed to the top of the window, so a bounce at the top shows no gap.)) */
+  html.player-on body { padding-bottom: 0 !important; }
+  html.player-on .site-foot { padding-bottom: calc(var(--np-h, 0px) + 10px) !important; }
+  .site-foot { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 100vh 0 100vh rgba(20, 22, 29, .97) !important; }
   #player-bar #np-track.marquee { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%) !important; }
   /* 5. the video player is solid black while a video loads, never a see-through hole; the page behind is dimmed further on tablets and phones */
   #lb-video { background: #000 !important; }
@@ -1350,7 +1360,7 @@ document.addEventListener('click', function(e) {
   [].forEach.call(document.querySelectorAll('.rel-card.album-arrived'), function(c) { c.classList.remove('album-arrived'); });
   card.classList.add('album-arrived');
   clearTimeout(window._npAlbumRing); window._npAlbumRing = setTimeout(function() { card.classList.remove('album-arrived'); }, 4200);
-  var land = function() { if (typeof arriveTop === 'function') scrollTo({ top: arriveTop(card), behavior: 'auto' }); else card.scrollIntoView({ block: 'start' }); };
+  var land = function() { if (typeof arriveTop === 'function') scrollTo({ top: arriveTop(card), behavior: 'instant' }); else card.scrollIntoView({ block: 'start', behavior: 'instant' }); };   /* (straight there: smooth scrolling could be cut short part way) */
   setTimeout(land, 450); setTimeout(land, 1100);
 }, true);
 function npTrackLabel() {
@@ -2821,8 +2831,9 @@ if (plain && lb) plain.classList.add('sr-only', 'is-tucked');
 // autoplay sound on arrival anyway, and starting the download regardless
 // cost every visitor to a song page about 30MB (this song plus the next).
 if (!upcoming && (_src !== key || !npBar.classList.contains('show'))) playTrack(rIdx, tIdx, true);
-var land = function() { var top = wrap.getBoundingClientRect().top + scrollY - 88; scrollTo({ top: Math.max(0, top), behavior: 'auto' }); };
-setTimeout(land, 450); setTimeout(land, 1100);
+var smoved = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function(ev) { addEventListener(ev, function() { smoved = true; }, { once: true, passive: true }); });
+var land = function() { if (smoved) return; var top = Math.max(0, wrap.getBoundingClientRect().top + scrollY - 88); if (Math.abs(scrollY - top) > 2) scrollTo({ top: top, behavior: 'instant' }); };   /* (straight to the song, landing again as the page settles, as an album link does) */
+[0, 250, 450, 800, 1100, 1600, 2200, 3000].forEach(function(ms) { setTimeout(land, ms); });
 }
 (function(f){ if (document.readyState === 'complete') setTimeout(f, 0); else window.addEventListener('load', f); })(function() { setTimeout(openDeepSong, 300); });
 /* Album pages (/albums/<album>/, what a search for the album lands on) are this page with <meta name="deep-album">
@@ -2864,8 +2875,12 @@ clearTimeout(_albumRing);
 _albumRing = setTimeout(function() { var c = document.querySelector('.rel-card.album-arrived'); if (c) c.classList.remove('album-arrived'); }, 4200);
 var moved = false;
 if (first) ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function(ev) { addEventListener(ev, function() { moved = true; }, { once: true, passive: true }); });
-var land = function() { if (moved) return; var c = document.querySelector('.rel-card[data-release="' + rIdx + '"]'); if (!c) return; scrollTo({ top: arriveTop(c), behavior: 'auto' }); };
-setTimeout(land, 450); setTimeout(land, 1100);
+/* (owner, 2026-12-06: "upon loading a direct to music release link, it will open the release and highlight it and load it in the music
+   player, but not navigate the view to it, the view just remains at the top" - 'auto' meant the page's smooth scrolling, which the
+   moving background cut short part way down. The page now jumps straight to the album, and lands again as the sections above it
+   finish opening, until the visitor scrolls or 3 seconds pass.) */
+var land = function() { if (moved) return; var c = document.querySelector('.rel-card[data-release="' + rIdx + '"]'); if (!c) return; var t = arriveTop(c); if (Math.abs(scrollY - t) > 2) scrollTo({ top: t, behavior: 'instant' }); };
+[0, 250, 450, 800, 1100, 1600, 2200, 3000].forEach(function(ms) { setTimeout(land, ms); });
 }
 (function(f){ if (document.readyState === 'complete') setTimeout(f, 0); else window.addEventListener('load', f); })(function() { setTimeout(openDeepAlbum, 300); });
 /* Video pages (/videos/<video>/, what a search for the video lands on, and the link to share) are this page with
@@ -2884,7 +2899,7 @@ _videoDone = true;
 if (card) {
   card.classList.add('album-arrived');
   setTimeout(function() { card.classList.remove('album-arrived'); }, 4200);
-  scrollTo({ top: arriveTop(card), behavior: 'auto' });
+  scrollTo({ top: arriveTop(card), behavior: 'instant' });   /* (straight there, as an album link does: smooth scrolling can be cut short) */
   try { card.focus({ preventScroll: true }); } catch (e) {}   // so closing the viewer returns focus to this video's card
 }
 if (!_lbOpen) openLightbox(v);
@@ -5446,7 +5461,11 @@ MP.mount(lb, { title: document.getElementById('lb-title'), actions: [document.ge
    the top toolbar with the download button" - the player's own controls are the browser's, which take no extra buttons, so Captions stands
    on the picture just above their right-hand end, where the volume is; it shows with them, when the pointer is over the video, and always on
    a touch screen) */
-(function(){var c=document.getElementById('lb-cc'),v=document.getElementById('lb-video'),w=v&&v.parentElement;if(c&&w){w.appendChild(c);c.classList.add('lb-cc-over');}})();
+/* (owner, 2026-12-06: "find a better spot for the closed captions button in the media player for videos") - laid on the picture it covered the
+   browser's own volume, full-screen and menu buttons (and, on a phone, part of the picture). It now has a row of its own directly under the
+   video, the video's width, standing at its right-hand end under the volume: still with the video, covering nothing, always visible and
+   reachable by keyboard straight after the video. The video gives up the row's height. */
+(function(){var c=document.getElementById('lb-cc'),v=document.getElementById('lb-video'),w=v&&v.parentElement;if(c&&w){var row=document.createElement('div');row.className='lb-under';w.parentNode.insertBefore(row,w.nextSibling);row.appendChild(c);c.classList.add('lb-cc-under');}})();
 lb.setAttribute('aria-hidden', 'false');
 lb.inert = false;
 document.body.style.overflow = 'hidden';
@@ -6816,7 +6835,7 @@ function toonRing(r,col,n,dx,dy){var a=[];for(var i=0;i<n;i++){var t=i/n*6.2832;
 /* (owner, 2026-12-06, screenshot of the name over the dark film: "make the colors stand out from the dropshadow" - the slate edge was
    as dark as the purple and red letters, so they ran into it. The name's edge and block are a deeper slate, still not black, and the
    letters' own colours are lifted a little; the section headings keep their lighter slate block.) */
-var NAME_EDGE='#363d49',NAME_FX='saturate(1.3) brightness(1.1)';
+var NAME_EDGE='#4a5363',NAME_FX='saturate(1.3) brightness(1.1)',NAME_DEPTH='#262b34';   /* (owner, 2026-12-06: "polish the grey dropshadow on the ash stu logo in the header" - the block below the outline is one shade deeper than it, so the edge and the depth read apart; the block is drawn with copies as thick as the outline, 16 round each step and one step a pixel, so its edge is smooth instead of scalloped; and a faint soft shadow seats the name on the picture) */
 function toonMake(el,key){var par=el.parentNode,mk=function(z,col){var x=document.createElement('span');x.setAttribute('aria-hidden','true');x.className='toon-layer';x.textContent='ash stu';
     x.style.cssText='position:absolute!important;margin:0!important;pointer-events:none!important;user-select:none!important;white-space:nowrap!important;background:none!important;-webkit-text-fill-color:'+col+'!important;color:'+col+'!important;z-index:'+z+'!important;filter:none!important;';par.insertBefore(x,el);return x;};
   par.style.setProperty('position','relative','important');par.style.setProperty('isolation','isolate','important');
@@ -6824,8 +6843,10 @@ function toonMake(el,key){var par=el.parentNode,mk=function(z,col){var x=documen
   var t={el:el,k:key?mk(0,'#fff3d2'):null,ink:mk(1,key?NAME_EDGE:'#140c14'),g:null,em:0,w:0};if(t.k)t.k.style.setProperty('opacity','0','important');
   toons.push(t);return t;}
 function toonSize(t){var cs=getComputedStyle(t.el),em=parseFloat(cs.fontSize)||96,w=t.el.offsetWidth;if(em===t.em&&w===t.w&&t.l===t.el.offsetLeft&&t.tp===t.el.offsetTop)return;t.em=em;t.w=w;t.l=t.el.offsetLeft;t.tp=t.el.offsetTop;
-  var r=Math.max(1,em*.03),off=Math.max(1.5,em*.05),n=em>60?28:16,steps=Math.max(2,Math.ceil(off)),sh=toonRing(r,t.k?NAME_EDGE:'#140c14',n,0,0),i,d;   /* (owner, 2026-12-06: "the black outline on the ash stu logo clashes with the dark video hero" - the name's outline is the slate of its drop shadow, so outline and shadow read as one grey edge; the section headings keep theirs) */
-  for(i=1;i<=steps;i++){d=r*.55+off*i/steps;sh=sh.concat(toonRing(r*.45,t.k?NAME_EDGE:'#5e6877',8,d,d));   /* (the block shadow: slate grey, was the logo red - owner, 2026-12-06: "make the drop shadow color of the name logo and the section headings be grey instead of red") */}
+  var r=Math.max(1,em*(t.k?.042:.03)),off=Math.max(1.5,em*.05),   /* (owner, 2026-12-06: "make the outline stand out more, on the ash stu logo" - the name's outline is 40% thicker and a step lighter slate (#4a5363), clear against the deeper block under it (#262b34) and the film) */
+     n=em>60?28:16,steps=Math.max(2,Math.ceil(off)),sh=toonRing(r,t.k?NAME_EDGE:'#140c14',n,0,0),i,d;   /* (owner, 2026-12-06: "the black outline on the ash stu logo clashes with the dark video hero" - the name's outline is the slate of its drop shadow, so outline and shadow read as one grey edge; the section headings keep theirs) */
+  if(t.k){var st2=Math.max(2,Math.ceil(off+r*.55));for(i=1;i<=st2;i++){d=(r*.55+off)*i/st2;sh=sh.concat(toonRing(r,NAME_DEPTH,16,d,d));}d=r*.55+off;sh.push((d+1).toFixed(2)+'px '+(d+3).toFixed(2)+'px '+Math.round(em*.08)+'px rgba(0,0,0,.38)');}
+  else for(i=1;i<=steps;i++){d=r*.55+off*i/steps;sh=sh.concat(toonRing(r*.45,'#5e6877',8,d,d));   /* (the block shadow: slate grey, was the logo red - owner, 2026-12-06: "make the drop shadow color of the name logo and the section headings be grey instead of red") */}
   var R=r+Math.max(1.5,em*.024),ks=toonRing(R,'#fff3d2',n,0,0);d=r*.55+off;ks=ks.concat(toonRing(R*.8,'#fff3d2',n,d,d),toonRing(R*.9,'#fff3d2',n,d/2,d/2));
   [t.ink,t.k].forEach(function(x,ix){if(!x)return;['fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','textTransform','fontFeatureSettings','fontVariationSettings','paddingTop','paddingRight','paddingBottom','paddingLeft','textRendering'].forEach(function(p){x.style[p]=cs[p];});
     x.style.left=t.l+'px';x.style.top=t.tp+'px';x.style.width=w+'px';x.style.height=t.el.offsetHeight+'px';x.style.boxSizing='border-box';x.style.display='block';x.style.textShadow=(ix?ks:sh).join(',');});}
