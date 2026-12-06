@@ -6876,7 +6876,10 @@ function metaList(){var cs=document.querySelectorAll('#releases-grid > article.r
    width, height, picture and word alike - so neither changes shape.) */
 function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.querySelector('.featured-title'),bd=p.querySelectorAll('.featured-badge, .party-eq');
   var fm=p.querySelector('.featured-meta');if(t&&fm)fm.style.setProperty('order',getComputedStyle(t).order,'important');
-  if(t)for(var i=0;i<bd.length;i++){bd[i].style.setProperty('order',getComputedStyle(t).order,'important');bd[i].style.setProperty('margin-top','0','important');bd[i].style.setProperty('margin-bottom','0','important');bd[i].style.setProperty('align-self','center','important');}
+  /* (owner, 2026-12-06: "put the latest release tag at the top of the featured section again, above the artwork") the badge (and "Now
+     playing" in its place) leads the panel again: one step before the cover */
+  var awo=p.querySelector('.featured-art-wrap'),bo=awo?(parseInt(getComputedStyle(awo).order,10)||0)-1:-1;
+  if(t)for(var i=0;i<bd.length;i++){bd[i].style.setProperty('order',String(bo),'important');bd[i].style.setProperty('margin-top','0','important');bd[i].style.setProperty('margin-bottom','0','important');bd[i].style.setProperty('align-self','center','important');}
   /* (owner, later, screenshot: "vertically tighten the latest release a tad" - one even 12px between the cover, the badge, the
      name, the streaming card and the buttons; they had drifted to 38 and 24) */
   var aw=p.querySelector('.featured-art-wrap'),I2=function(e,pp,v){if(e)e.style.setProperty(pp,v,'important');};I2(p,'row-gap',(p._gap||16)+'px');I2(aw,'margin-bottom','0');I2(t,'margin-top','0');I2(t,'margin-bottom','0');I2(p.querySelector('.featured-btns'),'margin-top','0');I2(p.querySelector('.featured-btns'),'margin-bottom','0');I2(p.querySelector('.f-actions'),'margin-top','0');
