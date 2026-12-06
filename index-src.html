@@ -3418,7 +3418,7 @@ var KIT_PAPER_CSS = ':host{background:#fff!important;color:#17191f}' +
   '*{box-sizing:border-box;margin:0;padding:0}' +
   '.sheet{max-width:612pt;margin:0 auto;padding:40pt 64pt 30pt;background:#fff;color:#17191f;font:10.5pt/15.8pt Helvetica,Arial,sans-serif;text-align:left;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}' +
   'a{color:#0f6699;text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}a:focus-visible{outline:2pt solid #0f6699;outline-offset:1pt}' +
-  '.head{display:flex;justify-content:space-between;align-items:baseline;gap:12pt}.brand{font-weight:700;font-size:15pt;letter-spacing:-.2pt;line-height:18pt}.site{font-size:9pt;letter-spacing:.3pt;color:#6b7380}' +
+  '.head{display:flex;justify-content:space-between;align-items:last baseline;gap:12pt;padding-bottom:4pt;border-bottom:.6pt solid #d9dbe3}.brand{display:inline-block;font-weight:800;font-size:18pt;letter-spacing:-.4pt;line-height:15.5pt}.site{font-size:9pt;letter-spacing:.3pt;color:#6b7380}' +
   '.hues{display:flex;height:2.5pt;margin-top:8pt}.hues i{flex:1}' +
   'h1{font-size:28pt;line-height:33pt;letter-spacing:-.5pt;font-weight:700;margin:30pt 0 12pt}' +
   '.meta{font-size:9.5pt;letter-spacing:.2pt;color:#6b7380;margin-bottom:6pt}.from{font-size:10pt;font-style:italic;color:#6b7380;margin-bottom:8pt}' +
@@ -3455,7 +3455,9 @@ function kitDocPaper(txt, signed) {
     return s.split(KIT_URL).map(function(p, k) { if (!(k % 2)) return escHtml(p); var u = p.replace(/[.,;)]+$/, ''); return '<a href="' + escHtml(kitHref(u)) + '" target="_blank" rel="noopener noreferrer">' + escHtml(u) + '</a>' + escHtml(p.slice(u.length)); }).join('');
   };
   var hue = function() { return ' style="--h:#' + KIT_HUES[hn++ % 6] + '"'; };
-  out.push('<div class="head"><span class="brand">ash stu</span><a class="site" href="https://ashstu.art">ashstu.art</a></div><div class="hues" aria-hidden="true">' + KIT_HUES.map(function(h) { return '<i style="background:#' + h + '"></i>'; }).join('') + '</div>');
+  /* (owner, 2026-12-06: "for all the documents. dont do the colorbar. rather color the header name ash stu. one letter per color in the pallet. vertically stack ash and stu to make a corporate letter logo") */
+  var kl = 0, klet = function(w) { return w.split('').map(function(c) { return '<span style="color:#' + KIT_HUES[kl++ % 6] + '">' + c + '</span>'; }).join(''); };
+  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu"><span aria-hidden="true">' + klet('ash') + '<br>' + klet('stu') + '</span></span><a class="site" href="https://ashstu.art">ashstu.art</a></div>');
   out.push('<h1>' + escHtml(D.title) + '</h1>');
   D.blocks.forEach(function(b) {
     var ind = b.ind ? ' ind' : '';
@@ -4100,9 +4102,10 @@ function kitPdf(txt, sig) {
   };
   // the letterhead
   newPage();
-  text('ash stu', ML, H - 54, 'F2', 15, INK, -.2);
-  var site = 'ashstu.art', sw = wid(site, 'F1', 9, .3); text(site, ML + CW - sw, H - 54, 'F1', 9, GREY, .3); pg.links.push([ML + CW - sw, H - 57, ML + CW, H - 45, 'https://ashstu.art']);
-  HUE.forEach(function(c, k) { rect(ML + k * CW / 6, H - 66, CW / 6, 2.5, c); });
+  // ("ash" over "stu", each letter one of the six colours in order: owner, 2026-12-06 - no colour bar)
+  var kk = 0; [['ash', H - 48], ['stu', H - 63.5]].forEach(function(r) { var x = ML; r[0].split('').forEach(function(ch) { text(ch, x, r[1], 'F2', 18, HUE[kk++ % 6], -.4); x += wid(ch, 'F2', 18) - .4; }); });
+  var site = 'ashstu.art', sw = wid(site, 'F1', 9, .3); text(site, ML + CW - sw, H - 63.5, 'F1', 9, GREY, .3); pg.links.push([ML + CW - sw, H - 66.5, ML + CW, H - 54.5, 'https://ashstu.art']);
+  rect(ML, H - 70, CW, .6, RULE);
   y = H - 66 - 30;
   wrap(D.title, 'F2', 28, CW).forEach(function(x) { text(x, ML, y - 26, 'F2', 28, INK, -.5); y -= 33; });
   y -= 6;
@@ -4251,9 +4254,9 @@ function kitDocx(txt, sig) {
   var par = function(inner, o) { o = o || {};
     return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.bdr || '') + (o.tabs ? '<w:tabs>' + o.tabs + '</w:tabs>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="' + (o.line || 300) + '" w:lineRule="auto"/>' + (o.ind || '') + '</w:pPr>' + inner + '</w:p>'; };
   // the letterhead: the name, the site, the rule in six colours, the title
-  body.push(par(run('ash stu', { b: 1, sz: 15 }) + run('', { tab: 1, sz: 9 }) + link('ashstu.art', 'https://ashstu.art', { sz: 9 }), { tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', after: 80, line: 240 }));
-  body.push('<w:tbl><w:tblPr><w:tblW w:w="' + CWT + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + KIT_HUES.map(function() { return '<w:gridCol w:w="' + CWT / 6 + '"/>'; }).join('') + '</w:tblGrid><w:tr><w:trPr><w:trHeight w:val="56" w:hRule="exact"/></w:trPr>' +
-    KIT_HUES.map(function(h) { return '<w:tc><w:tcPr><w:tcW w:w="' + CWT / 6 + '" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="' + h + '"/></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr><w:r><w:rPr><w:sz w:val="2"/></w:rPr></w:r></w:p></w:tc>'; }).join('') + '</w:tr></w:tbl>');
+  var wk = 0, wlet = function(w) { return w.split('').map(function(c) { return run(c, { b: 1, sz: 18, c: KIT_HUES[wk++ % 6] }); }).join(''); };   // ("ash" over "stu", one colour per letter: owner, 2026-12-06)
+  body.push(par(wlet('ash'), { after: 0, line: 216 }));
+  body.push(par(wlet('stu') + run('', { tab: 1, sz: 9 }) + link('ashstu.art', 'https://ashstu.art', { sz: 9 }), { tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', after: 120, line: 216, bdr: '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="D9DBE3"/></w:pBdr>' }));
   body.push(par(run(D.title, { b: 1, sz: 28, sp: -8 }), { before: 420, after: 160, line: 252 }));
   D.blocks.forEach(function(b) {
     if (b.t === 'gap') { sp = Math.max(sp, 180); return; }
