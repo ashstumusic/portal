@@ -454,22 +454,49 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      copy of what is underneath, added on top as light), a warm-cool halo inside the glass and softly darker corners. No lines. It
      breathes very slowly (a 3% change, far below anything that counts as flashing) and holds still with reduced motion. Nothing moves
      the photo. */
-  #latest :is(#hero-reel, .hero-split-photo) { filter: saturate(1.55) contrast(1.08) brightness(1.06) !important; }
+  #latest :is(#hero-reel, .hero-split-photo) { filter: saturate(1.3) contrast(1.05) !important; }   /* (owner, later: "the video quality in the hero got worse since the recent edits. fix. maybe i dont like something. the bleed?" - the bloom had been a blur of the whole picture laid over it, which hazed the face; now only the bright parts glow (the copy is pushed to black below mid-tone before it is blurred), and the colour is turned up less so the video's compression stays hidden) */
   #latest .hero-split-overlay::before { content: "" !important; position: absolute !important; inset: 0 !important; z-index: 3 !important; pointer-events: none !important;
-    backdrop-filter: blur(9px) brightness(1.7) saturate(1.9) !important; -webkit-backdrop-filter: blur(9px) brightness(1.7) saturate(1.9) !important;
-    mix-blend-mode: screen !important; opacity: .5 !important; }
+    backdrop-filter: brightness(.8) contrast(2.4) saturate(1.8) blur(10px) !important; -webkit-backdrop-filter: brightness(.8) contrast(2.4) saturate(1.8) blur(10px) !important;
+    mix-blend-mode: screen !important; opacity: .55 !important; }
   #latest .hero-split-overlay::after, #latest .hero-reel-shade::after { content: "" !important; position: absolute !important; inset: 0 !important; z-index: 4 !important; pointer-events: none !important;
     background: radial-gradient(ellipse 80% 75% at 50% 48%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .38) 100%) !important;
     box-shadow: inset 0 0 120px rgba(255, 150, 210, .14), inset 0 0 40px rgba(120, 200, 255, .16) !important;
     animation: crt-breathe 6s ease-in-out infinite !important; }
   #latest .hero-split-overlay::after { display: none !important; } #latest .hero-reel-shade::after { z-index: auto !important; }   /* (the halo and corners are drawn once, on the layer that covers the whole reel down to the wave - drawn on the shorter overlay they left an edge 56px above the wave. Owner: "apply the crt thing to the space below the section too") */   /* (the reel runs 56px below the overlay, under the wave's edge: the glow carries on there - owner: "apply the crt thing to the space below the section too") */
   #latest .hero-reel-shade::before { content: "" !important; position: absolute !important; inset: 0 !important; pointer-events: none !important; clip-path: inset(calc(100% - 56px) 0 0 0) !important;
-    backdrop-filter: blur(9px) brightness(1.7) saturate(1.9) !important; -webkit-backdrop-filter: blur(9px) brightness(1.7) saturate(1.9) !important; mix-blend-mode: screen !important; opacity: .5 !important; }   /* (the bloom carries on below too, so there is no edge where it stops) */
+    backdrop-filter: brightness(.8) contrast(2.4) saturate(1.8) blur(10px) !important; -webkit-backdrop-filter: brightness(.8) contrast(2.4) saturate(1.8) blur(10px) !important; mix-blend-mode: screen !important; opacity: .55 !important; }   /* (the bloom carries on below too, so there is no edge where it stops) */
+  /* (owner, 2026-12-05 night: "apply the crt intensity to the background of the body also") the page's own background glows like the
+     tube too: its slow colour haze is twice as strong and more saturated, the chalk stars are brighter with a soft phosphor halo, and the
+     screen has the same faint pink-and-blue halo inside its edges and softly darker corners. All of it is behind the content: no words or
+     buttons are touched. The stars stay exactly where they are. */
+  .psy-field { opacity: .2 !important; filter: saturate(1.8) brightness(1.3) !important; }
+  .cut-stars { filter: saturate(1.6) brightness(1.15) drop-shadow(0 0 4px rgba(255, 255, 255, .35)) !important; }
+  body::before { content: "" !important; position: fixed !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important;
+    background: radial-gradient(ellipse 85% 80% at 50% 50%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .4) 100%) !important;
+    box-shadow: inset 0 0 160px rgba(255, 150, 210, .10), inset 0 0 60px rgba(120, 200, 255, .10) !important; }
+  @media (forced-colors: active) { body::before { display: none !important; } }
   @keyframes crt-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .97; } }
   @media (prefers-reduced-motion: reduce) { #latest :is(.hero-split-overlay, .hero-reel-shade)::after { animation: none !important; } }
   @media (forced-colors: active) { #latest :is(.hero-split-overlay, .hero-reel-shade)::before, #latest :is(.hero-split-overlay, .hero-reel-shade)::after { display: none !important; } }
+  /* (owner, 2026-12-05 night: "make all the streaming buttons resonably tightened horizontally, optimize them all. some are too wide") on
+     desktops and tablets each streaming button is as wide as its own name plus 12px either side (at least 64px), and the "Listen on" /
+     "Watch on" card closes round them: the Music header's were 114px each and the Videos header's lone YouTube 134px, with Spotify and
+     Deezer carrying 70px of empty fill. The toolbar's stay 78px equals (owner's earlier choice: "a row of equals"). The home screen's card stays the width of the
+     cover (owner's earlier request); phones keep four even tiles across, which are already tight. */
+  @media (min-width: 901px) {
+    :is(#music .sec-listen > .sec-stores, #videos .sec-listen > .sec-stores, #releases-grid .rel-listen > .rel-stores) { grid-template-columns: none !important; grid-auto-flow: column !important; grid-auto-columns: max-content !important; width: max-content !important; max-width: 100% !important; justify-content: start !important; }
+    :is(#music .sec-listen, #videos .sec-listen, #releases-grid .rel-listen) { width: max-content !important; max-width: 100% !important; min-width: 0 !important; }
+    :is(#music .sec-stores, #videos .sec-stores, #releases-grid .rel-stores) > a { width: auto !important; min-width: 64px !important; max-width: none !important; padding-left: 12px !important; padding-right: 12px !important; box-sizing: border-box !important; }
+  }
+  #vid-lightbox .lb-video-wrap { position: relative !important; }
+  #lb-cc.lb-cc-over { position: absolute !important; right: 12px !important; bottom: 52px !important; left: auto !important; top: auto !important; z-index: 4 !important; display: flex !important; flex-direction: row !important; align-items: center !important; gap: 6px !important; width: auto !important; min-width: 0 !important; height: 36px !important; min-height: 36px !important; max-height: 36px !important; padding: 0 12px !important; margin: 0 !important; border-radius: 10px !important; font-size: 13px !important; white-space: nowrap !important; box-shadow: 0 2px 10px rgba(0, 0, 0, .45) !important; transition: opacity .2s cubic-bezier(.16, 1, .3, 1) !important; }
+  #lb-cc.lb-cc-over[hidden] { display: none !important; }
+  #lb-cc.lb-cc-over[aria-pressed="false"] { background: rgba(20, 22, 29, .78) !important; background-image: none !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
+  #lb-cc.lb-cc-over > svg { width: 18px !important; height: 18px !important; margin: 0 !important; }
+  #lb-cc.lb-cc-over > * { font-size: 13px !important; line-height: 1 !important; }
+  @media (hover: hover) and (pointer: fine) { #lb-cc.lb-cc-over { opacity: 0 !important; } .lb-video-wrap:hover > #lb-cc.lb-cc-over, #lb-cc.lb-cc-over:focus-visible { opacity: 1 !important; } }
   /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
-  #music .sec-listen > .sec-stores { gap: 8px !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  #music .sec-listen > .sec-stores { gap: 8px !important; } @media (max-width: 900px) { #music .sec-listen > .sec-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   /* (owner, 2026-12-05, screenshot of the search bar under the mouse: "fix" - the field turns gold like every button, but its hint,
      "Search songs, lyrics, videos", stayed white on the gold and could not be read. On gold the hint and the magnifier are dark.) */
   .k-si-input[style*="rgb(247"]::placeholder { color: rgba(17, 17, 17, .72) !important; -webkit-text-fill-color: rgba(17, 17, 17, .72) !important; opacity: 1 !important; }
@@ -5223,8 +5250,13 @@ if (_lbIdx < 0) _lbIdx = 0;
 _lbShow(_lbIdx);
 const lb = document.getElementById('vid-lightbox');
 lb.classList.add('open');
-MP.mount(lb, { title: document.getElementById('lb-title'), actions: [document.getElementById('lb-yt'), document.getElementById('lb-cc'), document.getElementById('lb-dl'), document.getElementById('lb-min')]   /* (owner, 2026-12-04: "make the minimize button ... be like the close button, and be near the close button" - last, so it stands beside Close) */, prev: document.getElementById('lb-prev'), next: document.getElementById('lb-next'),
+MP.mount(lb, { title: document.getElementById('lb-title'), actions: [document.getElementById('lb-yt'), document.getElementById('lb-dl'), document.getElementById('lb-min')]   /* (owner, 2026-12-04: "make the minimize button ... be like the close button, and be near the close button" - last, so it stands beside Close) */, prev: document.getElementById('lb-prev'), next: document.getElementById('lb-next'),
   nav: function() { return !(_lbSingle && !_lbKit) && VIDEO_LIST.length > 1; }, shut: closeLightbox });
+/* (owner, 2026-12-05 night: "move the captions button down next to the volume button overlaying the actual video in the media player, not in
+   the top toolbar with the download button" - the player's own controls are the browser's, which take no extra buttons, so Captions stands
+   on the picture just above their right-hand end, where the volume is; it shows with them, when the pointer is over the video, and always on
+   a touch screen) */
+(function(){var c=document.getElementById('lb-cc'),v=document.getElementById('lb-video'),w=v&&v.parentElement;if(c&&w){w.appendChild(c);c.classList.add('lb-cc-over');}})();
 lb.setAttribute('aria-hidden', 'false');
 lb.inert = false;
 document.body.style.overflow = 'hidden';
