@@ -484,6 +484,11 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      and Safari on a Mac) draws the glow's see-through layer as a full blur over the whole picture, smearing the video. There the bloom is
      left out; the stronger colour, the halo and the corners stay.) */
   @supports (font: -apple-system-body) { #latest :is(.hero-split-overlay, .hero-reel-shade)::before { display: none !important; } }
+  /* (owner, 2026-12-06, screenshot of the bottom of the hero: "fix the hard cut off of the effect before the wave" - the glow is two layers, one
+     over the picture and one over the strip of reel under the wave's edge, each blurred on its own; where they met, 56px above the wave,
+     the two blurs did not match and drew a straight line across the film. They now overlap by 48px and fade one into the other.) */
+  #latest .hero-split-overlay::before { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 48px), transparent) !important; mask-image: linear-gradient(180deg, #000 calc(100% - 48px), transparent) !important; }
+  #latest .hero-reel-shade::before { clip-path: inset(calc(100% - 104px) 0 0 0) !important; -webkit-mask-image: linear-gradient(180deg, transparent calc(100% - 104px), #000 calc(100% - 56px)) !important; mask-image: linear-gradient(180deg, transparent calc(100% - 104px), #000 calc(100% - 56px)) !important; }
   @keyframes crt-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .97; } }
   @media (prefers-reduced-motion: reduce) { #latest :is(.hero-split-overlay, .hero-reel-shade)::after { animation: none !important; } }
   @media (forced-colors: active) { #latest :is(.hero-split-overlay, .hero-reel-shade)::before, #latest :is(.hero-split-overlay, .hero-reel-shade)::after { display: none !important; } }
@@ -547,6 +552,15 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #releases-grid .rel-stores > .rel-off { justify-content: center !important; padding-top: 9px !important; padding-bottom: 7px !important; }
   #releases-grid .rel-stores > .rel-off > .st-w { display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.15 !important; }
   @media (max-width: 900px) { #releases-grid .rel-stores > .rel-off > .st-w { min-height: 2.3em !important; } }
+  /* (owner, 2026-12-06: "differentiate between the underline link to a credit like emma evans, and a link to an album") the two kinds of
+     underlined link look different at a glance. A link to an album, which stays on this site: a small record before its name and a solid
+     gold underline. A credit, which opens someone's page elsewhere: a dotted underline in its own colour and the out-of-site arrow after
+     the name. */
+  :is(.epk-album-link, .vid-from > a[href*="/albums/"])::before { content: "" !important; display: inline-block !important; width: .82em !important; height: .82em !important; margin: 0 .3em 0 .05em !important; vertical-align: -.08em !important;
+    background: rgba(247, 197, 73, .9) !important; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zm0 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z'/%3E%3C/svg%3E") center / contain no-repeat !important; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zm0 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z'/%3E%3C/svg%3E") center / contain no-repeat !important; }
+  a.photo-credit { text-decoration-line: underline !important; text-decoration-style: dotted !important; text-decoration-thickness: 1.5px !important; text-underline-offset: 3px !important; }
+  a.photo-credit::after { content: "" !important; display: inline-block !important; width: .78em !important; height: .78em !important; margin-left: .25em !important; vertical-align: -.02em !important;
+    background: currentColor !important; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E") center / contain no-repeat !important; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E") center / contain no-repeat !important; }
   /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
   #music .sec-listen > .sec-stores { gap: 8px !important; } @media (max-width: 900px) { #music .sec-listen > .sec-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   /* (owner, 2026-12-05, screenshot of the search bar under the mouse: "fix" - the field turns gold like every button, but its hint,
@@ -1764,7 +1778,19 @@ var featuredGo = function() {
      or upon pressing its play button, just navigate there and highlight the release and open the tracklist, just let the
      user press play from there" - nothing starts here any more: the album is shown, ringed, its tracklist open) */
 };
-_featuredPlay.addEventListener('click', featuredGo);
+/* (owner, 2026-12-06: "make pressing the playbutton in the featured section, after navigating to the music section and open its tracklist
+   and all that, play the first track, with shuffle off") Play does all of the above and then starts the album's first track, in order.
+   Pressed while that album is playing, it still pauses. A click elsewhere in the panel only shows the album, as before. */
+_featuredPlay.addEventListener('click', function() {
+  var playing = pState.releaseIdx === FEATURED_IDX && !pState.kit && !npAudio.paused;
+  featuredGo();
+  if (playing) return;
+  var rel = RELEASE_LIST[FEATURED_IDX]; if (!rel) return;
+  var first = 0; while (first < rel.tracks.length && !rel.tracks[first].file) first++;
+  if (first >= rel.tracks.length) return;
+  pState.shuffle = false; npModeSync();
+  playTrack(FEATURED_IDX, first);
+});
 // A click anywhere else in the Latest Release panel (the cover, the name, the space around them) plays or pauses the
 // album too - a mouse/touch shortcut for its Play button (owner's request). The store links keep their own clicks.
 var _party = document.getElementById('party');
@@ -6784,7 +6810,7 @@ function kind(b){
   if(/ (k-search-btn|k-si-input) /.test(c)||/^search/.test(t))return 'tools';   /* (owner, 2026-12-04: "put the search bar in the same category as the tools and make them the same color" - search, Settings and the Tools button are one kind) */
   if(/ nav-logo /.test(c))return 'nav';   /* (its Home pill takes the colour; the logo beside it is left alone) */
   if(b.tagName==='A'&&STORE.test(h)&&(b.querySelector('.pt')||/ (rel-btn|f-store|sec-store|vid-yt) /.test(c))||/ (f-store|pt-btn|sec-store) /.test(c))return 'stream';
-  if(id==='lb-min'||id==='fs-collapse')return 'close';   /* (2026-12-05 night, "bring parity to all the minimize buttons": the music player's Minimize too) */   /* (owner: "make the minimize button ... be like the close button" - both put the player away, so both wear Close's colour) */
+  if(id==='lb-min'||id==='fs-collapse')return 'nav';   /* (owner, 2026-12-06: "make the minimize button not red" - both players' Minimize wear the slate of the nav buttons; only Close is red) */   /* (2026-12-05 night, "bring parity to all the minimize buttons": the music player's Minimize too) */   /* (owner: "make the minimize button ... be like the close button" - both put the player away, so both wear Close's colour) */
   if(/^close/.test(t)&&id!=='nav-toggle')return 'close';
   if(/settings/.test(id+c)||/^settings/.test(t)||id==='nav-toggle'||/^(tools|open tools)/.test(t))return 'tools';
   if(/ (mp-close|kd-close|kp-close) /.test(c)||id==='np-close'||/^(close|✕)/.test(t)||(ex==='true'&&/ (sec-toggle|epk-show|rel-tl-toggle) /.test(c)))return 'close';
