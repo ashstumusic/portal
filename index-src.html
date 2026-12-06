@@ -271,11 +271,11 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      Apple's red is too faint to read. Under the mouse or keyboard focus the tile still turns gold with black word and logo.) */
   /* (owner, 2026-12-05 night: "remove the black stroke from the text in the streaming service buttons" - the dark line I had put round the white words is gone; plain white) */
   :is(a, button)[data-brand] { --bw-ink: #fff; --bw-st: 0 transparent; }
-  :is(a, button)[data-brand="apple"] { --bw-bg: linear-gradient(180deg, #FB5C74, #FA233B); --bw-mask: url('/Icons/glyph/apple.svg'); }
-  :is(a, button)[data-brand="spotify"] { --bw-bg: #1AA34A;   /* (owner, 2026-12-05 evening: "change the spotify button fill color a little bit so that the white text is more visible but the company brand is not unrecognizably altered" - Spotify's bright green, a step deeper: white on it goes from 1.9:1 to 3.3:1) */ --bw-mask: url('/Icons/glyph/spotify.svg'); }
-  :is(a, button)[data-brand="youtube"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/youtube.svg'); }
-  :is(a, button)[data-brand="ytmusic"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/ytmusic.svg?v=3'); }   /* (owner, 2026-12-05 night, with YouTube Music's own icon: "better capture the concentric circles of the youtube music logo" - a solid disc with a fine ring and the triangle inside it, as theirs is; it had been an outline ring round a triangle) */
-  :is(a, button)[data-brand="deezer"] { --bw-bg: #A238FF; --bw-mask: url('/Icons/glyph/deezer.svg'); }
+  :is(a, button)[data-brand="apple"] { --bw-bg: linear-gradient(180deg, #FB5C74, #FA233B); --bw-mask: url('/Icons/glyph/apple.svg?v=4'); }
+  :is(a, button)[data-brand="spotify"] { --bw-bg: #1AA34A;   /* (owner, 2026-12-05 evening: "change the spotify button fill color a little bit so that the white text is more visible but the company brand is not unrecognizably altered" - Spotify's bright green, a step deeper: white on it goes from 1.9:1 to 3.3:1) */ --bw-mask: url('/Icons/glyph/spotify.svg?v=4'); }
+  :is(a, button)[data-brand="youtube"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/youtube.svg?v=4'); }
+  :is(a, button)[data-brand="ytmusic"] { --bw-bg: #FF0033; --bw-mask: url('/Icons/glyph/ytmusic.svg?v=4'); }   /* (owner, 2026-12-05 night, with YouTube Music's own icon: "better capture the concentric circles of the youtube music logo" - a solid disc with a fine ring and the triangle inside it, as theirs is; it had been an outline ring round a triangle) */
+  :is(a, button)[data-brand="deezer"] { --bw-bg: #A238FF; --bw-mask: url('/Icons/glyph/deezer.svg?v=4'); }
   :is(a, button)[data-brand].brand-hl { --bw-ink: #111; --bw-st: 0 transparent; --bw-bg: #f7c549; }
   :is(a, button)[data-brand] .pt { background-image: none !important; background-color: var(--bw-ink) !important; filter: none !important; opacity: 1 !important;
     -webkit-mask: var(--bw-mask) center / contain no-repeat !important; mask: var(--bw-mask) center / contain no-repeat !important; }
@@ -1885,6 +1885,17 @@ var fsDur = document.getElementById('fs-dur');
 var fsPlayIcon = document.getElementById('fs-play-icon');
 var fsPlatforms = document.getElementById('fs-platforms');
 var _fsOpen = false;
+/* (owner, 2026-12-06: "allow pressing back in the browser to close the media player") opening the song player or the video viewer adds a
+   step to the browser's history, so the browser's Back button (and a phone's back gesture) closes the player instead of leaving the site.
+   Closing it any other way takes that step back out again, so Back afterwards goes where it always did. */
+var _mpPopSelf = false;
+window.mpHistOpen = function(k) { try { if (history.state && history.state.ashmp === k) return; history.pushState({ ashmp: k }, ''); } catch (e) {} };
+window.mpHistClose = function(k) { try { if (history.state && history.state.ashmp === k) { _mpPopSelf = true; history.back(); } } catch (e) {} };   /* (on window: the video viewer's code lives in another script) */
+addEventListener('popstate', function() {
+  if (_mpPopSelf) { _mpPopSelf = false; return; }
+  var lbo = false; try { lbo = !!_lbOpen; } catch (e) {}
+  if (lbo && typeof closeLightbox === 'function') closeLightbox(); else if (_fsOpen) fsClose();
+});
 function fsUpdateArt() {
 var art = npGetArt();
 var ph = document.getElementById('fs-art-placeholder');
@@ -2067,7 +2078,8 @@ fsLyrToggle.addEventListener('click', function() {
 });
 var _fsOpener = null, _fsInerted = [], _fsLate = 0, _fsWatcher = null;
 function fsOpen() {
- if (_fsOpen) return;   // two gestures can both fire; a second open would lose the inert list
+ if (_fsOpen) return;
+ mpHistOpen('fs');   // two gestures can both fire; a second open would lose the inert list
  // Android's back gesture closes the player (as it already closes the video viewer) instead of leaving the site
  // and stopping the music. Browsers without CloseWatcher keep the Escape handler below.
  if ('CloseWatcher' in window) { try { _fsWatcher = new CloseWatcher(); _fsWatcher.onclose = function() { _fsWatcher = null; fsClose(); }; } catch (e) { _fsWatcher = null; } }
@@ -2103,6 +2115,7 @@ function fsOpen() {
 }
 function fsClose() {
  if (!_fsOpen) return;
+ mpHistClose('fs');
  if (_fsWatcher) { var _w = _fsWatcher; _fsWatcher = null; try { _w.destroy(); } catch (e) {} }
  clearTimeout(_fsLate);
  fs.classList.remove('open');
@@ -5255,6 +5268,7 @@ function lbMinAfterStep() { if (_lbOpen && _lbKit) { var vid = document.getEleme
 })();
 function openLightbox(v, single, kit) {
 if (_lbOpen) return;
+if (window.mpHistOpen) window.mpHistOpen('lb');
 if (_lbMin) { _lbMin = false; _lbMinArgs = null; vmOff(); pipExit(); }
 _lbOpen = true;
 _lbSingle = !!single; _lbKit = !!(single && kit);
@@ -5463,6 +5477,7 @@ _lbShow(_lbIdx);
 }
 function closeLightbox() {
 if (!_lbOpen) return;
+if (window.mpHistClose) window.mpHistClose('lb');
 _lbOpen = false;
 if (_lbWatcher) { var _w = _lbWatcher; _lbWatcher = null; try { _w.destroy(); } catch (e) {} }
 const lb = document.getElementById('vid-lightbox');
