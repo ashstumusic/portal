@@ -510,7 +510,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   .hero-name .name-l { background: none !important; transition: color .8s ease, -webkit-text-fill-color .8s ease !important; }
   @media (prefers-reduced-motion: reduce) { .hero-name .name-l { transition: none !important; } }
   #releases-grid .rel-stores > .rel-off { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px !important; min-height: 60px !important; padding: 10px 12px 8px !important; box-sizing: border-box !important; border-radius: 12px !important; background: rgba(148, 163, 184, .16) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10) !important; color: rgba(245, 245, 247, .5) !important; -webkit-text-fill-color: rgba(245, 245, 247, .5) !important; font: 600 11px/1.15 var(--font-ui) !important; text-align: center !important; white-space: nowrap !important; pointer-events: none !important; user-select: none !important; cursor: default !important; filter: none !important; }
-  #releases-grid .rel-stores > .rel-off > .pt { display: block !important; width: 18px !important; height: 18px !important; flex: none !important; background: currentColor !important; -webkit-mask: var(--off-glyph) center / contain no-repeat !important; mask: var(--off-glyph) center / contain no-repeat !important; opacity: 1 !important; }
+  #releases-grid .rel-stores > .rel-off > .pt { display: block !important; width: 18px !important; height: 18px !important; flex: none !important; color: #8B93A5 !important; background: #8B93A5 !important; -webkit-mask: var(--off-glyph) center / contain no-repeat !important; mask: var(--off-glyph) center / contain no-repeat !important; opacity: 1 !important; }
   .rel-off > .pt--apple { --off-glyph: url('/Icons/glyph/apple.svg?v=4'); } .rel-off > .pt--spotify { --off-glyph: url('/Icons/glyph/spotify.svg?v=4'); } .rel-off > .pt--ytmusic { --off-glyph: url('/Icons/glyph/ytmusic.svg?v=4'); } .rel-off > .pt--deezer { --off-glyph: url('/Icons/glyph/deezer.svg?v=4'); }
   #releases-grid .rel-stores > .rel-off { font-size: 12px !important; white-space: normal !important; }
   @media (min-width: 901px) { #releases-grid .rel-stores > .rel-off { white-space: nowrap !important; font-weight: 700 !important; } }
@@ -524,12 +524,12 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   :root.psy .nav.pf-left:not(.pf-flow) .nav-platforms { translate: none !important; }
   /* 4. the page has room below for the mini player; the scrolling song name fades at its ends instead of being cut */
   html.player-on body { padding-bottom: calc(var(--np-h, 0px) + 8px) !important; }
-  #player-bar :is(.np-title, #np-title) { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%) !important; }
+  #player-bar #np-track.marquee { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%) !important; }
   /* 5. the video player is solid black while a video loads, never a see-through hole; the page behind is dimmed further on tablets and phones */
   #lb-video { background: #000 !important; }
   @media (max-width: 1099px) { dialog.mp { background: rgba(8, 10, 14, .94) !important; } }
   /* 7. grey "Listen on" buttons: words and logos readable (about 3.5:1), and every logo on one level */
-  #releases-grid .rel-stores > .rel-off { color: #8B93A5 !important; -webkit-text-fill-color: #8B93A5 !important; justify-content: flex-start !important; padding-top: 10px !important; }
+  #releases-grid .rel-stores > .rel-off { opacity: 1 !important; color: #8B93A5 !important; -webkit-text-fill-color: #8B93A5 !important; justify-content: flex-start !important; padding-top: 10px !important; }
   /* 8. search hints and the menu's Settings word at 4.5:1 or better */
   :root.psy .k-si-input::placeholder { color: #E6E8EC !important; -webkit-text-fill-color: #E6E8EC !important; opacity: 1 !important; }
   .k-settings-btn .btn-word { color: #fff !important; -webkit-text-fill-color: #fff !important; opacity: 1 !important; }
@@ -541,6 +541,10 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #contact :is(.contact-copy, .contact-email-link) { background: linear-gradient(180deg, rgba(148, 163, 184, .58), rgba(148, 163, 184, .36)) !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border-radius: 12px !important; }
   #contact :is(.contact-copy, .contact-email-link) * { color: #fff !important; -webkit-text-fill-color: #fff !important; }
   .site-foot .foot-copy { margin: 6px 0 0 !important; font-size: 12px !important; color: #9AA1AE !important; text-align: center !important; }
+  /* (refinement sweep, owner's "Staff Design Engineer" brief, 2026-12-06) Shuffle and Repeat that are on carry a small green light (the palette's green) in their
+     top-right corner as well as their white fill, so "on" is never shown by colour alone */
+  :is(#player-bar, #fs-player) :is(#np-shuffle, #np-repeat, #fs-shuffle, #fs-repeat) { position: relative !important; }
+  :is(#player-bar, #fs-player) :is(#np-shuffle, #np-repeat, #fs-shuffle, #fs-repeat)[aria-pressed="true"]::after { content: "" !important; position: absolute !important; top: 6px !important; right: 6px !important; width: 6px !important; height: 6px !important; border-radius: 50% !important; background: #61BB46 !important; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .25) !important; pointer-events: none !important; }
   /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
   #music .sec-listen > .sec-stores { gap: 8px !important; } @media (max-width: 900px) { #music .sec-listen > .sec-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   /* (owner, 2026-12-05, screenshot of the search bar under the mouse: "fix" - the field turns gold like every button, but its hint,
