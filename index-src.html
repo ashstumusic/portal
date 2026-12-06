@@ -3511,7 +3511,7 @@ var KIT_PAPER_CSS = ':host{background:#fff!important;color:#17191f}' +
   '*{box-sizing:border-box;margin:0;padding:0}' +
   '.sheet{max-width:612pt;margin:0 auto;padding:40pt 64pt 30pt;background:#fff;color:#17191f;font:10.5pt/15.8pt Helvetica,Arial,sans-serif;text-align:left;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}' +
   'a{color:#0f6699;text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}a:focus-visible{outline:2pt solid #0f6699;outline-offset:1pt}' +
-  '.head{display:flex;justify-content:space-between;align-items:last baseline;gap:12pt;padding-bottom:4pt;border-bottom:.6pt solid #d9dbe3}.brand{display:inline-block;font-weight:800;font-size:18pt;letter-spacing:-.4pt;line-height:15.5pt}.brand .l{display:block;white-space:nowrap}.site{font-size:9pt;letter-spacing:.3pt;color:#6b7380}' +
+  '.head{display:flex;justify-content:space-between;align-items:last baseline;gap:12pt;padding-bottom:4pt;border-bottom:.6pt solid #d9dbe3}.brand{display:inline-block;font-weight:800;font-size:18pt;letter-spacing:-.4pt;line-height:13.5pt}.brand .l{display:block;white-space:nowrap}.site{font-size:9pt;letter-spacing:.3pt;color:#6b7380}' +
   '.hues{display:flex;height:2.5pt;margin-top:8pt}.hues i{flex:1}' +
   'h1{font-size:28pt;line-height:33pt;letter-spacing:-.5pt;font-weight:700;margin:30pt 0 12pt}' +
   '.meta{font-size:9.5pt;letter-spacing:.2pt;color:#6b7380;margin-bottom:6pt}.from{font-size:10pt;font-style:italic;color:#6b7380;margin-bottom:8pt}' +
@@ -4198,10 +4198,10 @@ function kitPdf(txt, sig) {
   // ("ash" over "stu", each letter one of the six colours in order: owner, 2026-12-06 - no colour bar)
   /* (owner, 2026-12-06, screenshot of it: "align and polish the corporate logo" - "stu" is drawn to the width of "ash", the extra shared out
      between its letters, so the two lines make one square-edged block) */
-  var kk = 0, wA = wid('ash', 'F2', 18); [['ash', H - 48], ['stu', H - 63.5]].forEach(function(r) { var x = ML, xs = (wA - wid(r[0], 'F2', 18)) / (r[0].length - 1); r[0].split('').forEach(function(ch) { text(ch, x, r[1], 'F2', 18, HUE[kk++ % 6], -.4); x += wid(ch, 'F2', 18) - .4 + xs; }); });
-  var site = 'ashstu.art', sw = wid(site, 'F1', 9, .3); text(site, ML + CW - sw, H - 63.5, 'F1', 9, GREY, .3); pg.links.push([ML + CW - sw, H - 66.5, ML + CW, H - 54.5, 'https://ashstu.art']);
-  rect(ML, H - 70, CW, .6, RULE);
-  y = H - 66 - 30;
+  var kk = 0, wA = wid('ash', 'F2', 18); [['ash', H - 48], ['stu', H - 61.5]].forEach(function(r) { var x = ML, xs = (wA - wid(r[0], 'F2', 18)) / (r[0].length - 1); r[0].split('').forEach(function(ch) { text(ch, x, r[1], 'F2', 18, HUE[kk++ % 6], -.4); x += wid(ch, 'F2', 18) - .4 + xs; }); });
+  var site = 'ashstu.art', sw = wid(site, 'F1', 9, .3); text(site, ML + CW - sw, H - 61.5, 'F1', 9, GREY, .3); pg.links.push([ML + CW - sw, H - 64.5, ML + CW, H - 52.5, 'https://ashstu.art']);   // (owner, 2026-12-06: "vertically tighten the two lines of the corporate logo" - "stu" 13.5pt under "ash", was 15.5; the site name, rule and title come up with it)
+  rect(ML, H - 68, CW, .6, RULE);
+  y = H - 64 - 30;
   wrap(D.title, 'F2', 28, CW).forEach(function(x) { text(x, ML, y - 26, 'F2', 28, INK, -.5); y -= 33; });
   y -= 6;
   var sp = 0, hn = 0, sigAt = null;
@@ -4350,8 +4350,8 @@ function kitDocx(txt, sig) {
     return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.bdr || '') + (o.tabs ? '<w:tabs>' + o.tabs + '</w:tabs>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="' + (o.line || 300) + '" w:lineRule="' + (o.exact ? 'exact' : 'auto') + '"/>' + (o.ind || '') + '</w:pPr>' + inner + '</w:p>'; };
   // the letterhead: the name, the site, the rule in six colours, the title
   var wk = 0, wlet = function(w, ex) { return w.split('').map(function(c, i) { return run(c, { b: 1, sz: 18, c: KIT_HUES[wk++ % 6], sp: ex && i < w.length - 1 ? ex : 0 }); }).join(''); };   // ("stu" spaced out to the width of "ash": Arial Bold's advances, a 556 s 556 h 611 / s 556 t 333 u 611, leave stu 4pt short at 18pt - 2pt, 40 twentieths, after each of its first two letters)   // ("ash" over "stu", one colour per letter: owner, 2026-12-06)
-  body.push(par(wlet('ash'), { after: 0, line: 310, exact: 1 }));   // (15.5pt from line to line, as in the PDF)
-  body.push(par(wlet('stu', 40) + run('', { tab: 1, sz: 9 }) + link('ashstu.art', 'https://ashstu.art', { sz: 9 }), { tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', after: 120, line: 310, exact: 1, bdr: '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="D9DBE3"/></w:pBdr>' }));
+  body.push(par(wlet('ash'), { after: 0, line: 270, exact: 1 }));   // (15.5pt from line to line, as in the PDF)
+  body.push(par(wlet('stu', 40) + run('', { tab: 1, sz: 9 }) + link('ashstu.art', 'https://ashstu.art', { sz: 9 }), { tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', after: 120, line: 270, exact: 1, bdr: '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="D9DBE3"/></w:pBdr>' }));
   body.push(par(run(D.title, { b: 1, sz: 28, sp: -8 }), { before: 420, after: 160, line: 252 }));
   D.blocks.forEach(function(b) {
     if (b.t === 'gap') { sp = Math.max(sp, 180); return; }
