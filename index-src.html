@@ -6793,7 +6793,8 @@ browser. It is re-mastered from the original at 1280 x 720; the grain is the sty
 (function(){var v=document.getElementById('hero-reel');if(!v||!v.play)return;
 var root=document.documentElement,rm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 function off(){return rm.matches||root.classList.contains('psy-calm')||(navigator.connection&&navigator.connection.saveData);}
-var seen=true,loaded=false,ready=false,resting=0,OUT=2.7,FADE=4000,SLOW=.3,REST=5000,t0=-1,ending=0,armed=0;
+/* (owner, 2026-12-06: "allow the hero image to linger a little longer before the video comes back" - the photo rests 9 seconds between runs of the reel, was 5) */
+var seen=true,loaded=false,ready=false,resting=0,OUT=2.7,FADE=4000,SLOW=.3,REST=9000,t0=-1,ending=0,armed=0;
 /* THE ENDING (owner, 2026-12-04: "at the end of the hero video, slow it down and make the fade out longer and in sync with
    the slow down"): over its last 2.7 s of film the reel eases down from full speed to under a third, which takes 4 s of
    real time, and the fade back to the photo runs over those same 4 s. */
