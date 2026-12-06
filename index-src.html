@@ -506,6 +506,9 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   @media (hover: hover) and (pointer: fine) { #lb-cc.lb-cc-over { opacity: 0 !important; } .lb-video-wrap:hover > #lb-cc.lb-cc-over, #lb-cc.lb-cc-over:focus-visible { opacity: 1 !important; } }
   #videos .sec-store.yt-watch::before { content: "Watch on" / ""; display: block !important; font: 700 10px/1 var(--font-ui) !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: currentColor !important; -webkit-text-fill-color: currentColor !important; opacity: .92 !important; margin: 0 0 2px !important; white-space: nowrap !important; }
   .bio-tagline-by > cite.by-book { font-style: italic !important; font-synthesis: none !important; }
+  .hero-name:has(.name-l) { background-image: none !important; animation: none !important; }
+  .hero-name .name-l { background: none !important; transition: color .8s ease, -webkit-text-fill-color .8s ease !important; }
+  @media (prefers-reduced-motion: reduce) { .hero-name .name-l { transition: none !important; } }
   /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
   #music .sec-listen > .sec-stores { gap: 8px !important; } @media (max-width: 900px) { #music .sec-listen > .sec-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   /* (owner, 2026-12-05, screenshot of the search bar under the mouse: "fix" - the field turns gold like every button, but its hint,
@@ -6641,7 +6644,7 @@ function toonMake(el,key){var par=el.parentNode,mk=function(z,col){var x=documen
   toons.push(t);return t;}
 function toonSize(t){var cs=getComputedStyle(t.el),em=parseFloat(cs.fontSize)||96,w=t.el.offsetWidth;if(em===t.em&&w===t.w&&t.l===t.el.offsetLeft&&t.tp===t.el.offsetTop)return;t.em=em;t.w=w;t.l=t.el.offsetLeft;t.tp=t.el.offsetTop;
   var r=Math.max(1,em*.03),off=Math.max(1.5,em*.05),n=em>60?28:16,steps=Math.max(2,Math.ceil(off)),sh=toonRing(r,'#140c14',n,0,0),i,d;
-  for(i=1;i<=steps;i++){d=r*.55+off*i/steps;sh=sh.concat(toonRing(r*.45,'#df2b2c',8,d,d));}
+  for(i=1;i<=steps;i++){d=r*.55+off*i/steps;sh=sh.concat(toonRing(r*.45,'#5e6877',8,d,d));   /* (the block shadow: slate grey, was the logo red - owner, 2026-12-06: "make the drop shadow color of the name logo and the section headings be grey instead of red") */}
   var R=r+Math.max(1.5,em*.024),ks=toonRing(R,'#fff3d2',n,0,0);d=r*.55+off;ks=ks.concat(toonRing(R*.8,'#fff3d2',n,d,d),toonRing(R*.9,'#fff3d2',n,d/2,d/2));
   [t.ink,t.k].forEach(function(x,ix){if(!x)return;['fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','textTransform','fontFeatureSettings','fontVariationSettings','paddingTop','paddingRight','paddingBottom','paddingLeft','textRendering'].forEach(function(p){x.style[p]=cs[p];});
     x.style.left=t.l+'px';x.style.top=t.tp+'px';x.style.width=w+'px';x.style.height=t.el.offsetHeight+'px';x.style.boxSizing='border-box';x.style.display='block';x.style.textShadow=(ix?ks:sh).join(',');});}
@@ -7052,7 +7055,21 @@ function oneWatch(){var box=document.querySelector('#videos .sec-listen--one');i
   ['background','backdrop-filter','-webkit-backdrop-filter','box-shadow'].forEach(function(k){I(box,k,'none');});I(box,'padding','0');I(box,'border-color','transparent');I(box,'width','max-content');
   if(lab){var P={'position':'absolute','width':'1px','height':'1px','overflow':'hidden','clip':'rect(0 0 0 0)','clip-path':'inset(50%)','white-space':'nowrap','margin':'0','padding':'0'};for(var k in P)I(lab,k,P[k]);}
   if(a){a.classList.add('yt-watch');I(a,'padding','10px 16px 10px');I(a,'min-width','96px');I(a,'width','auto');I(a,'gap','4px');}}
-function mark(){q=0;glass();listenLeft();kitTidy();toonTitles();centreBtns();oneWatch();plates();uiTitles();toggles();metaList();heroTidy();heroFit();heroEq();mpYt();apart();balance();labels();tileAlign();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
+/* (owner, 2026-12-06: "instead of a gradient for my name do one letter gets one color of the pallet. and alternate every so often in
+   order") "ash stu" has six letters and the palette six colours: each letter is one solid colour - a green, s yellow, h orange, s red,
+   t purple, u blue - and every 3 seconds every letter steps on to the next colour in that order, a soft 0.8s change, so the colours walk
+   along the name. Holds still with reduced motion. The name is still read as one word: the letters sit in a part hidden from screen
+   readers, beside the words themselves. */
+var NAME_PAL=['#61BB46','#FDB827','#F5821F','#E03A3E','#963D97','#009DDC'],_nameStep=0,_nameEls=[];
+function nameLetters(){[].forEach.call(document.querySelectorAll('.hero-name'),function(n){if(n._nl)return;n._nl=1;
+    var host=n.querySelector(':scope > span[aria-hidden="true"]');
+    if(!host){var txt=n.textContent;host=document.createElement('span');host.setAttribute('aria-hidden','true');var sr=document.createElement('span');sr.className='sr-only';sr.textContent=txt;n.textContent='';n.appendChild(host);n.appendChild(sr);host.textContent=txt;}
+    var t=host.textContent,k=0;host.textContent='';
+    for(var i=0;i<t.length;i++){var c=t[i];if(c===' '){host.appendChild(document.createTextNode(' '));continue;}var sp=document.createElement('span');sp.className='name-l';sp.textContent=c;sp._k=k++;host.appendChild(sp);_nameEls.push(sp);}});
+  nameTint();
+  if(!nameLetters._t&&!matchMedia('(prefers-reduced-motion: reduce)').matches){nameLetters._t=setInterval(function(){if(document.hidden)return;_nameStep=(_nameStep+1)%6;nameTint();},3000);}}
+function nameTint(){for(var i=0;i<_nameEls.length;i++){var sp=_nameEls[i],c=NAME_PAL[(sp._k+_nameStep)%6];sp.style.setProperty('color',c,'important');sp.style.setProperty('-webkit-text-fill-color',c,'important');}}
+function mark(){q=0;glass();listenLeft();kitTidy();toonTitles();centreBtns();oneWatch();plates();nameLetters();uiTitles();toggles();metaList();heroTidy();heroFit();heroEq();mpYt();apart();balance();labels();tileAlign();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
   var bs=document.querySelectorAll('input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}
     /* (a song's row redraws its pill when it starts or stops playing: the new pill is painted again, so Pause is as green as Play) */
     else if(k&&k!=='stream'&&b.classList.contains('rel-track')){var f=b.querySelector('.rel-track-word');if(f&&(f.offsetHeight>=30?!f.style.backgroundImage:(f.offsetHeight>0&&!b.querySelector(':scope > i.rtk-wash'))))paint(b,k);}}}
