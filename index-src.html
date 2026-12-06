@@ -509,6 +509,16 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   .hero-name:has(.name-l) { background-image: none !important; animation: none !important; }
   .hero-name .name-l { background: none !important; transition: color .8s ease, -webkit-text-fill-color .8s ease !important; }
   @media (prefers-reduced-motion: reduce) { .hero-name .name-l { transition: none !important; } }
+  #releases-grid .rel-stores > .rel-off { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px !important; min-height: 60px !important; padding: 10px 12px 8px !important; box-sizing: border-box !important; border-radius: 12px !important; background: rgba(148, 163, 184, .16) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10) !important; color: rgba(245, 245, 247, .5) !important; -webkit-text-fill-color: rgba(245, 245, 247, .5) !important; font: 600 11px/1.15 var(--font-ui) !important; text-align: center !important; white-space: nowrap !important; pointer-events: none !important; user-select: none !important; cursor: default !important; filter: none !important; }
+  #releases-grid .rel-stores > .rel-off > .pt { display: block !important; width: 18px !important; height: 18px !important; flex: none !important; background: currentColor !important; -webkit-mask: var(--off-glyph) center / contain no-repeat !important; mask: var(--off-glyph) center / contain no-repeat !important; opacity: 1 !important; }
+  .rel-off > .pt--apple { --off-glyph: url('/Icons/glyph/apple.svg?v=4'); } .rel-off > .pt--spotify { --off-glyph: url('/Icons/glyph/spotify.svg?v=4'); } .rel-off > .pt--ytmusic { --off-glyph: url('/Icons/glyph/ytmusic.svg?v=4'); } .rel-off > .pt--deezer { --off-glyph: url('/Icons/glyph/deezer.svg?v=4'); }
+  #releases-grid .rel-stores > .rel-off { font-size: 12px !important; white-space: normal !important; }
+  @media (min-width: 901px) { #releases-grid .rel-stores > .rel-off { white-space: nowrap !important; font-weight: 700 !important; } }
+  #releases-grid .rel-listen--off { background: linear-gradient(180deg, rgba(70, 78, 104, .72), rgba(44, 50, 70, .72)) !important; -webkit-backdrop-filter: blur(14px) saturate(1.3) !important; backdrop-filter: blur(14px) saturate(1.3) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .22), 0 10px 24px -8px rgba(0, 0, 0, .6), 0 2px 5px rgba(0, 0, 0, .35) !important; border-color: transparent !important; color: rgb(245, 245, 247) !important; }
+  #releases-grid .rel-listen--off .rel-listen-label { opacity: .6 !important; }
+  #releases-grid .rel-listen--off { position: relative !important; }
+  #releases-grid .rel-listen--off > .rel-tag--in { position: absolute !important; top: 5px !important; right: 8px !important; margin: 0 !important; height: 22px !important; padding: 0 8px 0 6px !important; gap: 5px !important; font-size: 11px !important; line-height: 22px !important; display: inline-flex !important; align-items: center !important; white-space: nowrap !important; }
+  #releases-grid .rel-listen--off > .rel-tag--in > svg { width: 13px !important; height: 13px !important; flex: none !important; }
   /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
   #music .sec-listen > .sec-stores { gap: 8px !important; } @media (max-width: 900px) { #music .sec-listen > .sec-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   /* (owner, 2026-12-05, screenshot of the search bar under the mouse: "fix" - the field turns gold like every button, but its hint,
@@ -3288,6 +3298,10 @@ var outAlready = rel.date && rel.date <= new Date().toISOString().slice(0, 10);
 var relTag = (!listen || rel.soon) ? '<span class="rel-tag">' + SOON_ICON + '<span>Coming soon to streaming</span></span>'   /* (one note for every release not on the streaming services, out already or not: owner, 2026-12-04, "make my anima, only a baby vol I, and any future release like it, to have the same tag") */ : '';
 var status = '';
 if (listen) status += '<div class="rel-listen"><span class="rel-listen-label" id="rel-listen-' + rIdx + '">Listen on</span><span class="rel-stores" role="group" aria-labelledby="rel-listen-' + rIdx + '">' + listen + '</span></div>';
+/* (owner, 2026-12-06: "add the listen on containers to the other music releases which arent on streaming yet, but just grey out the buttons
+   and make them not interactable") a release not on the services yet has the same "Listen on" card, its four buttons drawn in grey and not
+   links at all: nothing to press, nothing to focus. Screen readers hear the card as not on streaming yet. */
+else status += '<div class="rel-listen rel-listen--off"><span class="rel-listen-label" aria-hidden="true">Listen on</span><span class="rel-stores" role="group" aria-label="' + escHtml(rel.name) + ' is not on streaming services yet">' + [['apple', 'Apple Music'], ['spotify', 'Spotify'], ['ytmusic', 'YouTube Music'], ['deezer', 'Deezer']].map(function(x) { return '<span class="rel-btn rel-off" aria-disabled="true"><span class="pt pt--' + x[0] + '" aria-hidden="true"></span> ' + x[1] + '</span>'; }).join('') + '</span></div>';
 // Download: the album's ZIP is made in the browser when pressed (albumZip; the files are rel.zip, see scripts/album_zip.py live_plan).
 // Its link is the album's own page, for anyone without JavaScript.
 // It sits beside Play, in the card's action row under "Listen on" (owner's request).
@@ -7066,9 +7080,16 @@ function plates(){var ph=innerWidth<=600,I=function(e,k,v){if(e)e.style.setPrope
   [].forEach.call(document.querySelectorAll('#party .featured-btns, #music .sec-listen, #releases-grid .rel-listen'),function(box){
     var lab=box.querySelector('.f-listen-label, .sec-listen-label, .rel-listen-label'),grid=box.querySelector('.f-stores, .sec-stores, .rel-stores');if(!grid)return;
     I(box,'padding','10px 8px 8px');I(box,'border-radius','20px');I(box,'row-gap','0');I(box,'gap','0');
+    /* (owner, 2026-12-06, screenshot of the albums with grey cards: "polish") the "Coming soon to streaming" note moves into the grey card's
+       top right, on the "Listen on" line it explains, so every album card is the same height and its card ends level with the cover */
+    if(box.classList.contains('rel-listen--off')){var card=box.closest('article'),tg=card&&card.querySelector('.rel-tag');if(tg&&tg.parentNode!==box){box.insertBefore(tg,grid);tg.classList.add('rel-tag--in');}}
+    if(lab&&box.classList.contains('rel-listen--off')){I(lab,'width','min-content');I(lab,'min-width','100%');I(lab,'max-width','100%');I(lab,'white-space','nowrap');}   /* (the grey card's label does not widen it) */
     if(lab){I(lab,'margin','0 0 10px');I(lab,'padding','0');I(lab,'text-indent','0');I(lab,'line-height','12px');I(lab,'height','12px');I(lab,'text-align','left');}
     I(grid,'column-gap',ph?'6px':'8px');I(grid,'row-gap',ph?'6px':'8px');I(grid,'margin','0');
-    [].forEach.call(grid.children,function(t){I(t,'border-radius','12px');});});}
+    [].forEach.call(grid.children,function(t){I(t,'border-radius','12px');});
+    /* (a grey card on a wide screen: its buttons take the width of a live album's buttons, and the card closes round them) */
+    if(box.classList.contains('rel-listen--off')&&innerWidth>900){var live=document.querySelector('#releases-grid .rel-listen:not(.rel-listen--off) .rel-stores > a'),tw=live?Math.round(live.getBoundingClientRect().width):0;if(tw>40){var n=grid.children.length;I(grid,'grid-auto-columns',tw+'px');I(grid,'grid-template-columns','none');I(grid,'width',(n*tw+(n-1)*8)+'px');I(box,'width',(n*tw+(n-1)*8+16)+'px');}}
+    else if(box.classList.contains('rel-listen--off'))box.style.removeProperty('width');});}
 function oneWatch(){var box=document.querySelector('#videos .sec-listen--one');if(!box)return;var a=box.querySelector('a.sec-store'),lab=box.querySelector('.sec-listen-label'),I=function(e,k,v){if(e)e.style.setProperty(k,v,'important');};
   ['background','backdrop-filter','-webkit-backdrop-filter','box-shadow'].forEach(function(k){I(box,k,'none');});I(box,'padding','0');I(box,'border-color','transparent');I(box,'width','max-content');
   if(lab){var P={'position':'absolute','width':'1px','height':'1px','overflow':'hidden','clip':'rect(0 0 0 0)','clip-path':'inset(50%)','white-space':'nowrap','margin':'0','padding':'0'};for(var k in P)I(lab,k,P[k]);}

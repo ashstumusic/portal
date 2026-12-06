@@ -147,6 +147,11 @@ def render_release_card(rel, r_idx):
     if listen:
         status += (f'<div class="rel-listen"><span class="rel-listen-label" id="rel-listen-{r_idx}">Listen on</span>'
                    f'<span class="rel-stores" role="group" aria-labelledby="rel-listen-{r_idx}">{listen}</span></div>')
+    else:   # (not on streaming yet: the same card, its buttons grey and inert - owner, 2026-12-06)
+        _off = ''.join(f'<span class="rel-btn rel-off" aria-disabled="true"><span class="pt pt--{k}" aria-hidden="true"></span> {n}</span>'
+                       for k, n in (('apple', 'Apple Music'), ('spotify', 'Spotify'), ('ytmusic', 'YouTube Music'), ('deezer', 'Deezer')))
+        status += (f'<div class="rel-listen rel-listen--off"><span class="rel-listen-label" aria-hidden="true">Listen on</span>'
+                   f'<span class="rel-stores" role="group" aria-label="{esc(rel["name"])} is not on streaming services yet">{_off}</span></div>')
     tracklist = ''
     upcoming = rel.get('upcoming', [])
     if len(rel['tracks']) + len(upcoming) > 1:
