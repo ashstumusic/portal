@@ -99,7 +99,7 @@ def previous_meta(path):
 STYLE = """
 @font-face { font-family: 'Headline'; src: url('/Fonts/subsetted/Battambang-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }   /* titles of works: same face as the release titles on the home page */
 @font-face { font-family: 'Lyrics'; src: url('/Fonts/subsetted/Fraunces-Regular-opsz.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Text'; src: url('/Fonts/subsetted/BricolageGrotesque-VF.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }   /* the site's interface and body face */
+@font-face { font-family: 'Text'; src: url('/Fonts/subsetted/SF-Pro.woff2') format('woff2'); font-weight: 1 1000; font-display: swap; }   /* the site's interface and body face */
 :root { --paper: #F0F5F6; --surface: #FAFCFC; --ink: #084C61; --ink-soft: #3A6574; --gold: #F7C549; --rule: rgba(8,76,97,.14); color-scheme: light; }
 @media (prefers-color-scheme: dark) { :root { --paper: #0B171C; --surface: #13232A; --ink: #DCEEF2; --ink-soft: #9DB7C0; --rule: rgba(220,238,242,.14); color-scheme: dark; } }
 * { box-sizing: border-box; }

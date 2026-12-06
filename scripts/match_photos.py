@@ -39,7 +39,7 @@ print('profile photo relit:', head.size)
 #  balance moved toward yellow (and a hair toward red): the brick warms, the jeans and the shade lose their blue cast.
 #  Guitar-2 then takes that. So every photo in the kit now sits on the warm side of neutral.)
 ref = warm(Image.open(os.path.join(SRC, 'alley-1 (kit copy before 2026-12-03 warm).png')).convert('RGB'), 1.0, 8.0)
-ref.save(I('press-kit', 'Ash Stu - Guitar-1.png'), 'PNG', optimize=True)
+ref.save(I('press-kit', 'Ash Stu - Guitar.png'), 'PNG', optimize=True)
 ref.crop((660, 0, 2196, 1536)).resize((481, 481), Image.LANCZOS).save(I('embedded', 'epk-ash-stu-alley.webp'), 'WEBP', quality=86, method=6)   # (the same square as scripts/kit_photos.py takes)
 print('Guitar-1 warmed:', ref.size)
 two = match_hist(Image.open(os.path.join(SRC, 'alley portrait (kit copy before 2026-12-03 match).png')).convert('RGB'), ref, 0.8,

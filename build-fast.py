@@ -24,9 +24,9 @@ FONT_FILES = [
     "Fonts/archivonarrow/ArchivoNarrow-VF.ttf",  # small labels (OFL)
     "Fonts/crimsonpro/CrimsonPro-Italic-VF.ttf",  # quote (OFL)
     "Fonts/youngserif/YoungSerif-Regular.ttf",   # release/video titles (OFL, see Fonts/youngserif/OFL.txt)
-    "Fonts/fraunces/Fraunces-Regular-opsz.ttf",  # no longer used by the site's stylesheet (lyrics are in Reddit Sans Condensed); still read by scripts/build_lyrics_pages.py
-    "Fonts/bricolage/BricolageGrotesque-VF.ttf", # UI (OFL, see Fonts/bricolage/OFL.txt)
-    "Fonts/redditsanscondensed/RedditSansCondensed-VF.ttf",  # body text and lyrics (OFL, see Fonts/redditsanscondensed/OFL.txt)
+    "Fonts/fraunces/Fraunces-Regular-opsz.ttf",  # no longer used by the site's stylesheet (lyrics are in SF Compact Text); still read by scripts/build_lyrics_pages.py
+    "Fonts/sf/SF-Pro.ttf",                     # UI: Apple's SF Pro, normal width, all weights (owner, 2026-12-05: "use these as the system fonts", with permission)
+    "Fonts/sf/SF-Compact-Text.ttf",            # body text and lyrics: Apple's SF Compact Text, regular (same message)
     "Fonts/nationalpark/NationalPark-VF.ttf",  # category labels such as "ALBUM" (OFL, see Fonts/nationalpark/OFL.txt)
     "Fonts/battambang/Battambang-Bold.ttf",  # release titles (OFL, see Fonts/battambang/OFL.txt)
     "Fonts/cabinsketch/CabinSketch-Bold.ttf",  # section headers (OFL, see Fonts/cabinsketch/OFL.txt)
@@ -208,7 +208,7 @@ html = re.sub(r'<link rel="preload"[^>]*>\n?', "", html)
 # (UI = Bricolage is the nav and all body text; Outfit used to be preloaded
 # here but nothing on the page renders in it any more, so that preload was
 # 20KB fetched at top priority and thrown away.)
-_PRELOAD_FONTS = {"Fonts/battambang/Battambang-Bold.ttf", "Fonts/xperimental/Boiled-Pasta.ttf", "Fonts/bricolage/BricolageGrotesque-VF.ttf",
+_PRELOAD_FONTS = {"Fonts/battambang/Battambang-Bold.ttf", "Fonts/xperimental/Boiled-Pasta.ttf", "Fonts/sf/SF-Pro.ttf",
                   # (also the small ones whose late arrival moved the page: the quote's name above Videos gained a line when
                   # Vast Shadow arrived, the About tagline changed size when its handwriting did, and the category labels;
                   # a page opened at a section - /videos/, /about/ - jumped as they landed)
@@ -385,7 +385,7 @@ KIT_SONGS = ["Dirge for Ducklings", "Still Sad", "Summertime Even on the Moon"] 
 # (a fourth: owner, 2026-12-03, "add epk-ash-stu-piano.webp?v=2 to the press kit" - Live at the Piano, made by scripts/stage_photos.py)
 # (the two alley photos and the two keyboard photos named alike, in sequence, each pair side by side: owner, 2026-12-03)
 # (owner, 2026-12-03, later: "remove keyboard-2" - out of the kit; its PNG stays in the folder like the others not named here)
-KIT_PHOTO_ORDER = ["Ash Stu - Headshot.png", "Ash Stu - Keyboard.png", "Ash Stu - Guitar-1.png", "Ash Stu - Guitar-2.png"]
+KIT_PHOTO_ORDER = ["Ash Stu - Headshot.png", "Ash Stu - Keyboard.png", "Ash Stu - Guitar.png"]   # (owner, 2026-12-05 night: "remove guitar-2 and rename guitar-1 to just Guitar")
 KIT_VIDEOS = ["The Cloud for the Desert", "Theory of Hope"]   # (owner's choice: live solo acoustic performances, the first leads)
 KIT_VIDEO_NOTE = ""   # (owner's request, 2026-11-23: "remove the live, and solo acoustic")
 KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the black and white stairway portrait, 2026-11-28)   # (Headshot as a JPEG: the picture music apps show for the kit's songs)
@@ -402,8 +402,8 @@ KIT_FACTS = {
 PHOTOGRAPHERS = {"Emma Evans": "https://www.linkedin.com/in/emma-evans-13835a245/"}   # (her LinkedIn: owner, 2026-11-28)
 _KIT_CREDIT = {"Ash Stu - Headshot-2.png": "Emma Evans", "Ash Stu - Keyboard.png": "Emma Evans"}
 _KIT_THUMB = {"Ash Stu - Headshot.png": "epk-ash-stu-headshot.webp?v=color3", "Ash Stu - Headshot-2.png": "epk-ash-stu-singing.webp?v=5",
-              "Ash Stu - Headshot-3.png": "epk-ash-stu-guitar-door.webp?v=2", "Ash Stu - Guitar-1.png": "epk-ash-stu-alley.webp?v=3",
-              "Ash Stu - Guitar-2.png": "epk-ash-stu-alley-portrait.webp?v=3",
+              "Ash Stu - Headshot-3.png": "epk-ash-stu-guitar-door.webp?v=2", "Ash Stu - Guitar.png": "epk-ash-stu-alley.webp?v=3",
+              
               "Ash Stu - Keyboard.png": "epk-ash-stu-performing.webp?v=5",
               "Ash Stu - Keyboard-2.png": "epk-ash-stu-piano.webp?v=11"}
 def _kit_view_copy(f):

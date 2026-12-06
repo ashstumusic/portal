@@ -172,8 +172,8 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
    slightly hand-cut grotesk with optical sizes, instead of the system UI
    font. */
 @font-face {
-  font-family: 'UI'; src: url('Fonts/bricolage/BricolageGrotesque-VF.ttf') format('truetype');
-  font-weight: 200 800; font-display: swap;
+  font-family: 'UI'; src: url('Fonts/sf/SF-Pro.ttf') format('truetype');   /* (owner, 2026-12-05: Apple's own SF Pro "as the system fonts instead of the imitation ones") */
+  font-weight: 1 1000; font-display: swap;
 }
 :root {
   /* (Short fallback lists on purpose. Until the site's own font arrives the browser walks down this list, asking the
@@ -1820,7 +1820,7 @@ html { overscroll-behavior-y: auto; }   /* (was none: with it Safari would not s
    Buttons, labels and titles keep their own faces. */
 /* Lyrics (album cards, the full-screen player, lyrics pages) use the same face, Reddit Sans Condensed: it is narrow,
    so long lyric lines fit their card at a larger size. */
-@font-face { font-family: 'LyricsText'; src: url('Fonts/redditsanscondensed/RedditSansCondensed-VF.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'LyricsText'; src: url('Fonts/sf/SF-Compact-Text.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
 :root.psy { --font-body: var(--font-ui); }
 :root.psy :is(.bio-text, .bio-desc, .contact-intro, .epk-text):not(#\##\##\#) {
   font-family: var(--font-body) !important; font-weight: 400 !important; font-synthesis: none; letter-spacing: 0 !important;
