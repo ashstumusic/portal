@@ -6577,7 +6577,12 @@ function toonKey(a){var t=toons[0];if(!t||a===tLast)return;tLast=a;t.el.style.se
   if(t.k)t.k.style.setProperty('opacity','0','important');}
 function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonStep);else{tRun=0;toonKey(0);}}
 (function(){var h=document.querySelector('#hero-brand .hero-name'),n=document.querySelector('.nav-logo .hero-name');
-  if(h)toonMake(h,true);if(n)toonMake(n,false);if(!toons.length)return;
+  /* (owner, 2026-12-05 evening, screenshot of the toolbar: "ensure the logo stands out against the background fill of the toolbar" - the
+     name's dark ink edge vanished into the dark toolbar and took the purple and blue letters with it. A cream keyline was tried and
+     rejected ("i dont like the white outline solution"), then the owner: "no drop shadow in the toolbar. just the clean gradient letters".
+     In the toolbar the name has no ink edge and no red block: only its gradient letters, lifted a little in brightness. The home
+     screen's name is unchanged.) */
+  if(h)toonMake(h,true);if(n)n.style.setProperty('filter','brightness(1.18) saturate(1.12)','important');if(!toons.length)return;
   /* THE FILM GRAIN LIES OVER THE WHOLE HERO, ALWAYS (owner, 2026-12-04: "add the same film grain over the logo when the video
      fades in"; then "add the same film grain over the image in the hero, and make the logo always underneath the grain").
      One plate of the reel's grain covers the photo, the reel and the name at all times, so all three look like one piece
