@@ -2532,7 +2532,7 @@ h3.vid-title { margin: 0; font-size: 1.1rem; font-weight: 600; }
    while keeping the black-and-white shots black and white. Same function
    list in every state (grayscale 1 -> 0) so the hover fade interpolates. */
 :root[data-theme="dark"] .epk-photos img { filter: grayscale(1) brightness(var(--tone-b, .88)) contrast(var(--tone-c, 1.06)); }
-:root[data-theme="dark"] .bio-card-media img.bio-media-main { filter: brightness(.88) contrast(1.06); }
+/* (the About photo is not dimmed either: owner, 2026-12-06) */
 :root[data-theme="dark"] .bio-card-media img:not(.bio-media-main) { filter: grayscale(1) brightness(var(--tone-b, .88)) contrast(var(--tone-c, 1.06)) saturate(1); }
 :root[data-theme="dark"] .bio-card-media img:not(.bio-media-main):hover,
 :root[data-theme="dark"] .bio-card-media img:not(.bio-media-main).bio-revealed { filter: grayscale(0) brightness(var(--tone-bc, var(--tone-b, .88))) contrast(var(--tone-cc, var(--tone-c, 1.06))) saturate(var(--tone-sc, 1)); }
