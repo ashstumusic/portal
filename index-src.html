@@ -2880,6 +2880,22 @@ var land = function() { if (smoved) return; var top = Math.max(0, wrap.getBoundi
 [0, 250, 450, 800, 1100, 1600, 2200, 3000].forEach(function(ms) { setTimeout(land, ms); });
 }
 (function(f){ if (document.readyState === 'complete') setTimeout(f, 0); else window.addEventListener('load', f); })(function() { setTimeout(openDeepSong, 300); });
+/* (reviews, 2026-12-06, WCAG 2.4.11 - the owner's "polish the whole site": pressing Tab could move the focus to a button below or above the
+   window while the page stayed where it was - the browser's own smooth scroll to it was cut short by the moving background. When the keyboard
+   moves the focus somewhere not fully in view - or under the toolbar - the page now jumps straight to it.) */
+document.addEventListener('focusin', function(e) {
+  var t = e.target; if (!t || !t.getBoundingClientRect || t === document.body) return;
+  if (!(t.matches && t.matches(':focus-visible'))) return;   /* (keyboard focus only: a click or a tap is where the eye already is) */
+  if (t.closest && t.closest('dialog[open], #player-bar, nav, .nav')) return;   /* (the players and the toolbar stay put) */
+  setTimeout(function() {
+    if (document.activeElement !== t) return;
+    var r = t.getBoundingClientRect(), nav = document.querySelector('.nav'), top = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+    var pb = document.getElementById('player-bar'), bottom = innerHeight - (pb && document.documentElement.classList.contains('player-on') ? pb.getBoundingClientRect().height : 0);
+    if (r.top >= top + 4 && r.bottom <= bottom - 4) return;
+    var y = r.top < top + 4 ? scrollY + r.top - top - 24 : scrollY + r.bottom - bottom + 24;
+    scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+  }, 60);
+}, true);
 /* Album pages (/albums/<album>/, what a search for the album lands on) are this page with <meta name="deep-album">
    naming the release: the page goes to that album, opens its tracklist, puts its first song in the player ready for
    Play (cued, not started, as on a song page) and rings the album for a few seconds so the eye finds it.
@@ -4933,7 +4949,7 @@ slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-labe
     '<p class="epk-shot-name">' + escHtml(d.f.name.replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu - /, '')) + '</p>' +   /* (no description beside a document's name: owner, 2026-12-04, "remove the descriptions from the document rows in the epk") */
     '<div class="epk-video-btns"><a class="rel-lyrics-toggle epk-file-dl epk-sheet-dl" href="' + escHtml(kitUrl(d.f.src)) + '" download="' + escHtml(d.f.name) + '" aria-label="Download the ' + escHtml(d.label) + '" title="Download the ' + escHtml(d.label) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span class="btn-word" aria-hidden="true">Download</span></a></div></div>';
   }).join('') : '') +
-  (F.pitch ? '<p class="epk-group epk-bio-h" id="epk-bio-h">Bio</p><div class="epk-bio" id="epk-bio" role="region" aria-labelledby="epk-bio-h"><p class="epk-pitch">' + escHtml('ash stu is an ' + F.pitch.charAt(0).toLowerCase() + F.pitch.slice(1)) + '</p></div>' : '') +   /* (it opens with "ash stu is": owner, 2026-12-01) */   /* (the bio, first of what Show opens: owner, 2026-11-25, "put the bio under the show dropdown") */
+  (F.pitch ? '<p class="epk-group epk-bio-h" id="epk-bio-h">Bio</p><div class="epk-bio" id="epk-bio" role="region" aria-labelledby="epk-bio-h"><p class="epk-pitch">' + escHtml('ash stu is ' + (/^[aeiou]/i.test(F.pitch) ? 'an ' : 'a ') + F.pitch.charAt(0).toLowerCase() + F.pitch.slice(1))   /* ("a" or "an" by the word that follows: it read "an singer-songwriter" - reviews, 2026-12-06) */ + '</p></div>' : '') +   /* (it opens with "ash stu is": owner, 2026-12-01) */   /* (the bio, first of what Show opens: owner, 2026-11-25, "put the bio under the show dropdown") */
   '<p class="epk-group epk-sampler-h" id="epk-sampler-h">Audio Tracks</p>' +   /* ("Audio Tracks": (owner, 2026-11-25: 'in the epk refer to the music as Audio Tracks. also call the music section Audio Tracks')) */   /* (renamed from "Sampler": owner's request) */   /* (owner's request: the tracklist is always open, like the photos and videos: a heading, not a Show/Hide bar) */
   '<div class="rel-tracklist" id="tracklist-kit" role="region" aria-labelledby="epk-sampler-h"></div></article>';
 var card = slot.firstChild, tl = card.querySelector('.rel-tracklist');
