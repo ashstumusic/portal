@@ -318,7 +318,8 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   dialog.kit-fmt .kd-title { margin-bottom: 20px !important; text-wrap: balance; }
   dialog.kit-fmt .kf-set { margin-bottom: 12px !important; }
   dialog.kit-fmt .kf-safe { margin-top: 4px !important; }
-  dialog.kit-fmt .kf-size { margin: 14px 0 0 !important; font: 600 14px/20px var(--font-ui) !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; font-variant-numeric: tabular-nums !important; }   /* (the download's size, over the buttons) */
+  dialog.kit-fmt .kf-btns { flex-wrap: wrap !important; }
+  dialog.kit-fmt .kf-size { flex: 0 0 100% !important; grid-column: 1 / -1 !important; order: -1 !important; margin: 0 0 10px !important; text-align: center !important; font: 600 14px/20px var(--font-ui) !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; font-variant-numeric: tabular-nums !important; }   /* (the download's size: its own line at the top of the Download/Cancel bar, in every download window) */
   dialog.kit-fmt .kf-size:empty { display: none !important; }
   dialog.kit-fmt .kf-btns { position: sticky !important; bottom: -24px !important; z-index: 2 !important; margin: 16px -24px -24px !important; padding: 12px 24px 16px !important;
     background: #24262f !important; box-shadow: 0 -1px 0 rgba(255,255,255,.1), 0 -14px 16px -10px rgba(0,0,0,.45) !important; }
@@ -4166,15 +4167,14 @@ function kitPickFormats(what, kinds, opener) {
           opt('text', 'docx', 'Word (DOCX)', 'To edit or quote from in Word, Pages or Google Docs.', tx === 'docx')) : '') +
         /* (a reminder on every download that it is only the artist's own work, linked to the promise: owner, 2026-11-29) */
         '<p class="kf-safe"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Only my own music, video, photographs and writing - nothing to install, and nothing embedded but each file\u2019s own label (title, cover, credit). <a href="/privacy/">See my privacy &amp; safety promise</a></span></p>' +
-        '<p class="kf-size" aria-live="polite"></p>' +   /* (the download's size, for what is checked: owner, 2026-12-07, "add the file size to the download menu") */
-        '<div class="kf-btns"><button type="submit" value="go" class="rel-btn rel-dl kf-go" aria-label="Download"><svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></button>' +
+        '<div class="kf-btns"><p class="kf-size" aria-live="polite"></p><button type="submit" value="go" class="rel-btn rel-dl kf-go" aria-label="Download"><svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></button>' +
         '<button type="submit" value="cancel" class="rel-lyrics-toggle kd-close" aria-label="Cancel"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></form>';
       var form = _fdlg.querySelector('form');
       // (the files to include, each a bubble to check or uncheck: owner, 2026-11-24, "make every track able to download the
       // lyrics of the track. make it a bubble to check or uncheck". A kind's formats show only while its file is checked)
       if (kinds.partKind && kinds.parts) {   /* (the formats in the same order as the bubbles above them: the video's first) */
         var kOf = {}; Object.keys(kinds.partKind).forEach(function(k) { kOf[kinds.partKind[k]] = k; });
-        var btns = form.querySelector('.kf-btns');
+        var btns = form.querySelector('.kf-safe') || form.querySelector('.kf-btns');   /* (above the safety note, as in every other download window) */
         kinds.parts.forEach(function(pt) { var inp = form.querySelector('.kf-set:not(.kf-parts) [name=' + kOf[pt.key] + ']'); if (inp) form.insertBefore(inp.closest('.kf-set'), btns); });
       }
       var sets = form.querySelectorAll('.kf-set:not(.kf-parts)'), go = form.querySelector('.kf-go'), pick = null;
