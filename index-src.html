@@ -3658,7 +3658,7 @@ function kitLogoPng() {   // (the colour-block logo as a picture, for Word: the 
     var bw = K.tileRimW * S, rr = K.tileRadius * S; g.fillStyle = '#' + K.tileRim; g.beginPath(); g.roundRect(x * S, y * S, T * S, T * S, rr); g.fill(); g.fillStyle = '#' + KIT_HUES[k]; g.beginPath(); g.roundRect(x * S + bw, y * S + bw, T * S - 2 * bw, T * S - 2 * bw, rr - bw); g.fill();   /* (each block outlined in the letters' rim colour, inside its square: owner, 2026-12-07, "outline each block too") */
     var w = g.measureText(ch).width / S, lx = (x + (T - w) / 2) * S, ly = (y + T - (T - xh) / 2) * S, sh = K.tileShadow * S;
     if (sh) { g.fillStyle = '#' + KIT_HUES_DEEP[k]; g.fillText(ch, lx + sh * .5, ly + sh); }
-    g.fillStyle = '#' + K.tileRim; KIT_RIM_DIRS.forEach(function(d) { g.fillText(ch, lx + d[0] * K.tileRimW * S, ly + d[1] * K.tileRimW * S); });   /* (the deep shadow, then the white letter over it) */
+    g.strokeStyle = '#' + K.tileRim; g.lineWidth = 2 * K.tileRimW * S; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeText(ch, lx, ly);   /* (a true outline, round at the corners, under the fill) */   /* (the deep shadow, then the white letter over it) */
     g.fillStyle = '#' + K.tileInk; g.fillText(ch, lx, ly); });
   var b = atob(cv.toDataURL('image/png').split(',')[1]), u8 = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
   return { png: u8, w: W, h: H };
@@ -3703,7 +3703,7 @@ function kitDocPaper(txt, signed) {
     return s.split(KIT_URL).map(function(p, k) { if (!(k % 2)) return escHtml(p); var u = p.replace(/[.,;)]+$/, ''); return a(u, kitShowUrl(u)) + escHtml(p.slice(u.length)); }).join('');
   };
   var hue = function() { return ' style="--h:#' + KIT_HUES[hn++ % 6] + '"'; };
-  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu">' + 'ashstu'.split('').map(function(c, k) { return '<span class="b" aria-hidden="true" style="background:#' + KIT_HUES[k] + ';border-radius:' + KIT_DOC.tileRadius + 'pt;box-shadow:inset 0 0 0 ' + KIT_DOC.tileRimW + 'pt #' + KIT_DOC.tileRim + ';text-shadow:' + KIT_RIM_DIRS.map(function(d) { return (d[0] * KIT_DOC.tileRimW).toFixed(2) + 'pt ' + (d[1] * KIT_DOC.tileRimW).toFixed(2) + 'pt 0 #' + KIT_DOC.tileRim; }).join(',') + '">' + c + '</span>'; }).join('') + '</span><span class="who"><span class="doc">' + kitDocKind(D.title) + '</span><a class="site" href="https://ashstu.art">ashstu.art</a></span></div>');
+  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu">' + 'ashstu'.split('').map(function(c, k) { return '<span class="b" aria-hidden="true" style="background:#' + KIT_HUES[k] + ';border-radius:' + KIT_DOC.tileRadius + 'pt;box-shadow:inset 0 0 0 ' + KIT_DOC.tileRimW + 'pt #' + KIT_DOC.tileRim + ';-webkit-text-stroke:' + (2 * KIT_DOC.tileRimW) + 'pt #' + KIT_DOC.tileRim + ';paint-order:stroke fill;stroke-linejoin:round">' + c + '</span>'; }).join('') + '</span><span class="who"><span class="doc">' + kitDocKind(D.title) + '</span><a class="site" href="https://ashstu.art">ashstu.art</a></span></div>');
   out.push('<h1>' + escHtml(D.title) + '</h1>');
   D.blocks.forEach(function(b) {
     var ind = b.ind ? ' ind' : '';
@@ -4336,7 +4336,6 @@ function kitDocParse(txt) {
 }
 var KIT_HUES = ['61BB46', 'FDB827', 'F5821F', 'E03A3E', '963D97', '009DDC'];
 // (each block's own colour taken deep, for the shadow under its white letter, so the letters stand out from the blocks: owner, 2026-12-07, "make the letters in the ash stu logo stand out better from the colorblock behind them")
-var KIT_RIM_DIRS = [[1,0],[.92,.38],[.71,.71],[.38,.92],[0,1],[-.38,.92],[-.71,.71],[-.92,.38],[-1,0],[-.92,-.38],[-.71,-.71],[-.38,-.92],[0,-1],[.38,-.92],[.71,-.71],[.92,-.38]];   // (the rim round each logo letter, drawn as the letter set 16 ways about it)
 var KIT_HUES_DEEP = KIT_HUES.map(function(h) { return h.match(/../g).map(function(x) { return ('0' + Math.round(parseInt(x, 16) * .5).toString(16)).slice(-2); }).join(''); });   // (owner, 2026-12-05 late: "ensure the documents color bar shows one of each of" the six-colour Apple stripes - green (top + leaf), yellow, orange, red, purple, blue (bottom); one segment each, in that order. Used by the documents' bar, their heading rules and the Word and PDF copies)
 var KIT_URL = /(https?:\/\/[^\s]+|[\w.+-]+@[\w-]+\.[\w.]+)/;
 function kitHref(u) { return /^https?:/.test(u) ? u : 'mailto:' + u; }
@@ -4390,7 +4389,7 @@ function kitPdf(txt, sig) {
   // THE LETTERHEAD: the stacked logo at the left; what the document is, and the site, at the right on the same two lines; a hairline
   newPage();
   var TT = K.tile, TG = K.tileGap, top = H - K.HEAD, r1 = top - TT, r2 = top - 2 * TT - TG, lift = (TT - K.tileFS * .523) / 2, L1 = r1 + lift, L2 = r2 + lift;
-  'ashstu'.split('').forEach(function(ch, k) { var x = ML + (k % 3) * (TT + TG), yb = k < 3 ? r1 : r2; var bw = K.tileRimW; rrect(x, yb, TT, TT, K.tileRadius, rgb(K.tileRim)); rrect(x + bw, yb + bw, TT - 2 * bw, TT - 2 * bw, K.tileRadius - bw, HUE[k]); var lx = x + (TT - wid(ch, 'F2', K.tileFS)) / 2; if (K.tileShadow) text(ch, lx + K.tileShadow / 2, yb + lift - K.tileShadow, 'F2', K.tileFS, rgb(KIT_HUES_DEEP[k])); KIT_RIM_DIRS.forEach(function(d) { text(ch, lx + d[0] * K.tileRimW, yb + lift + d[1] * K.tileRimW, 'F2', K.tileFS, rgb(K.tileRim)); }); text(ch, lx, yb + lift, 'F2', K.tileFS, rgb(K.tileInk)); });   /* (the colour-block logo: six squares, white letters) */
+  'ashstu'.split('').forEach(function(ch, k) { var x = ML + (k % 3) * (TT + TG), yb = k < 3 ? r1 : r2; var bw = K.tileRimW; rrect(x, yb, TT, TT, K.tileRadius, rgb(K.tileRim)); rrect(x + bw, yb + bw, TT - 2 * bw, TT - 2 * bw, K.tileRadius - bw, HUE[k]); var lx = x + (TT - wid(ch, 'F2', K.tileFS)) / 2; if (K.tileShadow) text(ch, lx + K.tileShadow / 2, yb + lift - K.tileShadow, 'F2', K.tileFS, rgb(KIT_HUES_DEEP[k])); pg.ops.push('q 1 j 1 J ' + (2 * K.tileRimW).toFixed(2) + ' w ' + col(rgb(K.tileRim)) + ' RG BT /F2 ' + K.tileFS + ' Tf 1 Tr 1 0 0 1 ' + lx.toFixed(2) + ' ' + (yb + lift).toFixed(2) + ' Tm (' + enc(ch) + ') Tj ET Q');   /* (a true outline - text drawn as a stroke, round joins - under the fill) */ text(ch, lx, yb + lift, 'F2', K.tileFS, rgb(K.tileInk)); });   /* (the colour-block logo: six squares, white letters) */
   var kind = kitDocKind(D.title), kw = wid(kind, 'F2', K.label, 1.2) - 1.2; text(kind, ML + CW - kw, L1, 'F2', K.label, GREY, 1.2);
   var site = 'ashstu.art', sw = wid(site, 'F1', K.meta, .2) - .2; text(site, ML + CW - sw, L2, 'F1', K.meta, GREY, .2); pg.links.push([ML + CW - sw, L2 - 2.5, ML + CW, L2 + 8, 'https://ashstu.art']);
   rect(ML, r2 - 9, CW, .6, RULE);
