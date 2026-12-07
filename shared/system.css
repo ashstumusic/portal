@@ -10689,3 +10689,24 @@ html.mp-open:not(#\9):not(#\9) body { touch-action: none !important; }
    (Later the same night: "make the section headers match the font in the nav buttons" - the headings now use the
    interface face, 'UI', like the buttons. Cabin Sketch is no longer applied to them.) */
 /* <<< precision-pass-2026-12-03 */
+
+/* (2026-12-07, the owner's "polish the whole site") A page's Previous / Next link that runs onto two lines on a phone kept its
+   arrow stranded at the far edge, apart from the words. The arrow now rides in the line with the words, and each link sits centred
+   under the centred title; still 44px tall to tap. */
+:root.psy .song-page-nav:not(#\##\##\#) { justify-content: center; }
+:root.psy .song-page-nav a:not(#\##\##\#) { display: inline-block; text-align: center; padding: 12px 0; line-height: 20px; min-height: 44px; box-sizing: border-box; }
+:root.psy .song-page-nav a .spn-arrow:not(#\##\##\#) { display: inline-block; vertical-align: -3px; }
+
+/* (2026-12-07, the owner's "polish the whole site") Where the release panel beside the home photo is taller than the photo's
+   column - an iPad on its side, 1180 x 820 - the column stopped short and a plain dark band about 90px deep lay between the
+   photo's foot and the wave. The column now runs the full height of the section: the photo keeps exactly its panel (the
+   required area is untouched), its mirrored foot carries on to the wave as it already does under it, and the name stays where
+   it was, at the photo's foot. The film fills the column as before. */
+@media (min-aspect-ratio: 11/10) and (min-width: 560px) {
+  :root.psy .hero-split > .hero-split-left:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { height: auto !important; min-height: calc(var(--pane-h) + var(--wz)) !important; align-self: stretch !important; }
+  :root.psy .hero-split > .hero-split-left > .hero-split-overlay:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { top: 0 !important; bottom: auto !important; height: var(--pane-h) !important; }
+  :root.psy .hero-split > .hero-split-left:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#)::after { height: max(var(--pane-h), 100% - var(--pane-h)); }
+  /* (beyond the depth the wave has always covered, the mirrored foot fades into the dark floor, so a deep strip reads as a soft
+     reflection rather than a second pair of shoes; it is drawn upside down, so the fade runs "to top" in its own terms) */
+  :root.psy .hero-split > .hero-split-left.strip-fit:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#)::after { -webkit-mask-image: linear-gradient(to top, #000 calc(var(--wz) + 8px), transparent calc(var(--wz) + 96px)); mask-image: linear-gradient(to top, #000 calc(var(--wz) + 8px), transparent calc(var(--wz) + 96px)); }
+}
