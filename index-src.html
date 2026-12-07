@@ -472,6 +472,11 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #latest #hero-reel { filter: saturate(.95) contrast(1.08) brightness(1.1) !important; }
   #latest .hero-grade { position: absolute !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important; background: rgb(189, 240, 255) !important; mix-blend-mode: multiply !important; opacity: var(--reel, 0) !important; }
   @media (forced-colors: active) { #latest .hero-grade { display: none !important; } }
+  /* (owner, 2026-12-06, "keep polishing the 60s video effect": the film's darkest parts were pure digital black, flat and without grain - film
+     never reaches it, its base always passes a little light. Its blacks are lifted to a deep warm near-black (about 5%), which the brights
+     barely notice (a "screen" of rgb 15,12,11), so the grain lives in the shadows too. The film only: the photo and the name are untouched.) */
+  #latest .hero-base { position: absolute !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important; background: rgb(15, 12, 11) !important; mix-blend-mode: screen !important; opacity: var(--reel, 0) !important; }
+  @media (forced-colors: active) { #latest .hero-base { display: none !important; } }
   #latest .hero-dip { position: absolute !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important; background: #000 !important; opacity: 0; }   /* (the still photo is shown as it is: owner, 2026-12-06, "dont effect the still image") */   /* (owner, later: "the video quality in the hero got worse since the recent edits. fix. maybe i dont like something. the bleed?" - the bloom had been a blur of the whole picture laid over it, which hazed the face; now only the bright parts glow (the copy is pushed to black below mid-tone before it is blurred), and the colour is turned up less so the video's compression stays hidden) */
   #latest .hero-split-overlay::before { content: "" !important; position: absolute !important; inset: 0 !important; z-index: 3 !important; pointer-events: none !important;
     backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important; -webkit-backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important;
@@ -6925,7 +6930,8 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
      bright parts, tinted warm as light that bleeds through film is, and is laid back over the film enlarged and softened. One layer for
      the whole frame (no seam above the wave), under the name (the letters stay crisp), as strong as the film is showing. */
   var grade=document.createElement('i');grade.className='hero-grade';grade.setAttribute('aria-hidden','true');v.parentNode.insertBefore(grade,v.nextSibling);   /* (the film's colour correction: see .hero-grade) */
-  var halo=document.createElement('canvas');halo.className='hero-halo';halo.setAttribute('aria-hidden','true');v.parentNode.insertBefore(halo,grade.nextSibling);
+  var base=document.createElement('i');base.className='hero-base';base.setAttribute('aria-hidden','true');v.parentNode.insertBefore(base,grade.nextSibling);   /* (the film's blacks: see .hero-base) */
+  var halo=document.createElement('canvas');halo.className='hero-halo';halo.setAttribute('aria-hidden','true');v.parentNode.insertBefore(halo,base.nextSibling);
   /* (owner, 2026-12-06, "keep polishing the 60s video effect": the change between the daylight photo and the stage film was a cross-dissolve,
      one picture melting into the other. Film of the time went through black: the picture fades down to black and the next comes up out of
      it. A black layer between the pictures and the name, darkest (90%) at the middle of each fade and gone at either end - so the photo at
