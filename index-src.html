@@ -288,7 +288,11 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (owner, 2026-12-05 night: "horizontally tighten the width of the streaming and nav buttons in the toolbar on desktop" - all eight are
      78px wide, still one width so they stand as a row of equals; they were 92px on a wide screen and 82px on a narrower one. The widest
      word, "Apple Music", is 67px.) */
-  @media (min-width: 1100px) { :root.psy .nav :is(.nav-platforms a.nav-platform, .nav-links a) { width: 78px !important; min-width: 78px !important; padding-left: 2px !important; padding-right: 2px !important; } }
+  @media (min-width: 1100px) { :root.psy .nav .nav-platforms a.nav-platform { width: 78px !important; min-width: 78px !important; padding-left: 2px !important; padding-right: 2px !important; } }
+  /* (owner, 2026-12-07: "horizontally tighten all the nav buttons within reason, and make them all the same size" - Home and the four sections
+     are 66px, 8px clear of the widest word, "Press Kit"; the streaming buttons keep 78px for "Apple Music") */
+  @media (min-width: 1100px) { :root.psy .nav .nav-links a { width: 66px !important; min-width: 66px !important; max-width: 66px !important; padding-left: 4px !important; padding-right: 4px !important; } }
+  @media (min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine) { :root.js.psy .nav .nav-logo .nav-home { width: 66px !important; min-width: 66px !important; max-width: 66px !important; padding-left: 4px !important; padding-right: 4px !important; } }
   /* (the full player's Minimize and Close stand together at the right of its bar, the same size) */
   /* (owner, 2026-12-05 night: "round the corners of the 'listen on' containers" - every one, 20px: the hero's, each section's, each
      release's and the player's; the 12px tiles sit 8px inside, so the two curves share a centre) */
@@ -751,19 +755,20 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   <!-- The rail: the four section buttons and the three streaming logos. On wider screens it is not a box at all
        (its children sit in the toolbar as before); on phones it is one row you can slide sideways. -->
   <div class="nav-rail">
-  <!-- (the streaming buttons come first here, as they are shown: the keyboard moves through the toolbar left to right) -->
-  <div class="nav-platforms" aria-label="Streaming platforms">
-    <a href="https://music.apple.com/us/artist/ash-stu/1868592370" target="_blank" rel="noopener noreferrer" class="nav-platform" aria-label="Listen on Apple Music" title="Apple Music"><span class="pt pt--apple" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Apple Music</span></a>
-    <a href="https://open.spotify.com/artist/40zDWDI2vFYwdqn80M3odx" target="_blank" rel="noopener noreferrer" class="nav-platform" aria-label="Listen on Spotify" title="Spotify"><span class="pt pt--spotify" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Spotify</span></a>
-    <a href="https://youtube.com/@ash_stu" target="_blank" rel="noopener noreferrer" class="nav-platform" aria-label="Watch on YouTube" title="YouTube"><span class="pt pt--youtube" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">YouTube</span></a>
-    <a href="https://www.deezer.com/artist/367203012" target="_blank" rel="noopener noreferrer" class="nav-platform" aria-label="Listen on Deezer" title="Deezer"><span class="pt pt--deezer" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Deezer</span></a>
-  </div>
+  <!-- (the section buttons come first here, then the streaming buttons, as they are shown on a desktop screen since 2026-12-07 - the logo, Home and
+       the sections at the left, the streaming buttons in the middle: the keyboard moves through the toolbar left to right) -->
   <ul class="nav-links" role="list">
     <li><a href="#contact"><svg class="nav-ico" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.6 6.4 8.4 6.6 8.4-6.6"/></svg><span>Contact</span></a></li>
     <li><a href="#epk"><svg class="nav-ico" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="13.5" rx="2.5"/><path d="M9 7V5.2A1.7 1.7 0 0 1 10.7 3.5h2.6A1.7 1.7 0 0 1 15 5.2V7"/></svg><span>Press Kit</span></a></li>
     <li><a href="#music"><svg class="nav-ico" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Music</span></a></li>
     <li><a href="#videos"><svg class="nav-ico" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.4 21.5 7v10l-6-3.4"/></svg><span>Videos</span></a></li>
   </ul>
+  <div class="nav-platforms" aria-label="Streaming platforms">
+    <a href="https://music.apple.com/us/artist/ash-stu/1868592370" target="_blank" rel="noopener noreferrer" class="nav-platform" aria-label="Listen on Apple Music" title="Apple Music"><span class="pt pt--apple" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Apple Music</span></a>
+    <a href="https://open.spotify.com/artist/40zDWDI2vFYwdqn80M3odx" target="_blank" rel="noopener noreferrer" class="nav-platform" aria-label="Listen on Spotify" title="Spotify"><span class="pt pt--spotify" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Spotify</span></a>
+    <a href="https://youtube.com/@ash_stu" target="_blank" rel="noopener noreferrer" class="nav-platform" aria-label="Watch on YouTube" title="YouTube"><span class="pt pt--youtube" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">YouTube</span></a>
+    <a href="https://www.deezer.com/artist/367203012" target="_blank" rel="noopener noreferrer" class="nav-platform" aria-label="Listen on Deezer" title="Deezer"><span class="pt pt--deezer" aria-hidden="true"></span><span class="btn-word" aria-hidden="true">Deezer</span></a>
+  </div>
   </div>
   <div class="k-tools">
     <!-- The search field's outline, here from the first paint (shared/kinetic.js fills it in and makes it work), so the toolbar does not rearrange itself a moment after the page loads. -->
@@ -6913,6 +6918,7 @@ else nav.style.setProperty('--name-shift','0px');
 box.style.removeProperty('translate');void box.offsetWidth;box.style.removeProperty('transition');}
 function setup0(){nav.classList.remove('pf-flow','pf-left');beside(false);box.classList.remove('pf-wide');box.style.removeProperty('min-width');as.forEach(function(a){a.classList.remove('flash');});can=false;
 if(!as[0].offsetWidth||innerWidth<768)return;
+if(matchMedia('(min-width: 1280px)').matches)return;   /* (owner, 2026-12-07: on desktop the streaming buttons stand centred and the sections sit beside Home - fixed places, set in the stylesheet) */
 var h0=nav.offsetHeight,name=nav.querySelector('.nav-logo'),ul=nav.querySelector('.nav-links');
 var ok=function(){if(nav.offsetHeight!==h0||nav.scrollWidth>nav.clientWidth+1)return false;if(!ul||!name)return true;var l=ul.getBoundingClientRect();return l.right+8<=box.getBoundingClientRect().left&&l.left>=name.getBoundingClientRect().right+12;};
 /* first choice: the logos stand in the open room on the left, between the name and the section buttons... */
