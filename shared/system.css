@@ -10743,3 +10743,7 @@ html.mp-open:not(#\9):not(#\9) body { touch-action: none !important; }
    to "Search songs". There the tools give up their own 20px lead instead: search stands 12px from the section buttons, the same as the
    streaming buttons do from them.) */
 @media (min-width: 1280px) and (max-width: 1439px) { :root.psy .nav .k-tools:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { padding-left: 0 !important; padding-inline-start: 0 !important; } }
+/* (owner, 2026-12-07, a screenshot of the phone menu: "merge the home button closer with the other 4 buttons" - Home stood 18px above the
+   sections, which sit 8px apart; it is now 8px above them too, so the five read as one group. A sideways phone, where Home shares a row
+   with Listen on, keeps its own spacing.) */
+.k-menu .k-menu-link.k-menu-home.k-menu-home:not(.k-menu-links *):not(#\##\#) { margin-bottom: -4px; }
