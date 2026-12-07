@@ -751,7 +751,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <span class="nav-home" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V19a1 1 0 0 0 1 1h3.4v-5.2h3.6V20h3.4a1 1 0 0 0 1-1V9.6"/></svg><span class="nav-home-txt">Home</span></span>
     <div class="hero-brand">
       <!-- The corporate logo, the six blocks of the documents and the business card (owner, 2026-12-07: "make the corporate logo the toolbar logo instead of the current one"); drawn by ~/business_card_tools/make_nav_logo.py from KIT_LOGO_FONT. The link around it is named "Home, ash stu, back to top", so the picture itself is silent. -->
-      <img class="nav-mark" src="/Images/embedded/ash-stu-logo.svg?v=1" alt="" width="67" height="44" decoding="async" draggable="false">
+      <img class="nav-mark" src="/Images/embedded/ash-stu-logo.svg?v=2" alt="" width="67" height="44" decoding="async" draggable="false">
     </div>
   </a>
   <!-- The rail: the four section buttons and the three streaming logos. On wider screens it is not a box at all
@@ -1315,15 +1315,15 @@ navOut = atEnd ? 1 : Math.min(1, Math.max(0, (rise - h * 0.05) / (h * 0.07)));  
 }
 const navShow = navIn * (1 - navOut);
 if (heroBrand && heroOut !== _lastHeroOut) { heroBrand.style.opacity = 1 - heroOut; _lastHeroOut = heroOut; }
-/* (owner, 2026-12-07: "ensure the new logo looks good. the toolbar was designed around the old logo" - the toolbar's mark is now the six-block
-   corporate logo, not a second copy of the hero's lettering, so it no longer cross-fades with the hero's name or the About card's: it stays in
-   the toolbar all the time, and the streaming buttons no longer close up into its place. navShow is kept for the record but drives nothing.) */
-if (navLogo && _lastNavIn !== 1) { navLogo.style.opacity = 1; _lastNavIn = 1; void navShow; }
-nav.querySelector('.nav-logo').classList.remove('name-off');
+/* The toolbar's logo cross-fades with the big name (owner, 2026-12-07: "just like before, no logo in the toolbar while the other logo is
+   onscreen below. once it fades out, then fade in, and vice versa" - after a few hours of it always showing): hidden while the hero's
+   "ash stu" is on screen, fading in as that one fades out, and back; and out again as the About card's name rises at the foot. */
+if (navLogo && navShow !== _lastNavIn) { navLogo.style.opacity = navShow; _lastNavIn = navShow; }
+nav.querySelector('.nav-logo').classList.toggle('name-off', navShow < .05);
 /* While the name is not showing, the streaming logos close up beside the Home mark instead of leaving the name's space empty
    (see --name-shift, measured by the logos' layout script); they move back out exactly as the name fades in. */
 /* the logos have moved out of the name's space before it starts to appear, and close up only once it has all but gone, so the two never cross */
-nav._gone = '0';   /* (the logo never leaves, so the streaming buttons never close up into its place) */ if (nav._gone !== nav._goneSet) { nav._goneSet = nav._gone; nav.style.setProperty('--name-gone', nav._gone); }
+nav._gone = '0';   /* (nothing slides into the logo's place while it is hidden: on desktop Home and the sections keep their places beside it) */ if (nav._gone !== nav._goneSet) { nav._goneSet = nav._gone; nav.style.setProperty('--name-gone', nav._gone); }
 /* The Home mark, always at the left end of the toolbar, with the name beside it. Two states:
    - "plain"  in the home section: just the little house, no bubble, not pressable (you are already home);
    - "button" everywhere else: the house in its glass bubble, pressable (back to the top).
@@ -7564,10 +7564,19 @@ function nameLetters(){[].forEach.call(document.querySelectorAll('.hero-name'),f
     if(!host){var txt=n.textContent;host=document.createElement('span');host.setAttribute('aria-hidden','true');var sr=document.createElement('span');sr.className='sr-only';sr.textContent=txt;n.textContent='';n.appendChild(host);n.appendChild(sr);host.textContent=txt;}
     var t=host.textContent,k=0;host.textContent='';
     for(var i=0;i<t.length;i++){var c=t[i];if(c===' '){host.appendChild(document.createTextNode(' '));continue;}var sp=document.createElement('span');sp.className='name-l';sp.textContent=c;sp._k=k++;host.appendChild(sp);_nameEls.push(sp);}});
-  nameTint();
+  navMarkInline();nameTint();
   if(!nameLetters._t){nameLetters._t=setInterval(function(){if(document.hidden)return;   /* (reviews, 2026-12-06: the colours stop whenever Effects is off or reduced motion is asked for, also when that changes mid-visit; they rest on the first colours) */
     if(document.documentElement.classList.contains('psy-calm')||matchMedia('(prefers-reduced-motion: reduce)').matches){if(_nameStep){_nameStep=0;nameTint();}return;}_nameStep=(_nameStep+1)%6;nameTint();},3000);}}
-function nameTint(){for(var i=0;i<_nameEls.length;i++){var sp=_nameEls[i],c=NAME_PAL[(sp._k+_nameStep)%6];sp.style.setProperty('color',c,'important');sp.style.setProperty('-webkit-text-fill-color',c,'important');}}
+function nameTint(){for(var i=0;i<_nameEls.length;i++){var sp=_nameEls[i],c=NAME_PAL[(sp._k+_nameStep)%6];sp.style.setProperty('color',c,'important');sp.style.setProperty('-webkit-text-fill-color',c,'important');}
+  [].forEach.call(document.querySelectorAll('.nav .nav-mark .hue'),function(r){r.style.fill=NAME_PAL[((+r.getAttribute('data-b')||0)+_nameStep)%6];});}
+/* THE TOOLBAR'S LOGO TURNS ITS COLOURS WITH THE BIG NAME'S (owner, 2026-12-07: "make the colors in the corporate logo (on the site) rotate colors
+   like the other logo does"): the six blocks step round the same six colours, on the same beat, each from its own colour in the logo - and
+   rest on the logo's own colours with Effects off or reduced motion, as the name does. The picture is put into the page as drawing so its
+   blocks can be coloured; without scripts the same picture stands as an image. */
+function navMarkInline(){var im=document.querySelector('.nav img.nav-mark');if(!im||navMarkInline._go||!window.fetch)return;navMarkInline._go=1;
+  fetch(im.getAttribute('src')).then(function(r){return r.ok?r.text():'';}).then(function(t){var d=document.createElement('div');d.innerHTML=t;var sv=d.querySelector('svg');if(!sv||!im.isConnected)return;
+    var tt=sv.querySelector('title');if(tt)tt.remove();sv.setAttribute('class','nav-mark');sv.setAttribute('aria-hidden','true');sv.setAttribute('focusable','false');sv.setAttribute('width','67');sv.setAttribute('height','44');
+    im.replaceWith(sv);nameTint();}).catch(function(){});}
 /* (reviews, 2026-12-06, WCAG 2.4.6 - the owner's "polish the whole site": on a wide screen the three albums' buttons were all read out as just
    "Expand" - the words naming the album sat in the part of the button a wide screen hides. They are now beside the visible word too, for
    screen readers only: "Expand the tracklist for My Anima", as a phone already says.) */
