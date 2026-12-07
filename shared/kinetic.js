@@ -464,12 +464,12 @@
     const plats = $$('.nav-platforms a');
     const sets = typeof settingsList === 'function' ? settingsList() : [];
     let h = '<p class="k-menu-title">Tools</p>';   // (owner, 2026-11-23: "rename the hamburger menu on mobile to tools. not menu")
-    // Home first, full width with the house (the owner's request): the same as the toolbar's house, back to the top of the page.
-    // It stands on its own above "Listen on" (the owner's order: Home, Listen on, the sections, then Search); the menu still
-    // opens with focus on it, as the first button.
+    // Home, full width with the house (the owner's request): the same as the toolbar's house, back to the top of the page.
+    // It stands on its own between "Listen on" and the sections (the owner's order since 2026-12-07: Listen on, Home, the sections,
+    // then Search); the menu opens with focus on its first button, Apple Music.
     const homeBtn = $('.nav .nav-logo') ? `<button type="button" class="k-menu-link k-menu-home" data-home="1"${$('.nav .nav-logo')?.getAttribute('data-home') === 'button' ? '' : ' aria-current="true"'}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V19a1 1 0 0 0 1 1h3.4v-5.2h3.6V20h3.4a1 1 0 0 0 1-1V9.6"/></svg><span>Home</span></button>` : '';
-    h += homeBtn;
     if (plats.length) h += '<div class="k-menu-listen"><span class="k-menu-label" id="k-menu-listen">Listen on</span><div class="k-menu-plats" role="group" aria-labelledby="k-menu-listen">' + plats.map((a) => `<a class="k-menu-plat" href="${escHtml(a.href)}" target="_blank" rel="noopener noreferrer" aria-label="${escHtml(a.getAttribute('aria-label') || '')}" title="${escHtml(a.getAttribute('title') || '')}">${a.innerHTML}</a>`).join('') + '</div></div>';
+    h += homeBtn;   // (owner, 2026-12-07: "in the mobile tool menu, make the home button move below the streaming buttons and make the streaming be at the top" - Listen on first, then Home, then the sections)
     if (links.length) h += '<nav class="k-menu-links" aria-label="Sections">' + links.map((a, i) => `<button type="button" class="k-menu-link" data-link="${i}"${a.hasAttribute('aria-current') ? ' aria-current="true"' : ''}>${a.querySelector('svg.nav-ico') ? a.querySelector('svg.nav-ico').outerHTML : ''}<span>${escHtml(a.textContent.trim())}</span></button>`).join('') + '</nav>';
     // (the owner's order: Listen on, the sections, then Search; the top row is the menu's name with Close)
     // phones: Search lives here too - a real field; typing in it swaps the rest of the menu for suggestions
@@ -617,7 +617,7 @@
     // current section wherever you were. Opened by touch or mouse, focus now goes to the menu itself, which shows
     // nothing; opened from the keyboard it still starts on the first button, as above.)
     if (menu && byPointer) { menuBox.setAttribute('tabindex', '-1'); menuBox.focus({ preventScroll: true }); }
-    else if (menu) { const vis = (e) => e && e.getClientRects().length; ([...menuBox.querySelectorAll('.k-menu-link, .settings-row, .settings-fold')].find(vis) || $('.k-palette-close', dlg)).focus({ preventScroll: true }); } else input.focus();
+    else if (menu) { const vis = (e) => e && e.getClientRects().length; ([...menuBox.querySelectorAll('.k-menu-plat, .k-menu-link, .settings-row, .settings-fold')].find(vis) || $('.k-palette-close', dlg)).focus({ preventScroll: true }); } else input.focus();
   }
   // how the last thing was pressed: a pointer (touch, mouse, pen) or a key
   let byPointer = false;

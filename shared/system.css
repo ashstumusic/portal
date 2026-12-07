@@ -2898,8 +2898,8 @@ html { overscroll-behavior-y: auto; }   /* (was none: with it Safari would not s
   /* Home and "Listen on" share one row here (Home on its own row pushed Settings off a sideways phone's screen) */
   .k-menu:has(> .k-menu-home):not(#\#) { grid-template-columns: 1fr 1fr; column-gap: 16px; }
   .k-menu:has(> .k-menu-home) > *:not(#\#) { grid-column: 1 / -1; }
-  .k-menu:has(> .k-menu-home) > .k-menu-home:not(#\##\##\#) { grid-column: 1; margin: 0; }
-  .k-menu:has(> .k-menu-home) > .k-menu-listen:not(#\##\#) { grid-column: 2; margin: 0; }
+  .k-menu:has(> .k-menu-home) > .k-menu-home:not(#\##\##\#) { grid-column: 2; margin: 0; }
+  .k-menu:has(> .k-menu-home) > .k-menu-listen:not(#\##\#) { grid-column: 1; margin: 0; }   /* (Listen on at the left, Home at the right: the menu's order since 2026-12-07) */
 }
 /* The settings panel (tablets and wider): Close sits in the panel's top corner, and nothing kept room for it, so its
    44px touch height reached into the first setting and that row's highlight overlapped it (seen on an iPad). The
@@ -3745,8 +3745,9 @@ html.fs-locked .cut-stars { visibility: hidden !important; }   /* (the stars are
    second line. Browsers without text-wrap: balance simply wrap as before. */
 :root.psy :is(.vid-title, .rel-name, .section-h):not(#\##\#) { text-wrap: balance; }
 
-/* Phone menu: Home stands on its own row above "Listen on" (the owner's order), full width like it was at the top of the
-   sections grid; the four sections sit two by two under "Listen on". */
+/* Phone menu: Home stands on its own row under "Listen on" and above the sections (the owner's order since 2026-12-07:
+   "make the home button move below the streaming buttons and make the streaming be at the top"), full width; the four
+   sections sit two by two under it. */
 .k-menu .k-menu-link.k-menu-home:not(.k-menu-links *):not(#\##\#) { display: flex; width: 100%; justify-content: center; margin: 0 0 6px; }
 /* (tablets and wider: this panel is the settings, and the toolbar has its own house; Home stays a phone-menu button) */
 @media (min-width: 768px) { .k-menu .k-menu-link.k-menu-home:not(#\##\##\#) { display: none; } }
