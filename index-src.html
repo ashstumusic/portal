@@ -477,6 +477,16 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      barely notice (a "screen" of rgb 15,12,11), so the grain lives in the shadows too. The film only: the photo and the name are untouched.) */
   #latest .hero-base { position: absolute !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important; background: rgb(15, 12, 11) !important; mix-blend-mode: screen !important; opacity: var(--reel, 0) !important; }
   @media (forced-colors: active) { #latest .hero-base { display: none !important; } }
+  /* (owner, 2026-12-06: "when the video is fading back out the bottom of the section is apparently missing effect because there is a hard cut off
+     line above the wave" - the strip of photo that carries the picture on under the wave was drawn over the film and all its effects, so in a
+     fade the photo showed there at full strength below a line 56px above the wave. It now lies beneath them, like the rest of the photo.) */
+  #latest .hero-split-left { isolation: isolate !important; }
+  #latest .hero-split-left::after { z-index: -1 !important; }
+  /* (and it continues the photo: it was the same picture laid out again from its top in a box of its own, so below the line it showed another
+     part of the picture. It is now the photo's own bottom edge, mirrored downward - at the seam the two meet pixel for pixel. The photo itself
+     is untouched. Measures from the script: --strip-x, --strip-y, --strip-w, --strip-h, --strip-top, --strip-H.) */
+  #latest .hero-split-left.strip-fit::after { top: var(--strip-top) !important; bottom: auto !important; height: var(--strip-H) !important; transform: scaleY(-1) !important;
+    background-size: var(--strip-w) var(--strip-h) !important; background-position: var(--strip-x) var(--strip-y) !important; background-repeat: no-repeat !important; }
   #latest .hero-dip { position: absolute !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important; background: #000 !important; opacity: 0; }   /* (the still photo is shown as it is: owner, 2026-12-06, "dont effect the still image") */   /* (owner, later: "the video quality in the hero got worse since the recent edits. fix. maybe i dont like something. the bleed?" - the bloom had been a blur of the whole picture laid over it, which hazed the face; now only the bright parts glow (the copy is pushed to black below mid-tone before it is blurred), and the colour is turned up less so the video's compression stays hidden) */
   #latest .hero-split-overlay::before { content: "" !important; position: absolute !important; inset: 0 !important; z-index: 3 !important; pointer-events: none !important;
     backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important; -webkit-backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important;
@@ -6938,6 +6948,11 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
      one picture melting into the other. Film of the time went through black: the picture fades down to black and the next comes up out of
      it. A black layer between the pictures and the name, darkest (90%) at the middle of each fade and gone at either end - so the photo at
      rest and the film at full are untouched, and the name stays in front throughout.) */
+  (function(){var L=v.parentNode,ph=L.querySelector('.hero-split-photo');if(!ph)return;
+    function fit(){var lr=L.getBoundingClientRect(),pr=ph.getBoundingClientRect(),nw=ph.naturalWidth,nh=ph.naturalHeight;if(!nw||!pr.height)return;
+      var H2=Math.round(lr.bottom-pr.bottom);if(H2<=0)return;var sc=Math.max(pr.width/nw,pr.height/nh),rw=nw*sc,rh=nh*sc,pos=getComputedStyle(ph).objectPosition.split(' ').map(parseFloat),ox=(pr.width-rw)*(pos[0]/100),oy=(pr.height-rh)*(pos[1]/100);
+      var st=L.style;st.setProperty('--strip-top',(pr.bottom-lr.top)+'px');st.setProperty('--strip-H',H2+'px');st.setProperty('--strip-w',rw+'px');st.setProperty('--strip-h',rh+'px');st.setProperty('--strip-x',ox+'px');st.setProperty('--strip-y',(oy-(pr.height-H2))+'px');L.classList.add('strip-fit');}
+    if(ph.complete)fit();ph.addEventListener('load',fit);addEventListener('resize',fit);setTimeout(fit,1500);setTimeout(fit,4000);})();
   var dip=document.createElement('i');dip.className='hero-dip';dip.setAttribute('aria-hidden','true');v.parentNode.insertBefore(dip,halo.nextSibling);
   (function(){var g=halo.getContext('2d',{willReadFrequently:true}),last=0,CW=192,CH=108,ok=true;
     function draw(t){requestAnimationFrame(draw);if(!ok||!v.classList.contains('is-on')||!seen||document.hidden||v.readyState<2||t-last<41)return;last=t;   /* (a glow for every frame: 24 a second) */
@@ -6968,14 +6983,14 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
   (function(){var g=dust.getContext('2d'),last=0,W=0,H=0;
     /* (it idles when there is nothing to do: off screen, in a hidden tab or with the film resting, it touches nothing - the page's styles are
        read and written only when something has changed, and the shade's strength is copied only while the film is fading or showing) */
-    var wasOn=null,lastOp='',live=null,lastSeed=0;
+    var wasOn=null,lastOp='',live=null,lastSeed=0,lastDipF=0;
     function frame(t){requestAnimationFrame(frame);var on=!off()&&v.classList.contains('is-on')&&seen&&!document.hidden;
       var alive=!off()&&seen&&!document.hidden;   /* (the name's own film: always, unless motion is off) */
       if(alive!==live){live=alive;if(brand)brand.style.setProperty('animation',alive?'gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite':'none','important');}
       if(alive&&t-lastSeed>41){lastSeed=t;seed=seed%97+1;turb.setAttribute('seed',seed);}   /* (its grain moves with the film's, 24 times a second) */
       if(on!==wasOn){wasOn=on;dust.style.opacity=on?'1':'0';v.style.setProperty('animation',on?'gate-weave 2.2s steps(1,end) infinite':'none','important');if(!on)g.clearRect(0,0,W,H);
         if(on&&brand&&live){brand.style.setProperty('animation','none','important');void brand.offsetWidth;brand.style.setProperty('animation','gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite','important');}}   /* (the name's weave restarted with the film's, so the two move as one) */
-      if(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')){var op=getComputedStyle(v).opacity;if(op!==lastOp){lastOp=op;box.style.setProperty('--reel',op);filmName(parseFloat(op)||0);var f=parseFloat(op)||0;dip.style.opacity=(Math.min(1,4*f*(1-f))*.9).toFixed(3);}}   /* (the section's film: as strong as the film is showing) */
+      if(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')){var op=getComputedStyle(v).opacity;if(op!==lastOp){lastOp=op;box.style.setProperty('--reel',op);filmName(parseFloat(op)||0);var f=parseFloat(op)||0,up=f>=(parseFloat(lastDipF)||0);lastDipF=f;dip.style.opacity=up?(Math.min(1,4*f*(1-f))*.9).toFixed(3):'0';   /* (owner, 2026-12-06: "when the video is fading out, just fade right into the next photo, dont fade to black" - only the film's coming in dips through black; going out, it dissolves straight into the photo) */}}   /* (the section's film: as strong as the film is showing) */
       if(!on||t-last<41)return;last=t;   /* (once per frame of film: 24 a second, as the reel runs) */
       var r=dust.getBoundingClientRect();if(Math.round(r.width)!==W||Math.round(r.height)!==H){W=dust.width=Math.round(r.width);H=dust.height=Math.round(r.height);}
       g.clearRect(0,0,W,H);if(Math.random()>.14)return;   /* (most frames are clean: dirt on about one frame in seven) */
