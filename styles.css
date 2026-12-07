@@ -693,7 +693,7 @@ a { color: inherit; }
      AA during the animation. */
   50%     { opacity: .85; }
 }
-.rel-art { position: absolute;; top:0;; right:0;; bottom:0;; left:0;; width: 100%;; height: 100%;; object-fit: cover;; display: block;; filter: grayscale(12%) contrast(1.08);; }
+.rel-art { position: absolute;; top:0;; right:0;; bottom:0;; left:0;; width: 100%;; height: 100%;; object-fit: cover;; display: block;; filter: none;; }
 
 .rel-overlay {
   position: absolute; top:0;right:0;bottom:0;left:0; z-index: 2;
@@ -816,7 +816,7 @@ a { color: inherit; }
 .vid-thumb img, .vid-thumb video {
   position: absolute; top:0;right:0;bottom:0;left:0; width: 100%; height: 100%;
   object-fit: cover; pointer-events: none;
-  display: block; filter: contrast(1.08);
+  display: block; filter: none;   /* (no contrast boost: owner, 2026-12-06, "remove the contrast boost too") */
   transition: transform .6s var(--ease);
 }
 
@@ -2531,32 +2531,25 @@ h3.vid-title { margin: 0; font-size: 1.1rem; font-weight: 600; }
 /* Dark mode: dim photos a touch like the rest (see shared/kinetic.css)
    while keeping the black-and-white shots black and white. Same function
    list in every state (grayscale 1 -> 0) so the hover fade interpolates. */
-:root[data-theme="dark"] .epk-photos img { filter: grayscale(1) brightness(var(--tone-b, .88)) contrast(var(--tone-c, 1.06)); }
+:root[data-theme="dark"] .epk-photos img { filter: grayscale(1) brightness(var(--tone-b, 1)) contrast(var(--tone-c, 1)); }
 /* (the About photo is not dimmed either: owner, 2026-12-06) */
-:root[data-theme="dark"] .bio-card-media img:not(.bio-media-main) { filter: grayscale(1) brightness(var(--tone-b, .88)) contrast(var(--tone-c, 1.06)) saturate(1); }
+:root[data-theme="dark"] .bio-card-media img:not(.bio-media-main) { filter: grayscale(1) brightness(var(--tone-b, 1)) contrast(var(--tone-c, 1)) saturate(1); }
 :root[data-theme="dark"] .bio-card-media img:not(.bio-media-main):hover,
-:root[data-theme="dark"] .bio-card-media img:not(.bio-media-main).bio-revealed { filter: grayscale(0) brightness(var(--tone-bc, var(--tone-b, .88))) contrast(var(--tone-cc, var(--tone-c, 1.06))) saturate(var(--tone-sc, 1)); }
-:root[data-theme="dark"] .bio-card-media img:last-child { filter: grayscale(1) brightness(var(--tone-b, .88)) contrast(var(--tone-c, 1.06)) saturate(1); }
+:root[data-theme="dark"] .bio-card-media img:not(.bio-media-main).bio-revealed { filter: grayscale(0) brightness(var(--tone-bc, var(--tone-b, 1))) contrast(var(--tone-cc, var(--tone-c, 1))) saturate(var(--tone-sc, 1)); }
+:root[data-theme="dark"] .bio-card-media img:last-child { filter: grayscale(1) brightness(var(--tone-b, 1)) contrast(var(--tone-c, 1)) saturate(1); }
 :root[data-theme="dark"] .bio-card-media img:last-child:hover,
-:root[data-theme="dark"] .bio-card-media img:last-child.bio-revealed { filter: grayscale(0) brightness(var(--tone-bc, var(--tone-b, .88))) contrast(var(--tone-cc, var(--tone-c, 1.06))) saturate(var(--tone-sc, 1)); }
+:root[data-theme="dark"] .bio-card-media img:last-child.bio-revealed { filter: grayscale(0) brightness(var(--tone-bc, var(--tone-b, 1))) contrast(var(--tone-cc, var(--tone-c, 1))) saturate(var(--tone-sc, 1)); }
 
+/* (owner, 2026-12-06: "no dont dim anything" ... "remove the contrast boost too" - the per-photo brightness and contrast settings below were removed: every photo is shown as photographed) */
 /* Black-and-white photos, normalised: each shot gets its own brightness and contrast so the set reads as one roll of
    film (same average grey and the same spread from dark to light, measured as drawn on the page). Re-measure if a photo is replaced.
    (The colour state has its own values, further down, matched to the colour portrait.) */
-.bio-card-media img[src*="Profile-4"] { --tone-b: .96; --tone-c: 1.2; }
-.bio-card-media img[src*="Profile-6"] { --tone-b: 1.1; --tone-c: 1; }
 /* The colour state (hover, tap). The owner's standard for colour is the guitar shot as photographed: natural skin,
    hair and light. So in colour both shots are shown as photographed, with no added contrast, no saturation change
    and no tinting of the files, and only the same slight dimming the colour portrait beside them gets in the dark
    theme (the piano shot, a dark photo, is not dimmed). The portrait itself is graded to the same standard: neutral
    whites, natural contrast, no grain. (--tone-bc brightness, --tone-cc contrast, --tone-sc saturation; the
    black-and-white values above are untouched.) */
-.bio-card-media img[src*="Profile-4"] { --tone-bc: .88; --tone-cc: 1.06; --tone-sc: 1; }
-.bio-card-media img[src*="Profile-6"] { --tone-bc: 1; --tone-cc: 1.06; --tone-sc: 1; }
-.epk-photos img[src*="studio-session"] { --tone-b: 1.22; }
-.epk-photos img[src*="portrait"] { --tone-b: .71; }
-.epk-photos img[src*="epk-ash-stu-piano"] { --tone-b: .9; }
-.epk-photos img[src*="performing"] { --tone-b: .83; }
 
 /* ════════════════════════════════════════════
    FEATURED "PARTY" PANEL - latest release in the hero
