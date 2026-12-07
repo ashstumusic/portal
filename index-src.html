@@ -6924,7 +6924,7 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
   /* (owner, 2026-12-06, "keep polishing the 60s video effect": the film's grain was a fine single-pixel speckle, which reads as digital noise;
      it is now 16mm-like - grains half as large again and softened, at the same strength - and the name's own grain matches it) */
   var grain=null;(function(){var box=v.parentNode;grain=document.createElement('i');grain.setAttribute('aria-hidden','true');grain.className='hero-grain';
-    grain.style.cssText="position:absolute!important;inset:-128px!important;z-index:6!important;pointer-events:none!important;background:url('/Images/embedded/film-grain-16mm.png?v=1') 0 0 / 576px 576px repeat!important;mix-blend-mode:overlay!important;opacity:calc(.28 * var(--reel, 0))!important;";   /* (.28: larger grain reads stronger, so a little less of it gives the same feel) */
+    grain.style.cssText="position:absolute!important;inset:-128px!important;z-index:6!important;pointer-events:none!important;background:url('/Images/embedded/film-grain-16mm.png?v=1') 0 0 / 576px 576px repeat!important;mix-blend-mode:overlay!important;opacity:calc(.18 * var(--reel, 0))!important;";   /* (.18 - owner, 2026-12-06: "tone down the intensity of the grain on the 60s film but keep all the color and lighting and every other quality"; was .28) */
     box.appendChild(grain);box.classList.add('own-grain');})();
   /* MORE OF A 1960s PROJECTION (owner, 2026-12-06: "polish the 60s effect on the hero video more"). Three things old film does, kept small:
      - gate weave: the film never sat perfectly still in the gate - the picture drifts a pixel at a time, a few times a second. Whole pixels
