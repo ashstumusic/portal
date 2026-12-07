@@ -627,6 +627,11 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (owner, 2026-12-06, screenshot of an opened album: "align all the buttons") an unreleased song's Soon pill started 6px left of a released
      song's Play button, so the titles beside them jogged by 6px too. The pill now starts where Play does; every title starts on one line. */
   @media (min-width: 601px) { :is(#music, #epk) .rel-track.rel-track--upcoming > .rel-track-later { margin-left: 4px !important; } }
+  /* (reviews, 2026-12-06 - the owner's "polish the whole site": between a phone and a laptop (601-1099px: portrait iPads, small windows) the
+     mini player's controls left the song's name 3 to 99px - "n't a..." - the volume slider alone took 154-170px. There the slider is left out
+     (iPads and iPhones ignore a page's volume anyway; Mute stays), and the name has its room back.) */
+  @media (min-width: 601px) and (max-width: 1099px) { #player-bar .np-vol > #np-vol-slider, #player-bar #np-clock { display: none !important; } }
+  @media (min-width: 601px) and (max-width: 1099px) { #player-bar { grid-template-columns: minmax(0, 1fr) repeat(6, 56px) auto !important; } }   /* (the bar's two side columns were kept equal, so room freed on the right never reached the name on the left: the right column is now only as wide as Mute and Close, the rest goes to the name) */   /* (and the time readout: the progress line along the top still shows the way through the song, the full player shows the times) */
   /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
   #music .sec-listen > .sec-stores { gap: 8px !important; } @media (max-width: 900px) { #music .sec-listen > .sec-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   /* (owner, 2026-12-05, screenshot of the search bar under the mouse: "fix" - the field turns gold like every button, but its hint,
