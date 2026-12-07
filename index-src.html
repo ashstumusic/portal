@@ -293,8 +293,10 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      are 66px, 8px clear of the widest word, "Press Kit"; the streaming buttons keep 78px for "Apple Music") */
   @media (min-width: 1100px) { :root.psy .nav .nav-links a { width: 66px !important; min-width: 66px !important; max-width: 66px !important; padding-left: 4px !important; padding-right: 4px !important; } }
   @media (min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine) { :root.js.psy .nav .nav-logo .nav-home { width: 66px !important; min-width: 66px !important; max-width: 66px !important; padding-left: 4px !important; padding-right: 4px !important; } }
-  /* (and Settings, the toolbar's last grey button, the same 66px: owner's "keep polishing" - it was 62px, the one grey button of another width) */
-  @media (min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine) { :root.psy .nav .k-tools > .k-settings-btn { width: 66px !important; min-width: 66px !important; max-width: 66px !important; padding-left: 4px !important; padding-right: 4px !important; } }
+  /* (Settings reads "Site Settings" since the owner's "add the word site to the settings button to make it clear its purpose", 2026-12-07: as wide as
+     that needs with 8px clear each side, so no longer the other grey buttons' 66px) */
+  @media (min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine) { :root.psy .nav .k-tools > .k-settings-btn { width: auto !important; min-width: 66px !important; max-width: none !important; padding-left: 8px !important; padding-right: 8px !important; } }
+  @media (min-width: 1280px) and (max-width: 1439px) and (hover: hover), (min-width: 1280px) and (max-width: 1439px) and (pointer: fine) { :root.psy .nav .k-tools > .k-settings-btn { padding-left: 6px !important; padding-right: 6px !important; } }   /* (6px where the toolbar is packed) */
   /* (the full player's Minimize and Close stand together at the right of its bar, the same size) */
   /* (owner, 2026-12-05 night: "round the corners of the 'listen on' containers" - every one, 20px: the hero's, each section's, each
      release's and the player's; the 12px tiles sit 8px inside, so the two curves share a centre) */
@@ -781,7 +783,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <button type="button" class="k-tool k-search-btn" aria-label="Search songs, videos, sections and actions" aria-haspopup="dialog">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="k-search-label" aria-hidden="true">Search</span>
     </button>
-    <button type="button" class="k-tool k-settings-btn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-expanded="false"><svg class="k-gear" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <button type="button" class="k-tool k-settings-btn" aria-label="Site settings" title="Site settings" aria-haspopup="dialog" aria-expanded="false"><svg class="k-gear" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
   <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-haspopup="dialog" aria-label="Open tools" title="Tools and search">
     <span class="nav-toggle-bar"></span>
@@ -1157,7 +1159,7 @@ card was restyled a second time - about a third of a song page's start-up work -
     [/^(?:show|hide) lyrics/i, 'Lyrics'], [/^lyrics/i, 'Lyrics'], [/^download/i, 'Download'],
     [/^pause/i, 'Pause'], [/^play/i, 'Play'], [/^previous/i, 'Previous'], [/^next/i, 'Next'], [/^close/i, 'Close'],
     [/^(?:go to )?video (\d+)/i, first], [/^unmute/i, 'Unmute'], [/^mute/i, 'Mute'], [/^shuffle/i, 'Shuffle'],
-    [/^repeat/i, 'Repeat'], [/^settings/i, 'Settings'], [/^search/i, 'Search']
+    [/^repeat/i, 'Repeat'], [/^site settings/i, 'Site Settings'], [/^settings/i, 'Settings'], [/^search/i, 'Search']   /* ("Site Settings": owner, 2026-12-07, "add the word site to the settings button to make it clear its purpose") */
   ];
   function wordFor(b) {
     var name = (b.getAttribute('aria-label') || b.getAttribute('title') || '').trim();
