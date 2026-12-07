@@ -6829,7 +6829,7 @@ function endStep(now){if(!ending)return;if((v.paused&&!v.ended)||off()){endStop(
 function endStart(){if(ending)return;ending=performance.now();box.classList.add('reel-ending');hide();requestAnimationFrame(endStep);}
 function hide(){v.classList.remove('is-on');}
 function sync(){if(off()||!seen||document.hidden){hide();if(ending)endStop();if(!v.paused)v.pause();return;}
-  if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=6';v.load();return;}
+  if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=7';   /* (owner, 2026-12-06: "keep polishing the 60s video effect" - the reel is now 24 frames a second, the speed of film, not the phone's 30: every fifth frame dropped, none blended, as a projector shows it; quality as before, 2.6 MB) */v.load();return;}
   if(!ready||resting)return;
   t0=v.currentTime;var p=v.play();if(p&&p.catch)p.catch(function(){});}
 v.addEventListener('canplaythrough',function(){if(ready)return;ready=true;sync();});
