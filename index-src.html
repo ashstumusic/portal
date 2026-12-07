@@ -471,7 +471,8 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      over the film only (below). Lit areas measure red 1.45x green, about 1.9x blue: warm, skin reads as skin, the red lamps stay red.) */
   #latest #hero-reel { filter: saturate(.95) contrast(1.08) brightness(1.1) !important; }
   #latest .hero-grade { position: absolute !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important; background: rgb(189, 240, 255) !important; mix-blend-mode: multiply !important; opacity: var(--reel, 0) !important; }
-  @media (forced-colors: active) { #latest .hero-grade { display: none !important; } }   /* (the still photo is shown as it is: owner, 2026-12-06, "dont effect the still image") */   /* (owner, later: "the video quality in the hero got worse since the recent edits. fix. maybe i dont like something. the bleed?" - the bloom had been a blur of the whole picture laid over it, which hazed the face; now only the bright parts glow (the copy is pushed to black below mid-tone before it is blurred), and the colour is turned up less so the video's compression stays hidden) */
+  @media (forced-colors: active) { #latest .hero-grade { display: none !important; } }
+  #latest .hero-dip { position: absolute !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important; background: #000 !important; opacity: 0; }   /* (the still photo is shown as it is: owner, 2026-12-06, "dont effect the still image") */   /* (owner, later: "the video quality in the hero got worse since the recent edits. fix. maybe i dont like something. the bleed?" - the bloom had been a blur of the whole picture laid over it, which hazed the face; now only the bright parts glow (the copy is pushed to black below mid-tone before it is blurred), and the colour is turned up less so the video's compression stays hidden) */
   #latest .hero-split-overlay::before { content: "" !important; position: absolute !important; inset: 0 !important; z-index: 3 !important; pointer-events: none !important;
     backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important; -webkit-backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important;
     mix-blend-mode: screen !important; opacity: calc(.55 * var(--reel, 0)) !important; }
@@ -6925,6 +6926,11 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
      the whole frame (no seam above the wave), under the name (the letters stay crisp), as strong as the film is showing. */
   var grade=document.createElement('i');grade.className='hero-grade';grade.setAttribute('aria-hidden','true');v.parentNode.insertBefore(grade,v.nextSibling);   /* (the film's colour correction: see .hero-grade) */
   var halo=document.createElement('canvas');halo.className='hero-halo';halo.setAttribute('aria-hidden','true');v.parentNode.insertBefore(halo,grade.nextSibling);
+  /* (owner, 2026-12-06, "keep polishing the 60s video effect": the change between the daylight photo and the stage film was a cross-dissolve,
+     one picture melting into the other. Film of the time went through black: the picture fades down to black and the next comes up out of
+     it. A black layer between the pictures and the name, darkest (90%) at the middle of each fade and gone at either end - so the photo at
+     rest and the film at full are untouched, and the name stays in front throughout.) */
+  var dip=document.createElement('i');dip.className='hero-dip';dip.setAttribute('aria-hidden','true');v.parentNode.insertBefore(dip,halo.nextSibling);
   (function(){var g=halo.getContext('2d',{willReadFrequently:true}),last=0,CW=192,CH=108,ok=true;
     function draw(t){requestAnimationFrame(draw);if(!ok||!v.classList.contains('is-on')||!seen||document.hidden||v.readyState<2||t-last<41)return;last=t;   /* (a glow for every frame: 24 a second) */
       var r=v.getBoundingClientRect();if(!r.width)return;var ch=Math.max(40,Math.round(CW*r.height/r.width));if(halo.width!==CW||halo.height!==ch){halo.width=CW;halo.height=ch;}CH=ch;
@@ -6961,7 +6967,7 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
       if(alive&&t-lastSeed>41){lastSeed=t;seed=seed%97+1;turb.setAttribute('seed',seed);}   /* (its grain moves with the film's, 24 times a second) */
       if(on!==wasOn){wasOn=on;dust.style.opacity=on?'1':'0';v.style.setProperty('animation',on?'gate-weave 2.2s steps(1,end) infinite':'none','important');if(!on)g.clearRect(0,0,W,H);
         if(on&&brand&&live){brand.style.setProperty('animation','none','important');void brand.offsetWidth;brand.style.setProperty('animation','gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite','important');}}   /* (the name's weave restarted with the film's, so the two move as one) */
-      if(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')){var op=getComputedStyle(v).opacity;if(op!==lastOp){lastOp=op;box.style.setProperty('--reel',op);filmName(parseFloat(op)||0);}}   /* (the section's film: as strong as the film is showing) */
+      if(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')){var op=getComputedStyle(v).opacity;if(op!==lastOp){lastOp=op;box.style.setProperty('--reel',op);filmName(parseFloat(op)||0);var f=parseFloat(op)||0;dip.style.opacity=(Math.min(1,4*f*(1-f))*.9).toFixed(3);}}   /* (the section's film: as strong as the film is showing) */
       if(!on||t-last<41)return;last=t;   /* (once per frame of film: 24 a second, as the reel runs) */
       var r=dust.getBoundingClientRect();if(Math.round(r.width)!==W||Math.round(r.height)!==H){W=dust.width=Math.round(r.width);H=dust.height=Math.round(r.height);}
       g.clearRect(0,0,W,H);if(Math.random()>.14)return;   /* (most frames are clean: dirt on about one frame in seven) */
