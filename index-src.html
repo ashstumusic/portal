@@ -6926,7 +6926,7 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
   var grade=document.createElement('i');grade.className='hero-grade';grade.setAttribute('aria-hidden','true');v.parentNode.insertBefore(grade,v.nextSibling);   /* (the film's colour correction: see .hero-grade) */
   var halo=document.createElement('canvas');halo.className='hero-halo';halo.setAttribute('aria-hidden','true');v.parentNode.insertBefore(halo,grade.nextSibling);
   (function(){var g=halo.getContext('2d',{willReadFrequently:true}),last=0,CW=192,CH=108,ok=true;
-    function draw(t){requestAnimationFrame(draw);if(!ok||!v.classList.contains('is-on')||!seen||document.hidden||v.readyState<2||t-last<83)return;last=t;
+    function draw(t){requestAnimationFrame(draw);if(!ok||!v.classList.contains('is-on')||!seen||document.hidden||v.readyState<2||t-last<41)return;last=t;   /* (a glow for every frame: 24 a second) */
       var r=v.getBoundingClientRect();if(!r.width)return;var ch=Math.max(40,Math.round(CW*r.height/r.width));if(halo.width!==CW||halo.height!==ch){halo.width=CW;halo.height=ch;}CH=ch;
       var vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;var sc=Math.max(r.width/vw,r.height/vh),sw=r.width/sc,sh=r.height/sc,op=(getComputedStyle(v).objectPosition||'50% 50%').split(' ').map(parseFloat),sx=(vw-sw)*(isNaN(op[0])?.5:op[0]/100),sy=(vh-sh)*(isNaN(op[1])?.5:op[1]/100);
       try{g.drawImage(v,sx,sy,sw,sh,0,0,CW,CH);var im=g.getImageData(0,0,CW,CH),d=im.data;
@@ -6958,13 +6958,13 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
     function frame(t){requestAnimationFrame(frame);var on=!off()&&v.classList.contains('is-on')&&seen&&!document.hidden;
       var alive=!off()&&seen&&!document.hidden;   /* (the name's own film: always, unless motion is off) */
       if(alive!==live){live=alive;if(brand)brand.style.setProperty('animation',alive?'gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite':'none','important');}
-      if(alive&&t-lastSeed>83){lastSeed=t;seed=seed%97+1;turb.setAttribute('seed',seed);}   /* (its grain moves, twelve times a second) */
+      if(alive&&t-lastSeed>41){lastSeed=t;seed=seed%97+1;turb.setAttribute('seed',seed);}   /* (its grain moves with the film's, 24 times a second) */
       if(on!==wasOn){wasOn=on;dust.style.opacity=on?'1':'0';v.style.setProperty('animation',on?'gate-weave 2.2s steps(1,end) infinite':'none','important');if(!on)g.clearRect(0,0,W,H);
         if(on&&brand&&live){brand.style.setProperty('animation','none','important');void brand.offsetWidth;brand.style.setProperty('animation','gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite','important');}}   /* (the name's weave restarted with the film's, so the two move as one) */
       if(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')){var op=getComputedStyle(v).opacity;if(op!==lastOp){lastOp=op;box.style.setProperty('--reel',op);filmName(parseFloat(op)||0);}}   /* (the section's film: as strong as the film is showing) */
-      if(!on||t-last<83)return;last=t;   /* (twelve frames a second, as a projector's flicker reads) */
+      if(!on||t-last<41)return;last=t;   /* (once per frame of film: 24 a second, as the reel runs) */
       var r=dust.getBoundingClientRect();if(Math.round(r.width)!==W||Math.round(r.height)!==H){W=dust.width=Math.round(r.width);H=dust.height=Math.round(r.height);}
-      g.clearRect(0,0,W,H);if(Math.random()>.28)return;   /* (most frames are clean) */
+      g.clearRect(0,0,W,H);if(Math.random()>.14)return;   /* (most frames are clean: dirt on about one frame in seven) */
       var n=1+(Math.random()*2|0);for(var i=0;i<n;i++){var x=Math.random()*W,y=Math.random()*H,dark=Math.random()<.7;
         g.fillStyle=dark?'rgba(8,6,4,.55)':'rgba(255,248,230,.4)';g.beginPath();g.ellipse(x,y,.6+Math.random()*1.6,.5+Math.random()*1.2,Math.random()*3,0,6.283);g.fill();}
       if(Math.random()<.08){var hx=Math.random()*W,hy=Math.random()*H,len=18+Math.random()*40,a=Math.random()*6.283;g.strokeStyle='rgba(10,8,6,.45)';g.lineWidth=.8;g.beginPath();g.moveTo(hx,hy);
@@ -6981,12 +6981,12 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
   bgPlace();
   function size(){for(var i=0;i<toons.length;i++)toonSize(toons[i]);}
   function boil(){var on=!off();for(var i=0;i<toons.length;i++)[toons[i].ink,toons[i].k].forEach(function(x){if(x)x.style.setProperty('animation',on?'toon-boil .5s steps(1,end) infinite':'none','important');});
-    if(grain)grain.style.setProperty('animation',on?'reel-grain .5s steps(1) infinite':'none','important');
+    if(grain)grain.style.setProperty('animation',on?'reel-grain 1.25s steps(1) infinite':'none','important');   /* (owner, 2026-12-06, "keep polishing the 60s video effect": the grain changes 24 times a second - once per frame of film, as the reel now runs at 24 - not 60, which read as video noise) */
     /* (owner, 2026-12-05 evening: "the film grain over the body of the site is visible but it doesnt seem to be moving" - it moves again, with
        the hero's. It had been made still that afternoon out of caution, on "ensure nothing on the site is dangerous to someone with
        photosensetive epilepsy"; measured since, at 9% it changes any spot's brightness by far less than the 10% a flash needs, and
        fine balanced noise is outside the flash rule in any case. It rests with reduced motion and with Effects off, as the hero's does.) */
-    bgPlace();bgGrain.style.setProperty('animation',on?'reel-grain .5s steps(1) infinite':'none','important');}
+    bgPlace();bgGrain.style.setProperty('animation',on?'reel-grain 1.25s steps(1) infinite':'none','important');}
   size();boil();addEventListener('resize',size);addEventListener('load',size);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
   setInterval(function(){size();boil();},1500);
   new MutationObserver(function(){if(tRun||!v.classList.contains('is-on'))return;tRun=1;requestAnimationFrame(toonStep);}).observe(v,{attributes:true,attributeFilter:['class']});})();
