@@ -388,6 +388,12 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* 4. Captions says whether it is on or off in words; it was only a white button. */
   #lb-cc[aria-pressed="true"] > .btn-word::after { content: " on"; }
   #lb-cc[aria-pressed="false"] > .btn-word::after { content: " off"; }
+  /* (back in the player's bar, owner 2026-12-06: one look on every screen - off: the slate of the other bar buttons; on: lit, as Shuffle and Repeat are when on) */
+  dialog.mp .mp-actions > #lb-cc[aria-pressed="false"]:not(:hover):not(:focus-visible) { background: linear-gradient(180deg, rgba(148, 163, 184, .58), rgba(148, 163, 184, .36)) !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; opacity: 1 !important; }
+  dialog.mp .mp-actions > #lb-cc[aria-pressed="true"]:not(:hover):not(:focus-visible) { background: #f5f5f7 !important; color: #111 !important; -webkit-text-fill-color: #111 !important; opacity: 1 !important; }
+  dialog.mp .mp-actions > #lb-cc svg { opacity: 1 !important; }
+  dialog.mp .mp-actions > #lb-cc[aria-pressed="false"]:not(:hover):not(:focus-visible) * { color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
+  dialog.mp .mp-actions > #lb-cc[aria-pressed="true"]:not(:hover):not(:focus-visible) * { color: #111 !important; -webkit-text-fill-color: #111 !important; }
   /* 5. The words that stand in an empty box before anything is typed are lighter, so they can be read. */
   .contact-form :is(input, textarea)::placeholder, .nav input::placeholder, #k-menu input::placeholder { color: rgba(245, 245, 247, .78) !important; -webkit-text-fill-color: rgba(245, 245, 247, .78) !important; opacity: 1 !important; }
   /* 6. Phones, a video's row: its name had 100px between the picture and two buttons, so it broke onto three lines and the line beneath
@@ -511,16 +517,6 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
     :is(#music .sec-stores, #videos .sec-stores, #releases-grid .rel-stores) > a { width: auto !important; min-width: 64px !important; max-width: none !important; padding-left: 12px !important; padding-right: 12px !important; box-sizing: border-box !important; }
   }
   #vid-lightbox .lb-video-wrap { position: relative !important; }
-  :root.psy dialog.mp #vid-lightbox .lb-video-wrap.lb-video-wrap { width: min(100% - 48px, (100vh - 168px) * 16 / 9) !important; width: min(100% - 48px, (100dvh - 168px) * 16 / 9) !important; max-height: calc(100vh - 168px) !important; }
-  @media (max-width: 600px) { :root.psy dialog.mp #vid-lightbox .lb-video-wrap.lb-video-wrap { width: min(100%, (100vh - 202px) * 16 / 9) !important; } }
-  #vid-lightbox .lb-under { display: flex !important; justify-content: flex-end !important; width: min(100% - 48px, (100vh - 168px) * 16 / 9) !important; width: min(100% - 48px, (100dvh - 168px) * 16 / 9) !important; margin: 8px auto 0 !important; }
-  @media (max-width: 600px) { #vid-lightbox .lb-under { width: min(100%, (100vh - 202px) * 16 / 9) !important; } }
-  #lb-cc.lb-cc-under { position: static !important; display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 6px !important; width: auto !important; min-width: 0 !important; height: 44px !important; min-height: 44px !important; padding: 0 14px !important; margin: 0 !important; border-radius: 12px !important; white-space: nowrap !important; opacity: 1 !important; }
-  #lb-cc.lb-cc-under[hidden] { display: none !important; }
-  #lb-cc.lb-cc-under > svg { width: 18px !important; height: 18px !important; margin: 0 !important; opacity: 1 !important; }
-  #lb-cc.lb-cc-under > * { font-size: 13px !important; line-height: 1 !important; }
-  /* (off: the slate of the site's other buttons; on: lit, as Shuffle and Repeat are when on) */
-  #lb-cc.lb-cc-under[aria-pressed="false"]:not(:hover):not(:focus-visible) { background: linear-gradient(180deg, rgba(148, 163, 184, .58), rgba(148, 163, 184, .36)) !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14) !important; }
   #videos .sec-store.yt-watch::before { content: "Watch on" / ""; display: block !important; font: 700 10px/1 var(--font-ui) !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: currentColor !important; -webkit-text-fill-color: currentColor !important; opacity: .92 !important; margin: 0 0 2px !important; white-space: nowrap !important; }
   .bio-tagline-by > cite.by-book { font-style: italic !important; font-synthesis: none !important; }
   .hero-name:has(.name-l) { background-image: none !important; animation: none !important; }
@@ -5455,17 +5451,14 @@ if (_lbIdx < 0) _lbIdx = 0;
 _lbShow(_lbIdx);
 const lb = document.getElementById('vid-lightbox');
 lb.classList.add('open');
-MP.mount(lb, { title: document.getElementById('lb-title'), actions: [document.getElementById('lb-yt'), document.getElementById('lb-dl'), document.getElementById('lb-min')]   /* (owner, 2026-12-04: "make the minimize button ... be like the close button, and be near the close button" - last, so it stands beside Close) */, prev: document.getElementById('lb-prev'), next: document.getElementById('lb-next'),
+MP.mount(lb, { title: document.getElementById('lb-title'), actions: [document.getElementById('lb-yt'), document.getElementById('lb-dl'), document.getElementById('lb-cc'), document.getElementById('lb-min')]   /* (owner, 2026-12-04: "make the minimize button ... be like the close button, and be near the close button" - last, so it stands beside Close) */, prev: document.getElementById('lb-prev'), next: document.getElementById('lb-next'),
   nav: function() { return !(_lbSingle && !_lbKit) && VIDEO_LIST.length > 1; }, shut: closeLightbox });
 /* (owner, 2026-12-05 night: "move the captions button down next to the volume button overlaying the actual video in the media player, not in
    the top toolbar with the download button" - the player's own controls are the browser's, which take no extra buttons, so Captions stands
    on the picture just above their right-hand end, where the volume is; it shows with them, when the pointer is over the video, and always on
    a touch screen) */
-/* (owner, 2026-12-06: "find a better spot for the closed captions button in the media player for videos") - laid on the picture it covered the
-   browser's own volume, full-screen and menu buttons (and, on a phone, part of the picture). It now has a row of its own directly under the
-   video, the video's width, standing at its right-hand end under the volume: still with the video, covering nothing, always visible and
-   reachable by keyboard straight after the video. The video gives up the row's height. */
-(function(){var c=document.getElementById('lb-cc'),v=document.getElementById('lb-video'),w=v&&v.parentElement;if(c&&w){var row=document.createElement('div');row.className='lb-under';w.parentNode.insertBefore(row,w.nextSibling);row.appendChild(c);c.classList.add('lb-cc-under');}})();
+/* (owner, 2026-12-06, after it had a row under the video: "put the captions button back up in the toolbar of the media player" - it stays where the
+   markup puts it, in the player's bar with YouTube, Download and Minimize) */
 lb.setAttribute('aria-hidden', 'false');
 lb.inert = false;
 document.body.style.overflow = 'hidden';
@@ -6836,7 +6829,7 @@ function toonRing(r,col,n,dx,dy){var a=[];for(var i=0;i<n;i++){var t=i/n*6.2832;
 /* (owner, 2026-12-06, screenshot of the name over the dark film: "make the colors stand out from the dropshadow" - the slate edge was
    as dark as the purple and red letters, so they ran into it. The name's edge and block are a deeper slate, still not black, and the
    letters' own colours are lifted a little; the section headings keep their lighter slate block.) */
-var NAME_EDGE='#4a5363',NAME_FX='saturate(1.3) brightness(1.1)',NAME_DEPTH='#262b34';   /* (owner, 2026-12-06: "polish the grey dropshadow on the ash stu logo in the header" - the block below the outline is one shade deeper than it, so the edge and the depth read apart; the block is drawn with copies as thick as the outline, 16 round each step and one step a pixel, so its edge is smooth instead of scalloped; and a faint soft shadow seats the name on the picture) */
+var NAME_EDGE='#2b313c',NAME_FX='saturate(1.3) brightness(1.1)',NAME_DEPTH='#262b34';   /* (owner, 2026-12-06: "polish the grey dropshadow on the ash stu logo in the header" - the block below the outline is one shade deeper than it, so the edge and the depth read apart; the block is drawn with copies as thick as the outline, 16 round each step and one step a pixel, so its edge is smooth instead of scalloped; and a faint soft shadow seats the name on the picture) */
 function toonMake(el,key){var par=el.parentNode,mk=function(z,col){var x=document.createElement('span');x.setAttribute('aria-hidden','true');x.className='toon-layer';x.textContent='ash stu';
     x.style.cssText='position:absolute!important;margin:0!important;pointer-events:none!important;user-select:none!important;white-space:nowrap!important;background:none!important;-webkit-text-fill-color:'+col+'!important;color:'+col+'!important;z-index:'+z+'!important;filter:none!important;';par.insertBefore(x,el);return x;};
   par.style.setProperty('position','relative','important');par.style.setProperty('isolation','isolate','important');
@@ -6844,9 +6837,13 @@ function toonMake(el,key){var par=el.parentNode,mk=function(z,col){var x=documen
   var t={el:el,k:key?mk(0,'#fff3d2'):null,ink:mk(1,key?NAME_EDGE:'#140c14'),g:null,em:0,w:0};if(t.k)t.k.style.setProperty('opacity','0','important');
   toons.push(t);return t;}
 function toonSize(t){var cs=getComputedStyle(t.el),em=parseFloat(cs.fontSize)||96,w=t.el.offsetWidth;if(em===t.em&&w===t.w&&t.l===t.el.offsetLeft&&t.tp===t.el.offsetTop)return;t.em=em;t.w=w;t.l=t.el.offsetLeft;t.tp=t.el.offsetTop;
-  var r=Math.max(1,em*(t.k?.042:.03)),off=Math.max(1.5,em*.05),   /* (owner, 2026-12-06: "make the outline stand out more, on the ash stu logo" - the name's outline is 40% thicker and a step lighter slate (#4a5363), clear against the deeper block under it (#262b34) and the film) */
+  var r=Math.max(1,em*(t.k?.028:.03)),off=Math.max(1.5,em*.05),   /* (owner, 2026-12-06: "make the outline stand out more, on the ash stu logo" - the name's outline is 40% thicker and a step lighter slate (#4a5363), clear against the deeper block under it (#262b34) and the film) */
      n=em>60?28:16,steps=Math.max(2,Math.ceil(off)),sh=toonRing(r,t.k?NAME_EDGE:'#140c14',n,0,0),i,d;   /* (owner, 2026-12-06: "the black outline on the ash stu logo clashes with the dark video hero" - the name's outline is the slate of its drop shadow, so outline and shadow read as one grey edge; the section headings keep theirs) */
-  if(t.k){var st2=Math.max(2,Math.ceil(off+r*.55));for(i=1;i<=st2;i++){d=(r*.55+off)*i/st2;sh=sh.concat(toonRing(r,NAME_DEPTH,16,d,d));}d=r*.55+off;sh.push((d+1).toFixed(2)+'px '+(d+3).toFixed(2)+'px '+Math.round(em*.08)+'px rgba(0,0,0,.38)');}
+  /* (owner, 2026-12-06: "rethink the logo dropshadow effects" - of four styles drawn side by side over the photo and the film, the owner chose
+     the bold 3-D block: a thin dark rim (#2b313c), then a solid extrusion 0.11em long running down and a little to the right, stepping from
+     slate (#464e5c) at the letters to near-black (#1e222a) at its far end, so it reads as depth lit from above; a soft shadow under the
+     whole seats it on the picture. The block is drawn with copies as thick as the rim, 16 round each step and a step a pixel: its edge is smooth.) */
+  if(t.k){var len=em*.11,st2=Math.max(3,Math.ceil(len));for(i=1;i<=st2;i++){var k=i/st2;d=len*k;sh=sh.concat(toonRing(r,'rgb('+Math.round(70-40*k)+','+Math.round(78-44*k)+','+Math.round(92-50*k)+')',16,d*.8,d));}sh.push((len*.8+2).toFixed(2)+'px '+(len+4).toFixed(2)+'px '+Math.round(em*.06)+'px rgba(0,0,0,.45)');}
   else for(i=1;i<=steps;i++){d=r*.55+off*i/steps;sh=sh.concat(toonRing(r*.45,'#5e6877',8,d,d));   /* (the block shadow: slate grey, was the logo red - owner, 2026-12-06: "make the drop shadow color of the name logo and the section headings be grey instead of red") */}
   var R=r+Math.max(1.5,em*.024),ks=toonRing(R,'#fff3d2',n,0,0);d=r*.55+off;ks=ks.concat(toonRing(R*.8,'#fff3d2',n,d,d),toonRing(R*.9,'#fff3d2',n,d/2,d/2));
   [t.ink,t.k].forEach(function(x,ix){if(!x)return;['fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','textTransform','fontFeatureSettings','fontVariationSettings','paddingTop','paddingRight','paddingBottom','paddingLeft','textRendering'].forEach(function(p){x.style[p]=cs[p];});
