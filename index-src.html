@@ -3651,27 +3651,39 @@ function kitShowUrl(u) {   // (a web address as it is shown: short; the link kee
 }
 function kitDocKind(title) { return /promise|privacy/i.test(title) ? 'PRIVACY' : 'PRESS KIT'; }
 // The stacked logo drawn as a picture, for Word: the same letters, colours and spacing as the PDF's. -> { png, w, h } in points
-// Where each logo letter goes so that its own ink is centred in its block, up and down and side to side (owner, 2026-12-07:
-// "ensure all the letters are properly centered in each block" - they had shared one baseline, so h and t stood high). Measured
-// once from the letter's real shape. -> { x, base, top }: the pen's x and the baseline from the block's top-left, and the baseline's
-// depth in a line-height:1 box (for the viewer), all as fractions of the font size.
-var _kitGlyph = {};
-function kitTileGlyph(ch) {
-  if (_kitGlyph[ch]) return _kitGlyph[ch];
-  var T = KIT_DOC.tile / KIT_DOC.tileFS, g = document.createElement('canvas').getContext('2d'); g.font = 'bold 100px Helvetica, Arial, sans-serif';
-  var m = g.measureText(ch), L = (m.actualBoundingBoxLeft || 0) / 100, R = (m.actualBoundingBoxRight || m.width) / 100, A = (m.actualBoundingBoxAscent || 52) / 100, D = (m.actualBoundingBoxDescent || 0) / 100;
-  var fa = (m.fontBoundingBoxAscent || 90.5) / 100, fd = (m.fontBoundingBoxDescent || 21.2) / 100;
-  return (_kitGlyph[ch] = { x: (T - (L + R)) / 2 + L, base: (T - (A + D)) / 2 + A, top: (1 - (fa + fd)) / 2 + fa });
+// THE LOGO'S LETTERS (owner, 2026-12-07: "make the letters on the corporate logo the more rounded font from the name on the back
+// side" of the business card - SF Compact Rounded Bold - then "the letters are at inconsistent heights and stuff. though it looks good
+// centered. there needs to be a solution to get both"). The five letters' outlines, in the font's units (y up), so the viewer, the PDF
+// and Word draw the very same shapes with no font needed. ONE BASELINE for all six, so a, s and u share one height and h and t one
+// taller one; it sits where the short and the tall letters are off-centre by the same small amount (mid: the ink centre it is set by,
+// in font units above the baseline). Side to side each letter is centred on its own ink. The business card's front is drawn the same.
+var KIT_LOGO_FONT = {"upm":2048,"g":{"a":{"x0":65,"x1":1018,"d":"M 696 131 L 711 131 L 711 110 C 724 33 780 -10 862 -10 C 962 -10 1018 50 1018 160 L 1018 706 C 1018 947 851 1084 557 1084 C 433 1084 338 1063 267 1029 C 168 982 124 917 124 852 C 124 790 166 744 235 744 C 285 744 318 756 351 777 C 408 818 462 848 536 848 C 638 848 697 800 697 710 L 697 633 L 461 633 C 214 632 65 510 65 311 C 65 118 206 -12 415 -12 C 542 -12 646 41 696 131 Z M 381 334 C 381 409 439 455 533 455 L 697 455 L 697 351 C 697 270 623 207 529 207 C 442 207 381 259 381 334 Z"},"s":{"x0":73,"x1":985,"d":"M 73 212 C 73 142 119 81 203 38 C 283 -3 391 -26 512 -26 C 809 -26 985 109 985 328 C 985 492 894 591 701 631 L 513 669 C 430 687 394 716 394 767 C 394 826 444 868 528 868 C 583 868 633 853 713 806 C 767 776 801 766 833 766 C 902 766 950 806 950 872 C 950 939 902 998 816 1038 C 740 1075 645 1094 545 1094 C 267 1094 87 956 87 748 C 87 585 181 486 387 443 L 536 411 C 634 389 678 352 678 299 C 678 239 622 203 530 203 C 456 203 394 225 309 278 C 256 310 227 323 190 323 C 120 323 73 278 73 212 Z"},"h":{"x0":115,"x1":1114,"d":"M 1114 166 L 1114 705 C 1114 944 984 1084 762 1084 C 615 1084 488 1002 452 883 L 436 883 L 436 1269 C 436 1383 379 1446 276 1446 C 173 1446 115 1383 115 1269 L 115 166 C 115 53 172 -10 276 -10 C 378 -10 436 53 436 166 L 436 591 C 436 729 511 818 624 818 C 731 818 793 746 793 621 L 793 166 C 793 53 850 -10 954 -10 C 1057 -10 1114 53 1114 166 Z"},"t":{"x0":31,"x1":775,"d":"M 203 287 C 203 71 305 -25 527 -25 C 608 -25 671 -9 714 21 C 754 48 775 86 775 132 C 775 188 740 223 690 223 C 662 223 645 218 617 218 C 549 218 525 250 525 336 L 525 811 L 605 811 C 690 811 738 856 738 933 C 738 1010 690 1055 605 1055 L 521 1055 L 521 1171 C 521 1281 466 1342 366 1342 C 267 1342 211 1281 211 1171 L 211 1055 L 164 1055 C 79 1055 31 1010 31 933 C 31 856 79 811 164 811 L 203 811 Z"},"u":{"x0":108,"x1":1101,"d":"M 773 179 L 789 179 L 789 144 C 794 43 851 -10 944 -10 C 1039 -10 1101 52 1101 160 L 1101 902 C 1101 1018 1042 1077 940 1077 C 839 1077 780 1018 780 902 L 780 445 C 780 327 710 249 595 249 C 499 249 430 306 430 438 L 430 902 C 430 1018 371 1077 270 1077 C 168 1077 108 1018 108 902 L 108 357 C 108 108 244 -12 457 -12 C 625 -12 738 74 773 179 Z"}},"mid":625.2};
+// One letter's outline in its block: bx, by the block's top-left, T its size, fs the letter size; up: the page's y runs up (PDF).
+// -> the tokens of its path, M/L/C/Z with absolute coordinates on the page
+function kitGlyphPath(ch, bx, by, T, fs, up) {
+  var F = KIT_LOGO_FONT, g = F.g[ch], s = fs / F.upm, ox = bx + (T - (g.x1 - g.x0) * s) / 2 - g.x0 * s;
+  var base = up ? by + T / 2 - F.mid * s : by + T / 2 + F.mid * s, sy = up ? s : -s;
+  var t = g.d.split(' '), out = [];
+  for (var i = 0; i < t.length;) {
+    var c = t[i++], n = c === 'C' ? 3 : c === 'Z' ? 0 : 1; out.push(c);
+    for (var k = 0; k < n; k++) { out.push(+(ox + +t[i++] * s).toFixed(3), +(base + +t[i++] * sy).toFixed(3)); }
+  }
+  return out;
+}
+function kitGlyphSvg(ch, bx, by, T, fs) { return kitGlyphPath(ch, bx, by, T, fs, false).join(' '); }
+function kitGlyphPdf(ch, bx, by, T, fs) {   // (the same path as PDF drawing operators)
+  var t = kitGlyphPath(ch, bx, by, T, fs, true), o = [], op = { M: 'm', L: 'l', C: 'c', Z: 'h' };
+  for (var i = 0; i < t.length;) { var c = t[i++], n = c === 'C' ? 6 : c === 'Z' ? 0 : 2; o.push(t.slice(i, i + n).map(function(v) { return v.toFixed(2); }).join(' ') + (n ? ' ' : '') + op[c]); i += n; }
+  return o.join(' ');
 }
 function kitLogoPng() {   // (the colour-block logo as a picture, for Word: the same squares, colours and white letters as the PDF's)
   var K = KIT_DOC, S = 12, T = K.tile, G = K.tileGap, W = 3 * T + 2 * G, H = 2 * T + G, cv = document.createElement('canvas');
-  cv.width = W * S; cv.height = H * S; var g = cv.getContext('2d'); g.font = 'bold ' + (K.tileFS * S) + 'px Helvetica, Arial, sans-serif'; g.textBaseline = 'alphabetic';
+  cv.width = W * S; cv.height = H * S; var g = cv.getContext('2d');
   'ashstu'.split('').forEach(function(ch, k) { var c = k % 3, r = k < 3 ? 0 : 1, x = c * (T + G), y = r * (T + G);
-    var bw = K.tileRimW * S, rr = K.tileRadius * S; g.fillStyle = '#' + K.tileRim; g.beginPath(); g.roundRect(x * S, y * S, T * S, T * S, rr); g.fill(); g.fillStyle = '#' + KIT_HUES[k]; g.beginPath(); g.roundRect(x * S + bw, y * S + bw, T * S - 2 * bw, T * S - 2 * bw, rr - bw); g.fill();   /* (each block outlined in the letters' rim colour, inside its square: owner, 2026-12-07, "outline each block too") */
-    var gl = kitTileGlyph(ch), lx = (x + gl.x * K.tileFS) * S, ly = (y + gl.base * K.tileFS) * S, sh = K.tileShadow * S;
-    if (sh) { g.fillStyle = '#' + KIT_HUES_DEEP[k]; g.fillText(ch, lx + sh * .5, ly + sh); }
-    g.strokeStyle = '#' + K.tileRim; g.lineWidth = 2 * K.tileRimW * S; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeText(ch, lx, ly);   /* (a true outline, round at the corners, under the fill) */   /* (the deep shadow, then the white letter over it) */
-    g.fillStyle = '#' + K.tileInk; g.fillText(ch, lx, ly); });
+    var bw = K.tileRimW * S, rr = K.tileRadius * S; g.fillStyle = '#' + K.tileRim; g.beginPath(); g.roundRect(x * S, y * S, T * S, T * S, rr); g.fill(); g.fillStyle = '#' + KIT_LOGO_HUES[k]; g.beginPath(); g.roundRect(x * S + bw, y * S + bw, T * S - 2 * bw, T * S - 2 * bw, rr - bw); g.fill();   /* (each block outlined in the letters' rim colour, inside its square: owner, 2026-12-07, "outline each block too") */
+    var gp = new Path2D(kitGlyphSvg(ch, x * S, y * S, T * S, K.tileFS * S));   /* (the letter's own outline: a rim stroked round under it, then the fill) */
+    g.strokeStyle = '#' + K.tileRim; g.lineWidth = 2 * K.tileRimW * S; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(gp);
+    g.fillStyle = '#' + K.tileInk; g.fill(gp); });
   var b = atob(cv.toDataURL('image/png').split(',')[1]), u8 = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
   return { png: u8, w: W, h: H };
 }
@@ -3681,8 +3693,8 @@ var KIT_PAPER_CSS = (function(K) { var c = function(h) { return '#' + h; };
   '.sheet{max-width:' + K.W + 'pt;margin:0 auto;padding:' + K.HEAD + 'pt ' + K.M + 'pt 36pt;background:#fff;color:' + c(K.INK) + ';font:' + K.body[0] + 'pt/' + K.body[1] + 'pt Helvetica,Arial,sans-serif;text-align:left;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}' +
   'a{color:' + c(K.LINK) + ';text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}a:focus-visible{outline:2pt solid ' + c(K.LINK) + ';outline-offset:1pt}' +
   '.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12pt;padding-bottom:9pt;border-bottom:.6pt solid ' + c(K.RULE) + '}' +
-  '.brand{display:inline-grid;grid-template-columns:repeat(3,' + K.tile + 'pt);grid-auto-rows:' + K.tile + 'pt;gap:' + K.tileGap + 'pt}.brand .b{display:block}.brand .b svg{display:block;overflow:visible}.brand .b text{font-family:Helvetica,Arial,sans-serif;font-weight:700;paint-order:stroke fill;stroke-linejoin:round}' +
-  '@media (max-resolution:1.49dppx){.brand{grid-template-columns:repeat(3,19px)!important;grid-auto-rows:19px!important;gap:2px!important}.who{grid-auto-rows:19px!important;row-gap:2px!important}.brand .b{box-shadow:inset 0 0 0 1px #' + K.tileRim + '!important}.brand .b text{stroke-width:' + (2 * K.tile / 19).toFixed(3) + 'px!important}}' +   /* (on a 1x screen the logo's lines snap to whole pixels - 19px squares, 2px apart, 1px rims - where 0.55pt is a blurred 0.7px. Sharper screens and print keep the exact sizes) */
+  '.brand{display:inline-grid;grid-template-columns:repeat(3,' + K.tile + 'pt);grid-auto-rows:' + K.tile + 'pt;gap:' + K.tileGap + 'pt}.brand .b{display:block}.brand .b svg{display:block;overflow:visible}.brand .b path{paint-order:stroke fill;stroke-linejoin:round}' +
+  '@media (max-resolution:1.49dppx){.brand{grid-template-columns:repeat(3,19px)!important;grid-auto-rows:19px!important;gap:2px!important}.who{grid-auto-rows:19px!important;row-gap:2px!important}.brand .b{box-shadow:inset 0 0 0 1px #' + K.tileRim + '!important}.brand .b path{stroke-width:' + (2 * K.tile / 19).toFixed(3) + 'px!important}}' +   /* (on a 1x screen the logo's lines snap to whole pixels - 19px squares, 2px apart, 1px rims - where 0.55pt is a blurred 0.7px. Sharper screens and print keep the exact sizes) */
   '.who{display:grid;grid-auto-rows:' + K.tile + 'pt;row-gap:' + K.tileGap + 'pt;justify-items:end;align-items:center;line-height:1}.who .doc{display:block;font-size:' + K.label + 'pt;font-weight:700;letter-spacing:1.2pt;color:' + c(K.GREY) + '}.who .site{display:block;font-size:' + K.meta + 'pt;letter-spacing:.2pt;color:' + c(K.GREY) + '}' +
   'h1{font-size:' + K.title[0] + 'pt;line-height:' + K.title[1] + 'pt;letter-spacing:-.4pt;font-weight:700;margin:26pt 0 10pt}' +
   '.meta{font-size:' + K.meta + 'pt;letter-spacing:.2pt;color:' + c(K.GREY) + ';margin-bottom:8pt}.from{font-size:' + K.from + 'pt;font-style:italic;color:' + c(K.GREY) + ';margin-bottom:8pt}' +
@@ -3716,7 +3728,7 @@ function kitDocPaper(txt, signed) {
     return s.split(KIT_URL).map(function(p, k) { if (!(k % 2)) return escHtml(p); var u = p.replace(/[.,;)]+$/, ''); return a(u, kitShowUrl(u)) + escHtml(p.slice(u.length)); }).join('');
   };
   var hue = function() { return ' style="--h:#' + KIT_HUES[hn++ % 6] + '"'; };
-  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu">' + 'ashstu'.split('').map(function(c, k) { return '<span class="b" aria-hidden="true" style="background:#' + KIT_HUES[k] + ';border-radius:' + KIT_DOC.tileRadius + 'pt;box-shadow:inset 0 0 0 ' + KIT_DOC.tileRimW + 'pt #' + KIT_DOC.tileRim + '"><svg viewBox="0 0 ' + KIT_DOC.tile + ' ' + KIT_DOC.tile + '" width="100%" height="100%"><text x="' + (kitTileGlyph(c).x * KIT_DOC.tileFS).toFixed(3) + '" y="' + (kitTileGlyph(c).base * KIT_DOC.tileFS).toFixed(3) + '" font-size="' + KIT_DOC.tileFS + '" fill="#' + KIT_DOC.tileInk + '" stroke="#' + KIT_DOC.tileRim + '" stroke-width="' + 2 * KIT_DOC.tileRimW + '">' + c + '</text></svg></span>'; })   /* (each letter drawn in a small picture of its block, at the exact spot that centres its own shape: HTML text sits on a rounded line box and stood 1-2px high) */.join('') + '</span><span class="who"><span class="doc">' + kitDocKind(D.title) + '</span><a class="site" href="https://ashstu.art">ashstu.art</a></span></div>');
+  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu">' + 'ashstu'.split('').map(function(c, k) { return '<span class="b" aria-hidden="true" style="background:#' + KIT_LOGO_HUES[k] + ';border-radius:' + KIT_DOC.tileRadius + 'pt;box-shadow:inset 0 0 0 ' + KIT_DOC.tileRimW + 'pt #' + KIT_DOC.tileRim + '"><svg viewBox="0 0 ' + KIT_DOC.tile + ' ' + KIT_DOC.tile + '" width="100%" height="100%"><path d="' + kitGlyphSvg(c, 0, 0, KIT_DOC.tile, KIT_DOC.tileFS) + '" fill="#' + KIT_DOC.tileInk + '" stroke="#' + KIT_DOC.tileRim + '" stroke-width="' + 2 * KIT_DOC.tileRimW + '"/></svg></span>'; })   /* (each letter its own outline, in a small picture of its block: exact, and the same shape as the PDF's and Word's) */.join('') + '</span><span class="who"><span class="doc">' + kitDocKind(D.title) + '</span><a class="site" href="https://ashstu.art">ashstu.art</a></span></div>');
   out.push('<h1>' + escHtml(D.title) + '</h1>');
   D.blocks.forEach(function(b) {
     var ind = b.ind ? ' ind' : '';
@@ -4348,6 +4360,7 @@ function kitDocParse(txt) {
 }
 var KIT_HUES = ['61BB46', 'FDB827', 'F5821F', 'E03A3E', '963D97', '009DDC'];
 // (each block's own colour taken deep, for the shadow under its white letter, so the letters stand out from the blocks: owner, 2026-12-07, "make the letters in the ash stu logo stand out better from the colorblock behind them")
+var KIT_LOGO_HUES = [0, 1, 2, 5, 4, 3].map(function(i) { return KIT_HUES[i]; });   // (the logo's squares: green, yellow, orange over blue, purple, red - red and blue switched, owner, 2026-12-07, "switch the red and blue spots on the corporate logo"; the heading bars keep KIT_HUES' order)
 var KIT_HUES_DEEP = KIT_HUES.map(function(h) { return h.match(/../g).map(function(x) { return ('0' + Math.round(parseInt(x, 16) * .5).toString(16)).slice(-2); }).join(''); });   // (owner, 2026-12-05 late: "ensure the documents color bar shows one of each of" the six-colour Apple stripes - green (top + leaf), yellow, orange, red, purple, blue (bottom); one segment each, in that order. Used by the documents' bar, their heading rules and the Word and PDF copies)
 var KIT_URL = /(https?:\/\/[^\s]+|[\w.+-]+@[\w-]+\.[\w.]+)/;
 function kitHref(u) { return /^https?:/.test(u) ? u : 'mailto:' + u; }
@@ -4401,7 +4414,7 @@ function kitPdf(txt, sig) {
   // THE LETTERHEAD: the stacked logo at the left; what the document is, and the site, at the right on the same two lines; a hairline
   newPage();
   var TT = K.tile, TG = K.tileGap, top = H - K.HEAD, r1 = top - TT, r2 = top - 2 * TT - TG, lift = (TT - K.tileFS * .523) / 2, L1 = r1 + lift, L2 = r2 + lift;
-  'ashstu'.split('').forEach(function(ch, k) { var x = ML + (k % 3) * (TT + TG), yb = k < 3 ? r1 : r2; var bw = K.tileRimW; rrect(x, yb, TT, TT, K.tileRadius, rgb(K.tileRim)); rrect(x + bw, yb + bw, TT - 2 * bw, TT - 2 * bw, K.tileRadius - bw, HUE[k]); var gl = kitTileGlyph(ch), lx = x + gl.x * K.tileFS, lift = TT - gl.base * K.tileFS; if (K.tileShadow) text(ch, lx + K.tileShadow / 2, yb + lift - K.tileShadow, 'F2', K.tileFS, rgb(KIT_HUES_DEEP[k])); pg.ops.push('q 1 j 1 J ' + (2 * K.tileRimW).toFixed(2) + ' w ' + col(rgb(K.tileRim)) + ' RG BT /F2 ' + K.tileFS + ' Tf 1 Tr 1 0 0 1 ' + lx.toFixed(2) + ' ' + (yb + lift).toFixed(2) + ' Tm (' + enc(ch) + ') Tj ET Q');   /* (a true outline - text drawn as a stroke, round joins - under the fill) */ text(ch, lx, yb + lift, 'F2', K.tileFS, rgb(K.tileInk)); });   /* (the colour-block logo: six squares, white letters) */
+  'ashstu'.split('').forEach(function(ch, k) { var x = ML + (k % 3) * (TT + TG), yb = k < 3 ? r1 : r2; var bw = K.tileRimW; rrect(x, yb, TT, TT, K.tileRadius, rgb(K.tileRim)); rrect(x + bw, yb + bw, TT - 2 * bw, TT - 2 * bw, K.tileRadius - bw, rgb(KIT_LOGO_HUES[k])); var gp = kitGlyphPdf(ch, x, yb, TT, K.tileFS); pg.ops.push('q 1 j 1 J ' + (2 * K.tileRimW).toFixed(2) + ' w ' + col(rgb(K.tileRim)) + ' RG ' + gp + ' S Q'); pg.ops.push(col(rgb(K.tileInk)) + ' rg ' + gp + ' f'); });   /* (the letter's own outline: the rim stroked round, then the fill) */   /* (the colour-block logo: six squares, white letters) */
   var kind = kitDocKind(D.title), kw = wid(kind, 'F2', K.label, 1.2) - 1.2; text(kind, ML + CW - kw, L1, 'F2', K.label, GREY, 1.2);
   var site = 'ashstu.art', sw = wid(site, 'F1', K.meta, .2) - .2; text(site, ML + CW - sw, L2, 'F1', K.meta, GREY, .2); pg.links.push([ML + CW - sw, L2 - 2.5, ML + CW, L2 + 8, 'https://ashstu.art']);
   rect(ML, r2 - 9, CW, .6, RULE);
