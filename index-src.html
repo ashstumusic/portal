@@ -632,6 +632,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      (iPads and iPhones ignore a page's volume anyway; Mute stays), and the name has its room back.) */
   @media (min-width: 601px) and (max-width: 1099px) { #player-bar .np-vol > #np-vol-slider, #player-bar #np-clock { display: none !important; } }
   @media (min-width: 601px) and (max-width: 1099px) { #player-bar { grid-template-columns: minmax(0, 1fr) repeat(6, 56px) auto !important; } }   /* (the bar's two side columns were kept equal, so room freed on the right never reached the name on the left: the right column is now only as wide as Mute and Close, the rest goes to the name) */   /* (and the time readout: the progress line along the top still shows the way through the song, the full player shows the times) */
+  #releases-grid .rel-listen--off.tag-below > .rel-tag--in { position: static !important; margin: 8px 0 0 2px !important; align-self: flex-start !important; justify-self: start !important; width: max-content !important; }
   /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
   #music .sec-listen > .sec-stores { gap: 8px !important; } @media (max-width: 900px) { #music .sec-listen > .sec-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   /* (owner, 2026-12-05, screenshot of the search bar under the mouse: "fix" - the field turns gold like every button, but its hint,
@@ -7415,7 +7416,11 @@ function plates(){var ph=innerWidth<=600,I=function(e,k,v){if(e)e.style.setPrope
       if(room>0&&n*tw+(n-1)*8+16>room){tw=Math.floor((room-16-(n-1)*8)/n);if(tw<100){c=2;tw=Math.floor((room-16-8)/2);}}
       var rows=Math.ceil(n/c);I(grid,'grid-template-columns','repeat('+c+','+tw+'px)');I(grid,'grid-auto-columns',tw+'px');I(grid,'grid-auto-flow',rows>1?'row':'column');I(grid,'width',(c*tw+(c-1)*8)+'px');I(box,'width',(c*tw+(c-1)*8+16)+'px');
       [].forEach.call(grid.children,function(t){I(t,'white-space',tw<100?'normal':'nowrap');I(t,'padding-left',tw<116?'4px':'12px');I(t,'padding-right',tw<116?'4px':'12px');});}}
-    else if(box.classList.contains('rel-listen--off'))box.style.removeProperty('width');});}
+    else if(box.classList.contains('rel-listen--off'))box.style.removeProperty('width');
+    /* (reviews, 2026-12-06 - the owner's "polish the whole site": an opened album on a portrait iPad narrows its grey card to about 250px, and
+       "Coming soon to streaming" ran over "LISTEN ON" by up to 16px. Where the two do not fit on one line, the note takes its own line under
+       the buttons.) */
+    if(box.classList.contains('rel-listen--off')){var tg=box.querySelector('.rel-tag--in');if(tg&&lab){box.classList.remove('tag-below');var rg=document.createRange();rg.selectNodeContents(lab);if(rg.getBoundingClientRect().right+10>tg.getBoundingClientRect().left)box.classList.add('tag-below');}}});}
 function oneWatch(){var box=document.querySelector('#videos .sec-listen--one');if(!box)return;var a=box.querySelector('a.sec-store'),lab=box.querySelector('.sec-listen-label'),I=function(e,k,v){if(e)e.style.setProperty(k,v,'important');};
   ['background','backdrop-filter','-webkit-backdrop-filter','box-shadow'].forEach(function(k){I(box,k,'none');});I(box,'padding','0');I(box,'border-color','transparent');I(box,'width','max-content');
   if(lab){var P={'position':'absolute','width':'1px','height':'1px','overflow':'hidden','clip':'rect(0 0 0 0)','clip-path':'inset(50%)','white-space':'nowrap','margin':'0','padding':'0'};for(var k in P)I(lab,k,P[k]);}
