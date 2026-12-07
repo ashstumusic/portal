@@ -3638,7 +3638,8 @@ var KIT_DOC = {
   W: 612, H: 792, M: 72, HEAD: 54,
   INK: '17191F', SOFT: '3A3F4A', GREY: '5F6673', RULE: 'D9DBE3', LINK: '0F6699',
   title: [26, 31], lead: [12, 17.5], body: [10, 15], line: [10, 14.5], h2: 8, song: [15, 19], from: 9.5, label: 7, note: 9, rel: [11, 9.5], meta: 8.5, foot: 7.5,
-  logo: 18, logoLead: 13.5, tile: 14, tileGap: 1, tileFS: 12, tileShadow: 0, tileInk: 'FFFFFF', tileRim: '2B313C', tileRimW: .55,   /* (white letters with a thin dark rim, the site logo's own rim colour: no one flat fill reads on all six blocks - black is 3.4:1 on purple, white 1.7:1 on yellow - but white inside a dark rim has a 21:1 edge on every block. Owner, 2026-12-07, "find the most visible letter fill" then "not perfectly visible against some of those colors") */
+  logo: 18, logoLead: 13.5, tile: 14, tileGap: 1.5, tileRadius: 2.5,   /* (rounded squares, as the site's buttons are, and a little more air between their outlines: owner, 2026-12-07, "keep polishing the whole corporate logo") */
+  tileFS: 12, tileShadow: 0, tileInk: 'FFFFFF', tileRim: '2B313C', tileRimW: .55,   /* (white letters with a thin dark rim, the site logo's own rim colour: no one flat fill reads on all six blocks - black is 3.4:1 on purple, white 1.7:1 on yellow - but white inside a dark rim has a 21:1 edge on every block. Owner, 2026-12-07, "find the most visible letter fill" then "not perfectly visible against some of those colors") */
   labelCol: 136, ind: 12, sectionBefore: 26, songBefore: 30, gap: 8
 };
 function kitShowUrl(u) {   // (a web address as it is shown: short; the link keeps all of it)
@@ -3654,7 +3655,7 @@ function kitLogoPng() {   // (the colour-block logo as a picture, for Word: the 
   cv.width = W * S; cv.height = H * S; var g = cv.getContext('2d'); g.font = 'bold ' + (K.tileFS * S) + 'px Helvetica, Arial, sans-serif'; g.textBaseline = 'alphabetic';
   var xh = K.tileFS * .523;
   'ashstu'.split('').forEach(function(ch, k) { var c = k % 3, r = k < 3 ? 0 : 1, x = c * (T + G), y = r * (T + G);
-    g.fillStyle = '#' + KIT_HUES[k]; g.fillRect(x * S, y * S, T * S, T * S);
+    var bw = K.tileRimW * S, rr = K.tileRadius * S; g.fillStyle = '#' + K.tileRim; g.beginPath(); g.roundRect(x * S, y * S, T * S, T * S, rr); g.fill(); g.fillStyle = '#' + KIT_HUES[k]; g.beginPath(); g.roundRect(x * S + bw, y * S + bw, T * S - 2 * bw, T * S - 2 * bw, rr - bw); g.fill();   /* (each block outlined in the letters' rim colour, inside its square: owner, 2026-12-07, "outline each block too") */
     var w = g.measureText(ch).width / S, lx = (x + (T - w) / 2) * S, ly = (y + T - (T - xh) / 2) * S, sh = K.tileShadow * S;
     if (sh) { g.fillStyle = '#' + KIT_HUES_DEEP[k]; g.fillText(ch, lx + sh * .5, ly + sh); }
     g.fillStyle = '#' + K.tileRim; KIT_RIM_DIRS.forEach(function(d) { g.fillText(ch, lx + d[0] * K.tileRimW * S, ly + d[1] * K.tileRimW * S); });   /* (the deep shadow, then the white letter over it) */
@@ -3669,7 +3670,7 @@ var KIT_PAPER_CSS = (function(K) { var c = function(h) { return '#' + h; };
   'a{color:' + c(K.LINK) + ';text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}a:focus-visible{outline:2pt solid ' + c(K.LINK) + ';outline-offset:1pt}' +
   '.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12pt;padding-bottom:9pt;border-bottom:.6pt solid ' + c(K.RULE) + '}' +
   '.brand{display:inline-grid;grid-template-columns:repeat(3,' + K.tile + 'pt);grid-auto-rows:' + K.tile + 'pt;gap:' + K.tileGap + 'pt}.brand .b{display:flex;align-items:center;justify-content:center;color:#' + K.tileInk + ';font:700 ' + K.tileFS + 'pt/1 Helvetica,Arial,sans-serif;padding-bottom:.4pt}' +
-  '.who{text-align:right;line-height:' + (K.tile + K.tileGap) + 'pt;padding-bottom:2pt}.who .doc{display:block;font-size:' + K.label + 'pt;font-weight:700;letter-spacing:1.2pt;color:' + c(K.GREY) + '}.who .site{display:block;font-size:' + K.meta + 'pt;letter-spacing:.2pt;color:' + c(K.GREY) + '}' +
+  '.who{display:grid;grid-auto-rows:' + K.tile + 'pt;row-gap:' + K.tileGap + 'pt;justify-items:end;align-items:center;line-height:1}.who .doc{display:block;font-size:' + K.label + 'pt;font-weight:700;letter-spacing:1.2pt;color:' + c(K.GREY) + '}.who .site{display:block;font-size:' + K.meta + 'pt;letter-spacing:.2pt;color:' + c(K.GREY) + '}' +
   'h1{font-size:' + K.title[0] + 'pt;line-height:' + K.title[1] + 'pt;letter-spacing:-.4pt;font-weight:700;margin:26pt 0 10pt}' +
   '.meta{font-size:' + K.meta + 'pt;letter-spacing:.2pt;color:' + c(K.GREY) + ';margin-bottom:8pt}.from{font-size:' + K.from + 'pt;font-style:italic;color:' + c(K.GREY) + ';margin-bottom:8pt}' +
   '.gap{height:' + K.gap + 'pt}.ind{margin-left:' + K.ind + 'pt}.lead{font-size:' + K.lead[0] + 'pt;line-height:' + K.lead[1] + 'pt;color:' + c(K.SOFT) + ';margin-bottom:8pt}.b{font-weight:700}' +
@@ -3702,7 +3703,7 @@ function kitDocPaper(txt, signed) {
     return s.split(KIT_URL).map(function(p, k) { if (!(k % 2)) return escHtml(p); var u = p.replace(/[.,;)]+$/, ''); return a(u, kitShowUrl(u)) + escHtml(p.slice(u.length)); }).join('');
   };
   var hue = function() { return ' style="--h:#' + KIT_HUES[hn++ % 6] + '"'; };
-  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu">' + 'ashstu'.split('').map(function(c, k) { return '<span class="b" aria-hidden="true" style="background:#' + KIT_HUES[k] + ';text-shadow:' + KIT_RIM_DIRS.map(function(d) { return (d[0] * KIT_DOC.tileRimW).toFixed(2) + 'pt ' + (d[1] * KIT_DOC.tileRimW).toFixed(2) + 'pt 0 #' + KIT_DOC.tileRim; }).join(',') + '">' + c + '</span>'; }).join('') + '</span><span class="who"><span class="doc">' + kitDocKind(D.title) + '</span><a class="site" href="https://ashstu.art">ashstu.art</a></span></div>');
+  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu">' + 'ashstu'.split('').map(function(c, k) { return '<span class="b" aria-hidden="true" style="background:#' + KIT_HUES[k] + ';border-radius:' + KIT_DOC.tileRadius + 'pt;box-shadow:inset 0 0 0 ' + KIT_DOC.tileRimW + 'pt #' + KIT_DOC.tileRim + ';text-shadow:' + KIT_RIM_DIRS.map(function(d) { return (d[0] * KIT_DOC.tileRimW).toFixed(2) + 'pt ' + (d[1] * KIT_DOC.tileRimW).toFixed(2) + 'pt 0 #' + KIT_DOC.tileRim; }).join(',') + '">' + c + '</span>'; }).join('') + '</span><span class="who"><span class="doc">' + kitDocKind(D.title) + '</span><a class="site" href="https://ashstu.art">ashstu.art</a></span></div>');
   out.push('<h1>' + escHtml(D.title) + '</h1>');
   D.blocks.forEach(function(b) {
     var ind = b.ind ? ' ind' : '';
@@ -4366,6 +4367,13 @@ function kitPdf(txt, sig) {
   var newPage = function() { pg = { ops: [], links: [] }; pages.push(pg); y = TOP; };
   var need = function(h) { if (y - h < BOT) newPage(); };
   var text = function(s, x, yy, f, size, c, tr) { if (s) pg.ops.push('BT /' + f + ' ' + size + ' Tf ' + col(c) + ' rg ' + (tr || 0) + ' Tc 1 0 0 1 ' + x.toFixed(2) + ' ' + yy.toFixed(2) + ' Tm (' + enc(s) + ') Tj ET'); };
+  var rrect = function(x, yy, w, h, r, c) {   // (a rounded square: four quarter-circles as curves, k = .5523)
+    var q = r * .4477, f = function(n) { return n.toFixed(2); };
+    pg.ops.push(col(c) + ' rg ' + f(x + r) + ' ' + f(yy) + ' m ' + f(x + w - r) + ' ' + f(yy) + ' l ' + f(x + w - q) + ' ' + f(yy) + ' ' + f(x + w) + ' ' + f(yy + q) + ' ' + f(x + w) + ' ' + f(yy + r) + ' c ' +
+      f(x + w) + ' ' + f(yy + h - r) + ' l ' + f(x + w) + ' ' + f(yy + h - q) + ' ' + f(x + w - q) + ' ' + f(yy + h) + ' ' + f(x + w - r) + ' ' + f(yy + h) + ' c ' +
+      f(x + r) + ' ' + f(yy + h) + ' l ' + f(x + q) + ' ' + f(yy + h) + ' ' + f(x) + ' ' + f(yy + h - q) + ' ' + f(x) + ' ' + f(yy + h - r) + ' c ' +
+      f(x) + ' ' + f(yy + r) + ' l ' + f(x) + ' ' + f(yy + q) + ' ' + f(x + q) + ' ' + f(yy) + ' ' + f(x + r) + ' ' + f(yy) + ' c h f');
+  };
   var rect = function(x, yy, w, h, c) { pg.ops.push(col(c) + ' rg ' + x.toFixed(2) + ' ' + yy.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re f'); };
   // (a line's web and e-mail addresses: shown short in link blue, each a working link to the full address. Lines are wrapped on what is shown)
   var show = function(s, full) { return full ? kitShowUrl(full) : s.split(KIT_URL).map(function(p, k) { if (!(k % 2)) return p; var u = p.replace(/[.,;)]+$/, ''); return kitShowUrl(u) + p.slice(u.length); }).join(''); };
@@ -4382,7 +4390,7 @@ function kitPdf(txt, sig) {
   // THE LETTERHEAD: the stacked logo at the left; what the document is, and the site, at the right on the same two lines; a hairline
   newPage();
   var TT = K.tile, TG = K.tileGap, top = H - K.HEAD, r1 = top - TT, r2 = top - 2 * TT - TG, lift = (TT - K.tileFS * .523) / 2, L1 = r1 + lift, L2 = r2 + lift;
-  'ashstu'.split('').forEach(function(ch, k) { var x = ML + (k % 3) * (TT + TG), yb = k < 3 ? r1 : r2; rect(x, yb, TT, TT, HUE[k]); var lx = x + (TT - wid(ch, 'F2', K.tileFS)) / 2; if (K.tileShadow) text(ch, lx + K.tileShadow / 2, yb + lift - K.tileShadow, 'F2', K.tileFS, rgb(KIT_HUES_DEEP[k])); KIT_RIM_DIRS.forEach(function(d) { text(ch, lx + d[0] * K.tileRimW, yb + lift + d[1] * K.tileRimW, 'F2', K.tileFS, rgb(K.tileRim)); }); text(ch, lx, yb + lift, 'F2', K.tileFS, rgb(K.tileInk)); });   /* (the colour-block logo: six squares, white letters) */
+  'ashstu'.split('').forEach(function(ch, k) { var x = ML + (k % 3) * (TT + TG), yb = k < 3 ? r1 : r2; var bw = K.tileRimW; rrect(x, yb, TT, TT, K.tileRadius, rgb(K.tileRim)); rrect(x + bw, yb + bw, TT - 2 * bw, TT - 2 * bw, K.tileRadius - bw, HUE[k]); var lx = x + (TT - wid(ch, 'F2', K.tileFS)) / 2; if (K.tileShadow) text(ch, lx + K.tileShadow / 2, yb + lift - K.tileShadow, 'F2', K.tileFS, rgb(KIT_HUES_DEEP[k])); KIT_RIM_DIRS.forEach(function(d) { text(ch, lx + d[0] * K.tileRimW, yb + lift + d[1] * K.tileRimW, 'F2', K.tileFS, rgb(K.tileRim)); }); text(ch, lx, yb + lift, 'F2', K.tileFS, rgb(K.tileInk)); });   /* (the colour-block logo: six squares, white letters) */
   var kind = kitDocKind(D.title), kw = wid(kind, 'F2', K.label, 1.2) - 1.2; text(kind, ML + CW - kw, L1, 'F2', K.label, GREY, 1.2);
   var site = 'ashstu.art', sw = wid(site, 'F1', K.meta, .2) - .2; text(site, ML + CW - sw, L2, 'F1', K.meta, GREY, .2); pg.links.push([ML + CW - sw, L2 - 2.5, ML + CW, L2 + 8, 'https://ashstu.art']);
   rect(ML, r2 - 9, CW, .6, RULE);
