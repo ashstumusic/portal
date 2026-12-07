@@ -10710,3 +10710,7 @@ html.mp-open:not(#\9):not(#\9) body { touch-action: none !important; }
      reflection rather than a second pair of shoes; it is drawn upside down, so the fade runs "to top" in its own terms) */
   :root.psy .hero-split > .hero-split-left.strip-fit:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#)::after { -webkit-mask-image: linear-gradient(to top, #000 calc(var(--wz) + 8px), transparent calc(var(--wz) + 96px)); mask-image: linear-gradient(to top, #000 calc(var(--wz) + 8px), transparent calc(var(--wz) + 96px)); }
 }
+
+/* THE TOOLBAR LOGO IS THE CORPORATE LOGO (owner, 2026-12-07: "make the corporate logo the toolbar logo instead of the current one"):
+   the six blocks, as tall as the toolbar's buttons, in place of the rainbow lettering. It fades in and out as the lettering did. */
+:root .nav .nav-logo .nav-mark:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { display: block; height: 40px; width: auto; max-width: none; flex: none; user-select: none; -webkit-user-drag: none; }
