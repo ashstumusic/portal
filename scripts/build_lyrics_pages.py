@@ -387,6 +387,8 @@ def share_art(url):
     once from the full-size PNG beside the WebP (needs pillow) and committed; without it the WebP is used as before.
     """
     rel = urllib.parse.unquote(url.replace(SITE + '/', '', 1))
+    if 'social-card' in rel:   # (the site's own 1200x630 share picture is used as it is: squared to 1000x1000 like a cover it was squashed - reviews, 2026-12-06)
+        return url
     stem = os.path.splitext(os.path.basename(rel))[0]
     out_rel = 'Images/share/' + re.sub(r'[^a-z0-9]+', '-', stem.lower()).strip('-') + '.jpg'
     out = os.path.join(ROOT, out_rel)
