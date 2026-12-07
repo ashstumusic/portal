@@ -489,7 +489,10 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (owner, 2026-12-05 night, two iPad screenshots: "this is what the ipad looks like. fix" - Safari (every browser on an iPad or iPhone,
      and Safari on a Mac) draws the glow's see-through layer as a full blur over the whole picture, smearing the video. There the bloom is
      left out; the stronger colour, the halo and the corners stay.) */
-  @supports (font: -apple-system-body) { #latest :is(.hero-split-overlay, .hero-reel-shade)::before { display: none !important; } }
+  #latest :is(.hero-split-overlay, .hero-reel-shade)::before { display: none !important; }   /* (the glow is now the halation layer below, in every browser) */
+  #latest .hero-halo { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; z-index: 0 !important; pointer-events: none !important;
+    filter: blur(16px) saturate(1.25) !important; mix-blend-mode: screen !important; opacity: calc(.62 * var(--reel, 0)) !important; transform: scale(1.04) !important; }
+  @media (forced-colors: active) { #latest .hero-halo { display: none !important; } }
   /* (owner, 2026-12-06, screenshot of the bottom of the hero: "fix the hard cut off of the effect before the wave" - the glow is two layers, one
      over the picture and one over the strip of reel under the wave's edge, each blurred on its own; where they met, 56px above the wave,
      the two blurs did not match and drew a straight line across the film. They now overlap by 48px and fade one into the other.) */
@@ -6903,6 +6906,20 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
      - dust and hairs: on the occasional frame a speck or two of dust, now and then a hair, each there for one frame only, as on a print;
      - (and in the stylesheet: the edges darken in the shape of the projector's gate, a soft rectangle, as well as the corners.)
      All of it only while the film is showing, and none of it with reduced motion, Effects off or Save Data. */
+  /* HALATION FOR EVERY BROWSER (owner, 2026-12-06: "keep polishing the 60s video effect") - the warm glow around the film's bright parts
+     was drawn by blurring what lies behind a layer, which Safari (every iPhone and iPad) cannot do without smearing the whole picture, so
+     there it was left out. Now it is drawn from the film itself: twelve times a second a tiny copy of the frame (192 across) keeps only its
+     bright parts, tinted warm as light that bleeds through film is, and is laid back over the film enlarged and softened. One layer for
+     the whole frame (no seam above the wave), under the name (the letters stay crisp), as strong as the film is showing. */
+  var halo=document.createElement('canvas');halo.className='hero-halo';halo.setAttribute('aria-hidden','true');v.parentNode.insertBefore(halo,v.nextSibling);
+  (function(){var g=halo.getContext('2d',{willReadFrequently:true}),last=0,CW=192,CH=108,ok=true;
+    function draw(t){requestAnimationFrame(draw);if(!ok||!v.classList.contains('is-on')||!seen||document.hidden||v.readyState<2||t-last<83)return;last=t;
+      var r=v.getBoundingClientRect();if(!r.width)return;var ch=Math.max(40,Math.round(CW*r.height/r.width));if(halo.width!==CW||halo.height!==ch){halo.width=CW;halo.height=ch;}CH=ch;
+      var vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;var sc=Math.max(r.width/vw,r.height/vh),sw=r.width/sc,sh=r.height/sc,op=(getComputedStyle(v).objectPosition||'50% 50%').split(' ').map(parseFloat),sx=(vw-sw)*(isNaN(op[0])?.5:op[0]/100),sy=(vh-sh)*(isNaN(op[1])?.5:op[1]/100);
+      try{g.drawImage(v,sx,sy,sw,sh,0,0,CW,CH);var im=g.getImageData(0,0,CW,CH),d=im.data;
+        for(var i=0;i<d.length;i+=4){var L=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255,k=L>.5?Math.min(1,(L-.5)/.4):0;k*=k;d[i]=Math.min(255,d[i]*k*1.05);d[i+1]=d[i+1]*k*.72;d[i+2]=d[i+2]*k*.45;d[i+3]=255;}
+        g.putImageData(im,0,0);}catch(e){ok=false;}}   /* (a picture the browser will not let the page read is simply left without it) */
+    requestAnimationFrame(draw);})();
   var dust=document.createElement('canvas');dust.className='hero-dust';dust.setAttribute('aria-hidden','true');
   dust.style.cssText='position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:5!important;pointer-events:none!important;mix-blend-mode:normal!important;opacity:0;transition:opacity .6s!important;';
   v.parentNode.appendChild(dust);
