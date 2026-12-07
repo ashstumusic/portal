@@ -304,12 +304,12 @@ def inject_featured(page, rel, rel_idx=0):
     )
     page = re.sub(
         r'(id="featured-play"[^>]*aria-label=")[^"]*(")',
-        lambda m: m.group(1) + 'Play ' + esc(rel['name']) + m.group(2),
+        lambda m: m.group(1) + 'Play album: ' + esc(rel['name']) + m.group(2),
         page, count=1,
     )
     page = re.sub(
         r'(id="featured-play"[^>]*title=")[^"]*(")',
-        lambda m: m.group(1) + 'Play ' + esc(rel['name']) + m.group(2),
+        lambda m: m.group(1) + 'Play album: ' + esc(rel['name']) + m.group(2),
         page, count=1,
     )
     page = re.sub(
