@@ -7475,13 +7475,12 @@ function btnEdge(){var wide=innerWidth>600;[].forEach.call(document.querySelecto
 /* THE LATEST RELEASE PANEL, AFTER THE REVIEWS (owner, 2026-12-07: "some things about the featured section of the home section could be
    better" ... "fix them all"):
    - Spotify leads the streaming buttons there (where most listeners are);
-   - Download says what it is - "Free download" - with a small line under it of what comes: the songs, a ZIP, its size;
+   - under Download, a small line of what comes: free, the songs, a ZIP, its size;
    - one width down the column: the streaming card and the Play / Download row as wide as the cover, or as the card's four buttons need if
      that is more - and then the cover grows to match where the screen has the height for it. */
 function featTidy(){var p=document.getElementById('party');if(!p)return;
   var st=p.querySelector('.f-stores'),sp=st&&st.querySelector('.pt--spotify');if(sp){var a=sp.closest('a');if(a&&st.firstElementChild!==a)st.insertBefore(a,st.firstElementChild);}
-  var d=document.getElementById('featured-dl');if(d&&!d.hidden){var w=d.querySelector('.btn-word');if(w&&w.textContent.trim()==='Download')w.textContent='Free download';
-    var al=d.getAttribute('aria-label')||'';if(/^Download /.test(al)){d.setAttribute('aria-label',al.replace(/^Download /,'Free download: '));d.title=d.getAttribute('aria-label');}
+  var d=document.getElementById('featured-dl');if(d&&!d.hidden){var al=d.getAttribute('aria-label')||'';   /* (the word stays "Download", as on every other download button: owner, 2026-12-07, "its inconsistent now. one button says free download while the rest just say download" - that it is free is said in the line under it) */
     var fa=d.parentElement,m=/\((\d+) tracks?, about (\d+) MB\)/.exec(al)||/\((\d+) tracks?, about (\d+) MB\)/.exec(d.getAttribute('aria-label')||'');
     if(fa&&m){var n=p.querySelector('.f-dl-note');if(!n){n=document.createElement('p');n.className='f-dl-note';n.setAttribute('aria-hidden','true');fa.parentNode.insertBefore(n,fa.nextSibling);}
       var tx='Free · '+m[1]+' songs as one ZIP · about '+m[2]+' MB';if(n.textContent!==tx)n.textContent=tx;n.style.setProperty('order',getComputedStyle(fa).order,'important');}}}
