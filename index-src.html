@@ -6972,10 +6972,13 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
     +'<feGaussianBlur in="SourceGraphic" stdDeviation="0" result="soft"/>'   /* (the film's softness, 0 to 0.35px with the film) */
     +'<feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="1" seed="1" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="g"/><feComponentTransfer in="g" result="gs"><feFuncR type="linear" slope=".55" intercept=".225"/><feFuncG type="linear" slope=".55" intercept=".225"/><feFuncB type="linear" slope=".55" intercept=".225"/></feComponentTransfer>'
     +'<feBlend in="gs" in2="soft" mode="overlay" result="b"/><feComposite in="b" in2="soft" operator="in" result="grained"/>'
-    +'<feGaussianBlur in="SourceGraphic" stdDeviation="9" result="wide"/><feColorMatrix in="wide" type="matrix" values="1.05 0 0 0 0  0 .72 0 0 0  0 0 .45 0 0  0 0 0 0 0" result="halo"/>'   /* (the film's halation round the letters: warm, its strength set with the film) */
+    +'<feColorMatrix in="SourceGraphic" type="matrix" values="1.05 0 0 0 0  0 .72 0 0 0  0 0 .45 0 0  .47 1.57 .16 0 -.75" result="lit"/><feGaussianBlur in="lit" stdDeviation="9" result="wide"/><feComponentTransfer in="wide" result="halo"><feFuncA type="linear" slope="0"/></feComponentTransfer>'
+    /* (the film's halation round the letters: warm, its strength set with the film. Only the bright letters glow - the glow's strength is
+       keyed to brightness, so the dark rim and block give none: blurring them had laid a grey oval haze round the name - owner, 2026-12-06:
+       "you can visibly see a grey oval halo around the ash stu logo") */
     +'<feMerge><feMergeNode in="halo"/><feMergeNode in="grained"/></feMerge></filter>';
-  document.body.appendChild(gsvg);var turb=gsvg.querySelector('feTurbulence'),seed=1,gSoft=gsvg.querySelector('feGaussianBlur'),gHalo=gsvg.querySelector('feColorMatrix[result="halo"]'),lastFilmK=-1;
-  function filmName(k){if(Math.abs(k-lastFilmK)<.02&&!(k===0&&lastFilmK!==0))return;lastFilmK=k;gSoft.setAttribute('stdDeviation',(.35*k).toFixed(3));gHalo.setAttribute('values','1.05 0 0 0 0  0 .72 0 0 0  0 0 .45 0 0  0 0 0 '+(.42*k).toFixed(3)+' 0');}
+  document.body.appendChild(gsvg);var turb=gsvg.querySelector('feTurbulence'),seed=1,gSoft=gsvg.querySelector('feGaussianBlur'),gHalo=gsvg.querySelector('feComponentTransfer[result="halo"] feFuncA'),lastFilmK=-1;
+  function filmName(k){if(Math.abs(k-lastFilmK)<.02&&!(k===0&&lastFilmK!==0))return;lastFilmK=k;gSoft.setAttribute('stdDeviation',(.35*k).toFixed(3));gHalo.setAttribute('slope',(.5*k).toFixed(3));}
   (function(){var g=dust.getContext('2d'),last=0,W=0,H=0;
     /* (it idles when there is nothing to do: off screen, in a hidden tab or with the film resting, it touches nothing - the page's styles are
        read and written only when something has changed, and the shade's strength is copied only while the film is fading or showing) */
