@@ -591,6 +591,12 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   html.player-on body { padding-bottom: 0 !important; }
   html.player-on .site-foot { padding-bottom: calc(var(--np-h, 0px) + 10px) !important; }
   .site-foot { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 100vh 0 100vh rgba(20, 22, 29, .97) !important; }
+  /* (owner, 2026-12-07, the same iPad screenshot again: "this should not be possible but it still is". The footer's shadow never showed:
+     body hides what spills sideways (overflow-x: hidden), which also cuts off whatever hangs below its own box, the shadow included, so
+     Safari's bounce still showed the fixed rainbow behind. The footer's colour now carries on below the page from body itself - its own
+     shadow is not cut by its own overflow, and paints over the fixed background (z-index -1) like any page content. The page ends at the
+     footer, so the colour starts exactly where the footer does. A full screen of it, twice over, for the hardest pull.) */
+  body { box-shadow: 0 200vh 0 200vh #14161d !important; }
   #player-bar #np-track.marquee { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%) !important; }
   /* 5. the video player is solid black while a video loads, never a see-through hole; the page behind is dimmed further on tablets and phones */
   #lb-video { background: #000 !important; }
