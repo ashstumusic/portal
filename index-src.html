@@ -608,6 +608,9 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      letters and washing its slate edge to a muddy grey-brown. The name now sits above the glow - crisp, its edge solid - and still
      under the film grain, so it stays part of the same piece of film. */
   #latest #hero-brand { z-index: 4 !important; }
+  /* (owner, 2026-12-06, screenshot of an opened album: "align all the buttons") an unreleased song's Soon pill started 6px left of a released
+     song's Play button, so the titles beside them jogged by 6px too. The pill now starts where Play does; every title starts on one line. */
+  @media (min-width: 601px) { :is(#music, #epk) .rel-track.rel-track--upcoming > .rel-track-later { margin-left: 4px !important; } }
   /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
   #music .sec-listen > .sec-stores { gap: 8px !important; } @media (max-width: 900px) { #music .sec-listen > .sec-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   /* (owner, 2026-12-05, screenshot of the search bar under the mouse: "fix" - the field turns gold like every button, but its hint,
