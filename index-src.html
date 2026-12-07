@@ -3638,7 +3638,8 @@ var KIT_DOC = {
   W: 612, H: 792, M: 72, HEAD: 54,
   INK: '17191F', SOFT: '3A3F4A', GREY: '5F6673', RULE: 'D9DBE3', LINK: '0F6699',
   title: [26, 31], lead: [12, 17.5], body: [10, 15], line: [10, 14.5], h2: 8, song: [15, 19], from: 9.5, label: 7, note: 9, rel: [11, 9.5], meta: 8.5, foot: 7.5,
-  logo: 18, logoLead: 13.5, tile: 14, tileGap: 1, tileFS: 12, tileShadow: .7, labelCol: 136, ind: 12, sectionBefore: 26, songBefore: 30, gap: 8
+  logo: 18, logoLead: 13.5, tile: 14, tileGap: 1, tileFS: 12, tileShadow: .7, tileInk: 'E5E5EA',   /* (the letters a light grey: owner, 2026-12-07, "make the letter fill some light grey color") */
+  labelCol: 136, ind: 12, sectionBefore: 26, songBefore: 30, gap: 8
 };
 function kitShowUrl(u) {   // (a web address as it is shown: short; the link keeps all of it)
   if (!/^https?:/.test(u)) return u;
@@ -3656,7 +3657,7 @@ function kitLogoPng() {   // (the colour-block logo as a picture, for Word: the 
     g.fillStyle = '#' + KIT_HUES[k]; g.fillRect(x * S, y * S, T * S, T * S);
     var w = g.measureText(ch).width / S, lx = (x + (T - w) / 2) * S, ly = (y + T - (T - xh) / 2) * S, sh = K.tileShadow * S;
     g.fillStyle = '#' + KIT_HUES_DEEP[k]; g.fillText(ch, lx + sh * .5, ly + sh);   /* (the deep shadow, then the white letter over it) */
-    g.fillStyle = '#fff'; g.fillText(ch, lx, ly); });
+    g.fillStyle = '#' + K.tileInk; g.fillText(ch, lx, ly); });
   var b = atob(cv.toDataURL('image/png').split(',')[1]), u8 = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
   return { png: u8, w: W, h: H };
 }
@@ -3666,7 +3667,7 @@ var KIT_PAPER_CSS = (function(K) { var c = function(h) { return '#' + h; };
   '.sheet{max-width:' + K.W + 'pt;margin:0 auto;padding:' + K.HEAD + 'pt ' + K.M + 'pt 36pt;background:#fff;color:' + c(K.INK) + ';font:' + K.body[0] + 'pt/' + K.body[1] + 'pt Helvetica,Arial,sans-serif;text-align:left;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}' +
   'a{color:' + c(K.LINK) + ';text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}a:focus-visible{outline:2pt solid ' + c(K.LINK) + ';outline-offset:1pt}' +
   '.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12pt;padding-bottom:9pt;border-bottom:.6pt solid ' + c(K.RULE) + '}' +
-  '.brand{display:inline-grid;grid-template-columns:repeat(3,' + K.tile + 'pt);grid-auto-rows:' + K.tile + 'pt;gap:' + K.tileGap + 'pt}.brand .b{display:flex;align-items:center;justify-content:center;color:#fff;font:700 ' + K.tileFS + 'pt/1 Helvetica,Arial,sans-serif;padding-bottom:.4pt}' +
+  '.brand{display:inline-grid;grid-template-columns:repeat(3,' + K.tile + 'pt);grid-auto-rows:' + K.tile + 'pt;gap:' + K.tileGap + 'pt}.brand .b{display:flex;align-items:center;justify-content:center;color:#' + K.tileInk + ';font:700 ' + K.tileFS + 'pt/1 Helvetica,Arial,sans-serif;padding-bottom:.4pt}' +
   '.who{text-align:right;line-height:' + (K.tile + K.tileGap) + 'pt;padding-bottom:2pt}.who .doc{display:block;font-size:' + K.label + 'pt;font-weight:700;letter-spacing:1.2pt;color:' + c(K.GREY) + '}.who .site{display:block;font-size:' + K.meta + 'pt;letter-spacing:.2pt;color:' + c(K.GREY) + '}' +
   'h1{font-size:' + K.title[0] + 'pt;line-height:' + K.title[1] + 'pt;letter-spacing:-.4pt;font-weight:700;margin:26pt 0 10pt}' +
   '.meta{font-size:' + K.meta + 'pt;letter-spacing:.2pt;color:' + c(K.GREY) + ';margin-bottom:8pt}.from{font-size:' + K.from + 'pt;font-style:italic;color:' + c(K.GREY) + ';margin-bottom:8pt}' +
@@ -4379,7 +4380,7 @@ function kitPdf(txt, sig) {
   // THE LETTERHEAD: the stacked logo at the left; what the document is, and the site, at the right on the same two lines; a hairline
   newPage();
   var TT = K.tile, TG = K.tileGap, top = H - K.HEAD, r1 = top - TT, r2 = top - 2 * TT - TG, lift = (TT - K.tileFS * .523) / 2, L1 = r1 + lift, L2 = r2 + lift;
-  'ashstu'.split('').forEach(function(ch, k) { var x = ML + (k % 3) * (TT + TG), yb = k < 3 ? r1 : r2; rect(x, yb, TT, TT, HUE[k]); var lx = x + (TT - wid(ch, 'F2', K.tileFS)) / 2; text(ch, lx + K.tileShadow / 2, yb + lift - K.tileShadow, 'F2', K.tileFS, rgb(KIT_HUES_DEEP[k])); text(ch, lx, yb + lift, 'F2', K.tileFS, [1, 1, 1]); });   /* (the colour-block logo: six squares, white letters) */
+  'ashstu'.split('').forEach(function(ch, k) { var x = ML + (k % 3) * (TT + TG), yb = k < 3 ? r1 : r2; rect(x, yb, TT, TT, HUE[k]); var lx = x + (TT - wid(ch, 'F2', K.tileFS)) / 2; text(ch, lx + K.tileShadow / 2, yb + lift - K.tileShadow, 'F2', K.tileFS, rgb(KIT_HUES_DEEP[k])); text(ch, lx, yb + lift, 'F2', K.tileFS, rgb(K.tileInk)); });   /* (the colour-block logo: six squares, white letters) */
   var kind = kitDocKind(D.title), kw = wid(kind, 'F2', K.label, 1.2) - 1.2; text(kind, ML + CW - kw, L1, 'F2', K.label, GREY, 1.2);
   var site = 'ashstu.art', sw = wid(site, 'F1', K.meta, .2) - .2; text(site, ML + CW - sw, L2, 'F1', K.meta, GREY, .2); pg.links.push([ML + CW - sw, L2 - 2.5, ML + CW, L2 + 8, 'https://ashstu.art']);
   rect(ML, r2 - 9, CW, .6, RULE);
