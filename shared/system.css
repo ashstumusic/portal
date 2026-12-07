@@ -10712,5 +10712,10 @@ html.mp-open:not(#\9):not(#\9) body { touch-action: none !important; }
 }
 
 /* THE TOOLBAR LOGO IS THE CORPORATE LOGO (owner, 2026-12-07: "make the corporate logo the toolbar logo instead of the current one"):
-   the six blocks, as tall as the toolbar's buttons, in place of the rainbow lettering. It fades in and out as the lettering did. */
-:root .nav .nav-logo .nav-mark:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { display: block; height: 40px; width: auto; max-width: none; flex: none; user-select: none; -webkit-user-drag: none; }
+   the six blocks, as tall as the toolbar's buttons, in place of the rainbow lettering. It fades in and out as the lettering did.
+   ("polish the toolbar more", same day: 44px, the buttons' own height, so its top and bottom edges line up with theirs; and the hairline after it
+   stands in the middle of the 29px between the logo and Apple Music - it was 16px from the logo and 12px from the button; and the logo
+   8px from Home, the gap every button in the row keeps - it was 9.) */
+:root .nav .nav-logo .nav-mark:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { display: block; height: 44px; width: auto; max-width: none; flex: none; user-select: none; -webkit-user-drag: none; }
+:root.psy .nav.scrolled.pf-left .nav-platforms:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\#)::before { left: 6px; }
+@media (min-width: 768px) { :root.js.psy .nav .nav-logo:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { padding-left: 61px !important; } }
