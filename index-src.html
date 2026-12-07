@@ -7857,7 +7857,13 @@ Send. Until CONTACT_FORM_ID is set it opens the visitor's email app with the mes
     if (f.elements._gotcha.value) return;
     var bad = [].slice.call(f.querySelectorAll('input[required], textarea[required]')).filter(function(i) { return !i.checkValidity() || !i.value.trim(); });
     [].slice.call(f.querySelectorAll('.cf-field')).forEach(function(l) { l.classList.toggle('cf-bad', bad.indexOf(l.querySelector('input, textarea')) >= 0); });
-    if (bad.length) { say(bad[0].type === 'email' && bad[0].value ? 'That email address doesn’t look right.' : 'Please fill in your name and message.', 'err'); bad[0].focus(); return; }
+    /* (reviews, 2026-12-06, WCAG 3.3.1 - the owner's "polish the whole site": the message names only what is missing - "your name", "a message"
+       or both - and each empty field is marked as needing attention and tied to that message, so a screen reader says why when it lands there) */
+    if (!st.id) st.id = 'cf-status';
+    [].slice.call(f.querySelectorAll('input[required], textarea[required]')).forEach(function(i) { var isBad = bad.indexOf(i) >= 0; if (isBad) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', st.id); } else { i.removeAttribute('aria-invalid'); if (i.getAttribute('aria-describedby') === st.id) i.removeAttribute('aria-describedby'); } });
+    if (bad.length) {
+      var miss = bad.map(function(i) { return i.name === 'name' ? 'your name' : i.name === 'message' ? 'a message' : 'the ' + (i.name || 'field'); });
+      say(bad[0].type === 'email' && bad[0].value ? 'That email address doesn’t look right.' : 'Please write ' + (miss.length > 1 ? miss.slice(0, -1).join(', ') + ' and ' + miss[miss.length - 1] : miss[0]) + '.', 'err'); bad[0].focus(); return; }
     var name = f.elements.name.value.trim(), from = f.elements.email ? f.elements.email.value.trim() : '', msg = f.elements.message.value.trim();
     /* (the fields' own limits, held here too: maxlength only stops typing and pasting, not a value set by a script) */
     var long = [].slice.call(f.querySelectorAll('input[maxlength], textarea[maxlength]')).filter(function(i) { return i.value.length > +i.getAttribute('maxlength'); })[0];
