@@ -318,6 +318,8 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   dialog.kit-fmt .kd-title { margin-bottom: 20px !important; text-wrap: balance; }
   dialog.kit-fmt .kf-set { margin-bottom: 12px !important; }
   dialog.kit-fmt .kf-safe { margin-top: 4px !important; }
+  dialog.kit-fmt .kf-size { margin: 14px 0 0 !important; font: 600 14px/20px var(--font-ui) !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; font-variant-numeric: tabular-nums !important; }   /* (the download's size, over the buttons) */
+  dialog.kit-fmt .kf-size:empty { display: none !important; }
   dialog.kit-fmt .kf-btns { position: sticky !important; bottom: -24px !important; z-index: 2 !important; margin: 16px -24px -24px !important; padding: 12px 24px 16px !important;
     background: #24262f !important; box-shadow: 0 -1px 0 rgba(255,255,255,.1), 0 -14px 16px -10px rgba(0,0,0,.45) !important; }
   /* (owner, 2026-12-05 night, a screenshot of a song row under the mouse in a narrow window, its title black on the dark card: "fix".
@@ -636,15 +638,13 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #releases-grid .rel-tl-toggle > .rel-tl-label > .sr-only { display: block !important; }   /* (the album's name for screen readers, beside "Expand": see tlNames) */
   /* THE LATEST RELEASE PANEL, AFTER THE REVIEWS (owner, 2026-12-07, "fix them all"): the cover gets the panel's rounded corners and lifts off the
      background on a soft shadow; the title keeps its colour with a faint shadow so it reads where the background turns light; no red dot in the
-     tag (it read as "LIVE"); the caption under Download. */
+     tag (it read as "LIVE"); */
   #party .featured-art-wrap { border-radius: 12px !important; box-shadow: 0 12px 30px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .25) !important; }
   #party .featured-art-wrap > :is(img, .art-sheen) { border-radius: 12px !important; }
   @media (max-width: 600px) { #party .featured-art-wrap, #party .featured-art-wrap > :is(img, .art-sheen) { border-radius: 8px !important; } }
   #party .featured-title :is(.toon-face, .toon-sheen) { text-shadow: 0 1px 2px rgba(0, 0, 0, .35) !important; }
   #featured-badge::before { display: none !important; }
   #featured-badge { padding-left: 14px !important; padding-right: 14px !important; }
-  #party .f-dl-note { margin: -8px 0 0 !important; font: 500 12px/16px var(--font-ui) !important; letter-spacing: .01em !important; color: rgba(245, 245, 247, .86) !important; text-align: center !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .4) !important; }
-  @media (max-width: 600px) { #party .f-dl-note { display: none !important; } }   /* (on a phone the first screen has no line to spare: the details stay in Download's spoken name. The four streaming buttons stay in one row there - two by two made the card 68px taller and the cover shrank to fit) */
   /* 4. The Music section's own Listen-on tiles stand 8px apart, as the others do (they were 2px apart). */
   #music .sec-listen > .sec-stores { gap: 8px !important; } @media (max-width: 900px) { #music .sec-listen > .sec-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   /* (owner, 2026-12-05, screenshot of the search bar under the mouse: "fix" - the field turns gold like every button, but its hint,
@@ -4149,6 +4149,7 @@ function kitPickFormats(what, kinds, opener) {
           opt('text', 'docx', 'Word (DOCX)', 'To edit or quote from in Word, Pages or Google Docs.', tx === 'docx')) : '') +
         /* (a reminder on every download that it is only the artist's own work, linked to the promise: owner, 2026-11-29) */
         '<p class="kf-safe"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Only my own music, video, photographs and writing - nothing to install, and nothing embedded but each file\u2019s own label (title, cover, credit). <a href="/privacy/">See my privacy &amp; safety promise</a></span></p>' +
+        '<p class="kf-size" aria-live="polite"></p>' +   /* (the download's size, for what is checked: owner, 2026-12-07, "add the file size to the download menu") */
         '<div class="kf-btns"><button type="submit" value="go" class="rel-btn rel-dl kf-go" aria-label="Download"><svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></button>' +
         '<button type="submit" value="cancel" class="rel-lyrics-toggle kd-close" aria-label="Cancel"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></form>';
       var form = _fdlg.querySelector('form');
@@ -4159,7 +4160,7 @@ function kitPickFormats(what, kinds, opener) {
         var btns = form.querySelector('.kf-btns');
         kinds.parts.forEach(function(pt) { var inp = form.querySelector('.kf-set:not(.kf-parts) [name=' + kOf[pt.key] + ']'); if (inp) form.insertBefore(inp.closest('.kf-set'), btns); });
       }
-      var sets = form.querySelectorAll('.kf-set:not(.kf-parts)'), go = form.querySelector('.kf-go');
+      var sets = form.querySelectorAll('.kf-set:not(.kf-parts)'), go = form.querySelector('.kf-go'), pick = null;
       var PK = kinds.partKind || { audio: 'song', text: 'lyrics' };   /* (which bubble each kind's formats belong to) */
       var partOf = function(fs) { if (!kinds.parts) return ''; for (var k in PK) if (fs.querySelector('[name=' + k + ']')) return PK[k]; return ''; };
       var partBox = function(k) { return form.querySelector('[name=part][value=' + k + ']'); };
@@ -4173,7 +4174,28 @@ function kitPickFormats(what, kinds, opener) {
           if (!fs.hidden && on) any = true;
         });
         go.disabled = !any;   /* (at least one thing to download) */
+        sizeNow();
       };
+      /* (the size: each file's own size, worked out for the format checked - a WAV is about 4.4 times its 320 kbps MP3, an M4A about 0.8,
+         a JPEG about 0.45 of its PNG, a WebP 0.3; a video's sound alone, from its length. Files whose size is not known yet are asked of
+         the server once.) */
+      var files = kinds.files || [], szEl = form.querySelector('.kf-size');
+      var sizeNow = function() {
+        if (!szEl || typeof pick !== 'function') return; var t = 0, any = false;
+        files.forEach(function(f) {
+          if (f.part && partBox(f.part) && !partBox(f.part).checked) return;
+          var c = pick(f.kind, false); if (!c) return;
+          var b = f.bytes, sc = f.secs, v = null;
+          if (f.kind === 'audio') v = c === 'mp3' ? (b != null ? b : sc ? sc * 40000 : null) : c === 'wav' ? (sc ? sc * 176400 : b != null ? b * 4.41 : null) : (sc ? sc * 32000 : b != null ? b * .8 : null);
+          else if (f.kind === 'video') v = c === 'mp3' ? (sc ? sc * 24000 : null) : c === 'wav' ? (sc ? sc * 176400 : null) : b;
+          else if (f.kind === 'image') v = b == null ? null : c === 'jpg' ? b * .45 : c === 'webp' ? b * .3 : b;
+          else if (f.kind === 'text') v = (b == null ? 4000 : b) * (c === 'pdf' ? 2 : 1) + (c === 'pdf' ? 12000 : c === 'docx' ? 9000 : 0);
+          if (v != null) { t += v; any = true; }
+        });
+        var mb = t / 1048576;
+        szEl.textContent = !any ? '' : 'Size: ' + (mb < 1 ? 'under 1 MB' : 'about ' + (mb < 10 ? mb.toFixed(1).replace(/\.0$/, '') : Math.round(mb)) + ' MB');
+      };
+      Promise.all(files.map(function(f) { if (f.bytes != null || !f.src) return null; return fetch(kitUrl(f.src), { method: 'HEAD' }).then(function(r) { var n = +r.headers.get('content-length'); if (n) f.bytes = n; }, function() {}); })).then(function() { sizeNow(); });
       form.addEventListener('change', function(e) {
         var x = e.target;
         if (x.name === 'part') {
@@ -4191,7 +4213,8 @@ function kitPickFormats(what, kinds, opener) {
       });
       sync();
       // (a kind in this download with nothing checked, or whose file is unchecked, is false: left out)
-      var pick = function(k, d) { var fs = form.querySelector('[name=' + k + ']'); if (!fs) return saved[k] || d; fs = fs.closest('.kf-set'); var x = !fs.hidden && fs.querySelector('[name=' + k + ']:checked'); return x ? x.value : false; };
+      pick = function(k, d) { var fs = form.querySelector('[name=' + k + ']'); if (!fs) return saved[k] || d; fs = fs.closest('.kf-set'); var x = !fs.hidden && fs.querySelector('[name=' + k + ']:checked'); return x ? x.value : false; };
+      sizeNow();
       var finish = function() {
         _fdlg.removeEventListener('close', finish);
         if (opener && opener.focus) opener.focus();
@@ -4685,7 +4708,10 @@ function kitConvert(f, data, fmt, coverBytes) {
 // One file, chosen and saved on its own (a photo's, a video's or a text file's own Download)
 // One file, chosen and saved on its own (a song's, a photo's, a video's, a lyric sheet's own Download). src: a site path, or
 // a function giving the file's bytes (a song's words, written here). tag: a song's details for its label.
+function kitKindOf(p) { return /\.(mp3|wav|m4a)$/i.test(p) ? 'audio' : /\.(mp4|mov|m4v)$/i.test(p) ? 'video' : /\.(png|jpe?g|webp)$/i.test(p) ? 'image' : 'text'; }   // (what kind of file a path is, for the download menu's size)
+function kitSecs(l) { var m = /^(\d+):(\d\d)$/.exec(String(l || '')); return m ? +m[1] * 60 + +m[2] : 0; }
 function kitSaveOne(src, name, kinds, opener, tag) {
+  if (!kinds.files) { var k1 = ['audio', 'video', 'image', 'text'].filter(function(k) { return kinds[k]; })[0]; kinds.files = [typeof src === 'string' ? { kind: k1, src: src } : { kind: k1, bytes: 4000 }]; }   /* (its size, for the menu) */
   return kitPickFormats(name.replace(/\.[a-z0-9]+$/i, ''), kinds, opener).then(function(fmt) { if (fmt) return kitSaveGo(src, name, fmt, opener, tag); });
 }
 function kitSaveGo(src, name, fmt, opener, tag) {
@@ -4721,7 +4747,7 @@ function songDownload(s, opener) {
     { key: 'song', label: 'The song', note: 'The recording, labelled with its album and cover.', on: was.song !== false },
     { key: 'lyrics', label: 'The lyrics', note: 'The words, as a text file, PDF or Word document.', on: was.lyrics !== false }
   ];
-  return kitPickFormats(plain, { audio: 1, text: 1, parts: parts }, opener).then(function(fmt) {
+  return kitPickFormats(plain, { audio: 1, text: 1, parts: parts, files: [{ kind: 'audio', part: 'song', src: s.file }, { kind: 'text', part: 'lyrics', bytes: 4000 }] }, opener).then(function(fmt) {
     if (!fmt) return;
     var p = fmt.parts || {};
     if (p.song && !p.lyrics) return kitSaveGo(s.file, s.fname, fmt, opener, s.tag);
@@ -4761,7 +4787,7 @@ function videoDownload(v, opener) {
     { key: 'audio', label: 'Just the audio', note: 'The sound alone, for a playlist, a radio station or an editor.', on: was['v:audio'] === true }
   ];
   if (v.captions) parts.push({ key: 'lyrics', label: 'The lyrics', note: 'The words as sung, transcribed from the video\'s captions.', on: was['v:lyrics'] === true });
-  return kitPickFormats(title, { video: 1, audio: 1, text: v.captions ? 1 : 0, parts: parts, partsKey: 'v:', partKind: { video: 'video', audio: 'audio', text: 'lyrics' }, audioTitle: 'Just the audio' }, opener).then(function(fmt) {
+  return kitPickFormats(title, { video: 1, audio: 1, text: v.captions ? 1 : 0, parts: parts, partsKey: 'v:', partKind: { video: 'video', audio: 'audio', text: 'lyrics' }, audioTitle: 'Just the audio', files: [{ kind: 'video', part: 'video', src: v.file }, { kind: 'audio', part: 'audio', secs: kitSecs(v.length || v.duration) }, { kind: 'text', part: 'lyrics', bytes: 4000 }] }, opener).then(function(fmt) {
     if (!fmt) return;
     var p = fmt.parts || {}, items = [];
     if (p.video && fmt.video) items.push({ src: v.file, path: vName, kind: 'video' });
@@ -4834,7 +4860,7 @@ function liveZip(files, filename, onStep, fmt) {
 var _kitBusy = false;
 function kitZip(status, btn) {
   if (_kitBusy || !KIT) return;
-  kitPickFormats('the press kit', { audio: 1, image: 1, video: 1, text: 1, audioTitle: 'Audio Tracks' }, btn).then(function(fmt) { if (fmt) kitZipGo(status, btn, fmt); });
+  kitPickFormats('the press kit', { audio: 1, image: 1, video: 1, text: 1, audioTitle: 'Audio Tracks', files: KIT.files.map(function(f) { return { kind: kitKindOf(f.path), bytes: f.bytes, secs: kitSecs(f.length) }; }) }, btn).then(function(fmt) { if (fmt) kitZipGo(status, btn, fmt); });
 }
 function kitZipGo(status, btn, fmt) {
   if (_kitBusy) return; _kitBusy = true;
@@ -4852,7 +4878,7 @@ function kitZipGo(status, btn, fmt) {
 function albumZip(btn, rIdx) {
   var rel = RELEASE_LIST[rIdx];
   if (!rel || !rel.zip || !rel.zip.files || btn.getAttribute('aria-busy') === 'true') return;
-  kitPickFormats(rel.name, { audio: 1, image: 1, text: 1 }, btn).then(function(fmt) { if (fmt) albumZipGo(btn, rIdx, fmt); });
+  kitPickFormats(rel.name, { audio: 1, image: 1, text: 1, files: rel.zip.files.map(function(f) { return { kind: kitKindOf(f.path), bytes: f.bytes }; }) }, btn).then(function(fmt) { if (fmt) albumZipGo(btn, rIdx, fmt); });
 }
 function albumZipGo(btn, rIdx, fmt) {
   var rel = RELEASE_LIST[rIdx];
@@ -7208,7 +7234,7 @@ function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.
   if(t)for(var i=0;i<bd.length;i++){bd[i].style.setProperty('order',String(bo),'important');bd[i].style.setProperty('margin-top','0','important');bd[i].style.setProperty('margin-bottom','0','important');bd[i].style.setProperty('align-self','center','important');}
   /* (owner, later, screenshot: "vertically tighten the latest release a tad" - one even 12px between the cover, the badge, the
      name, the streaming card and the buttons; they had drifted to 38 and 24) */
-  var aw=p.querySelector('.featured-art-wrap'),I2=function(e,pp,v){if(e)e.style.setProperty(pp,v,'important');};I2(p,'row-gap',(p._gap||16)+'px');I2(aw,'margin-bottom','0');I2(t,'margin-top','0');I2(t,'margin-bottom','0');I2(p.querySelector('.featured-btns'),'margin-top','0');I2(p.querySelector('.featured-btns'),'margin-bottom','0');I2(p.querySelector('.f-actions'),'margin-top',(p.querySelector('.f-dl-note')||{})._off?'0':'8px');   /* (8px more above Play and Download than between the other parts: they are the "here, on this page" step, set apart from the streaming card - reviews, 2026-12-07) */
+  var aw=p.querySelector('.featured-art-wrap'),I2=function(e,pp,v){if(e)e.style.setProperty(pp,v,'important');};I2(p,'row-gap',(p._gap||16)+'px');I2(aw,'margin-bottom','0');I2(t,'margin-top','0');I2(t,'margin-bottom','0');I2(p.querySelector('.featured-btns'),'margin-top','0');I2(p.querySelector('.featured-btns'),'margin-bottom','0');I2(p.querySelector('.f-actions'),'margin-top','8px');   /* (8px more above Play and Download than between the other parts: they are the "here, on this page" step, set apart from the streaming card - reviews, 2026-12-07) */
   /* (owner, later: "make the release artwork a tad bigger in the featured section" - a tenth larger than the layout gives it:
      440 on a desktop, 185 on a phone) */
   if(aw){var vw=innerWidth;if(aw._vw!==vw){aw._vw=vw;['width','flex','max-width','height'].forEach(function(x){aw.style.removeProperty(x);});var w0=aw.getBoundingClientRect().width,w1=Math.round(Math.min(w0*1.1,p.clientWidth-48));if(w0>0){aw._natW=w1;aw._cardW=0;I2(aw,'width',w1+'px');I2(aw,'flex','0 0 auto');I2(aw,'max-width','none');I2(aw,'height',w1+'px');}}}
@@ -7481,9 +7507,7 @@ function btnEdge(){var wide=innerWidth>600;[].forEach.call(document.querySelecto
 function featTidy(){var p=document.getElementById('party');if(!p)return;
   var st=p.querySelector('.f-stores'),sp=st&&st.querySelector('.pt--spotify');if(sp){var a=sp.closest('a');if(a&&st.firstElementChild!==a)st.insertBefore(a,st.firstElementChild);}
   var d=document.getElementById('featured-dl');if(d&&!d.hidden){var al=d.getAttribute('aria-label')||'';   /* (the word stays "Download", as on every other download button: owner, 2026-12-07, "its inconsistent now. one button says free download while the rest just say download" - that it is free is said in the line under it) */
-    var fa=d.parentElement,m=/\((\d+) tracks?, about (\d+) MB\)/.exec(al)||/\((\d+) tracks?, about (\d+) MB\)/.exec(d.getAttribute('aria-label')||'');
-    if(fa&&m){var n=p.querySelector('.f-dl-note');if(!n){n=document.createElement('p');n.className='f-dl-note';n.setAttribute('aria-hidden','true');fa.parentNode.insertBefore(n,fa.nextSibling);}
-      var tx='Free · '+m[1]+' songs as one ZIP · about '+m[2]+' MB';if(n.textContent!==tx)n.textContent=tx;n.style.setProperty('order',getComputedStyle(fa).order,'important');}}}
+  }}
 function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap'),box=p.querySelector('.featured-btns'),fa=p.querySelector('.f-actions');if(!aw||!box||!fa)return;
   var cw=aw.getBoundingClientRect().width,bw=box.getBoundingClientRect().width,fw=fa.getBoundingClientRect().width;if(!cw||!bw)return;
   var W=Math.round(Math.max(cw,bw));if(Math.abs(bw-W)>.5||Math.abs(fw-W)>.5){[box,fa].forEach(function(e){var z=parseFloat(getComputedStyle(e).zoom)||1;e.style.setProperty('width',(W/z).toFixed(2)+'px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('box-sizing','border-box','important');});}   /* (in the item's own units: on a large screen the column is drawn 1.25x) */
@@ -7491,9 +7515,8 @@ function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.qu
   var ar=aw.getBoundingClientRect(),ac=ar.left+ar.width/2;[box,fa].forEach(function(e){var cur=e.style.getPropertyValue('translate');e.style.setProperty('transition','none','important');e.style.setProperty('translate','none','important');var r=e.getBoundingClientRect(),z=parseFloat(getComputedStyle(e).zoom)||1,dx=ac-(r.left+r.width/2),v=Math.abs(dx)>.5?(dx/z).toFixed(2)+'px 0':'none';e.style.setProperty('translate',v,'important');});
   if(cw<W-.5&&!aw._grew){var before=p.scrollHeight>p.clientHeight+1,ow=aw.style.getPropertyValue('width'),oh=aw.style.getPropertyValue('height');var az=parseFloat(getComputedStyle(aw).zoom)||1;aw.style.setProperty('width',(W/az).toFixed(2)+'px','important');aw.style.setProperty('height',(W/az).toFixed(2)+'px','important');
     if((!before&&p.scrollHeight>p.clientHeight+1)||(scrollY<2&&fa.getBoundingClientRect().bottom>innerHeight)){aw.style.setProperty('width',ow,'important');aw.style.setProperty('height',oh,'important');}aw._grew=1;}   /* (the cover grows only if Play and Download still fit on the first screen) */
-  /* (the caption under Download, and the 8px above Play, give way when the first screen has no room for them) */
-  var nt=p.querySelector('.f-dl-note');if(nt&&!nt._off&&scrollY<2&&fa.getBoundingClientRect().bottom+(nt.getBoundingClientRect().height?nt.getBoundingClientRect().height+4:0)>innerHeight){nt._off=1;nt.style.setProperty('display','none','important');fa.style.setProperty('margin-top','0','important');p._fit=null;setTimeout(function(){heroFit(true);},0);}}
-addEventListener('resize',function(){var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap');if(aw)aw._grew=0;var nt=p.querySelector('.f-dl-note');if(nt&&nt._off){nt._off=0;nt.style.removeProperty('display');}[p.querySelector('.featured-btns'),p.querySelector('.f-actions')].forEach(function(e){if(e)e.style.removeProperty('translate');});});
+}
+addEventListener('resize',function(){var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap');if(aw)aw._grew=0;[p.querySelector('.featured-btns'),p.querySelector('.f-actions')].forEach(function(e){if(e)e.style.removeProperty('translate');});});
 function mark(){q=0;tlNames();btnEdge();glass();listenLeft();kitTidy();toonTitles();centreBtns();oneWatch();plates();nameLetters();confettiClear();uiTitles();toggles();metaList();heroTidy();featTidy();heroFit();heroEq();colEq();mpYt();apart();balance();labels();tileAlign();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
   var bs=document.querySelectorAll('input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}
     /* (a song's row redraws its pill when it starts or stops playing: the new pill is painted again, so Pause is as green as Play) */
