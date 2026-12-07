@@ -10733,3 +10733,12 @@ html.mp-open:not(#\9):not(#\9) body { touch-action: none !important; }
    page and beside the About card; and the hairline after it shows all the time, not only once the page has scrolled) */
 :root .nav .nav-logo .hero-brand:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { opacity: 1 !important; }
 :root.psy .nav.pf-left .nav-platforms:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\#)::before { content: ""; position: absolute; left: 6px; top: 50%; width: 1px; height: 24px; margin-top: -12px; background: rgb(255 255 255 / .16); }
+/* (owner, 2026-12-07: "i feel like the colored streaming buttons are too close to the colored logo" - six colour blocks and four coloured
+   buttons 29px apart read as one strip of ten tiles. The gap is now 49px, the hairline in its middle, 24px each side, and a little brighter.) */
+:root.psy .nav.pf-left .nav-platforms:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { padding-left: 41px !important; }
+:root.psy .nav.pf-left .nav-platforms:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#)::before { left: 16px; background: rgb(255 255 255 / .3); }
+@media (forced-colors: active) { :root.psy .nav.pf-left .nav-platforms:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#)::before { background: CanvasText; } }
+/* (at 1280-1439px the toolbar is packed, and the wider gap took 20px from the search field, so its hint fell from "Search songs and videos"
+   to "Search songs". There the tools give up their own 20px lead instead: search stands 12px from the section buttons, the same as the
+   streaming buttons do from them.) */
+@media (min-width: 1280px) and (max-width: 1439px) { :root.psy .nav .k-tools:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { padding-left: 0 !important; padding-inline-start: 0 !important; } }
