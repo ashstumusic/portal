@@ -10778,3 +10778,6 @@ html.mp-open:not(#\9):not(#\9) body { touch-action: none !important; }
 /* (the toolbar logo's blocks change colour as softly as the big name's letters do) */
 :root .nav .nav-mark .hue { transition: fill .8s ease; }
 @media (prefers-reduced-motion: reduce) { :root .nav .nav-mark .hue { transition: none; } }
+/* (the site keeps its line icons' strokes one width at every size - svg [stroke] { vector-effect: non-scaling-stroke } - but the logo's letter
+   rims are drawn to scale: with that rule a 1.8-unit rim became 180 screen pixels and buried the blocks; owner's screenshot, 2026-12-07) */
+:root .nav .nav-mark [stroke]:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { vector-effect: none !important; }
