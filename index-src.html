@@ -465,17 +465,17 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      copy of what is underneath, added on top as light), a warm-cool halo inside the glass and softly darker corners. No lines. It
      breathes very slowly (a 3% change, far below anything that counts as flashing) and holds still with reduced motion. Nothing moves
      the photo. */
-  #latest :is(#hero-reel, .hero-split-photo) { filter: saturate(1.3) contrast(1.05) !important; }   /* (owner, later: "the video quality in the hero got worse since the recent edits. fix. maybe i dont like something. the bleed?" - the bloom had been a blur of the whole picture laid over it, which hazed the face; now only the bright parts glow (the copy is pushed to black below mid-tone before it is blurred), and the colour is turned up less so the video's compression stays hidden) */
+  #latest #hero-reel { filter: saturate(1.3) contrast(1.05) !important; }   /* (the still photo is shown as it is: owner, 2026-12-06, "dont effect the still image") */   /* (owner, later: "the video quality in the hero got worse since the recent edits. fix. maybe i dont like something. the bleed?" - the bloom had been a blur of the whole picture laid over it, which hazed the face; now only the bright parts glow (the copy is pushed to black below mid-tone before it is blurred), and the colour is turned up less so the video's compression stays hidden) */
   #latest .hero-split-overlay::before { content: "" !important; position: absolute !important; inset: 0 !important; z-index: 3 !important; pointer-events: none !important;
     backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important; -webkit-backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important;
-    mix-blend-mode: screen !important; opacity: .55 !important; }
+    mix-blend-mode: screen !important; opacity: calc(.55 * var(--reel, 0)) !important; }
   #latest .hero-split-overlay::after, #latest .hero-reel-shade::after { content: "" !important; position: absolute !important; inset: 0 !important; z-index: 4 !important; pointer-events: none !important;
     background: radial-gradient(ellipse 80% 75% at 50% 48%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .38) 100%), linear-gradient(rgba(0, 0, 0, .09), rgba(0, 0, 0, .09)) !important;
     box-shadow: none !important;   /* (owner, later: "fix the left side of the video in the home section hero is fading out to white on the edge" - the pink-and-blue halo inside the edges lifted the black of the reel to a grey haze along every edge; it is gone, the darker corners stay) */
     animation: film-flicker 2.4s steps(1, end) infinite !important; }
   #latest .hero-split-overlay::after { display: none !important; } #latest .hero-reel-shade::after { z-index: auto !important; }   /* (the halo and corners are drawn once, on the layer that covers the whole reel down to the wave - drawn on the shorter overlay they left an edge 56px above the wave. Owner: "apply the crt thing to the space below the section too") */   /* (the reel runs 56px below the overlay, under the wave's edge: the glow carries on there - owner: "apply the crt thing to the space below the section too") */
   #latest .hero-reel-shade::before { content: "" !important; position: absolute !important; inset: 0 !important; pointer-events: none !important; clip-path: inset(calc(100% - 56px) 0 0 0) !important;
-    backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important; -webkit-backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important; mix-blend-mode: screen !important; opacity: .55 !important; }   /* (the bloom carries on below too, so there is no edge where it stops) */
+    backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important; -webkit-backdrop-filter: brightness(.8) contrast(2.4) sepia(.5) saturate(2.1) hue-rotate(-10deg) blur(12px) !important; mix-blend-mode: screen !important; opacity: calc(.55 * var(--reel, 0)) !important; }   /* (the bloom carries on below too, so there is no edge where it stops) */
   /* (owner, 2026-12-05 night: "apply the crt intensity to the background of the body also") the page's own background glows like the
      tube too: its slow colour haze is twice as strong and more saturated, the chalk stars are brighter with a soft phosphor halo, and the
      screen has the same faint pink-and-blue halo inside its edges and softly darker corners. All of it is behind the content: no words or
@@ -509,11 +509,20 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #latest #hero-reel { scale: 1.01 !important; }
   /* (the projector's gate: a soft dark edge in the frame's own rectangle, under the oval corners) */
   #latest .hero-reel-shade::after { display: none !important; }
-  #latest .hero-film-shade { position: absolute !important; inset: 0 !important; z-index: 3 !important; pointer-events: none !important; opacity: 0;
+  /* (owner, 2026-12-06: "keep all the effects on the text at all times, but when the video fades out drop the 60s effect on the section, dont
+     effect the still image") the section's film - its grade, glow, grain, flicker, gate edges and dust - is exactly as strong as the film
+     is showing (--reel, the film's own opacity, 0 to 1): it fades in and out with the film and is gone over the still photo, which is shown
+     untouched. The name keeps its own film look all the time: its grain, its flicker and its weave (below, and in the script). */
+  #latest .hero-film-shade { position: absolute !important; inset: 0 !important; z-index: 3 !important; pointer-events: none !important; opacity: var(--reel, 0) !important; }
+  #latest .hero-film-shade::before { content: "" !important; position: absolute !important; inset: 0 !important;
     background: radial-gradient(ellipse 80% 75% at 50% 48%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .38) 100%), linear-gradient(rgba(0, 0, 0, .09), rgba(0, 0, 0, .09)) !important;
     box-shadow: inset 0 0 70px 6px rgba(0, 0, 0, .32) !important; animation: film-flicker 2.4s steps(1, end) infinite !important; }
-  :root.psy-calm #latest .hero-film-shade { animation: none !important; }
-  @media (prefers-reduced-motion: reduce) { #latest .hero-film-shade { animation: none !important; } }
+  :root.psy-calm #latest .hero-film-shade::before { animation: none !important; }
+  @media (prefers-reduced-motion: reduce) { #latest .hero-film-shade::before { animation: none !important; } }
+  /* (the name's own flicker: the same uneven exposure as the film's, as a slight dimming of the name, with its own grain - an SVG noise laid
+     over the letters only - in the same filter) */
+  @keyframes logo-flicker { 0% { filter: url(#logo-grain) brightness(1); } 8% { filter: url(#logo-grain) brightness(.984); } 14% { filter: url(#logo-grain) brightness(.996); } 23% { filter: url(#logo-grain) brightness(.98); } 31% { filter: url(#logo-grain) brightness(1); } 39% { filter: url(#logo-grain) brightness(.991); } 46% { filter: url(#logo-grain) brightness(.977); } 52% { filter: url(#logo-grain) brightness(.996); } 61% { filter: url(#logo-grain) brightness(.986); } 69% { filter: url(#logo-grain) brightness(1); } 77% { filter: url(#logo-grain) brightness(.982); } 84% { filter: url(#logo-grain) brightness(.994); } 92% { filter: url(#logo-grain) brightness(.988); } }
+  #latest #hero-brand { filter: url(#logo-grain) !important; }
   @media (forced-colors: active) { #latest .hero-film-shade { display: none !important; } }
   @media (prefers-reduced-motion: reduce) { #latest :is(.hero-split-overlay, .hero-reel-shade)::after { animation: none !important; } }
   @media (forced-colors: active) { #latest :is(.hero-split-overlay, .hero-reel-shade)::before, #latest :is(.hero-split-overlay, .hero-reel-shade)::after { display: none !important; } }
@@ -6886,7 +6895,7 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
      of film. It replaces the grain that used to come on only with the reel (rule 81 switches that one off, so the grain
      is never doubled). It moves as film grain does, and holds still with reduced motion or effects off. */
   var grain=null;(function(){var box=v.parentNode;grain=document.createElement('i');grain.setAttribute('aria-hidden','true');grain.className='hero-grain';
-    grain.style.cssText="position:absolute!important;inset:-128px!important;z-index:6!important;pointer-events:none!important;background:url('/Images/embedded/film-grain.png?v=2') 0 0 / 384px 384px repeat!important;mix-blend-mode:overlay!important;opacity:.34!important;";
+    grain.style.cssText="position:absolute!important;inset:-128px!important;z-index:6!important;pointer-events:none!important;background:url('/Images/embedded/film-grain.png?v=2') 0 0 / 384px 384px repeat!important;mix-blend-mode:overlay!important;opacity:calc(.34 * var(--reel, 0))!important;";
     box.appendChild(grain);box.classList.add('own-grain');})();
   /* MORE OF A 1960s PROJECTION (owner, 2026-12-06: "polish the 60s effect on the hero video more"). Three things old film does, kept small:
      - gate weave: the film never sat perfectly still in the gate - the picture drifts a pixel at a time, a few times a second. Whole pixels
@@ -6902,11 +6911,21 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
      evenly lit on top of a living picture. Now the flicker and the edges are a layer over the name too (under the grain and the dust), and
      the name drifts with the film in the same whole pixels at the same moments. Its colours are untouched.) */
   var filmShade=document.createElement('i');filmShade.className='hero-film-shade';filmShade.setAttribute('aria-hidden','true');v.parentNode.appendChild(filmShade);
-  var shadeSrc=v.parentNode.querySelector('.hero-reel-shade'),brand=document.getElementById('hero-brand');
+  var shadeSrc=v.parentNode.querySelector('.hero-reel-shade'),brand=document.getElementById('hero-brand'),box=v.parentNode;
+  var NS='http://www.w3.org/2000/svg',gsvg=document.createElementNS(NS,'svg');gsvg.setAttribute('aria-hidden','true');gsvg.setAttribute('width','0');gsvg.setAttribute('height','0');gsvg.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  gsvg.innerHTML='<filter id="logo-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="1" seed="1" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 1" result="flat"/><feColorMatrix in="n" type="saturate" values="0" result="g"/><feComponentTransfer in="g" result="gs"><feFuncR type="linear" slope=".55" intercept=".225"/><feFuncG type="linear" slope=".55" intercept=".225"/><feFuncB type="linear" slope=".55" intercept=".225"/></feComponentTransfer><feBlend in="gs" in2="SourceGraphic" mode="overlay" result="b"/><feComposite in="b" in2="SourceAlpha" operator="in"/></filter>';
+  document.body.appendChild(gsvg);var turb=gsvg.querySelector('feTurbulence'),seed=1;
   (function(){var g=dust.getContext('2d'),last=0,W=0,H=0;
-    function frame(t){requestAnimationFrame(frame);var on=!off()&&v.classList.contains('is-on')&&seen&&!document.hidden;dust.style.opacity=on?'1':'0';
-      if(shadeSrc)filmShade.style.opacity=getComputedStyle(shadeSrc).opacity;
-      var wv=on?'gate-weave 2.2s steps(1,end) infinite':'none';v.style.setProperty('animation',wv,'important');if(brand)brand.style.setProperty('animation',wv,'important');
+    /* (it idles when there is nothing to do: off screen, in a hidden tab or with the film resting, it touches nothing - the page's styles are
+       read and written only when something has changed, and the shade's strength is copied only while the film is fading or showing) */
+    var wasOn=null,lastOp='',live=null,lastSeed=0;
+    function frame(t){requestAnimationFrame(frame);var on=!off()&&v.classList.contains('is-on')&&seen&&!document.hidden;
+      var alive=!off()&&seen&&!document.hidden;   /* (the name's own film: always, unless motion is off) */
+      if(alive!==live){live=alive;if(brand)brand.style.setProperty('animation',alive?'gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite':'none','important');}
+      if(alive&&t-lastSeed>83){lastSeed=t;seed=seed%97+1;turb.setAttribute('seed',seed);}   /* (its grain moves, twelve times a second) */
+      if(on!==wasOn){wasOn=on;dust.style.opacity=on?'1':'0';v.style.setProperty('animation',on?'gate-weave 2.2s steps(1,end) infinite':'none','important');if(!on)g.clearRect(0,0,W,H);
+        if(on&&brand&&live){brand.style.setProperty('animation','none','important');void brand.offsetWidth;brand.style.setProperty('animation','gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite','important');}}   /* (the name's weave restarted with the film's, so the two move as one) */
+      if(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')){var op=getComputedStyle(v).opacity;if(op!==lastOp){lastOp=op;box.style.setProperty('--reel',op);}}   /* (the section's film: as strong as the film is showing) */
       if(!on||t-last<83)return;last=t;   /* (twelve frames a second, as a projector's flicker reads) */
       var r=dust.getBoundingClientRect();if(Math.round(r.width)!==W||Math.round(r.height)!==H){W=dust.width=Math.round(r.width);H=dust.height=Math.round(r.height);}
       g.clearRect(0,0,W,H);if(Math.random()>.28)return;   /* (most frames are clean) */
