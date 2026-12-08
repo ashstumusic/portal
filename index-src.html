@@ -843,7 +843,7 @@ what Home does. It is hidden from screen readers and the Tab key: Home, right be
 var t=document.createElement('div');t.className='nav-tv-home';t.setAttribute('aria-hidden','true');t.title='Home';
 var st={position:'absolute',display:'none',margin:'0',padding:'0',border:'0',background:'transparent','z-index':'60',cursor:'pointer','border-radius':'8px','-webkit-tap-highlight-color':'transparent','pointer-events':'auto'};
 for(var k in st)t.style.setProperty(k,st[k],'important');nav.appendChild(t);var cur=null;
-function shown(){var l=nav.querySelectorAll('.nav-tv');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.width>4&&r.height>4&&getComputedStyle(l[i]).visibility!=='hidden')return l[i];}return null;}
+function shown(){var l=nav.querySelectorAll('.nav-tv');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.width>4&&r.height>4&&!l[i].classList.contains('shut')&&getComputedStyle(l[i]).visibility!=='hidden')return l[i];}return null;}
 function place(){var v=shown();if(cur&&cur!==v)cur.classList.remove('is-home-hover');cur=v;if(!v){t.style.setProperty('display','none','important');return;}
   var r=v.getBoundingClientRect(),n=nav.getBoundingClientRect();
   t.style.setProperty('left',(r.left-n.left-nav.clientLeft)+'px','important');t.style.setProperty('top',(r.top-n.top-nav.clientTop)+'px','important');
@@ -854,7 +854,7 @@ t.addEventListener('pointerenter',function(){if(cur)cur.classList.add('is-home-h
 t.addEventListener('pointerleave',function(){if(cur)cur.classList.remove('is-home-hover');});
 addEventListener('resize',soon);addEventListener('load',soon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);
 if('ResizeObserver' in window){var ro=new ResizeObserver(soon);ro.observe(nav);nav.querySelectorAll('.nav-tv, .k-si--bar, .nav-platforms').forEach(function(e){ro.observe(e);});}
-if('MutationObserver' in window)new MutationObserver(soon).observe(nav,{childList:true,subtree:true});
+if('MutationObserver' in window)new MutationObserver(soon).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});   /* (class too: the logo hides while the big name shows, owner 2026-12-08) */
 place();setTimeout(place,600);setTimeout(place,2000);
 })();</script>
 <!-- Hover filters for the streaming logos (pt-gold in use): the coloured shape turns
