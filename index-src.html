@@ -618,7 +618,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (owner, 2026-12-07, screenshot: "the text in the search bar upon highlight is white and clashes on the highlight color" - on the gold of a
      pointed-at search field the hint is dark grey, #4A4A4A, 5.6:1 on the gold, a step lighter than typed words, #111) */
   :root.psy .k-si:hover .k-si-input::placeholder { color: #4A4A4A !important; -webkit-text-fill-color: #4A4A4A !important; }
-  .k-settings-btn .btn-word { color: #fff !important; -webkit-text-fill-color: #fff !important; opacity: 1 !important; }
+  .k-settings-btn .btn-word { color: inherit !important; -webkit-text-fill-color: currentColor !important; opacity: 1 !important; }   /* (follows the button: dark on the white toolbar buttons since 2026-12-08, "make all the buttons look like the listen button"; it was white on slate) */
   /* 3. tablets and phones: Home is as tall as Tools (44px, same top), and the name stands 12px from it - up to 1279px, as far as the toolbar
      with the Tools menu now reaches (it stopped at 1099px, so from 1100 to 1279px Home was 40px beside a 44px Tools and 5px from the logo:
      owner, 2026-12-07, "polish the toolbar more") */
@@ -7242,7 +7242,8 @@ function word(b){var w=b.querySelector('.btn-word:not([hidden]), .rel-tl-word--s
 function kind(b){
   var c=' '+(b.className&&b.className.baseVal!==undefined?b.className.baseVal:b.className||'')+' ',id=b.id||'',h=b.getAttribute('href')||'',t=word(b),ex=b.getAttribute('aria-expanded');
   if(b.closest('.song-page-head, .song-page-nav'))return '';
-  if(/ nav-listen-btn /.test(c))return '';   /* (the toolbar's one Listen button keeps its own white, set in the stylesheet: it is the bar's main action, not one of the slate tools - owner, 2026-12-08) */   /* (2026-12-07, the owner's "polish the whole site": a lyric or section page's own header and its Previous/Next are text links, but sitting in a <header> and a <nav> they were dealt the toolbar's slate as square grey slabs behind the words. They stay plain links, like the "Short link" under them.) */
+  if(/ nav-listen-btn /.test(c))return '';
+  if(b.closest('nav.nav')&&!/ nav-platform /.test(c))return '';   /* (owner, 2026-12-08: "make all the buttons look like the listen button", toolbar only - every toolbar button is white like Listen, set in the stylesheet; the streaming buttons in the Listen panel keep their company colours) */   /* (the toolbar's one Listen button keeps its own white, set in the stylesheet: it is the bar's main action, not one of the slate tools - owner, 2026-12-08) */   /* (2026-12-07, the owner's "polish the whole site": a lyric or section page's own header and its Previous/Next are text links, but sitting in a <header> and a <nav> they were dealt the toolbar's slate as square grey slabs behind the words. They stay plain links, like the "Short link" under them.) */
   if(/ (k-search-btn|k-si-input) /.test(c)||/^search/.test(t))return 'tools';   /* (owner, 2026-12-04: "put the search bar in the same category as the tools and make them the same color" - search, Settings and the Tools button are one kind) */
   if(/ nav-logo /.test(c)&&window.matchMedia&&matchMedia('(max-width: 767.98px)').matches)return '';   /* (phones: the logo is Home, and the Home link lies over it unseen - no fill, or the logo shows through a grey veil: owner's option B, 2026-12-08) */
   if(/ nav-logo /.test(c))return 'nav';   /* (its Home pill takes the colour; the logo beside it is left alone) */
