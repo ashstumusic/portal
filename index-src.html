@@ -816,6 +816,28 @@ go=function(){var sb=tools.querySelector('.k-search-btn');si=sb&&sb.previousElem
 if(ready())go();
 else{var t0=Date.now(),w=setInterval(function(){if(ready()){clearInterval(w);setTimeout(go,0);}else if(Date.now()-t0>15000)clearInterval(w);},100);}
 })();</script>
+<script>/* PRESSING THE LOGO GOES HOME (owner, 2026-12-08: "make pressing the logo go home in the toolbaar"). The six-TV logo is drawn inside Site
+Settings (desktop) and the Tools button (phones, tablets), so a press on it used to open those. A plain, invisible target is laid exactly over
+whichever logo is showing, as a child of the bar itself (not of either button, so pointing at the logo does not light them); pressing it does
+what Home does. It is hidden from screen readers and the Tab key: Home, right beside it, already carries that name for them. */
+(function(){var nav=document.querySelector('nav.nav');if(!nav)return;var home=nav.querySelector('.nav-logo');if(!home)return;
+var t=document.createElement('div');t.className='nav-tv-home';t.setAttribute('aria-hidden','true');t.title='Home';
+var st={position:'absolute',display:'none',margin:'0',padding:'0',border:'0',background:'transparent','z-index':'60',cursor:'pointer','border-radius':'8px','-webkit-tap-highlight-color':'transparent','pointer-events':'auto'};
+for(var k in st)t.style.setProperty(k,st[k],'important');nav.appendChild(t);var cur=null;
+function shown(){var l=nav.querySelectorAll('.nav-tv');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.width>4&&r.height>4&&getComputedStyle(l[i]).visibility!=='hidden')return l[i];}return null;}
+function place(){var v=shown();if(cur&&cur!==v)cur.classList.remove('is-home-hover');cur=v;if(!v){t.style.setProperty('display','none','important');return;}
+  var r=v.getBoundingClientRect(),n=nav.getBoundingClientRect();
+  t.style.setProperty('left',(r.left-n.left-nav.clientLeft)+'px','important');t.style.setProperty('top',(r.top-n.top-nav.clientTop)+'px','important');
+  t.style.setProperty('width',r.width+'px','important');t.style.setProperty('height',r.height+'px','important');t.style.setProperty('display','block','important');}
+var q=0;function soon(){if(!q)q=requestAnimationFrame(function(){q=0;place();});}
+t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();home.click();});
+t.addEventListener('pointerenter',function(){if(cur)cur.classList.add('is-home-hover');});
+t.addEventListener('pointerleave',function(){if(cur)cur.classList.remove('is-home-hover');});
+addEventListener('resize',soon);addEventListener('load',soon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);
+if('ResizeObserver' in window){var ro=new ResizeObserver(soon);ro.observe(nav);nav.querySelectorAll('.nav-tv, .k-si--bar, .nav-platforms').forEach(function(e){ro.observe(e);});}
+if('MutationObserver' in window)new MutationObserver(soon).observe(nav,{childList:true,subtree:true});
+place();setTimeout(place,600);setTimeout(place,2000);
+})();</script>
 <!-- Hover filters for the streaming logos (pt-gold in use): the coloured shape turns
      solid gold (pt-mono: black); white details stay white and cut-outs stay transparent. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="pt-cut" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 -1 0 0 0  -1 1 0 0 0  0 0 0 0 0  0 0 0 1 0"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 4 0 0 0"/></filter><filter id="pt-line" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 -1 0 0 0  -1 1 0 0 0  0 0 0 0 0  0 0 0 1 0"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 4 0 0 0" result="body"/><feFlood flood-color="#F7C549"/><feComposite operator="in" in2="body"/></filter><filter id="pt-mono" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".333 .333 .333 0 0  .333 .333 .333 0 0  .333 .333 .333 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0 0 0 0 0 0 0 .5 1 1"/><feFuncG type="table" tableValues="0 0 0 0 0 0 0 .5 1 1"/><feFuncB type="table" tableValues="0 0 0 0 0 0 0 .5 1 1"/></feComponentTransfer></filter><filter id="pt-gold" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".333 .333 .333 0 0  .333 .333 .333 0 0  .333 .333 .333 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".969 .969 .969 .969 .969 .969 .969 .98 1 1"/><feFuncG type="table" tableValues=".773 .773 .773 .773 .773 .773 .773 .88 1 1"/><feFuncB type="table" tableValues=".286 .286 .286 .286 .286 .286 .286 .62 1 1"/></feComponentTransfer></filter></svg>
