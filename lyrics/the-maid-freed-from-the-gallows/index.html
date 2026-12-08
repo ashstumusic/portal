@@ -67,7 +67,7 @@ setTimeout(function(){if(document.activeElement===el)el.blur();},60);},true);})(
 <link rel="preload" href="Fonts/subsetted/VastShadow-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="Images/embedded/hero-ash-stu-guitar.webp?v=942d29f7" imagesrcset="Images/embedded/hero-ash-stu-guitar.webp?v=942d29f7 1400w, Images/embedded/hero-ash-stu-guitar-2000.webp?v=2127a337 2000w" imagesizes="(max-width: 767px) 100vw, 80vw" fetchpriority="high">
 <link rel="preload" as="image" href="Images/chalk-stars.webp?v=4" crossorigin fetchpriority="low">
-<link rel="stylesheet" href="styles.fe2dbecb.min.css"/>
+<link rel="stylesheet" href="styles.bcd2a099.min.css"/>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="hb1" x="-8%" y="-90%" width="116%" height="280%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".022 .03" numOctaves="1" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".25"/></filter><filter id="hb2" x="-8%" y="-90%" width="116%" height="280%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".022 .03" numOctaves="1" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".25"/></filter><filter id="hb3" x="-8%" y="-90%" width="116%" height="280%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".022 .03" numOctaves="1" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".25"/></filter><filter id="hb4" x="-8%" y="-90%" width="116%" height="280%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".022 .03" numOctaves="1" seed="37" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".25"/></filter></defs></svg>
@@ -112,17 +112,17 @@ setTimeout(function(){if(document.activeElement===el)el.blur();},60);},true);})(
 </nav>
 <script>/* The toolbar's logos take their place beside the name before the first paint (the layout script further down then measures and confirms it), so they do not jump across the bar after loading. */
 (function(n){if(n&&window.matchMedia&&matchMedia("(min-width: 900px)").matches)n.classList.add("pf-left");[].forEach.call(n?n.querySelectorAll(".nav-tv"):[],function(t){t.classList.add("shut");});})(document.querySelector("nav.nav"));</script>
-<script>/* THE DESKTOP TOOLBAR'S TAB ORDER FOLLOWS ITS LOOK (owner, 2026-12-07: "yes fix the tab order"). On the desktop the bar reads search,
-logo, Home and the four page buttons, Site Settings, then the streaming buttons; the page's own order had search and Settings last, so the
-Tab key jumped about. From 1280px (the desktop bar) the search field is moved to the front of the bar and Site Settings to just before the
-streaming buttons, so Tab runs left to right; below that both go back where they were, for the phone and tablet bars. It waits for the search
+<script>/* THE DESKTOP TOOLBAR'S TAB ORDER FOLLOWS ITS LOOK (owner, 2026-12-07: "yes fix the tab order"). On the desktop the bar reads Home and the
+four page buttons, Site Settings, the logo, the streaming buttons, then search (owner, later: "put the settings and the nav bar to the left
+side"); the page's own order had search before Settings, both last. From 1280px (the desktop bar) Site Settings is moved to just before the
+streaming buttons and the search field to just after them, so Tab runs left to right; below that both go back where they were, for the phone and tablet bars. It waits for the search
 field's own script to have set it up (shared/kinetic.js finds it beside its Search button when it starts). */
 (function(){var nav=document.querySelector('nav.nav');if(!nav||!window.matchMedia)return;
 var mq=matchMedia('(min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine)');
 var si,st,siNext,stNext,tools=nav.querySelector('.k-tools'),logo=nav.querySelector('.nav-logo'),plats=nav.querySelector('.nav-platforms');
 if(!tools||!logo||!plats)return;
 function place(){if(!si||!st)return;var a=document.activeElement;
-if(mq.matches){if(si.nextElementSibling!==logo)nav.insertBefore(si,logo);if(st.nextElementSibling!==plats)plats.parentNode.insertBefore(st,plats);}
+if(mq.matches){if(st.nextElementSibling!==plats)plats.parentNode.insertBefore(st,plats);if(plats.nextElementSibling!==si)plats.parentNode.insertBefore(si,plats.nextSibling);}
 else{if(si.parentNode!==tools)tools.insertBefore(si,siNext&&siNext.parentNode===tools?siNext:null);if(st.parentNode!==tools)tools.insertBefore(st,stNext&&stNext.parentNode===tools?stNext:null);}
 if(a&&a!==document.activeElement&&a.isConnected)a.focus({preventScroll:true});}
 var ready=function(){return document.querySelector('.k-palette');},   /* (the search script's menu panel: made in the same set-up as the field) */
