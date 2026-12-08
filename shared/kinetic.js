@@ -468,12 +468,13 @@
     // It stands on its own between "Listen on" and the sections (the owner's order since 2026-12-07: Listen on, Home, the sections,
     // then Search); the menu opens with focus on its first button, Apple Music.
     const homeBtn = $('.nav .nav-logo') ? `<button type="button" class="k-menu-link k-menu-home" data-home="1"${$('.nav .nav-logo')?.getAttribute('data-home') === 'button' ? '' : ' aria-current="true"'}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V19a1 1 0 0 0 1 1h3.4v-5.2h3.6V20h3.4a1 1 0 0 0 1-1V9.6"/></svg><span>Home</span></button>` : '';
-    if (plats.length) h += '<div class="k-menu-listen"><span class="k-menu-label" id="k-menu-listen">Listen on</span><div class="k-menu-plats" role="group" aria-labelledby="k-menu-listen">' + plats.map((a) => `<a class="k-menu-plat" href="${escHtml(a.href)}" target="_blank" rel="noopener noreferrer" aria-label="${escHtml(a.getAttribute('aria-label') || '')}" title="${escHtml(a.getAttribute('title') || '')}">${a.innerHTML}</a>`).join('') + '</div></div>';
+    const platsHtml = plats.length ? '<div class="k-menu-listen"><span class="k-menu-label" id="k-menu-listen">Listen on</span><div class="k-menu-plats" role="group" aria-labelledby="k-menu-listen">' + plats.map((a) => `<a class="k-menu-plat" href="${escHtml(a.href)}" target="_blank" rel="noopener noreferrer" aria-label="${escHtml(a.getAttribute('aria-label') || '')}" title="${escHtml(a.getAttribute('title') || '')}">${a.innerHTML}</a>`).join('') + '</div></div>' : '';   // (drawn last: owner, 2026-12-08, the menu reads top to bottom as the desktop bar reads left to right)
     h += homeBtn;   // (owner, 2026-12-07: "in the mobile tool menu, make the home button move below the streaming buttons and make the streaming be at the top" - Listen on first, then Home, then the sections)
     if (links.length) h += '<nav class="k-menu-links" aria-label="Sections">' + links.map((a, i) => `<button type="button" class="k-menu-link" data-link="${i}"${a.hasAttribute('aria-current') ? ' aria-current="true"' : ''}>${a.querySelector('svg.nav-ico') ? a.querySelector('svg.nav-ico').outerHTML : ''}<span>${escHtml(a.textContent.trim())}</span></button>`).join('') + '</nav>';
     // (the owner's order: Listen on, the sections, then Search; the top row is the menu's name with Close)
     // phones: Search lives here too - a real field; typing in it swaps the rest of the menu for suggestions
-    h += '<div class="k-si k-si--flow"></div>';
+    // Search is a button, as in the desktop bar (owner, 2026-12-08: "it has to be consistent on mobile too"): it opens the same search panel
+    h += '<button type="button" class="k-menu-link k-menu-search" data-search="1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>';
     // On phones the menu is for going somewhere; the settings wait folded behind one row (wider screens: this panel IS the settings, so they are always open).
     // PATTERN (settings switches): each row is a real <button role="switch"> with aria-checked. Its NAME is the setting's
     // label alone and its DESCRIPTION the line under it (aria-labelledby / aria-describedby): a screen reader says
@@ -487,6 +488,7 @@
       ? '<button type="button" class="settings-title settings-fold" id="k-menu-settings" aria-expanded="' + (setsOpen ? 'true' : 'false') + '" aria-controls="k-menu-settings-group">' + GEAR + '<span>Site settings</span><svg class="settings-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>'
       : '<p class="settings-title" id="k-menu-settings">' + GEAR + 'Site settings</p>')
       + '<div class="k-menu-settings" id="k-menu-settings-group" role="group" aria-labelledby="k-menu-settings"' + (fold && !setsOpen ? ' hidden' : '') + '>' + sets.map((it, i) => `<button type="button" class="settings-row" role="switch" aria-checked="${it.on ? 'true' : 'false'}" data-set="${i}" aria-labelledby="k-set-l${i}"${it.sub ? ` aria-describedby="k-set-d${i}"` : ''}><span class="settings-text"><span class="settings-label" id="k-set-l${i}">${escHtml(it.label || it.title)}</span>${it.sub ? `<span class="settings-sub" id="k-set-d${i}">${escHtml(it.sub)}</span>` : ''}</span><span class="settings-switch" aria-hidden="true"><span class="settings-knob"></span></span><span class="settings-state" aria-hidden="true">${it.on ? 'On' : 'Off'}</span></button>`).join('') + '</div>';
+    h += platsHtml;   // Listen on and the streaming buttons come last, as they end the desktop bar at its right edge
     menuBox.innerHTML = h; menuBox.classList.remove('searching');
     makeSearch($('.k-si', menuBox), { flow: true, onQuery: (has) => menuBox.classList.toggle('searching', has), beforeRun: () => closePalette(false) });
     // (the menu's search field has its own full-width line now, so it keeps the same hint as the toolbar's: "Search songs, lyrics, videos")
@@ -503,6 +505,7 @@
     const l = e.target.closest('.k-menu-link'), r = e.target.closest('.settings-row'), f = e.target.closest('.settings-fold');
     if (e.target.closest('.k-si')) return;
     if (f) { setsOpen = !setsOpen; f.setAttribute('aria-expanded', String(setsOpen)); const g = $('#k-menu-settings-group', menuBox); if (g) g.hidden = !setsOpen; return; }
+    if (l && l.dataset.search) { setMode('search'); dlg.setAttribute('aria-label', 'Search'); input.focus(); return; }
     if (l && l.dataset.home) { const home = $('.nav .nav-logo'); closePalette(false); home?.click(); home?.focus({ preventScroll: true }); }   // (focus goes to the toolbar's home link, never to nothing)
     else if (l) { const a = $$('.nav-links a').filter((x) => x.getAttribute('href'))[+l.dataset.link]; closePalette(false); a?.click(); }
     else if (r) { const i = +r.dataset.set, it = settingsList()[i]; if (it) { try { it.run(); } catch {} setTimeout(() => { if (dlg.open && dlg.dataset.mode === 'menu') renderMenu(i); }, 60); } }
@@ -647,8 +650,8 @@
   dlg.addEventListener('close', () => { if (dlg.open) return; palette.open = false; syncMenuBtns(false); });   // the event arrives a moment after closing: if the sheet was reopened meanwhile (fast double press), it must not mark the buttons closed
   doc.addEventListener('keydown', (e) => {
     const typing = /^(input|textarea|select)$/i.test(doc.activeElement?.tagName || '') || doc.activeElement?.isContentEditable;
-    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (barSearch && barSearch.offsetWidth) { if (dlg.open) closePalette(false); barSearch.focus(); barSearch.select(); } else if (!dlg.open) openPalette({ menu: true }); else closePalette(); }
-    else if (e.key === '/' && !typing && !dlg.open && !e.metaKey && !e.ctrlKey && !e.altKey && !doc.querySelector('#fs-player.open, #vid-lightbox.open')) { e.preventDefault(); if (barSearch && barSearch.offsetWidth) barSearch.focus(); else openPalette({ menu: true }); }
+    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (barSearch && barSearch.offsetWidth) { if (dlg.open) closePalette(false); barSearch.focus(); barSearch.select(); } else if (!dlg.open) openPalette(); else closePalette(); }
+    else if (e.key === '/' && !typing && !dlg.open && !e.metaKey && !e.ctrlKey && !e.altKey && !doc.querySelector('#fs-player.open, #vid-lightbox.open')) { e.preventDefault(); if (barSearch && barSearch.offsetWidth) barSearch.focus(); else openPalette(); }
   });
   for (const b of $$('.k-search-btn')) b.addEventListener('click', () => openPalette());
   // the one menu button: opens the box as the menu (search field + sections + settings)
