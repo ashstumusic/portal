@@ -617,7 +617,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* 3. tablets and phones: Home is as tall as Tools (44px, same top), and the name stands 12px from it - up to 1279px, as far as the toolbar
      with the Tools menu now reaches (it stopped at 1099px, so from 1100 to 1279px Home was 40px beside a 44px Tools and 5px from the logo:
      owner, 2026-12-07, "polish the toolbar more") */
-  @media (max-width: 1279px) { :root.psy .nav .nav-home { height: 44px !important; min-height: 44px !important; top: 0 !important; bottom: auto !important; margin-top: 0 !important; margin-bottom: 0 !important; translate: none !important; } :root.psy .nav .nav-logo .hero-brand { margin-left: 0 !important; } }   /* (the logo now stands first, at the toolbar's edge, and Home 12px after it: "LOGO FIRST ON EVERY SCREEN" in system.css) */
+  @media (max-width: 1279px), (hover: none) and (pointer: coarse) { :root.psy .nav .nav-home { height: 44px !important; min-height: 44px !important; top: 0 !important; bottom: auto !important; margin-top: 0 !important; margin-bottom: 0 !important; translate: none !important; } :root.psy .nav .nav-logo .hero-brand { margin-left: 0 !important; } }   /* (the logo now stands first, at the toolbar's edge, and Home 12px after it: "LOGO FIRST ON EVERY SCREEN" in system.css) */
   /* 10. tablets: the contact form takes the card's full width */
   @media (min-width: 601px) and (max-width: 1099px) { #contact .contact-inner > form { width: 100% !important; max-width: none !important; } }
   /* 10. Copy and Send an email are slate buttons like every other action */
@@ -6925,7 +6925,7 @@ else nav.style.setProperty('--name-shift','0px');
 box.style.removeProperty('translate');void box.offsetWidth;box.style.removeProperty('transition');}
 function setup0(){nav.classList.remove('pf-flow','pf-left');beside(false);box.classList.remove('pf-wide');box.style.removeProperty('min-width');as.forEach(function(a){a.classList.remove('flash');});can=false;
 if(!as[0].offsetWidth||innerWidth<768)return;
-if(matchMedia('(min-width: 1280px)').matches)return;   /* (owner, 2026-12-07: on desktop the streaming buttons stand centred and the sections sit beside Home - fixed places, set in the stylesheet) */
+return;   /* (owner, 2026-12-07: on desktop the streaming buttons stand centred and the sections sit beside Home; then, "yes try it", on tablets they stand centred in the toolbar too - fixed places at every size, set in the stylesheet, so nothing here moves them any more) */
 var h0=nav.offsetHeight,name=nav.querySelector('.nav-logo'),ul=nav.querySelector('.nav-links');
 var ok=function(){if(nav.offsetHeight!==h0||nav.scrollWidth>nav.clientWidth+1)return false;if(!ul||!name)return true;var l=ul.getBoundingClientRect();return l.right+8<=box.getBoundingClientRect().left&&l.left>=name.getBoundingClientRect().right+12;};
 /* first choice: the logos stand in the open room on the left, between the name and the section buttons... */
