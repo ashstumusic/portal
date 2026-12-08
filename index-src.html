@@ -7425,13 +7425,17 @@ function heroFit(force){var sec=document.getElementById('latest'),p=document.get
   var shrink=function(k){k=Math.max(.6,Math.floor(k*1000)/1000);if(k<1){flow.forEach(function(c){I(c,'zoom',String(k));});if(fa&&box)fa._w=Math.round(box.getBoundingClientRect().width);}};
   if(!stacked){
     /* (the photograph and the panel side by side: the panel is as tall as the screen under the toolbar) */
-    var H=compact?room:Math.min(p.clientHeight,room),c=Math.min(nat,H-need(0));
-    if(compact){var floor=Math.min(nat,120);pad(pt,Math.min(pb,48));c=Math.min(nat,H-need(0));   /* (the wave along the bottom needs 48px, not the 72 kept for it) */
-      if(c<floor){pad(16,Math.max(24,Math.min(pb,48)));c=Math.min(nat,H-need(0));}
-      if(c<floor){step(8);pad(12,24);c=Math.min(nat,H-need(0));}
+    /* (owner, 2026-12-08: "keep polishing the featured section" - where the streaming buttons are wider than the cover's natural size, the
+       cover may grow to their width, so the cover, the buttons and Play / Download make one column; still only as far as the screen's
+       height allows) */
+    var natC=Math.max(nat,(nat<360&&box)?Math.round(box.getBoundingClientRect().width):0);
+    var H=compact?room:Math.min(p.clientHeight,room),c=Math.min(natC,H-need(0));
+    if(compact){var floor=Math.min(nat,120);pad(pt,Math.min(pb,48));c=Math.min(natC,H-need(0));   /* (the wave along the bottom needs 48px, not the 72 kept for it) */
+      if(c<floor){pad(16,Math.max(24,Math.min(pb,48)));c=Math.min(natC,H-need(0));}
+      if(c<floor){step(8);pad(12,24);c=Math.min(natC,H-need(0));}
       if(c<96){c=Math.min(nat,96);sq(c);card(c);shrink((H-pt-pb-gap*(n-1))/(rest()+c));}else{sq(c);card(c);}
       I(sec,'height',(room+top)+'px');I(sec,'min-height','0');I(sec,'max-height',(room+top)+'px');I(p,'height',H+'px');I(p,'min-height','0');I(p,'justify-content','center');}
-    else if(c<nat&&c>=160){sq(c);card(c);}
+    else if(c!==nat&&c>=160){sq(c);card(c);}
   }else if(compact){
     /* (the photograph above the panel, as on a phone: the two share the screen) */
     /* THE PHOTOGRAPH'S REQUIRED AREA COMES FIRST (owner, 2026-12-05 night, a screenshot of a small window with the head and the foot cut off:
@@ -7661,8 +7665,8 @@ function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.qu
   var W=Math.round(Math.max(cw,bw));if(Math.abs(bw-W)>.5||Math.abs(fw-W)>.5){[box,fa].forEach(function(e){var z=parseFloat(getComputedStyle(e).zoom)||1;e.style.setProperty('width',(W/z).toFixed(2)+'px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('box-sizing','border-box','important');});}   /* (in the item's own units: on a large screen the column is drawn 1.25x) */
   /* (and centred on the cover: a row wider than its place grew to the right only) */
   var ar=aw.getBoundingClientRect(),ac=ar.left+ar.width/2;[box,fa].forEach(function(e){var cur=e.style.getPropertyValue('translate');e.style.setProperty('transition','none','important');e.style.setProperty('translate','none','important');var r=e.getBoundingClientRect(),z=parseFloat(getComputedStyle(e).zoom)||1,dx=ac-(r.left+r.width/2),v=Math.abs(dx)>.5?(dx/z).toFixed(2)+'px 0':'none';e.style.setProperty('translate',v,'important');});
-  if(cw<W-.5&&!aw._grew){var before=p.scrollHeight>p.clientHeight+1,ow=aw.style.getPropertyValue('width'),oh=aw.style.getPropertyValue('height');var az=parseFloat(getComputedStyle(aw).zoom)||1;aw.style.setProperty('width',(W/az).toFixed(2)+'px','important');aw.style.setProperty('height',(W/az).toFixed(2)+'px','important');
-    if((!before&&p.scrollHeight>p.clientHeight+1)||(scrollY<2&&fa.getBoundingClientRect().bottom>innerHeight)){aw.style.setProperty('width',ow,'important');aw.style.setProperty('height',oh,'important');}aw._grew=1;}   /* (the cover grows only if Play and Download still fit on the first screen) */
+  if(cw<W-.5&&aw._grew!==W+'|'+p.clientHeight){var before=p.scrollHeight>p.clientHeight+1,ow=aw.style.getPropertyValue('width'),oh=aw.style.getPropertyValue('height');var az=parseFloat(getComputedStyle(aw).zoom)||1;aw.style.setProperty('width',(W/az).toFixed(2)+'px','important');aw.style.setProperty('height',(W/az).toFixed(2)+'px','important');
+    if((!before&&p.scrollHeight>p.clientHeight+1)||(scrollY<2&&fa.getBoundingClientRect().bottom>innerHeight)){aw.style.setProperty('width',ow,'important');aw.style.setProperty('height',oh,'important');}aw._grew=W+'|'+p.clientHeight;}   /* (the cover grows only if Play and Download still fit on the first screen. It tries again whenever the column's width or the panel's height changes - it had tried once only, early, while the Listen-on card still stood round the streaming buttons and took the room: owner, 2026-12-08, "keep polishing the featured section") */
 }
 addEventListener('resize',function(){var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap');if(aw)aw._grew=0;[p.querySelector('.featured-btns'),p.querySelector('.f-actions')].forEach(function(e){if(e)e.style.removeProperty('translate');});});
 function mark(){q=0;tlNames();btnEdge();glass();listenLeft();kitTidy();toonTitles();centreBtns();oneWatch();plates();nameLetters();confettiClear();uiTitles();toggles();metaList();heroTidy();featTidy();heroFit();heroEq();colEq();titleFit();mpYt();apart();balance();labels();tileAlign();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
