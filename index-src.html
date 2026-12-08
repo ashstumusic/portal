@@ -753,7 +753,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
     <span class="nav-home" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V19a1 1 0 0 0 1 1h3.4v-5.2h3.6V20h3.4a1 1 0 0 0 1-1V9.6"/></svg><span class="nav-home-txt">Home</span></span>
     <div class="hero-brand">
       <!-- The corporate logo, the six blocks of the documents and the business card (owner, 2026-12-07: "make the corporate logo the toolbar logo instead of the current one"); drawn by ~/business_card_tools/make_nav_logo.py from KIT_LOGO_FONT. The link around it is named "Home, ash stu, back to top", so the picture itself is silent. -->
-      <img class="nav-mark" src="/Images/embedded/ash-stu-logo.svg?v=3" alt="" width="67" height="44" decoding="async" draggable="false">
+      <img class="nav-mark" src="/Images/embedded/ash-stu-logo.svg?v=4" alt="" width="67" height="44" decoding="async" draggable="false">
     </div>
   </a>
   <!-- The rail: the four section buttons and the three streaming logos. On wider screens it is not a box at all
@@ -1320,7 +1320,7 @@ if (heroBrand && heroOut !== _lastHeroOut) { heroBrand.style.opacity = 1 - heroO
 /* The toolbar's logo answers the big name (owner, 2026-12-07): it stays in the toolbar, but while the hero's "ash stu" is on screen - or the
    About card's name at the foot - its six squares are shut, dark shutters rolled down over them; as the big name fades out they roll up,
    one after another, and back down on the way up. (Earlier the same day the logo faded out and in instead.) */
-if (navLogo && navShow !== _lastNavIn) { navLogo.style.opacity = 1; nav.querySelector('.nav-logo').classList.toggle('shut', navShow < .5); _lastNavIn = navShow; }   /* (the logo stays; its squares shut while the big name shows: owner, 2026-12-07, "dont make the toolbar logo dissapear actually. just blacken the squares. shut them with an animation of some kind") */
+if (navLogo && navShow !== _lastNavIn) { navLogo.style.opacity = 1; var lgo = nav.querySelector('.nav-logo'), off = navShow < .5; if (lgo._off !== undefined && lgo._off !== off) lgo.classList.add('crt'); lgo._off = off; lgo.classList.toggle('shut', off); _lastNavIn = navShow; }   /* ('crt' once the squares have changed state for real: from then on they switch on and off like an old television; the first state is set without a show) */   /* (the logo stays; its squares shut while the big name shows: owner, 2026-12-07, "dont make the toolbar logo dissapear actually. just blacken the squares. shut them with an animation of some kind") */
 nav.querySelector('.nav-logo').classList.remove('name-off');   /* (the logo never leaves, so its link is always live) */
 /* While the name is not showing, the streaming logos close up beside the Home mark instead of leaving the name's space empty
    (see --name-shift, measured by the logos' layout script); they move back out exactly as the name fades in. */
