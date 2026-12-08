@@ -943,7 +943,7 @@
       [/^(?:show|hide) lyrics/i, 'Lyrics'], [/^lyrics/i, 'Lyrics'], [/^download/i, 'Download'],
       [/^pause/i, 'Pause'], [/^play/i, 'Play'], [/^previous/i, 'Previous'], [/^next/i, 'Next'], [/^close/i, 'Close'],
       [/^(?:go to )?video (\d+)/i, (m) => m[1]], [/^unmute/i, 'Unmute'], [/^mute/i, 'Mute'], [/^shuffle/i, 'Shuffle'],
-      [/^repeat/i, 'Repeat'], [/^site settings/i, 'Site Settings'], [/^settings/i, 'Settings'], [/^search/i, 'Search'],
+      [/^repeat/i, 'Repeat'], [/^site settings/i, 'Settings'], [/^settings/i, 'Settings'], [/^search/i, 'Search'],
     ];
     const wordFor = (b) => {
       const name = (b.getAttribute('aria-label') || b.getAttribute('title') || '').trim();

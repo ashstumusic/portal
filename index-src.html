@@ -293,7 +293,9 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      are 66px, 8px clear of the widest word, "Press Kit"; the streaming buttons keep 78px for "Apple Music") */
   @media (min-width: 1100px) { :root.psy .nav .nav-links a { width: 66px !important; min-width: 66px !important; max-width: 66px !important; padding-left: 4px !important; padding-right: 4px !important; } }
   @media (min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine) { :root.js.psy .nav .nav-logo .nav-home { width: 66px !important; min-width: 66px !important; max-width: 66px !important; padding-left: 4px !important; padding-right: 4px !important; } }
-  /* (Settings reads "Site Settings" since the owner's "add the word site to the settings button to make it clear its purpose", 2026-12-07: as wide as
+  /* (Settings read "Site Settings" from 2026-12-07 ("add the word site to the settings button to make it clear its purpose") until 2026-12-08, when it
+     stood beside Search and the owner asked for "Settings" again, so every grey button is 66px; its label, tooltip and panel heading still say
+     "Site settings". It is as wide as
      that needs with 8px clear each side, so no longer the other grey buttons' 66px) */
   @media (min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine) { :root.psy .nav .k-settings-btn { width: auto !important; min-width: 66px !important; max-width: none !important; padding-left: 8px !important; padding-right: 8px !important; } }
   @media (min-width: 1280px) and (max-width: 1439px) and (hover: hover), (min-width: 1280px) and (max-width: 1439px) and (pointer: fine) { :root.psy .nav .k-settings-btn { padding-left: 6px !important; padding-right: 6px !important; } }   /* (6px where the toolbar is packed) */
@@ -1203,7 +1205,7 @@ card was restyled a second time - about a third of a song page's start-up work -
     [/^(?:show|hide) lyrics/i, 'Lyrics'], [/^lyrics/i, 'Lyrics'], [/^download/i, 'Download'],
     [/^pause/i, 'Pause'], [/^play/i, 'Play'], [/^previous/i, 'Previous'], [/^next/i, 'Next'], [/^close/i, 'Close'],
     [/^(?:go to )?video (\d+)/i, first], [/^unmute/i, 'Unmute'], [/^mute/i, 'Mute'], [/^shuffle/i, 'Shuffle'],
-    [/^repeat/i, 'Repeat'], [/^site settings/i, 'Site Settings'], [/^settings/i, 'Settings'], [/^search/i, 'Search']   /* ("Site Settings": owner, 2026-12-07, "add the word site to the settings button to make it clear its purpose") */
+    [/^repeat/i, 'Repeat'], [/^site settings/i, 'Settings'], [/^settings/i, 'Settings'], [/^search/i, 'Search']   /* ("Site Settings": owner, 2026-12-07, "add the word site to the settings button to make it clear its purpose") */
   ];
   function wordFor(b) {
     var name = (b.getAttribute('aria-label') || b.getAttribute('title') || '').trim();
