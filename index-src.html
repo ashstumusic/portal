@@ -799,22 +799,25 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
 </nav>
 <script>/* The toolbar's logos take their place beside the name before the first paint (the layout script further down then measures and confirms it), so they do not jump across the bar after loading. */
 (function(n){if(n&&window.matchMedia&&matchMedia("(min-width: 900px)").matches)n.classList.add("pf-left");[].forEach.call(n?n.querySelectorAll(".nav-tv"):[],function(t){t.classList.add("shut");});})(document.querySelector("nav.nav"));</script>   <!-- (the toolbar logo's squares start shut; the page script opens them once the big name is out of view. Owner, 2026-12-07) -->
-<script>/* THE DESKTOP TOOLBAR'S TAB ORDER FOLLOWS ITS LOOK (owner, 2026-12-07: "yes fix the tab order"). On the desktop the bar reads Home and the
-four page buttons, search, Site Settings, the logo, then the streaming buttons (owner, later: "move the search and settings to the left
-side"; then, 2026-12-08, "the order that makes the most sense": tools far right). From 1280px (the desktop bar) the search field and then Site Settings are moved
-to just after the streaming buttons, so Tab runs left to right; below that both go back where they were, for the phone and tablet bars. It waits for the search
-field's own script to have set it up (shared/kinetic.js finds it beside its Search button when it starts). */
+<script>/* THE TOOLBAR'S TAB ORDER FOLLOWS ITS LOOK (owner, 2026-12-07: "yes fix the tab order"). Since 2026-12-08 ("i meant the left side",
+choosing "far left edge, before Home") the desktop bar reads Search, Settings, Home, the four pages, the logo, then the streaming buttons, and
+the tablet bar Tools, Home, the logo, the streaming buttons. From 1280px (the desktop bar) the Search button, the search field and Settings
+are moved to just before Home; on tablets Tools is moved there; elsewhere each goes back where it was, so Tab always runs left to right. It
+waits for the search field's own script to have set it up (shared/kinetic.js finds it beside its Search button when it starts). */
 (function(){var nav=document.querySelector('nav.nav');if(!nav||!window.matchMedia)return;
 var mq=matchMedia('(min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine)');
+var tq=matchMedia('(min-width: 768px) and (max-width: 1279px), (min-width: 1280px) and (hover: none) and (pointer: coarse)');
 var si,st,siNext,stNext,tools=nav.querySelector('.k-tools'),logo=nav.querySelector('.nav-logo'),plats=nav.querySelector('.nav-platforms');
 if(!tools||!logo||!plats)return;
 function place(){if(!si||!st)return;var a=document.activeElement;
-  if(mq.matches){var sb=tools.querySelector('.k-search-btn')||nav.querySelector('.k-search-btn');if(sb&&!sb._home){sb._home=sb.parentNode;sb._next=sb.nextSibling;}if(plats.previousElementSibling!==st||(sb&&st.previousElementSibling!==sb)){if(sb)plats.parentNode.insertBefore(sb,plats);plats.parentNode.insertBefore(st,plats);plats.parentNode.insertBefore(si,plats);}}   /* (owner, 2026-12-08: the Search button and Site Settings stand just before the streaming buttons, which end the bar) */
+  if(mq.matches){var sb=tools.querySelector('.k-search-btn')||nav.querySelector('.k-search-btn');if(sb&&!sb._home){sb._home=sb.parentNode;sb._next=sb.nextSibling;}if(logo.previousElementSibling!==si||st.previousElementSibling!==sb){if(sb)nav.insertBefore(sb,logo);nav.insertBefore(st,logo);nav.insertBefore(si,logo);}}   /* (owner, 2026-12-08: Search and Settings at the left edge, before Home) */
   else{var sb2=nav.querySelector('.k-search-btn');if(sb2&&sb2.parentNode!==tools)tools.insertBefore(sb2,st.parentNode===tools?st:null);if(si.parentNode!==tools)tools.insertBefore(si,siNext&&siNext.parentNode===tools?siNext:null);if(st.parentNode!==tools)tools.insertBefore(st,stNext&&stNext.parentNode===tools?stNext:null);}
+  var tg=nav.querySelector('.nav-toggle');if(tg){if(!tg._next0){tg._next0=tg.nextSibling||nav.appendChild(document.createComment('tools'));}
+    if(tq.matches){if(logo.previousElementSibling!==tg)nav.insertBefore(tg,logo);}else if(tg.nextSibling!==tg._next0&&tg._next0.parentNode===nav)nav.insertBefore(tg,tg._next0);}   /* (tablets: Tools first, before Home) */
   if(a&&a!==document.activeElement&&a.isConnected)a.focus({preventScroll:true});}
 var ready=function(){return document.querySelector('.k-palette');},   /* (the search script's menu panel: made in the same set-up as the field) */
 go=function(){var sb=tools.querySelector('.k-search-btn');si=sb&&sb.previousElementSibling&&sb.previousElementSibling.classList.contains('k-si--bar')?sb.previousElementSibling:tools.querySelector('.k-si--bar');st=tools.querySelector('.k-settings-btn');
-  if(!si||!st)return;siNext=si.nextSibling;stNext=st.nextSibling;place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place);};
+  if(!si||!st)return;siNext=si.nextSibling;stNext=st.nextSibling;place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place);tq.addEventListener?tq.addEventListener('change',place):tq.addListener(place);};
 if(ready())go();
 else{var t0=Date.now(),w=setInterval(function(){if(ready()){clearInterval(w);setTimeout(go,0);}else if(Date.now()-t0>15000)clearInterval(w);},100);}
 })();</script>
