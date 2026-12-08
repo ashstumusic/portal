@@ -807,8 +807,8 @@ var mq=matchMedia('(min-width: 1280px) and (hover: hover), (min-width: 1280px) a
 var si,st,siNext,stNext,tools=nav.querySelector('.k-tools'),logo=nav.querySelector('.nav-logo'),plats=nav.querySelector('.nav-platforms');
 if(!tools||!logo||!plats)return;
 function place(){if(!si||!st)return;var a=document.activeElement;
-  if(mq.matches){if(plats.nextElementSibling!==si||si.nextElementSibling!==st){plats.parentNode.insertBefore(si,plats.nextSibling);plats.parentNode.insertBefore(st,si.nextSibling);}}
-  else{if(si.parentNode!==tools)tools.insertBefore(si,siNext&&siNext.parentNode===tools?siNext:null);if(st.parentNode!==tools)tools.insertBefore(st,stNext&&stNext.parentNode===tools?stNext:null);}
+  if(mq.matches){var sb=tools.querySelector('.k-search-btn')||nav.querySelector('.k-search-btn');if(sb&&!sb._home){sb._home=sb.parentNode;sb._next=sb.nextSibling;}if(plats.previousElementSibling!==st||(sb&&st.previousElementSibling!==sb)){if(sb)plats.parentNode.insertBefore(sb,plats);plats.parentNode.insertBefore(st,plats);plats.parentNode.insertBefore(si,plats);}}   /* (owner, 2026-12-08: the Search button and Site Settings stand just before the streaming buttons, which end the bar) */
+  else{var sb2=nav.querySelector('.k-search-btn');if(sb2&&sb2.parentNode!==tools)tools.insertBefore(sb2,st.parentNode===tools?st:null);if(si.parentNode!==tools)tools.insertBefore(si,siNext&&siNext.parentNode===tools?siNext:null);if(st.parentNode!==tools)tools.insertBefore(st,stNext&&stNext.parentNode===tools?stNext:null);}
   if(a&&a!==document.activeElement&&a.isConnected)a.focus({preventScroll:true});}
 var ready=function(){return document.querySelector('.k-palette');},   /* (the search script's menu panel: made in the same set-up as the field) */
 go=function(){var sb=tools.querySelector('.k-search-btn');si=sb&&sb.previousElementSibling&&sb.previousElementSibling.classList.contains('k-si--bar')?sb.previousElementSibling:tools.querySelector('.k-si--bar');st=tools.querySelector('.k-settings-btn');
