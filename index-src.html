@@ -7573,6 +7573,10 @@ function plates(){var ph=innerWidth<=600,I=function(e,k,v){if(e)e.style.setPrope
     if(lab&&box.classList.contains('rel-listen--off')){I(lab,'width','min-content');I(lab,'min-width','100%');I(lab,'max-width','100%');I(lab,'white-space','nowrap');}   /* (the grey card's label does not widen it) */
     if(lab){I(lab,'margin','0 0 10px');I(lab,'padding','0');I(lab,'text-indent','0');I(lab,'line-height','12px');I(lab,'height','12px');I(lab,'text-align',box.classList.contains('featured-btns')?'center':'left');   /* (the home screen's card: centred like everything in its column - reviews, 2026-12-07) */}
     I(grid,'column-gap',ph?'6px':'8px');I(grid,'row-gap',ph?'6px':'8px');I(grid,'margin','0');
+    /* (owner, 2026-12-08: "simplify the featured section" - the home screen's streaming buttons stand on their own: no card, edge or
+       "LISTEN ON" label round them; the label stays in the page for screen readers, which already hear "Listen on ..." on each button) */
+    if(box.classList.contains('featured-btns')){['background','background-image','box-shadow','-webkit-backdrop-filter','backdrop-filter','border'].forEach(function(k){I(box,k,'none');});I(box,'padding','0');I(box,'border-radius','0');
+      if(lab){['position:absolute','width:1px','height:1px','margin:-1px','padding:0','overflow:hidden','clip:rect(0 0 0 0)','white-space:nowrap','border:0'].forEach(function(d){var i=d.indexOf(':');I(lab,d.slice(0,i),d.slice(i+1));});}}
     [].forEach.call(grid.children,function(t){I(t,'border-radius','12px');});
     /* (a grey card on a wide screen: its buttons take the width of a live album's buttons, and the card closes round them) */
     if(box.classList.contains('rel-listen--off')&&innerWidth>900){var live=document.querySelector('#releases-grid .rel-listen:not(.rel-listen--off) .rel-stores > a'),tw=live?Math.round(live.getBoundingClientRect().width):0;if(tw>40){var n=grid.children.length,par=box.parentElement,pc=getComputedStyle(par),room=par.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight),c=n;
