@@ -295,8 +295,8 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   @media (min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine) { :root.js.psy .nav .nav-logo .nav-home { width: 66px !important; min-width: 66px !important; max-width: 66px !important; padding-left: 4px !important; padding-right: 4px !important; } }
   /* (Settings reads "Site Settings" since the owner's "add the word site to the settings button to make it clear its purpose", 2026-12-07: as wide as
      that needs with 8px clear each side, so no longer the other grey buttons' 66px) */
-  @media (min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine) { :root.psy .nav .k-tools > .k-settings-btn { width: auto !important; min-width: 66px !important; max-width: none !important; padding-left: 8px !important; padding-right: 8px !important; } }
-  @media (min-width: 1280px) and (max-width: 1439px) and (hover: hover), (min-width: 1280px) and (max-width: 1439px) and (pointer: fine) { :root.psy .nav .k-tools > .k-settings-btn { padding-left: 6px !important; padding-right: 6px !important; } }   /* (6px where the toolbar is packed) */
+  @media (min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine) { :root.psy .nav .k-settings-btn { width: auto !important; min-width: 66px !important; max-width: none !important; padding-left: 8px !important; padding-right: 8px !important; } }
+  @media (min-width: 1280px) and (max-width: 1439px) and (hover: hover), (min-width: 1280px) and (max-width: 1439px) and (pointer: fine) { :root.psy .nav .k-settings-btn { padding-left: 6px !important; padding-right: 6px !important; } }   /* (6px where the toolbar is packed) */
   /* (the full player's Minimize and Close stand together at the right of its bar, the same size) */
   /* (owner, 2026-12-05 night: "round the corners of the 'listen on' containers" - every one, 20px: the hero's, each section's, each
      release's and the player's; the 12px tiles sit 8px inside, so the two curves share a centre) */
@@ -613,6 +613,9 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #releases-grid .rel-stores > .rel-off { opacity: 1 !important; color: #8B93A5 !important; -webkit-text-fill-color: #8B93A5 !important; }
   /* 8. search hints and the menu's Settings word at 4.5:1 or better */
   :root.psy .k-si-input::placeholder { color: #E6E8EC !important; -webkit-text-fill-color: #E6E8EC !important; opacity: 1 !important; }
+  /* (owner, 2026-12-07, screenshot: "the text in the search bar upon highlight is white and clashes on the highlight color" - on the gold of a
+     pointed-at search field the hint is dark grey, #4A4A4A, 5.6:1 on the gold, a step lighter than typed words, #111) */
+  :root.psy .k-si:hover .k-si-input::placeholder { color: #4A4A4A !important; -webkit-text-fill-color: #4A4A4A !important; }
   .k-settings-btn .btn-word { color: #fff !important; -webkit-text-fill-color: #fff !important; opacity: 1 !important; }
   /* 3. tablets and phones: Home is as tall as Tools (44px, same top), and the name stands 12px from it - up to 1279px, as far as the toolbar
      with the Tools menu now reaches (it stopped at 1099px, so from 1100 to 1279px Home was 40px beside a 44px Tools and 5px from the logo:
@@ -794,6 +797,25 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
 </nav>
 <script>/* The toolbar's logos take their place beside the name before the first paint (the layout script further down then measures and confirms it), so they do not jump across the bar after loading. */
 (function(n){if(n&&window.matchMedia&&matchMedia("(min-width: 900px)").matches)n.classList.add("pf-left");[].forEach.call(n?n.querySelectorAll(".nav-tv"):[],function(t){t.classList.add("shut");});})(document.querySelector("nav.nav"));</script>   <!-- (the toolbar logo's squares start shut; the page script opens them once the big name is out of view. Owner, 2026-12-07) -->
+<script>/* THE DESKTOP TOOLBAR'S TAB ORDER FOLLOWS ITS LOOK (owner, 2026-12-07: "yes fix the tab order"). On the desktop the bar reads search,
+logo, Home and the four page buttons, Site Settings, then the streaming buttons; the page's own order had search and Settings last, so the
+Tab key jumped about. From 1280px (the desktop bar) the search field is moved to the front of the bar and Site Settings to just before the
+streaming buttons, so Tab runs left to right; below that both go back where they were, for the phone and tablet bars. It waits for the search
+field's own script to have set it up (shared/kinetic.js finds it beside its Search button when it starts). */
+(function(){var nav=document.querySelector('nav.nav');if(!nav||!window.matchMedia)return;
+var mq=matchMedia('(min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine)');
+var si,st,siNext,stNext,tools=nav.querySelector('.k-tools'),logo=nav.querySelector('.nav-logo'),plats=nav.querySelector('.nav-platforms');
+if(!tools||!logo||!plats)return;
+function place(){if(!si||!st)return;var a=document.activeElement;
+  if(mq.matches){if(si.nextElementSibling!==logo)nav.insertBefore(si,logo);if(st.nextElementSibling!==plats)plats.parentNode.insertBefore(st,plats);}
+  else{if(si.parentNode!==tools)tools.insertBefore(si,siNext&&siNext.parentNode===tools?siNext:null);if(st.parentNode!==tools)tools.insertBefore(st,stNext&&stNext.parentNode===tools?stNext:null);}
+  if(a&&a!==document.activeElement&&a.isConnected)a.focus({preventScroll:true});}
+var ready=function(){return document.querySelector('.k-palette');},   /* (the search script's menu panel: made in the same set-up as the field) */
+go=function(){var sb=tools.querySelector('.k-search-btn');si=sb&&sb.previousElementSibling&&sb.previousElementSibling.classList.contains('k-si--bar')?sb.previousElementSibling:tools.querySelector('.k-si--bar');st=tools.querySelector('.k-settings-btn');
+  if(!si||!st)return;siNext=si.nextSibling;stNext=st.nextSibling;place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place);};
+if(ready())go();
+else{var t0=Date.now(),w=setInterval(function(){if(ready()){clearInterval(w);setTimeout(go,0);}else if(Date.now()-t0>15000)clearInterval(w);},100);}
+})();</script>
 <!-- Hover filters for the streaming logos (pt-gold in use): the coloured shape turns
      solid gold (pt-mono: black); white details stay white and cut-outs stay transparent. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="pt-cut" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 -1 0 0 0  -1 1 0 0 0  0 0 0 0 0  0 0 0 1 0"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 4 0 0 0"/></filter><filter id="pt-line" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 -1 0 0 0  -1 1 0 0 0  0 0 0 0 0  0 0 0 1 0"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 4 0 0 0" result="body"/><feFlood flood-color="#F7C549"/><feComposite operator="in" in2="body"/></filter><filter id="pt-mono" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".333 .333 .333 0 0  .333 .333 .333 0 0  .333 .333 .333 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0 0 0 0 0 0 0 .5 1 1"/><feFuncG type="table" tableValues="0 0 0 0 0 0 0 .5 1 1"/><feFuncB type="table" tableValues="0 0 0 0 0 0 0 .5 1 1"/></feComponentTransfer></filter><filter id="pt-gold" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".333 .333 .333 0 0  .333 .333 .333 0 0  .333 .333 .333 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".969 .969 .969 .969 .969 .969 .969 .98 1 1"/><feFuncG type="table" tableValues=".773 .773 .773 .773 .773 .773 .773 .88 1 1"/><feFuncB type="table" tableValues=".286 .286 .286 .286 .286 .286 .286 .62 1 1"/></feComponentTransfer></filter></svg>
