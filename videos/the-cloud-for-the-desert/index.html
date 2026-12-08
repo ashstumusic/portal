@@ -137,7 +137,7 @@ if(ready())go();
 else{var t0=Date.now(),w=setInterval(function(){if(ready()){clearInterval(w);setTimeout(go,0);}else if(Date.now()-t0>15000)clearInterval(w);},100);}
 })();</script>
 <script>/* NAV: THE LISTEN PANEL (owner, 2026-12-08: "one listen on button is good"). The Listen button opens the four streaming buttons in a small
-panel under it; Listen again, Escape, a press anywhere else, choosing a service, or scrolling the page closes it. Escape puts focus back on Listen. */
+panel under it; Listen again, Escape, a press anywhere else, focus moving elsewhere, choosing a service, or scrolling the page closes it. Escape puts focus back on Listen. */
 (function(){var nav=document.querySelector('nav.nav'),b=nav&&nav.querySelector('.nav-listen-btn'),p=document.getElementById('nav-listen-panel');if(!b||!p)return;
 var y0=0;function set(o,f){nav.classList.toggle('listen-open',o);b.setAttribute('aria-expanded',String(o));if(o)y0=scrollY;if(!o&&f)b.focus({preventScroll:true});}
 b.addEventListener('click',function(e){e.stopPropagation();set(!nav.classList.contains('listen-open'));});
@@ -145,6 +145,7 @@ document.addEventListener('click',function(e){if(nav.classList.contains('listen-
 p.addEventListener('click',function(e){if(e.target.closest('a'))setTimeout(function(){set(false);},0);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('listen-open')){e.stopPropagation();set(false,true);}},true);
 addEventListener('scroll',function(){if(nav.classList.contains('listen-open')&&Math.abs(scrollY-y0)>60)set(false);},{passive:true});
+document.addEventListener('focusin',function(e){if(nav.classList.contains('listen-open')&&!p.contains(e.target)&&!b.contains(e.target))set(false);});   /* (focus going anywhere else - Tab past Deezer, the Menu or search opening - closes it too: it never waits behind another panel) */
 })();</script>
 <script>/* PRESSING THE LOGO GOES HOME (owner, 2026-12-08: "make pressing the logo go home in the toolbaar"). The six-TV logo is drawn inside Site
 Settings (desktop) and the Tools button (phones, tablets), so a press on it used to open those. A plain, invisible target is laid exactly over
