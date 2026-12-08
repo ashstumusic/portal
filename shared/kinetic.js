@@ -476,6 +476,7 @@
     // (the owner's order: Listen on, the sections, then Search; the top row is the menu's name with Close)
     // phones: Search lives here too - a real field; typing in it swaps the rest of the menu for suggestions
     // Search is a button, as in the desktop bar (owner, 2026-12-08: "it has to be consistent on mobile too"): it opens the same search panel
+    const head = h; h = '';   // (owner, 2026-12-08, later: "move search and settings after the nav buttons" ... "i meant on mobile, and meant vertically" - the pages first, then Search and Settings; gathered here and put after the pages below)
     h += '<p class="k-menu-label k-menu-group">Search &amp; settings</p>';   // (the menu's groups are named as the desktop bar groups them: owner, 2026-12-08)
     h += '<button type="button" class="k-menu-link k-menu-search" data-search="1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>';
     // On phones the menu is for going somewhere; the settings wait folded behind one row (wider screens: this panel IS the settings, so they are always open).
@@ -491,7 +492,7 @@
       ? '<button type="button" class="settings-title settings-fold" id="k-menu-settings" aria-expanded="' + (setsOpen ? 'true' : 'false') + '" aria-controls="k-menu-settings-group">' + GEAR + '<span>Site settings</span><svg class="settings-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>'
       : '<p class="settings-title" id="k-menu-settings">' + GEAR + 'Site settings</p>')
       + '<div class="k-menu-settings" id="k-menu-settings-group" role="group" aria-labelledby="k-menu-settings"' + (fold && !setsOpen ? ' hidden' : '') + '>' + sets.map((it, i) => `<button type="button" class="settings-row" role="switch" aria-checked="${it.on ? 'true' : 'false'}" data-set="${i}" aria-labelledby="k-set-l${i}"${it.sub ? ` aria-describedby="k-set-d${i}"` : ''}><span class="settings-text"><span class="settings-label" id="k-set-l${i}">${escHtml(it.label || it.title)}</span>${it.sub ? `<span class="settings-sub" id="k-set-d${i}">${escHtml(it.sub)}</span>` : ''}</span><span class="settings-switch" aria-hidden="true"><span class="settings-knob"></span></span><span class="settings-state" aria-hidden="true">${it.on ? 'On' : 'Off'}</span></button>`).join('') + '</div>';
-    h += '<p class="k-menu-label k-menu-group">Pages</p>' + navHtml;   // Home and the sections, under Search and Settings
+    h = head + '<p class="k-menu-label k-menu-group">Pages</p>' + navHtml + h;   // Pages (Home and the sections) first, then Search & settings
     void platsHtml;   // (the streaming buttons left the menu, 2026-12-08: the bar's own Listen button opens them on every screen) Listen on and the streaming buttons come last, as they end the desktop bar at its right edge
     menuBox.innerHTML = h; menuBox.classList.remove('searching');
     makeSearch($('.k-si', menuBox), { flow: true, onQuery: (has) => menuBox.classList.toggle('searching', has), beforeRun: () => closePalette(false) });
