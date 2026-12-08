@@ -463,7 +463,7 @@
     const links = $$('.nav-links a').filter((a) => a.getAttribute('href'));
     const plats = $$('.nav-platforms a');
     const sets = typeof settingsList === 'function' ? settingsList() : [];
-    let h = '<p class="k-menu-title">Tools</p>';   // (owner, 2026-11-23: "rename the hamburger menu on mobile to tools. not menu")
+    let h = '<p class="k-menu-title">Menu</p>';   // (owner, 2026-12-08: "yes rename to menu" - it holds the pages as well as Search and Settings; it was "Tools" from 2026-11-23)
     // Home, full width with the house (the owner's request): the same as the toolbar's house, back to the top of the page.
     // It stands on its own between "Listen on" and the sections (the owner's order since 2026-12-07: Listen on, Home, the sections,
     // then Search); the menu opens with focus on its first button, Apple Music.
@@ -476,6 +476,7 @@
     // (the owner's order: Listen on, the sections, then Search; the top row is the menu's name with Close)
     // phones: Search lives here too - a real field; typing in it swaps the rest of the menu for suggestions
     // Search is a button, as in the desktop bar (owner, 2026-12-08: "it has to be consistent on mobile too"): it opens the same search panel
+    h += '<p class="k-menu-label k-menu-group">Search &amp; settings</p>';   // (the menu's groups are named as the desktop bar groups them: owner, 2026-12-08)
     h += '<button type="button" class="k-menu-link k-menu-search" data-search="1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>';
     // On phones the menu is for going somewhere; the settings wait folded behind one row (wider screens: this panel IS the settings, so they are always open).
     // PATTERN (settings switches): each row is a real <button role="switch"> with aria-checked. Its NAME is the setting's
@@ -490,8 +491,8 @@
       ? '<button type="button" class="settings-title settings-fold" id="k-menu-settings" aria-expanded="' + (setsOpen ? 'true' : 'false') + '" aria-controls="k-menu-settings-group">' + GEAR + '<span>Site settings</span><svg class="settings-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>'
       : '<p class="settings-title" id="k-menu-settings">' + GEAR + 'Site settings</p>')
       + '<div class="k-menu-settings" id="k-menu-settings-group" role="group" aria-labelledby="k-menu-settings"' + (fold && !setsOpen ? ' hidden' : '') + '>' + sets.map((it, i) => `<button type="button" class="settings-row" role="switch" aria-checked="${it.on ? 'true' : 'false'}" data-set="${i}" aria-labelledby="k-set-l${i}"${it.sub ? ` aria-describedby="k-set-d${i}"` : ''}><span class="settings-text"><span class="settings-label" id="k-set-l${i}">${escHtml(it.label || it.title)}</span>${it.sub ? `<span class="settings-sub" id="k-set-d${i}">${escHtml(it.sub)}</span>` : ''}</span><span class="settings-switch" aria-hidden="true"><span class="settings-knob"></span></span><span class="settings-state" aria-hidden="true">${it.on ? 'On' : 'Off'}</span></button>`).join('') + '</div>';
-    h += navHtml;   // Home and the sections, under Search and Settings
-    h += platsHtml;   // Listen on and the streaming buttons come last, as they end the desktop bar at its right edge
+    h += '<p class="k-menu-label k-menu-group">Pages</p>' + navHtml;   // Home and the sections, under Search and Settings
+    void platsHtml;   // (the streaming buttons left the menu, 2026-12-08: the bar's own Listen button opens them on every screen) Listen on and the streaming buttons come last, as they end the desktop bar at its right edge
     menuBox.innerHTML = h; menuBox.classList.remove('searching');
     makeSearch($('.k-si', menuBox), { flow: true, onQuery: (has) => menuBox.classList.toggle('searching', has), beforeRun: () => closePalette(false) });
     // (the menu's search field has its own full-width line now, so it keeps the same hint as the toolbar's: "Search songs, lyrics, videos")
@@ -601,7 +602,7 @@
   for (const b of $$('.nav .k-tools .k-search-btn')) { let box = b.previousElementSibling; if (!box || !box.classList.contains('k-si--bar')) { box = doc.createElement('div'); box.className = 'k-si k-si--bar'; b.before(box); }   /* the page may already carry the field's outline, so it is in place from the first paint */
     barSearch = makeSearch(box, {}); root.classList.add('k-inline-search'); }
   const menuBtns = () => $$('.nav-toggle, .k-settings-btn');
-  function syncMenuBtns(open) { const m = open && dlg.dataset.mode === 'menu'; for (const b of menuBtns()) { b.setAttribute('aria-expanded', String(m)); if (b.matches('.nav-toggle')) b.setAttribute('aria-label', m ? 'Close tools' : 'Open tools'); } }
+  function syncMenuBtns(open) { const m = open && dlg.dataset.mode === 'menu'; for (const b of menuBtns()) { b.setAttribute('aria-expanded', String(m)); if (b.matches('.nav-toggle')) b.setAttribute('aria-label', m ? 'Close menu' : 'Open menu'); } }
   function openPalette(opts) {
     if (dlg.open) return;
     const menu = !!(opts && opts.menu);
@@ -613,7 +614,7 @@
     dlg.showModal();
     setMode(menu ? 'menu' : 'search');
     syncMenuBtns(true);
-    dlg.setAttribute('aria-label', menu ? 'Tools and settings' : 'Search');
+    dlg.setAttribute('aria-label', menu ? (matchMedia(PHONE_BAR).matches ? 'Menu' : 'Site settings') : 'Search');
     // PATTERN (menu dialog): a native <dialog> opened with showModal(), so the page behind is inert and Tab stays inside.
     // Focus starts on the first SECTION button (phones) or the first setting (wide screens), never on a streaming
     // link: those open another site, and a second press of Enter after opening the menu would have left this one.
