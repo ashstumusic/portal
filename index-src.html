@@ -798,16 +798,16 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
 <script>/* The toolbar's logos take their place beside the name before the first paint (the layout script further down then measures and confirms it), so they do not jump across the bar after loading. */
 (function(n){if(n&&window.matchMedia&&matchMedia("(min-width: 900px)").matches)n.classList.add("pf-left");[].forEach.call(n?n.querySelectorAll(".nav-tv"):[],function(t){t.classList.add("shut");});})(document.querySelector("nav.nav"));</script>   <!-- (the toolbar logo's squares start shut; the page script opens them once the big name is out of view. Owner, 2026-12-07) -->
 <script>/* THE DESKTOP TOOLBAR'S TAB ORDER FOLLOWS ITS LOOK (owner, 2026-12-07: "yes fix the tab order"). On the desktop the bar reads Home and the
-four page buttons, Site Settings, the logo, the streaming buttons, then search (owner, later: "put the settings and the nav bar to the left
-side"); the page's own order had search before Settings, both last. From 1280px (the desktop bar) Site Settings is moved to just before the
-streaming buttons and the search field to just after them, so Tab runs left to right; below that both go back where they were, for the phone and tablet bars. It waits for the search
+four page buttons, the logo, the streaming buttons, search, then Site Settings (owner, later: "move the settings button to the right side");
+the page's own order had search and Settings before the streaming buttons. From 1280px (the desktop bar) the search field and then Site
+Settings are moved to just after the streaming buttons, so Tab runs left to right; below that both go back where they were, for the phone and tablet bars. It waits for the search
 field's own script to have set it up (shared/kinetic.js finds it beside its Search button when it starts). */
 (function(){var nav=document.querySelector('nav.nav');if(!nav||!window.matchMedia)return;
 var mq=matchMedia('(min-width: 1280px) and (hover: hover), (min-width: 1280px) and (pointer: fine)');
 var si,st,siNext,stNext,tools=nav.querySelector('.k-tools'),logo=nav.querySelector('.nav-logo'),plats=nav.querySelector('.nav-platforms');
 if(!tools||!logo||!plats)return;
 function place(){if(!si||!st)return;var a=document.activeElement;
-  if(mq.matches){if(st.nextElementSibling!==plats)plats.parentNode.insertBefore(st,plats);if(plats.nextElementSibling!==si)plats.parentNode.insertBefore(si,plats.nextSibling);}
+  if(mq.matches){if(plats.nextElementSibling!==si)plats.parentNode.insertBefore(si,plats.nextSibling);if(si.nextElementSibling!==st)si.parentNode.insertBefore(st,si.nextSibling);}
   else{if(si.parentNode!==tools)tools.insertBefore(si,siNext&&siNext.parentNode===tools?siNext:null);if(st.parentNode!==tools)tools.insertBefore(st,stNext&&stNext.parentNode===tools?stNext:null);}
   if(a&&a!==document.activeElement&&a.isConnected)a.focus({preventScroll:true});}
 var ready=function(){return document.querySelector('.k-palette');},   /* (the search script's menu panel: made in the same set-up as the field) */
