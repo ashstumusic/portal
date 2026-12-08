@@ -774,7 +774,7 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   </ul>
   <!-- ONE LISTEN BUTTON (owner, 2026-12-08: "one listen on button is good", after a preview of three directions): the four streaming buttons
        left the bar; this button opens them, as a small panel under it ("NAV: THE LISTEN PANEL" script, below the bar). -->
-  <button type="button" class="nav-listen-btn" aria-expanded="false" aria-controls="nav-listen-panel"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg><span class="btn-word">Listen</span></button>
+  <button type="button" class="nav-listen-btn" aria-label="Listen on a streaming service" aria-expanded="false" aria-controls="nav-listen-panel"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg><span class="btn-word">Listen</span></button>
   <div class="nav-platforms" id="nav-listen-panel" role="group" aria-label="Listen on">
     <!-- (a small "Listen on" before the streaming buttons on desktop, as the phone menu has, so they read as "listen to me here" and not as more of
          the site's own pages: owner, 2026-12-07. Each button already says "Listen on ..." to a screen reader, so this is for the eye only.) -->
