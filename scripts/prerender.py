@@ -322,6 +322,8 @@ def inject_featured(page, rel, rel_idx=0):
         lambda m: m.group(1) + esc(rel_meta_line(rel)) + m.group(2),
         page, count=1,
     )
+    _tl = rel['name'] + ': open it in Music, with its ' + (('streaming links' + (' and download' if rel.get('zip', {}).get('files') and rel.get('tracks') else '')) if (rel.get('apple') or rel.get('spotify')) else 'download' if rel.get('zip', {}).get('files') else 'tracklist')
+    page = re.sub(r'(<a class="f-title-link" href="#music" aria-label=")[^"]*(">)[^<]*(<svg)', lambda m: m.group(1) + esc(_tl) + m.group(2) + esc(rel['name']) + m.group(3), page, count=1)   # (the title is the way in: owner, 2026-12-09)
     page = re.sub(
         r'(<p class="featured-title">)[^<]*(</p>)',
         lambda m: m.group(1) + esc(rel['name']) + m.group(2),
