@@ -1,10 +1,10 @@
 """Make the site icons from the six-TV logo (owner, 2026-12-09: "update the favicon", choosing "six TVs, two tiles when tiny").
 
 The rainbow "as" lettering (scripts/make_favicon.py) is retired: the site's mark is now the six TVs - a s h / s t u - as in the
-toolbar and on the business card. Small icons, where six letters would be dots, show one of the site's stars, in yellow;
+toolbar and on the business card. Small icons, where six letters would be dots, show one of the site's stars, in blue;
 large ones show all six.
 
-  favicon.svg            one of the site's hand-drawn stars, in the logo's yellow (browsers draw this in the tab)
+  favicon.svg            one of the site's hand-drawn stars, in the logo's blue (browsers draw this in the tab)
   favicon.ico            the same, drawn at 16, 32 and 48 px each
   favicon.png (512)      all six TVs, transparent ground
   favicon.webp (192)     all six TVs, transparent ground
@@ -44,7 +44,7 @@ _a = _a.crop(_a.getbbox())
 _side = max(_a.size); _pad = round(_side * .09)
 _sq = Image.new('L', (_side + 2 * _pad, _side + 2 * _pad), 0); _sq.paste(_a, ((_sq.width - _a.width) // 2, (_sq.height - _a.height) // 2))
 _sq = _sq.filter(ImageFilter.MaxFilter(25))   # (the line about a tenth of the star's width, as in the mock-up chosen)
-STAR_YELLOW = (253, 184, 39)
+STAR_YELLOW = (0, 157, 220)   # the logo's blue (owner, 2026-12-09: the yellow was "hard to see on the white back"; blue keeps 3:1 or better on white and dark tabs alike)
 def star(size):
     m = _sq.resize((size, size), Image.LANCZOS)
     im = Image.new('RGBA', (size, size), STAR_YELLOW + (0,)); im.putalpha(m); return im
