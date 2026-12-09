@@ -680,12 +680,12 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   @media (max-width: 600px) { #party .featured-art-wrap, #party .featured-art-wrap > :is(img, .art-sheen) { border-radius: 8px !important; } }
   #party .featured-art-wrap { position: relative !important; }
   #party .featured-art-wrap { container-type: inline-size; }
-  #party #featured-open { position: absolute !important; left: 50% !important; top: 50% !important; translate: -50% -50% !important; z-index: 6 !important; width: clamp(88px, 27cqi, 140px) !important; height: auto !important; aspect-ratio: 1 !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
-    display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: clamp(4px, 1.4cqi, 8px) !important; border-radius: 50% !important; border: 0 !important;
+  #party #featured-open { position: absolute !important; left: 50% !important; top: 50% !important; translate: -50% -50% !important; z-index: 6 !important; width: clamp(72px, 20cqi, 104px) !important;   /* (smaller: owner, 2026-12-09, "smaller" - was 88 to 140px, 27% of the cover) */ height: auto !important; aspect-ratio: 1 !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: clamp(3px, 1cqi, 6px) !important; border-radius: 50% !important; border: 0 !important;
     background: rgba(14, 16, 21, .93) !important; background-image: none !important; color: #fff !important; -webkit-text-fill-color: #fff !important; box-shadow: 0 4px 16px rgba(0, 0, 0, .35) !important; cursor: pointer; transition: background-color .15s ease, scale .1s ease; }
   #party #featured-open .f-open-ico { width: 34% !important; height: 34% !important; flex: none; }   /* (a plain record: disc, open centre, spindle - simplified 2026-12-09) */
 
-  #party #featured-open .f-open-word { font: 700 clamp(14px, 4cqi, 19px)/1 var(--font-ui, system-ui) !important; letter-spacing: .01em; color: inherit !important; -webkit-text-fill-color: inherit !important; }
+  #party #featured-open .f-open-word { font: 700 clamp(13px, 3cqi, 16px)/1 var(--font-ui, system-ui) !important; letter-spacing: .01em; color: inherit !important; -webkit-text-fill-color: inherit !important; }
   #party #featured-open:is(:hover, :focus-visible) { background: var(--btn-hov-bg, #F2C14E) !important; color: var(--btn-hov-fg, #111) !important; -webkit-text-fill-color: var(--btn-hov-fg, #111) !important; }
   #party #featured-open:focus-visible { outline: 3px solid #fff !important; outline-offset: 3px !important; }
   #party #featured-open:active { scale: .95; }
@@ -1999,7 +1999,7 @@ if (_featuredPlay) {
    arrives: owner, 2026-11-28. Already playing it: it simply pauses, where you are. The play starts within a second of the
    press, as browsers allow sound only just after one) */
 var _featGo = 0;
-var featuredGo = function() {
+var featuredGo = function(kbd) {   /* (kbd: opened from the keyboard - only then does focus move to the album) */
   if (pState.releaseIdx === FEATURED_IDX && !pState.kit && !npAudio.paused) { toggleRelease(FEATURED_IDX); return; }
   if (window.openSection) openSection('music');
   var card = document.querySelector('.rel-card[data-release="' + FEATURED_IDX + '"]');
@@ -2011,7 +2011,9 @@ var featuredGo = function() {
      Tab went back up there - 2026-12-09, "keep thinking". It moves to the album's name, which says where you are, without scrolling again) */
   var nameEl = card.querySelector('.rel-name') || card; if (!nameEl.hasAttribute('tabindex') && !/^(A|BUTTON)$/.test(nameEl.tagName)) nameEl.setAttribute('tabindex', '-1');
   var focusIt = function() { try { nameEl.focus({ preventScroll: true }); } catch (e) {} };   /* (once the scroll has arrived: focusing during a smooth scroll stopped it short) */
-  if (still) focusIt(); else { var fDone = false, fGo = function() { if (fDone) return; fDone = true; removeEventListener('scrollend', fGo); focusIt(); }; addEventListener('scrollend', fGo); setTimeout(fGo, 1600); }
+  /* (keyboard only, and once the page has really stopped moving - a mouse click had moved focus too, and on a long scroll that cut the
+     scroll short or threw it past the album: 2026-12-09) */
+  if (kbd) { if (still) focusIt(); else { var lastY = -1, calm = 0, t0 = performance.now(), wait = function() { var y = window.scrollY; calm = Math.abs(y - lastY) < 1 ? calm + 1 : 0; lastY = y; if (calm >= 6 || performance.now() - t0 > 4000) focusIt(); else requestAnimationFrame(wait); }; requestAnimationFrame(wait); } }
   card.classList.add('album-arrived'); clearTimeout(card._ring); card._ring = setTimeout(function() { card.classList.remove('album-arrived'); }, 4200);
   /* (owner, 2026-12-04: "dont play the album immediately upon clicking anywhere in the featured section of the home section,
      or upon pressing its play button, just navigate there and highlight the release and open the tracklist, just let the
@@ -2037,7 +2039,7 @@ _featuredPlay.addEventListener('click', function() {
   featuredClear();
 });
 var _featuredOpen = document.getElementById('featured-open');
-if (_featuredOpen) _featuredOpen.addEventListener('click', function() { featuredGo(); });   /* (the round Open on the cover: down to the album in Music, opened - owner, 2026-12-09) */   /* (the title is the way in: down to the album in Music, opened - its streaming links, download and tracklist) */
+if (_featuredOpen) _featuredOpen.addEventListener('click', function(e) { featuredGo(e.detail === 0); });   /* (detail 0: pressed with Enter or Space) */   /* (the round Open on the cover: down to the album in Music, opened - owner, 2026-12-09) */   /* (the title is the way in: down to the album in Music, opened - its streaming links, download and tracklist) */
 // A click anywhere else in the Latest Release panel (the cover, the name, the space around them) plays or pauses the
 // album too - a mouse/touch shortcut for its Play button (owner's request). The store links keep their own clicks.
 var _party = document.getElementById('party');
