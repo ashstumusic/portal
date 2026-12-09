@@ -327,26 +327,10 @@ def inject_featured(page, rel, rel_idx=0):
         lambda m: m.group(1) + esc(rel['name']) + m.group(2),
         page, count=1,
     )
-    # Download under Play: the featured album's ZIP (as zipOK/zipName/albumHref in index-src.html)
-    if rel.get('zip', {}).get('files') and rel.get('tracks'):
-        n = len(rel['tracks'])
-        dl_name = f"Download {rel['name']} as a ZIP file ({n} song{'' if n == 1 else 's'}, about {round(rel['zip']['bytes'] / 1048576)} MB)"
-        slug = re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', rel['name'].lower().replace('&', 'and')))
-        page = re.sub(r'(<a href=")[^"]*(" class="rel-btn rel-dl f-dl" id="featured-dl" data-live-zip data-rel=")[^"]*(" aria-label=")[^"]*(" title=")[^"]*(")',
-                      lambda m: m.group(1) + f'albums/{slug}/' + m.group(2) + str(rel_idx) + m.group(3) + esc(dl_name) + m.group(4) + esc(dl_name) + m.group(5),
-                      page, count=1)
-    else:
-        page = page.replace('id="featured-dl" data-live-zip', 'id="featured-dl" hidden data-live-zip', 1)
-    stores = [(k, n, w) for k, n, w in (('apple', 'Apple Music', 'Apple Music'), ('spotify', 'Spotify', 'Spotify'), ('ytmusic', 'YouTube Music', 'YouTube Music'),
-                                       ('deezer', 'Deezer', 'Deezer')) if rel.get(k)]
-    btns = ('<p class="f-listen-label" id="f-listen-label">Listen on</p><div class="f-stores" role="group" aria-labelledby="f-listen-label">' + ''.join(
-        f'<a href="{esc(rel[k])}" target="_blank" rel="noopener noreferrer" class="f-store" aria-label="Listen on {n}: {esc(rel["name"])}">'
-        f'<span class="pt pt--{k}" aria-hidden="true"></span><span class="f-store-word" aria-hidden="true">{w}</span></a>' for k, n, w in stores) + '</div>') if stores else ''
-    page = re.sub(
-        r'(<div class="featured-btns">).*?(</div>)',
-        lambda m: m.group(1) + btns + m.group(2),
-        page, count=1, flags=re.DOTALL,
-    )
+    # The button beside Play: to the album in Music (owner, 2026-12-09: no streaming buttons or Download in the panel)
+    _gl = f"Go to {rel['name']} in Music: streaming links{', download' if rel.get('zip', {}).get('files') and rel.get('tracks') else ''} and tracklist"
+    page = re.sub(r'(<button type="button" class="rel-btn f-go" id="featured-go" aria-label=")[^"]*(" title=")[^"]*(")',
+                  lambda m: m.group(1) + esc(_gl) + m.group(2) + esc(_gl) + m.group(3), page, count=1)
     # Badge doubles as the release-status tag: no streaming links yet
     # reads "Coming soon to streaming" instead of "Latest Release". The .soon
     # class flips it gold (see .featured-badge.soon in styles.css) - the
