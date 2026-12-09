@@ -463,7 +463,8 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (owner, 2026-12-05 evening: the home screen's Play and Download "the same as the nav buttons style" - picture above word, 12px corners,
      the toolbar's bold small word; black picture and word on the toolbar's wash) */
   #party .f-actions > :is(#featured-play, #featured-dl) { flex-direction: column !important; gap: 3px !important; border-radius: 12px !important; font-size: 13px !important; font-weight: 700 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
-  #party .f-actions > :is(#featured-play, #featured-dl) *:not(:is(#featured-play, #featured-dl):is(:hover, :focus-visible) *) { color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: 13px !important; font-weight: 700 !important; }
+  #party .f-actions > :is(#featured-play, #featured-dl) *:not(:is(#featured-play, #featured-dl):is(:hover, :focus-visible) *) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  #party.hero-split-right .f-actions > :is(#featured-play, #featured-dl) * { font-size: 13px !important; font-weight: 700 !important; }   /* (the word keeps its size under the mouse and keyboard too: only its colour changes - it had grown on hover, 2026-12-08) */
   #party .f-actions > :is(#featured-play, #featured-dl) svg { width: 18px !important; height: 18px !important; margin: 0 !important; }
   /* (refinement sweep, owner's pasted "Staff Design Engineer" brief, 2026-12-05: on the narrowest phones (320px) an open album's four
      streaming tiles were 49px wide and "YouTube" and "Spotify" ran into their edges; below 360px they stand two by two, as large tiles) */
