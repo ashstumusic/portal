@@ -1,11 +1,11 @@
 """Make the site icons from the six-TV logo (owner, 2026-12-09: "update the favicon", choosing "six TVs, two tiles when tiny").
 
 The rainbow "as" lettering (scripts/make_favicon.py) is retired: the site's mark is now the six TVs - a s h / s t u - as in the
-toolbar and on the business card. Small icons, where six letters would be dots, show one TV, the "a" on a blue screen;
+toolbar and on the business card. Small icons, where six letters would be dots, show "as" in white on the toolbar's dark;
 large ones show all six.
 
-  favicon.svg            one TV, the "a", on a blue screen (browsers draw this in the tab, at any size)
-  favicon.ico            the same TV, drawn at 16, 32 and 48 px each
+  favicon.svg            "as" in white SF Pro on a rounded tile of the toolbar's dark (browsers draw this in the tab)
+  favicon.ico            the same, drawn at 16, 32 and 48 px each
   favicon.png (512)      all six TVs, transparent ground
   favicon.webp (192)     all six TVs, transparent ground
   apple-touch-icon.png   all six TVs on the toolbar's dark ground, 180 px, square and opaque (iOS adds its own corners)
@@ -32,11 +32,29 @@ svg = re.sub(r'\swidth="[\d.]+"\sheight="[\d.]+"', '', svg, count=1)   # (sized 
 def framed(view):
     return re.sub(r'viewBox="[^"]*"', f'viewBox="{view}"', svg, count=1)
 
-# the tab icon: one TV - the "a" - with a blue screen (owner, 2026-12-09: two TVs side by side were "not ledgible" at tab size; asked
-# for "one a tv, but blue": the logo's own blue, the second row's "s" screen). Its frame shows nothing past the first TV.
-_inner = re.sub(r'^<svg[^>]*>|</svg>\s*$', '', svg.strip())
-_inner = re.sub(r'(<rect class="hue" data-b="0"[^>]*fill=")#[0-9A-Fa-f]+', r'\g<1>#009DDC', _inner, count=1)
-TWO = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1400">' + _inner + '</svg>')
+# the tab icon: "as", the name's first letters, white in the site's own type (SF Pro at 800, as the toolbar's words) on a rounded
+# tile of the toolbar's dark (owner, 2026-12-09: two TVs, then one blue "a" TV, were not right at tab size; chose "as" white on dark from
+# eight directions shown at real tab size). The letters are drawn as outlines, as an icon cannot load a font.
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.boundsPen import BoundsPen
+_f = instancer.instantiateVariableFont(TTFont(os.path.join(ROOT, 'Fonts', 'subsetted', 'SF-Pro.woff2')), {'wght': 800, 'opsz': 28})
+_gs, _cm, _hm, _upm = _f.getGlyphSet(), _f.getBestCmap(), _f['hmtx'], _f['head'].unitsPerEm
+_track = -0.038 * _upm   # (a touch tighter, as the toolbar sets its words)
+_paths, _x, _b = [], 0, [1e9, 1e9, -1e9, -1e9]
+for _ch in 'as':
+    _g = _cm[ord(_ch)]; _pen = SVGPathPen(_gs); _gs[_g].draw(_pen); _paths.append((_pen.getCommands(), _x))
+    _bp = BoundsPen(_gs); _gs[_g].draw(_bp); _bb = _bp.bounds
+    _b = [min(_b[0], _bb[0] + _x), min(_b[1], _bb[1]), max(_b[2], _bb[2] + _x), max(_b[3], _bb[3])]
+    _x += _hm[_g][0] + _track
+_k = 656 / _upm                      # the letters' size: 10.5px on a 16px tile
+_w = (_b[2] - _b[0]) * _k
+_ox = 500 - _w / 2 - _b[0] * _k      # centred across
+_oy = 500 + (_b[3] + _b[1]) * _k / 2  # centred up and down (font y runs upward)
+_letters = ''.join(f'<path transform="translate({_ox + dx * _k:.1f} {_oy:.1f}) scale({_k:.5f} {-_k:.5f})" d="{d}"/>' for d, dx in _paths)
+TWO = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><rect width="1000" height="1000" rx="219" fill="#14161D"/>'
+       '<g fill="#FFFFFF">' + _letters + '</g></svg>')
 SIX = framed('0 0 4500 2950')
 
 with open(os.path.join(ROOT, 'favicon.svg'), 'w', encoding='utf-8') as f:
