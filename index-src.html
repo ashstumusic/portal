@@ -7490,8 +7490,8 @@ function heroFit(force){var sec=document.getElementById('latest'),p=document.get
   p._fit=sig();if(force)p._lockK=vk;}
 /* (a fitting settles in up to three passes - one fitting can change what the next measures - and where it still alternates between two sizes the
    smaller is kept, so Play and Download stay on the first screen) */
-function heroFitSettle(){var aw=document.querySelector('#party .featured-art-wrap');if(!aw)return;aw._grewCol=0;var seen=[];for(var i=0;i<4;i++){heroFit(true);var w=aw.offsetWidth;if(seen.indexOf(w)>=0)break;seen.push(w);}
-  if(seen.length>1&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2))){for(var j=0;j<3&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2));j++)heroFit(true);}}
+function heroFitSettle(){var aw=document.querySelector('#party .featured-art-wrap');if(!aw)return;aw._grewCol=0;aw._grew=0;if(typeof heroTidy==='function')heroTidy();   /* (heroTidy's "grow into the room left" is measured again here (the cover's own size, a tenth over the layout's, stays as first measured), once the fonts are in, so where it settles no longer depends on how fast the page loaded - an iPad came out 179 or 191) */var seen=[];for(var i=0;i<4;i++){heroFit(true);var w=aw.offsetWidth;if(seen.indexOf(w)>=0)break;seen.push(w);}
+  if(seen.length>1&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2))){for(var j=0;j<3&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2));j++)heroFit(true);}if(typeof colEq==='function')colEq();}
 addEventListener('resize',function(){var aw=document.querySelector('#party .featured-art-wrap'),p=document.getElementById('party');if(aw)aw._cardW=0;if(p)p._lockK=0;clearTimeout(heroFit._t);heroFit._t=setTimeout(heroFitSettle,320);});
 (function(){var go=function(){setTimeout(heroFitSettle,400);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(heroFitSettle,450);});};if(document.readyState==='complete')go();else addEventListener('load',go);})();   /* (this script can arrive after the page has loaded: then it fits at once) */
 /* (owner, 2026-12-04: "ensure the music releases are separated from each other on mobile. and video cards too" - on a phone
