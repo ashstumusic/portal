@@ -372,8 +372,12 @@ def clone_page(title, description, url, art, alt, jsonld, extra, deep_key, song_
         # the page to finish loading showed the top of the site for about two seconds on a slow phone, then jumped.)
         # Everything above the target is already read and its pictures carry their sizes, so the place is right; the
         # page script lands once more after the fonts arrive. A visitor who has scrolled meanwhile is left alone.
+        # (2026-12-09, the owner's "polish the whole site": the page under the toolbar stays unseen until the page script has landed
+        # for the last time - window._deepReveal - or 2.5s at most. The sections fill in as the page loads (About's photos and words,
+        # the albums), so a page landed early moved again as they arrived: /about/ jumped 500px in its first second.)
         jump = ('<script>(function(){var t=document.getElementById(' + json.dumps(early) + ');if(!t||scrollY>2)return;'
                 'try{history.scrollRestoration="manual"}catch(e){}var d=document.documentElement,b=d.style.scrollBehavior;'
+                'd.classList.add("deep-landing");window._deepReveal=function(){d.classList.remove("deep-landing")};setTimeout(window._deepReveal,2500);'
                 'd.style.scrollBehavior="auto";t.scrollIntoView({block:"start"});d.style.scrollBehavior=b;})()</script>')
         h = re.sub(r'(<section[^>]*\bid="' + re.escape(early) + r'"[^>]*>)', lambda m: m.group(1) + jump, h, count=1)
     return h
