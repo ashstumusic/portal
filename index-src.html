@@ -1398,10 +1398,29 @@ navOut = atEnd ? 1 : Math.min(1, Math.max(0, (rise - h * 0.05) / (h * 0.07)));  
 }
 const navShow = navIn * (1 - navOut);
 if (heroBrand && heroOut !== _lastHeroOut) { heroBrand.style.opacity = 1 - heroOut; _lastHeroOut = heroOut; }
+/* (the logo's blocks change state; if they were still falling or being lifted when the visitor turned round, each block turns back from
+   exactly where it is instead of snapping to its place first and then setting off - owner, 2026-12-09, "polish more" of the falling blocks) */
+function navBlocksTurn(lgo, off, show) {
+  var bl = [].slice.call(lgo.querySelectorAll('.blk')), still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('psy-calm');
+  /* (busy: one of its own blocks' falls, lifts or hand-offs is still under way - looked at BEFORE the classes change, or the new show would count) */
+  var busy = !still && lgo.classList.contains('drop') && bl.some(function (b) { return b.getAnimations().some(function (an) { return an === b._turn || (window.CSSAnimation && an instanceof CSSAnimation && /^blk-/.test(an.animationName) && an.playState === 'running'); }); });
+  var was = busy ? bl.map(function (b) { var c = getComputedStyle(b); return [c.transform, c.opacity]; }) : null;
+  if (show) lgo.classList.add('drop');   /* (the first state on arrival is set without a show) */
+  lgo.classList.toggle('shut', off);
+  if (!busy) return;
+  bl.forEach(function (b, i) {
+    if (b._turn) b._turn.cancel();
+    b.getAnimations().forEach(function (an) { if (an instanceof CSSAnimation) an.finish(); });   /* (the new show jumps to its end underneath, the hand-off below covers it) */
+    var end = off ? 'translateY(' + (b.style.getPropertyValue('--fy') || '-3000px') + ') rotate(0deg)' : 'translateY(0px) rotate(0deg)';
+    var tw = b.animate([{ transform: was[i][0] === 'none' ? 'translateY(0px) rotate(0deg)' : was[i][0], opacity: was[i][1] }, { transform: end, opacity: off ? 0 : 1 }],
+      { duration: off ? 240 : 300, easing: off ? 'cubic-bezier(.5, 0, .9, .5)' : 'cubic-bezier(.2, .7, .3, 1)', fill: 'forwards' });
+    b._turn = tw; tw.onfinish = function () { tw.cancel(); b._turn = null; };
+  });
+}
 /* The toolbar's logo answers the big name (owner, 2026-12-07): it stays in the toolbar, but while the hero's "ash stu" is on screen - or the
    About card's name at the foot - its six squares are shut, dark shutters rolled down over them; as the big name fades out they roll up,
    one after another, and back down on the way up. (Earlier the same day the logo faded out and in instead.) */
-if (navLogo && navShow !== _lastNavIn) { navLogo.style.opacity = 1; var off = navShow < .5; nav.querySelectorAll('.nav-tv').forEach(function (lgo) { if (lgo._off !== undefined && lgo._off !== off) lgo.classList.add('drop'); lgo._off = off; lgo.classList.toggle('shut', off); }); _lastNavIn = navShow; }   /* ('drop' once the logo has changed state for real: from then on its blocks fall into place and are lifted away - owner, 2026-12-09, kids' blocks, not televisions; the first state is set without a show) */   /* (the logo stays; its squares shut while the big name shows: owner, 2026-12-07, "dont make the toolbar logo dissapear actually. just blacken the squares. shut them with an animation of some kind") */
+if (navLogo && navShow !== _lastNavIn) { navLogo.style.opacity = 1; var off = navShow < .5; nav.querySelectorAll('.nav-tv').forEach(function (lgo) { if (lgo._off === off) return; var show = lgo._off !== undefined; lgo._off = off; navBlocksTurn(lgo, off, show); }); _lastNavIn = navShow; }   /* ('drop' once the logo has changed state for real: from then on its blocks fall into place and are lifted away - owner, 2026-12-09, kids' blocks, not televisions; the first state is set without a show) */   /* (the logo stays; its squares shut while the big name shows: owner, 2026-12-07, "dont make the toolbar logo dissapear actually. just blacken the squares. shut them with an animation of some kind") */
 nav.querySelector('.nav-logo').classList.remove('name-off');   /* (the logo never leaves, so its link is always live) */
 /* While the name is not showing, the streaming logos close up beside the Home mark instead of leaving the name's space empty
    (see --name-shift, measured by the logos' layout script); they move back out exactly as the name fades in. */
