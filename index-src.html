@@ -922,7 +922,7 @@ place();setTimeout(place,600);setTimeout(place,2000);
          - the button beside Play takes you down to the album in Music, opened, where its streaming links, Download and tracklist are) -->
     <div class="f-actions">   <!-- (Play and Download side by side under the streaming card, together its width: owner, 2026-11-23, "optimize the formatting") -->
     <button type="button" class="f-play" id="featured-play" aria-label="Play ash stu, Vol. II" title="Play ash stu, Vol. II"><svg class="f-play-ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,3 20,12 6,21"/></svg><span class="btn-word f-play-word" aria-hidden="true">Play</span></button>   <!-- (the featured album's one Play / Pause button: the cover itself plays nothing) -->
-<button type="button" class="rel-btn f-go" id="featured-go" aria-label="Go to ash stu, Vol. II in Music: streaming links, download and tracklist" title="Go to ash stu, Vol. II in Music: streaming links, download and tracklist"><svg class="f-go-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg><span class="btn-word f-go-word" aria-hidden="true">Album</span></button>   <!-- (the featured album's ZIP, under Play: owner's request; scripts/prerender.py writes in the current album) -->
+<button type="button" class="rel-btn f-go" id="featured-go" aria-label="Stream or download ash stu, Vol. II: go to it in Music, with its streaming links and download" title="Stream or download ash stu, Vol. II: go to it in Music, with its streaming links and download"><svg class="f-go-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M9 13 19 3"/><path d="M12 3h7v7"/></svg><span class="btn-word f-go-word" aria-hidden="true">Stream or download</span></button>   <!-- (the featured album's ZIP, under Play: owner's request; scripts/prerender.py writes in the current album) -->
     </div>
   </div>
 </section>
@@ -1969,15 +1969,21 @@ var featuredGo = function() {
 /* (owner, 2026-12-06: "make pressing the playbutton in the featured section, after navigating to the music section and open its tracklist
    and all that, play the first track, with shuffle off") Play does all of the above and then starts the album's first track, in order.
    Pressed while that album is playing, it still pauses. A click elsewhere in the panel only shows the album, as before. */
+/* (owner, 2026-12-09: "the two buttons in the featured section do the same thing. bad" - chose "Play stays put": Play only plays. It starts the
+   album's first track, in order, right where you are, and the player comes up; pressed again it pauses or resumes. Going down to the album is
+   the other button's job, "Stream or download". This replaces the 2026-11-28 / 2026-12-06 Play that went down to the album first.) */
+/* (on a phone the player rises over the panel's foot and covered Play and "Stream or download": once it is up, the page moves up just
+   enough to keep them clear of it - you stay with the album, nothing else moves) */
+var featuredClear = function() { setTimeout(function() { var pb = document.getElementById('player-bar'), fa = document.querySelector('#party .f-actions'); if (!pb || !fa || !pb.getClientRects().length) return;
+  var top = pb.getBoundingClientRect().top, bot = fa.getBoundingClientRect().bottom + 12; if (top > 0 && bot > top) scrollBy({ top: Math.ceil(bot - top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 700); };
 _featuredPlay.addEventListener('click', function() {
-  var playing = pState.releaseIdx === FEATURED_IDX && !pState.kit && !npAudio.paused;
-  featuredGo();
-  if (playing) return;
+  if (pState.releaseIdx === FEATURED_IDX && !pState.kit && pState.playlist.length && npAudio.src) { var was = npAudio.paused; toggleRelease(FEATURED_IDX); if (was) featuredClear(); return; }   /* (the album is often already cued in the player: then Play resumes it) */
   var rel = RELEASE_LIST[FEATURED_IDX]; if (!rel) return;
   var first = 0; while (first < rel.tracks.length && !rel.tracks[first].file) first++;
   if (first >= rel.tracks.length) return;
   pState.shuffle = false; npModeSync();
   playTrack(FEATURED_IDX, first);
+  featuredClear();
 });
 var _featuredGoBtn = document.getElementById('featured-go');
 if (_featuredGoBtn) _featuredGoBtn.addEventListener('click', function() { featuredGo(); });
@@ -3674,7 +3680,8 @@ var play = document.getElementById('featured-play');
 if (play) { play.setAttribute('aria-label', 'Play ' + rel.name); play.setAttribute('title', 'Play ' + rel.name); }
 // The button beside Play: to the album in Music, where its streaming links and Download are (owner, 2026-12-09)
 var fgo = document.getElementById('featured-go');
-if (fgo) { var gl = 'Go to ' + rel.name + ' in Music: streaming links' + (zipOK(rel) ? ', download' : '') + ' and tracklist'; fgo.setAttribute('aria-label', gl); fgo.title = gl; var gw = fgo.querySelector('.f-go-word'); if (gw) gw.textContent = relKind(rel) === 'Single' ? 'Single' : relKind(rel) === 'EP' ? 'EP' : 'Album'; }
+if (fgo) { var hasS = !!(rel.apple || rel.spotify || rel.ytmusic || rel.deezer), hasZ = zipOK(rel), gw0 = hasS && hasZ ? 'Stream or download' : hasZ ? 'Download' : hasS ? 'Stream' : 'Tracklist';   /* ("Stream or download": owner, 2026-12-09 - "a button just saying album with an arrow, ambiguos") */
+  var gl = gw0 + ' ' + rel.name + ': go to it in Music, with its ' + (hasS && hasZ ? 'streaming links and download' : hasZ ? 'download' : hasS ? 'streaming links' : 'tracklist'); fgo.setAttribute('aria-label', gl); fgo.title = gl; var gw = fgo.querySelector('.f-go-word'); if (gw) gw.textContent = gw0; }
 var kicker = document.querySelector('.featured-kicker');
 if (kicker) kicker.textContent = relKind(rel);
 var fmeta = document.querySelector('.featured-meta');
@@ -7449,7 +7456,7 @@ function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.
      cover, the streaming card and the two buttons now share the same left and right edges; the buttons fill the card's
      width between them, in the proportion they had, 56px tall; every step down the column is 16px; corners are 16px on
      the cover and card and 14px on the buttons; and the column sits in the middle of its panel, top to bottom.) */
-  if(awW>=360){var tot=W-gap*(bs.length-1);m.forEach(function(x){var st2=x.b.style;st2.setProperty('width',(tot/m.length).toFixed(2)+'px','important');   /* (two equal halves: Play and the button to the album, 2026-12-09) */st2.setProperty('height','56px','important');st2.setProperty('border-radius','12px','important');st2.setProperty('justify-content','center','important');});
+  if(awW>=360){var tot=W-gap*(bs.length-1);m.forEach(function(x){var st2=x.b.style;st2.setProperty('width',(tot*x.w/sum).toFixed(2)+'px','important');st2.setProperty('height','56px','important');st2.setProperty('border-radius','12px','important');st2.setProperty('justify-content','center','important');});
     fa.style.setProperty('gap',gap+'px','important');I2(box,'border-radius','20px');
     I2(p,'justify-content','center');var pc=getComputedStyle(p),pt=parseFloat(pc.paddingTop),pb=parseFloat(pc.paddingBottom);if(!p._pad){p._pad=[pt,pb];}var free=p._pad[0]+p._pad[1];}}
 addEventListener('resize',function(){var fa=document.querySelector('#party .f-actions');if(fa)fa._w=0;clearTimeout(heroTidy._t);heroTidy._t=setTimeout(heroTidy,200);});
@@ -7616,7 +7623,7 @@ function tileAlign(){[].forEach.call(document.querySelectorAll('#releases-grid .
       if(!lws.some(function(w){var r=document.createRange();r.selectNodeContents(w);var n=0,y=-1;[].forEach.call(r.getClientRects(),function(q){if(Math.abs(q.top-y)>2){n++;y=q.top;}});return n>1;}))lws.forEach(function(w){w.style.setProperty('min-height','0','important');});}});}
 /* (the names are measured again once the page's own font has arrived: measured in the stand-in font they are narrower, and a name that "fitted" then touched its tile's edges in the real one) */ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(function(){var ts=document.querySelectorAll('[data-kind="stream"]');for(var i=0;i<ts.length;i++)if(ts[i].parentElement)ts[i].parentElement._ta=0;tileAlign();},60);});
 /* (owner, 2026-12-05: "make the download and play buttons be the same width in the featured section of the home section") */
-function heroEq(){var a=document.getElementById('featured-play')||document.querySelector('.featured-play'),b=document.getElementById('featured-go');if(!a||!b||a.parentElement!==b.parentElement)return;[a,b].forEach(function(x){x.style.setProperty('flex','1 1 0','important');x.style.setProperty('width','0','important');x.style.setProperty('min-width','0','important');});}
+function heroEq(){var a=document.getElementById('featured-play')||document.querySelector('.featured-play'),b=document.getElementById('featured-go');if(!a||!b||a.parentElement!==b.parentElement)return;[a,b].forEach(function(x){x.style.setProperty('flex','1 1 auto','important');x.style.setProperty('width','auto','important');x.style.setProperty('min-width','max-content','important');});}   /* (each as wide as its words need, sharing what is left: "Stream or download" is much longer than "Play" - 2026-12-09) */
 /* (owner, same hour: "make the youtube button the same as the other buttons in the videos of the media player" - in the player's header the
    YouTube button is the others' shape: one line, logo then word, the same height; it keeps its cream fill and its logo's colour) */
 /* (owner, 2026-12-05, screenshot of the video player's header: "ensure all the media player video buttons are rounded. and the minimize
