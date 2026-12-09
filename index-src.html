@@ -462,10 +462,10 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   @media (max-width: 600px) { #player-bar { box-shadow: 0 14px 0 0 rgb(14, 15, 20), 0 -6px 24px rgba(0, 0, 0, .45) !important; } }
   /* (owner, 2026-12-05 evening: the home screen's Play and Download "the same as the nav buttons style" - picture above word, 12px corners,
      the toolbar's bold small word; black picture and word on the toolbar's wash) */
-  #party .f-actions > :is(#featured-play, #featured-dl) { flex-direction: column !important; gap: 3px !important; border-radius: 12px !important; font-size: 13px !important; font-weight: 700 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
-  #party .f-actions > :is(#featured-play, #featured-dl) *:not(:is(#featured-play, #featured-dl):is(:hover, :focus-visible) *) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
-  #party.hero-split-right .f-actions > :is(#featured-play, #featured-dl) * { font-size: 13px !important; font-weight: 700 !important; }   /* (the word keeps its size under the mouse and keyboard too: only its colour changes - it had grown on hover, 2026-12-08) */
-  #party .f-actions > :is(#featured-play, #featured-dl) svg { width: 18px !important; height: 18px !important; margin: 0 !important; }
+  #party .f-actions > :is(#featured-play, #featured-go) { flex-direction: column !important; gap: 3px !important; border-radius: 12px !important; font-size: 13px !important; font-weight: 700 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  #party .f-actions > :is(#featured-play, #featured-go) *:not(:is(#featured-play, #featured-go):is(:hover, :focus-visible) *) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  #party.hero-split-right .f-actions > :is(#featured-play, #featured-go) * { font-size: 13px !important; font-weight: 700 !important; }   /* (the word keeps its size under the mouse and keyboard too: only its colour changes - it had grown on hover, 2026-12-08) */
+  #party .f-actions > :is(#featured-play, #featured-go) svg { width: 18px !important; height: 18px !important; margin: 0 !important; }
   /* (refinement sweep, owner's pasted "Staff Design Engineer" brief, 2026-12-05: on the narrowest phones (320px) an open album's four
      streaming tiles were 49px wide and "YouTube" and "Spotify" ran into their edges; below 360px they stand two by two, as large tiles) */
   @media (max-width: 359px) { #releases-grid .rel-listen > .rel-stores { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
@@ -917,13 +917,12 @@ place();setTimeout(place,600);setTimeout(place,2000);
     <span class="featured-kicker">Album</span>
     <p class="featured-title" role="heading" aria-level="2">ash stu, Vol. II</p>
     <!-- (owner, 2026-12-05 night, after several restylings of it: "remove the metadata from the featured section" - the line "LP Album · date · tracks · length" is gone from the home panel; each release still carries it in Music) -->
-    <div class="featured-btns">
-    <a href="https://music.apple.com/us/album/only-a-baby-vol-2/6779983161" target="_blank" rel="noopener noreferrer" class="f-btn f-btn--badge" aria-label="Listen on Apple Music: ash stu, Vol. II"><span class="pt pt--apple" aria-hidden="true"></span><span class="fb-txt"><span class="fb-sm">Listen on</span><span class="fb-lg">Apple Music</span></span></a>
-    <a href="https://open.spotify.com/album/1vqwbxLiM0kSSeD0GNlG7P" target="_blank" rel="noopener noreferrer" class="f-btn f-btn--badge" aria-label="Listen on Spotify: ash stu, Vol. II"><span class="pt pt--spotify" aria-hidden="true"></span><span class="fb-txt"><span class="fb-sm">Listen on</span><span class="fb-lg">Spotify</span></span></a>
-    </div>
+    <!-- (no streaming buttons and no Download here: owner, 2026-12-09, "remove the streaming and download button from the featured section. just a
+         button to take you to the part of the page that has all that. so the streaming buttons in the toolbar dont clash with the featured section"
+         - the button beside Play takes you down to the album in Music, opened, where its streaming links, Download and tracklist are) -->
     <div class="f-actions">   <!-- (Play and Download side by side under the streaming card, together its width: owner, 2026-11-23, "optimize the formatting") -->
     <button type="button" class="f-play" id="featured-play" aria-label="Play ash stu, Vol. II" title="Play ash stu, Vol. II"><svg class="f-play-ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,3 20,12 6,21"/></svg><span class="btn-word f-play-word" aria-hidden="true">Play</span></button>   <!-- (the featured album's one Play / Pause button: the cover itself plays nothing) -->
-    <a href="albums/ash-stu-vol-ii/" class="rel-btn rel-dl f-dl" id="featured-dl" data-live-zip data-rel="1" aria-label="Download ash stu, Vol. II as a ZIP file (9 tracks, about 69 MB)" title="Download ash stu, Vol. II as a ZIP file (9 tracks, about 69 MB)"><svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span class="btn-word" aria-hidden="true">Download</span></a>   <!-- (the featured album's ZIP, under Play: owner's request; scripts/prerender.py writes in the current album) -->
+<button type="button" class="rel-btn f-go" id="featured-go" aria-label="Go to ash stu, Vol. II in Music: streaming links, download and tracklist" title="Go to ash stu, Vol. II in Music: streaming links, download and tracklist"><svg class="f-go-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg><span class="btn-word f-go-word" aria-hidden="true">Album</span></button>   <!-- (the featured album's ZIP, under Play: owner's request; scripts/prerender.py writes in the current album) -->
     </div>
   </div>
 </section>
@@ -1980,6 +1979,8 @@ _featuredPlay.addEventListener('click', function() {
   pState.shuffle = false; npModeSync();
   playTrack(FEATURED_IDX, first);
 });
+var _featuredGoBtn = document.getElementById('featured-go');
+if (_featuredGoBtn) _featuredGoBtn.addEventListener('click', function() { featuredGo(); });
 // A click anywhere else in the Latest Release panel (the cover, the name, the space around them) plays or pauses the
 // album too - a mouse/touch shortcut for its Play button (owner's request). The store links keep their own clicks.
 var _party = document.getElementById('party');
@@ -3671,26 +3672,15 @@ if (img) {
 }
 var play = document.getElementById('featured-play');
 if (play) { play.setAttribute('aria-label', 'Play ' + rel.name); play.setAttribute('title', 'Play ' + rel.name); }
-// Download, under Play (owner's request): the same ZIP as the album card's Download button
-var fdl = document.getElementById('featured-dl');
-if (fdl) { fdl.hidden = !zipOK(rel); if (zipOK(rel)) { fdl.href = albumHref(rel); fdl.dataset.rel = String(RELEASE_LIST.indexOf(rel)); fdl.setAttribute('aria-label', zipName(rel)); fdl.title = zipName(rel); } }
+// The button beside Play: to the album in Music, where its streaming links and Download are (owner, 2026-12-09)
+var fgo = document.getElementById('featured-go');
+if (fgo) { var gl = 'Go to ' + rel.name + ' in Music: streaming links' + (zipOK(rel) ? ', download' : '') + ' and tracklist'; fgo.setAttribute('aria-label', gl); fgo.title = gl; var gw = fgo.querySelector('.f-go-word'); if (gw) gw.textContent = relKind(rel) === 'Single' ? 'Single' : relKind(rel) === 'EP' ? 'EP' : 'Album'; }
 var kicker = document.querySelector('.featured-kicker');
 if (kicker) kicker.textContent = relKind(rel);
 var fmeta = document.querySelector('.featured-meta');
 if (fmeta) fmeta.textContent = relMetaLine(rel);
 var title = document.querySelector('.featured-title');
 if (title) title.textContent = rel.name;
-var btnsEl = document.querySelector('.featured-btns');
-if (btnsEl) {
-var h = '';
-// Every store the release is on, in one row of logo tiles under a single "Listen on" (owner's request), each tile a
-// logo over a short name; the spoken name is the full one ("Listen on YouTube Music: ash stu, Vol. II").
-var STORES = [['apple', 'Apple Music', 'Apple Music'], ['spotify', 'Spotify', 'Spotify'], ['ytmusic', 'YouTube Music', 'YouTube Music'], ['deezer', 'Deezer', 'Deezer']].filter(function(m) { return rel[m[0]]; });
-if (STORES.length) h = '<p class="f-listen-label" id="f-listen-label">Listen on</p><div class="f-stores" role="group" aria-labelledby="f-listen-label">' + STORES.map(function(m) {
-  return '<a href="' + escHtml(rel[m[0]]) + '" target="_blank" rel="noopener noreferrer" class="f-store" aria-label="Listen on ' + m[1] + ': ' + escHtml(rel.name) + '"><span class="pt pt--' + m[0] + '" aria-hidden="true"></span><span class="f-store-word" aria-hidden="true">' + m[2] + '</span></a>';
-}).join('') + '</div>';
-btnsEl.innerHTML = h;
-}
 // Badge doubles as the release-status tag: a release with no streaming
 // links yet reads "Coming soon to streaming" (the same words as the album cards) instead of "Latest Release".
 var badgeEl = document.getElementById('featured-badge');
@@ -7286,6 +7276,7 @@ function kind(b){
   if(/settings/.test(id+c)||/^settings/.test(t)||id==='nav-toggle'||/^(tools|open tools)/.test(t))return 'tools';
   if(/ (mp-close|kd-close|kp-close) /.test(c)||id==='np-close'||/^(close|✕)/.test(t)||(ex==='true'&&/ (sec-toggle|epk-show|rel-tl-toggle) /.test(c)))return 'close';
   if(/ (sec-toggle|epk-show|rel-tl-toggle|rel-lyrics-toggle) /.test(c)&&ex!==null&&!b.hasAttribute('download')||/^(expand|lyrics|tracklist)/.test(t))return 'expand';
+  if(/ f-go /.test(c))return 'nav';   /* (the featured panel's "to the album" button: owner, 2026-12-09) */
   if(b.hasAttribute('download')||/^download/.test(t)||/ (rel-dl|f-dl|kp-dl|lb-dl) /.test(c)&&!/sec-toggle|epk-show/.test(c))return 'download';
   if(/^(play|pause|view|watch|resume)/.test(t)||/ (rel-track|f-play|rel-play-overlay|epk-vplay|epk-shot-view|epk-doc-link|vid-play) /.test(c)||id==='np-play')return 'play';
   if(b.closest('header, nav, .site-nav, #tools-menu, .tools-menu')||/ (mp-nav|kd-nav|kp-prev|kp-next) /.test(c)||/^(home|tools|previous|next|back)/.test(t))return 'nav';
@@ -7418,7 +7409,7 @@ function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.
   /* (owner, later: "make the release artwork a tad bigger in the featured section" - a tenth larger than the layout gives it:
      440 on a desktop, 185 on a phone) */
   if(aw){var vw=innerWidth;if(aw._vw!==vw){aw._vw=vw;['width','flex','max-width','height'].forEach(function(x){aw.style.removeProperty(x);});var w0=aw.getBoundingClientRect().width,w1=Math.round(Math.min(w0*1.1,p.clientWidth-48));if(w0>0){aw._natW=w1;aw._cardW=0;I2(aw,'width',w1+'px');I2(aw,'flex','0 0 auto');I2(aw,'max-width','none');I2(aw,'height',w1+'px');}}}
-  var fa=p.querySelector('.f-actions'),box=p.querySelector('.featured-btns');if(!fa||!box)return;
+  var fa=p.querySelector('.f-actions'),box=p.querySelector('.featured-btns')||p.querySelector('.featured-art-wrap');if(!fa||!box)return;   /* (no streaming card since 2026-12-09: the cover sets the column's width) */
   /* (owner, later, screenshot of the whole hero: "optimize and polish" - the cover was 440 wide over a 272 card and buttons, three
      different widths down one column. On a desktop the streaming card is now exactly as wide as the cover, with its
      stores in a single row; Play and Download sit centred beneath, as large as they go without changing shape.) */
@@ -7449,7 +7440,7 @@ function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.
      cover, the streaming card and the two buttons now share the same left and right edges; the buttons fill the card's
      width between them, in the proportion they had, 56px tall; every step down the column is 16px; corners are 16px on
      the cover and card and 14px on the buttons; and the column sits in the middle of its panel, top to bottom.) */
-  if(awW>=360){var tot=W-gap*(bs.length-1);m.forEach(function(x){var st2=x.b.style;st2.setProperty('width',(tot*x.w/sum).toFixed(2)+'px','important');st2.setProperty('height','56px','important');st2.setProperty('border-radius','12px','important');st2.setProperty('justify-content','center','important');});
+  if(awW>=360){var tot=W-gap*(bs.length-1);m.forEach(function(x){var st2=x.b.style;st2.setProperty('width',(tot/m.length).toFixed(2)+'px','important');   /* (two equal halves: Play and the button to the album, 2026-12-09) */st2.setProperty('height','56px','important');st2.setProperty('border-radius','12px','important');st2.setProperty('justify-content','center','important');});
     fa.style.setProperty('gap',gap+'px','important');I2(box,'border-radius','20px');
     I2(p,'justify-content','center');var pc=getComputedStyle(p),pt=parseFloat(pc.paddingTop),pb=parseFloat(pc.paddingBottom);if(!p._pad){p._pad=[pt,pb];}var free=p._pad[0]+p._pad[1];}}
 addEventListener('resize',function(){var fa=document.querySelector('#party .f-actions');if(fa)fa._w=0;clearTimeout(heroTidy._t);heroTidy._t=setTimeout(heroTidy,200);});
@@ -7462,7 +7453,7 @@ addEventListener('resize',function(){var fa=document.querySelector('#party .f-ac
    are scaled down together. On a desktop the cover is a square as large as the column allows and the column stays centred.) */
 function heroVh(){var e=heroVh._e;if(!e){e=heroVh._e=document.createElement('i');e.setAttribute('aria-hidden','true');e.style.cssText='position:fixed!important;top:0!important;left:0!important;width:0!important;height:100vh!important;height:100svh!important;visibility:hidden!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;';document.body.appendChild(e);}return e.offsetHeight||innerHeight;}
 function heroFit(force){var sec=document.getElementById('latest'),p=document.getElementById('party');if(!sec||!p)return;
-  var left=sec.querySelector('.hero-split-left'),aw=p.querySelector('.featured-art-wrap'),box=p.querySelector('.featured-btns'),fa=p.querySelector('.f-actions');if(!left||!aw||!aw._natW)return;
+  var left=sec.querySelector('.hero-split-left'),aw=p.querySelector('.featured-art-wrap'),box=p.querySelector('.featured-btns'),fa=p.querySelector('.f-actions');if(!left||!aw||!aw._natW)return;if(!box)box=null;
   var I=function(e,k,v){if(e)e.style.setProperty(k,v,'important');},U=function(e,ks){if(e)ks.forEach(function(k){e.style.removeProperty(k);});};
   var flow=[].filter.call(p.children,function(c){var cs=getComputedStyle(c);return cs.display!=='none'&&cs.position!=='absolute'&&cs.position!=='fixed';}),n=flow.length;
   /* (the photograph starts exactly where the toolbar ends: on a phone the toolbar is 53px tall and the photograph started at 49, so the toolbar covered 4px of it - enough to reach into the owner's rectangle) */var nvb=document.querySelector('nav.nav, nav');if(nvb){var nh=Math.ceil(nvb.getBoundingClientRect().bottom+(window.scrollY||0)-Math.max(0,sec.offsetTop)*0);if(window.scrollY<2&&nh>40&&nh<90)sec.style.setProperty('--hp',nh+'px','important');}   var vh=heroVh(),sig=function(){return [innerWidth,vh,aw._natW,aw.offsetWidth,aw.offsetHeight,flow.map(function(c){return c.offsetHeight;}).join('.'),p.offsetHeight,left.offsetHeight].join('|');};
@@ -7490,7 +7481,7 @@ function heroFit(force){var sec=document.getElementById('latest'),p=document.get
     /* (owner, 2026-12-08: "keep polishing the featured section" - where the streaming buttons are wider than the cover's natural size, the
        cover may grow to their width, so the cover, the buttons and Play / Download make one column; still only as far as the screen's
        height allows) */
-    var natC=Math.max(nat,(nat<360&&box)?Math.round(box.getBoundingClientRect().width):0);
+    var natC=Math.max(nat,nat<360?(box?Math.round(box.getBoundingClientRect().width):Math.min(272,p.clientWidth-48)):0);   /* (with no streaming card - owner, 2026-12-09 - the cover keeps the 272px that card had given it, if the height allows) */
     var H=compact?room:Math.min(p.clientHeight,room),c=Math.min(natC,H-need(0));
     if(compact){var floor=Math.min(nat,120);pad(pt,Math.min(pb,48));c=Math.min(natC,H-need(0));   /* (the wave along the bottom needs 48px, not the 72 kept for it) */
       if(c<floor){pad(16,Math.max(24,Math.min(pb,48)));c=Math.min(natC,H-need(0));}
@@ -7616,7 +7607,7 @@ function tileAlign(){[].forEach.call(document.querySelectorAll('#releases-grid .
       if(!lws.some(function(w){var r=document.createRange();r.selectNodeContents(w);var n=0,y=-1;[].forEach.call(r.getClientRects(),function(q){if(Math.abs(q.top-y)>2){n++;y=q.top;}});return n>1;}))lws.forEach(function(w){w.style.setProperty('min-height','0','important');});}});}
 /* (the names are measured again once the page's own font has arrived: measured in the stand-in font they are narrower, and a name that "fitted" then touched its tile's edges in the real one) */ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(function(){var ts=document.querySelectorAll('[data-kind="stream"]');for(var i=0;i<ts.length;i++)if(ts[i].parentElement)ts[i].parentElement._ta=0;tileAlign();},60);});
 /* (owner, 2026-12-05: "make the download and play buttons be the same width in the featured section of the home section") */
-function heroEq(){var a=document.getElementById('featured-play')||document.querySelector('.featured-play'),b=document.getElementById('featured-dl');if(!a||!b||a.parentElement!==b.parentElement)return;[a,b].forEach(function(x){x.style.setProperty('flex','1 1 0','important');x.style.setProperty('width','0','important');x.style.setProperty('min-width','0','important');});}
+function heroEq(){var a=document.getElementById('featured-play')||document.querySelector('.featured-play'),b=document.getElementById('featured-go');if(!a||!b||a.parentElement!==b.parentElement)return;[a,b].forEach(function(x){x.style.setProperty('flex','1 1 0','important');x.style.setProperty('width','0','important');x.style.setProperty('min-width','0','important');});}
 /* (owner, same hour: "make the youtube button the same as the other buttons in the videos of the media player" - in the player's header the
    YouTube button is the others' shape: one line, logo then word, the same height; it keeps its cream fill and its logo's colour) */
 /* (owner, 2026-12-05, screenshot of the video player's header: "ensure all the media player video buttons are rounded. and the minimize
@@ -7714,7 +7705,7 @@ function btnEdge(){var wide=innerWidth>600;[].forEach.call(document.querySelecto
      that is more - and then the cover grows to match where the screen has the height for it. */
 function featTidy(){var p=document.getElementById('party');if(!p)return;
   var st=p.querySelector('.f-stores'),sp=st&&st.querySelector('.pt--spotify');if(sp){var a=sp.closest('a');if(a&&st.firstElementChild!==a)st.insertBefore(a,st.firstElementChild);}
-  var d=document.getElementById('featured-dl');if(d&&!d.hidden){var al=d.getAttribute('aria-label')||'';   /* (the word stays "Download", as on every other download button: owner, 2026-12-07, "its inconsistent now. one button says free download while the rest just say download" - that it is free is said in the line under it) */
+  var d=document.getElementById('featured-go');if(d&&!d.hidden){var al=d.getAttribute('aria-label')||'';   /* (the word stays "Download", as on every other download button: owner, 2026-12-07, "its inconsistent now. one button says free download while the rest just say download" - that it is free is said in the line under it) */
   }}
 /* (2026-12-07, the owner's "polish the whole site": on a narrow tablet - 1024 x 768 - the release panel keeps wide side margins, so the
    name had 177px while "ash stu, Vol. II" needs about 200: it broke onto a second line and that line was hidden under the Listen on box.
@@ -7726,7 +7717,7 @@ function titleFit(){var p=document.getElementById('party'),t=p&&p.querySelector(
   if(t._tfF){if(t._tfO)I('font-size',t._tfO);else t.style.removeProperty('font-size');t._tfF=0;}I('width','max-content');I('max-width',room+'px');I('align-self','center');
   var base=parseFloat(getComputedStyle(t).fontSize),one=function(){var r=document.createRange();r.selectNodeContents(t.querySelector('.toon-face')||t);var rs=r.getClientRects(),top=null;for(var i=0;i<rs.length;i++){if(!rs[i].width)continue;if(top===null)top=rs[i].top;else if(Math.abs(rs[i].top-top)>4)return false;}return true;};
   if(one())return;var f=base;if(!t._tfF)t._tfO=t.style.getPropertyValue('font-size');while(f>22&&!one()){f-=1;I('font-size',f+'px');t._tfF=1;}}
-function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap'),box=p.querySelector('.featured-btns'),fa=p.querySelector('.f-actions');if(!aw||!box||!fa)return;
+function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap'),box=p.querySelector('.featured-btns')||p.querySelector('.f-actions'),fa=p.querySelector('.f-actions');if(!aw||!box||!fa)return;
   var cw=aw.getBoundingClientRect().width,bw=box.getBoundingClientRect().width,fw=fa.getBoundingClientRect().width;if(!cw||!bw)return;
   var W=Math.round(Math.max(cw,bw));if(Math.abs(bw-W)>.5||Math.abs(fw-W)>.5){[box,fa].forEach(function(e){var z=parseFloat(getComputedStyle(e).zoom)||1;e.style.setProperty('width',(W/z).toFixed(2)+'px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('box-sizing','border-box','important');});}   /* (in the item's own units: on a large screen the column is drawn 1.25x) */
   /* (and centred on the cover: a row wider than its place grew to the right only) */
