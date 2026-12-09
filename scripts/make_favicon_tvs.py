@@ -1,11 +1,11 @@
 """Make the site icons from the six-TV logo (owner, 2026-12-09: "update the favicon", choosing "six TVs, two tiles when tiny").
 
 The rainbow "as" lettering (scripts/make_favicon.py) is retired: the site's mark is now the six TVs - a s h / s t u - as in the
-toolbar and on the business card. Small icons, where six letters would be dots, show the first two TVs only, "a" and "s";
+toolbar and on the business card. Small icons, where six letters would be dots, show one TV, the "a" on a blue screen;
 large ones show all six.
 
-  favicon.svg            the "a" and "s" TVs (browsers draw this in the tab, at any size)
-  favicon.ico            the same two TVs, drawn at 16, 32 and 48 px each
+  favicon.svg            one TV, the "a", on a blue screen (browsers draw this in the tab, at any size)
+  favicon.ico            the same TV, drawn at 16, 32 and 48 px each
   favicon.png (512)      all six TVs, transparent ground
   favicon.webp (192)     all six TVs, transparent ground
   apple-touch-icon.png   all six TVs on the toolbar's dark ground, 180 px, square and opaque (iOS adds its own corners)
@@ -32,11 +32,11 @@ svg = re.sub(r'\swidth="[\d.]+"\sheight="[\d.]+"', '', svg, count=1)   # (sized 
 def framed(view):
     return re.sub(r'viewBox="[^"]*"', f'viewBox="{view}"', svg, count=1)
 
-# the first two TVs, "a" and "s": x 0-2950, y 0-1400 in the logo's units, in a frame of their own (it shows nothing past its
-# edges, so the second row stays out), centred in a square
+# the tab icon: one TV - the "a" - with a blue screen (owner, 2026-12-09: two TVs side by side were "not ledgible" at tab size; asked
+# for "one a tv, but blue": the logo's own blue, the second row's "s" screen). Its frame shows nothing past the first TV.
 _inner = re.sub(r'^<svg[^>]*>|</svg>\s*$', '', svg.strip())
-TWO = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2970 2970">'
-       '<svg x="10" y="785" width="2950" height="1400" viewBox="0 0 2950 1400">' + _inner + '</svg></svg>')
+_inner = re.sub(r'(<rect class="hue" data-b="0"[^>]*fill=")#[0-9A-Fa-f]+', r'\g<1>#009DDC', _inner, count=1)
+TWO = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1400">' + _inner + '</svg>')
 SIX = framed('0 0 4500 2950')
 
 with open(os.path.join(ROOT, 'favicon.svg'), 'w', encoding='utf-8') as f:
