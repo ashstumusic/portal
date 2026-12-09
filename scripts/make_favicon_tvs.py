@@ -51,7 +51,9 @@ def star(size):
 _png = io.BytesIO(); star(256).save(_png, 'PNG', optimize=True)
 TWO = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><image width="256" height="256" href="data:image/png;base64,'
        + base64.b64encode(_png.getvalue()).decode() + '"/></svg>')
-SIX = framed('0 0 4500 2950')
+_vb = [float(v) for v in re.search(r'viewBox="([^"]*)"', svg).group(1).split()]   # (the logo's own frame: since 2026-12-09 it leans and stands out past 0 0 4500 2950)
+SIX = framed(' '.join(f'{v:g}' for v in _vb))
+_side = max(_vb[2], _vb[3]); _sqvb = f'{_vb[0] - (_side - _vb[2]) / 2:g} {_vb[1] - (_side - _vb[3]) / 2:g} {_side:g} {_side:g}'   # (a square round it, the logo centred)
 
 with open(os.path.join(ROOT, 'favicon.svg'), 'w', encoding='utf-8') as f:
     f.write(TWO)
@@ -73,7 +75,7 @@ with sync_playwright() as p:
     small = [star(s) for s in (16, 32, 48)]
     small[2].save(os.path.join(ROOT, 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)], append_images=small[:2])
     # large icons
-    six_square = framed('0 -775 4500 4500')
+    six_square = framed(_sqvb)
     render(pg, six_square, 512).save(os.path.join(ROOT, 'favicon.png'))
     render(pg, six_square, 192).save(os.path.join(ROOT, 'favicon.webp'), quality=92)
     render(pg, six_square, 180, GROUND, .82).convert('RGB').save(os.path.join(ROOT, 'apple-touch-icon.png'))
