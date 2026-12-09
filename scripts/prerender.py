@@ -328,7 +328,10 @@ def inject_featured(page, rel, rel_idx=0):
         page, count=1,
     )
     # The button beside Play: to the album in Music (owner, 2026-12-09: no streaming buttons or Download in the panel)
-    _gl = f"Go to {rel['name']} in Music: streaming links{', download' if rel.get('zip', {}).get('files') and rel.get('tracks') else ''} and tracklist"
+    _hz = bool(rel.get('zip', {}).get('files') and rel.get('tracks')); _hs = any(rel.get(k) for k in ('apple', 'spotify', 'ytmusic', 'deezer'))
+    _w = 'Stream or download' if _hs and _hz else 'Download' if _hz else 'Stream' if _hs else 'Tracklist'
+    _gl = f"{_w} {rel['name']}: go to it in Music, with its " + ('streaming links and download' if _hs and _hz else 'download' if _hz else 'streaming links' if _hs else 'tracklist')
+    page = page.replace('<span class="btn-word f-go-word" aria-hidden="true">Stream or download</span>', f'<span class="btn-word f-go-word" aria-hidden="true">{_w}</span>', 1)
     page = re.sub(r'(<button type="button" class="rel-btn f-go" id="featured-go" aria-label=")[^"]*(" title=")[^"]*(")',
                   lambda m: m.group(1) + esc(_gl) + m.group(2) + esc(_gl) + m.group(3), page, count=1)
     # Badge doubles as the release-status tag: no streaming links yet
