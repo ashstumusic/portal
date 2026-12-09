@@ -689,6 +689,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #party .f-title-link { color: inherit !important; -webkit-text-fill-color: inherit !important; text-decoration: none !important; border-radius: 8px; outline-offset: 4px; }
   #party .f-title-link:is(:hover, :focus-visible) { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 5px !important; }
   #party .f-title-link:focus-visible { outline: 2px solid #fff !important; }
+  #party .featured-title .toon-sheen { text-align: left !important; }   /* (the shine is a copy of the title's words only: centred across the words AND the ›, it ran half an arrow to the right and the title looked doubled as it swept - 2026-12-09) */
   #party .f-title-chev { display: inline-block; width: .5em; height: .5em; margin-left: .2em; vertical-align: .04em; transition: translate .18s ease; }
   #party .f-title-link:is(:hover, :focus-visible) .f-title-chev { translate: 3px 0; }
   @media (prefers-reduced-motion: reduce) { #party .f-title-chev { transition: none; } }
@@ -1991,6 +1992,11 @@ var featuredGo = function() {
   if (!card.classList.contains('tracks-open') && typeof setTracklist === 'function') setTracklist(FEATURED_IDX, false);
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scrollTo({ top: arriveTop(card), behavior: still ? 'auto' : 'smooth' });
+  /* (focus goes with you: a keyboard user who opened the album from the featured panel's title was left at the top of the page, and the next
+     Tab went back up there - 2026-12-09, "keep thinking". It moves to the album's name, which says where you are, without scrolling again) */
+  var nameEl = card.querySelector('.rel-name') || card; if (!nameEl.hasAttribute('tabindex') && !/^(A|BUTTON)$/.test(nameEl.tagName)) nameEl.setAttribute('tabindex', '-1');
+  var focusIt = function() { try { nameEl.focus({ preventScroll: true }); } catch (e) {} };   /* (once the scroll has arrived: focusing during a smooth scroll stopped it short) */
+  if (still) focusIt(); else { var fDone = false, fGo = function() { if (fDone) return; fDone = true; removeEventListener('scrollend', fGo); focusIt(); }; addEventListener('scrollend', fGo); setTimeout(fGo, 1600); }
   card.classList.add('album-arrived'); clearTimeout(card._ring); card._ring = setTimeout(function() { card.classList.remove('album-arrived'); }, 4200);
   /* (owner, 2026-12-04: "dont play the album immediately upon clicking anywhere in the featured section of the home section,
      or upon pressing its play button, just navigate there and highlight the release and open the tracklist, just let the
