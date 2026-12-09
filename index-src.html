@@ -191,6 +191,19 @@
      the same font as always right upon reload" - the names of releases and videos, and the section headings, used to get their
      typeface from the page's script, a moment after the page appeared. It is stated here, in the first cascade layer of the
      page, so it is already right in the very first frame; the script then finds nothing to change.) -->
+<style>/* THE FEATURED PANEL IN HIGH-CONTRAST MODE (2026-12-08). Its colours are set in this first-paint layer, whose !important rules outrank the
+   main stylesheet's, so its contrast-theme rules live here too: all six buttons wear the system's BUTTON colours (its links had taken the
+   LINK colours, yellow or blue, beside Play's), the streaming pictures are drawn in the button text colour (on a light theme they had been
+   white on white), and the four tiles stand without the frame the theme drew round them. */
+@layer first-paint { @media (forced-colors: active) {
+  #party.hero-split-right :is(.featured-btns a, .f-actions > a, .f-actions > button) { color: ButtonText !important; -webkit-text-fill-color: ButtonText !important; background: ButtonFace !important; border: 1px solid ButtonText !important; }
+  #party.hero-split-right :is(.featured-btns a, .f-actions > a, .f-actions > button) :is(span, .btn-word, .fb-txt, .fb-sm, .fb-lg) { color: ButtonText !important; -webkit-text-fill-color: ButtonText !important; }
+  #party.hero-split-right .featured-btns a { --bw-ink: ButtonText !important; }
+  #party.hero-split-right .featured-btns a:not(:focus-visible) { outline-style: none !important; }
+  #party.hero-split-right .featured-btns a .pt { forced-color-adjust: none !important; --bw-ink: ButtonText !important; background: ButtonText !important; background-color: ButtonText !important; }
+  #party.hero-split-right .featured-btns .f-stores { border-style: none !important; }   /* (the row holding the four tiles drew its own edge round them in a contrast theme) */
+  #party.hero-split-right .featured-btns { border-style: none !important; outline: 0 !important; box-shadow: none !important; background: none !important; }
+} }</style>
 <style>@layer first-paint { #music .rel-name, #videos .vid-title, #videos .vid-name, .featured-title { font-family: "UI", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; font-weight: 600 !important; font-synthesis: none !important; letter-spacing: -.01em !important; font-size: clamp(18px, .6vw + 12px, 22px) !important; line-height: 1.25 !important; color: #fff3d2 !important; -webkit-text-fill-color: #fff3d2 !important; }
 .featured-title.featured-title { font-size: clamp(32px, 1vw + 22px, 40px) !important; line-height: 1.15 !important; }
 /* (owner, 2026-12-04 late, screenshot taken in the first second after a reload: "for a second upon reload the featured section looks
@@ -891,7 +904,7 @@ place();setTimeout(place,600);setTimeout(place,2000);
       </div>
     </div>
   </div>
-  <div class="hero-split-right" id="party">
+  <div class="hero-split-right" id="party" role="region" aria-label="Latest release">
     <div class="party-aurora" aria-hidden="true"></div>
     <canvas class="confetti-canvas fireworks-canvas" id="fireworks-canvas" aria-hidden="true"></canvas>
     <canvas class="confetti-canvas" id="confetti-canvas" aria-hidden="true"></canvas>
@@ -901,15 +914,15 @@ place();setTimeout(place,600);setTimeout(place,2000);
     </div>
     <span class="party-eq" aria-hidden="true"><i></i><i></i><i></i><i></i> Now playing</span>   <!-- (shown in the badge's place while playing: CSS order puts it above the cover) -->
     <span class="featured-kicker">Album</span>
-    <p class="featured-title">ash stu, Vol. II</p>
+    <p class="featured-title" role="heading" aria-level="2">ash stu, Vol. II</p>
     <!-- (owner, 2026-12-05 night, after several restylings of it: "remove the metadata from the featured section" - the line "LP Album · date · tracks · length" is gone from the home panel; each release still carries it in Music) -->
-    <div class="f-actions">   <!-- (Play and Download side by side under the streaming card, together its width: owner, 2026-11-23, "optimize the formatting") -->
-    <button type="button" class="f-play" id="featured-play" aria-label="Play ash stu, Vol. II" title="Play ash stu, Vol. II"><svg class="f-play-ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,3 20,12 6,21"/></svg><span class="btn-word f-play-word" aria-hidden="true">Play</span></button>   <!-- (the featured album's one Play / Pause button: the cover itself plays nothing) -->
-    <a href="albums/ash-stu-vol-ii/" class="rel-btn rel-dl f-dl" id="featured-dl" data-live-zip data-rel="1" aria-label="Download ash stu, Vol. II as a ZIP file (9 tracks, about 69 MB)" title="Download ash stu, Vol. II as a ZIP file (9 tracks, about 69 MB)"><svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span class="btn-word" aria-hidden="true">Download</span></a>   <!-- (the featured album's ZIP, under Play: owner's request; scripts/prerender.py writes in the current album) -->
-    </div>
     <div class="featured-btns">
     <a href="https://music.apple.com/us/album/only-a-baby-vol-2/6779983161" target="_blank" rel="noopener noreferrer" class="f-btn f-btn--badge" aria-label="Listen on Apple Music: ash stu, Vol. II"><span class="pt pt--apple" aria-hidden="true"></span><span class="fb-txt"><span class="fb-sm">Listen on</span><span class="fb-lg">Apple Music</span></span></a>
     <a href="https://open.spotify.com/album/1vqwbxLiM0kSSeD0GNlG7P" target="_blank" rel="noopener noreferrer" class="f-btn f-btn--badge" aria-label="Listen on Spotify: ash stu, Vol. II"><span class="pt pt--spotify" aria-hidden="true"></span><span class="fb-txt"><span class="fb-sm">Listen on</span><span class="fb-lg">Spotify</span></span></a>
+    </div>
+    <div class="f-actions">   <!-- (Play and Download side by side under the streaming card, together its width: owner, 2026-11-23, "optimize the formatting") -->
+    <button type="button" class="f-play" id="featured-play" aria-label="Play ash stu, Vol. II" title="Play ash stu, Vol. II"><svg class="f-play-ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,3 20,12 6,21"/></svg><span class="btn-word f-play-word" aria-hidden="true">Play</span></button>   <!-- (the featured album's one Play / Pause button: the cover itself plays nothing) -->
+    <a href="albums/ash-stu-vol-ii/" class="rel-btn rel-dl f-dl" id="featured-dl" data-live-zip data-rel="1" aria-label="Download ash stu, Vol. II as a ZIP file (9 tracks, about 69 MB)" title="Download ash stu, Vol. II as a ZIP file (9 tracks, about 69 MB)"><svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span class="btn-word" aria-hidden="true">Download</span></a>   <!-- (the featured album's ZIP, under Play: owner's request; scripts/prerender.py writes in the current album) -->
     </div>
   </div>
 </section>
@@ -7726,7 +7739,9 @@ function mark(){q=0;tlNames();btnEdge();glass();listenLeft();kitTidy();toonTitle
    red and green apart for colour-blind visitors - and white words on every one of these washes pass the 4.5:1
    contrast that WCAG AA asks for. */
 /* (owner, 2026-12-05 night: "make all the play/view buttons color be more distinct from spotifys color" - Play and View are a deep sea green, 0,150,110, now that the Spotify tile beside them is filled with Spotify's bright green; it was the leaf green 94,181,71) */ /* (then, that night: "make the play/view buttons less sea green, less blue" - a true deep green, 30,142,62: no blue in it, and still far darker than Spotify's bright green) */ /* (owner, 2026-12-05 evening: "make all the play and download and expand buttons be the same color as the nav buttons" - Play, Download and Expand are the navigation slate, 148,163,184; they were green 30,142,62, blue 0,112,184 and orange 240,127,36. Close keeps its red.) */ var COL={play:'148,163,184',close:'217,56,63',download:'148,163,184' /* (owner, 2026-12-05 night: "make the download category be a shade of blue that compliments the shade of green of the play category" - a deep blue of the sea green's own depth and strength; it was the bright cerulean 26,154,214) */,nav:'148,163,184' /* (owner, 2026-12-05 evening: "make all the nav buttons the same color as the system and the search buttons" - navigation is the same slate as Tools, Settings and search; it was purple, 148,68,154) */,expand:'148,163,184',tools:'148,163,184'};
-function paint(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.querySelector('.rel-track-word'):b.classList.contains('nav-logo')?b.querySelector('.nav-home'):b,sv=(b.tagName==='INPUT'?b.parentNode:b).querySelectorAll('svg');   /* (the search field is an input: its magnifying glass stands beside it) */
+var FCQ=window.matchMedia?matchMedia('(forced-colors: active)'):null;   /* (in a contrast theme the system colours every button itself; a wash written on a link made the theme turn its words the LINK colour) */
+function paint(b,k){paint0(b,k);if(FCQ&&FCQ.matches){var fc=b.classList.contains('nav-logo')?b.querySelector('.nav-home'):b;[b,fc].concat([].slice.call(b.querySelectorAll('svg, .btn-word, .f-store-word, .rel-track-word, .fb-txt, .fb-sm, .fb-lg'))).forEach(function(e){if(!e)return;['background-image','box-shadow'].forEach(function(x){e.style.removeProperty(x);});e.style.setProperty('color','ButtonText','important');e.style.setProperty('-webkit-text-fill-color','ButtonText','important');if(e.tagName.toLowerCase()==='svg'){[e].concat([].slice.call(e.querySelectorAll('*'))).forEach(function(g){var gc=getComputedStyle(g);if(gc.stroke&&gc.stroke!=='none')g.style.setProperty('stroke','ButtonText','important');if(gc.fill&&gc.fill!=='none'&&gc.fill!=='rgba(0, 0, 0, 0)')g.style.setProperty('fill','ButtonText','important');});}});}}   /* (a picture's lines and fills in the button text colour too, wherever it draws them) */   /* (the wash and the layout are still dealt; in a contrast theme its colours are taken off again and every word and picture is written in the system's button text colour, links included - the theme had turned links' words its LINK colour) */
+function paint0(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.querySelector('.rel-track-word'):b.classList.contains('nav-logo')?b.querySelector('.nav-home'):b,sv=(b.tagName==='INPUT'?b.parentNode:b).querySelectorAll('svg');   /* (the search field is an input: its magnifying glass stands beside it) */
   if(b._kf&&b._kf!==face){b._kf.style.removeProperty('background-image');b._kf.style.removeProperty('box-shadow');}
   /* (owner, 2026-12-04, screenshot of the toolbar logo under the mouse - a gold box with the name gone black: "fix" - the
      logo's link takes no fill of its own and the name keeps its colours; only the Home pill beside it lights up) */
