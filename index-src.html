@@ -3360,6 +3360,9 @@ cardLyricsKick();
 (function() {
   var pin = null, raf = 0, until = 0;
   var stop = function() { pin = null; cancelAnimationFrame(raf); raf = 0; };
+  /* (while this holds what was pressed, the browser's own scroll anchoring is off: both kept the page still in their own way, so on a phone opening
+     Music the browser moved the page up 55px and this put it back a moment later - a visible jump. Owner, 2026-12-08: "i see content bouncing
+     around and glitching". Anchoring comes back the moment the hold ends.) */
   var hold = function() {
     raf = 0;
     if (!pin || performance.now() > until || !pin.el.isConnected) return stop();
@@ -3374,9 +3377,18 @@ cardLyricsKick();
     }
     raf = requestAnimationFrame(hold);
   };
+  var anchorOff = 0;
+  /* (one rule for every script that rests scroll anchoring - this press hold, the folds' animation, a section opening: it comes back only once
+     the last of them has finished, so none of them switches it back on in the middle of another's change) */
+  window._anchorRelease = function() { var w = (window._anchorUntil || 0) - performance.now(); if (w > 0) { setTimeout(window._anchorRelease, w + 20); return; }
+    document.documentElement.style.removeProperty('overflow-anchor'); document.body.style.removeProperty('overflow-anchor'); };
   document.addEventListener('click', function(e) {
     var el = e.target && e.target.closest ? e.target : null;
     if (!el || !el.closest('main') || el.closest('a[href], dialog, .vid-lightbox, nav, .nav, #player-bar')) return;
+    /* (the browser's scroll anchoring rests for a moment after any press in the page - every branch below, including the folds' own Expand
+       buttons that return early: it moved the page 55px on a phone opening Music, and this script or the fold moved it back) */
+    window._anchorUntil = performance.now() + 1800; document.documentElement.style.setProperty('overflow-anchor', 'none'); document.body.style.setProperty('overflow-anchor', 'none'); clearTimeout(anchorOff);
+    anchorOff = setTimeout(window._anchorRelease, 1850);   /* (back on once the fold has finished moving: switched back on mid-fold, at the end of the hold below, it moved the page itself) */
     el = el.closest('button, [role="button"], .rel-card, .vid-card-wrap, .rel-track-wrap') || el;
     /* (a section's own fold - its Show / Hide, or a click on its header - holds the section's heading still, not the button:
        the button rises as the picture strip above it goes, and holding it scrolled the whole page by the strip's height.
@@ -6704,7 +6716,7 @@ window.inkFlipPrep=function(K,b){if(calm()||!K||K._folding)return null;
 window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t>800)return;p.done=true;if(flipPrep===p)flipPrep=null;
   var K=p.K,h=K.getBoundingClientRect().height,d=p.H-h;if(!(d>6)||!K.animate)return;
   var root=document.documentElement,bod=document.body;root.style.overflowAnchor='none';bod.style.overflowAnchor='none';
-  K._folding=true;K.style.setProperty('height',p.H+'px','important');K.style.setProperty('max-height','none','important');
+  K._folding=true;K.style.setProperty('height',p.H+'px','important');K.style.setProperty('max-height','none','important');if(/grid/.test(getComputedStyle(K).display)){K._gtr=[K.style.getPropertyValue('grid-template-rows'),K.style.getPropertyPriority('grid-template-rows')];if(/fr\b/.test(K._gtr[0]||''))K.style.setProperty('grid-template-rows',K._gtr[0].replace(/[\d.]+fr\b/g,'auto'),'important');K.style.setProperty('align-content','start','important');}   /* (held at its old height while it folds, an album card's stretching first row (1fr) took all the room the tracklist left, so its buttons - the pressed Close among them - dropped 264px down the card and the page chased them: owner, 2026-12-08, "content bouncing around and glitching". While it folds the row is sized to its contents, as in the closed card.) */
   var moved=[],R=getComputedStyle(K).borderTopLeftRadius||'0px',dur=Math.round(Math.min(560,260+d*.16)),ease='cubic-bezier(.32,.72,0,1)',an=[];
   /* (the clip is the card's own inline rule, reading one animated length: some cards' stylesheet clips are forced, and a forced
      rule outranks an animation of clip-path itself) */
@@ -6728,9 +6740,9 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
   var end=function(){if(!K._folding)return;K._folding=false;clearTimeout(K._foldT);cancelAnimationFrame(pullRaf);
     if(pull>pulled){scrollBy({top:pulled-pull,behavior:'instant'});pulled=pull;}
     if(pull>0)requestAnimationFrame(function(){requestAnimationFrame(function(){window._foldPull=Math.max(0,(window._foldPull||1)-1);});});
-    K.style.removeProperty('height');K.style.removeProperty('max-height');K.style.removeProperty('clip-path');moved.forEach(function(e){e.style.removeProperty('translate');});an.forEach(function(a){try{a.cancel();}catch(e){}});
+    K.style.removeProperty('height');K.style.removeProperty('max-height');K.style.removeProperty('clip-path');if(K._gtr){if(K._gtr[0])K.style.setProperty('grid-template-rows',K._gtr[0],K._gtr[1]);K._gtr=null;K.style.removeProperty('align-content');}moved.forEach(function(e){e.style.removeProperty('translate');});an.forEach(function(a){try{a.cancel();}catch(e){}});
     /* (scroll anchoring stays off until the page has settled at its new height, or it scrolls the page to keep something below in place) */
-    requestAnimationFrame(function(){requestAnimationFrame(function(){root.style.overflowAnchor='';bod.style.overflowAnchor='';});});};
+    requestAnimationFrame(function(){requestAnimationFrame(function(){if(window._anchorRelease)window._anchorRelease();else{root.style.overflowAnchor='';bod.style.overflowAnchor='';}});});};
   an[0].onfinish=end;K._foldT=setTimeout(end,dur+300);};
 /* a press on anything open: note where everything is, before the page acts on it */
 window.addEventListener('click',function(e){
@@ -7328,7 +7340,8 @@ var q=0;
 /* (owner, 2026-12-04: "vertically center all the buttons in the row" - rule 83 in system.css tells the story; the values are
    set here because older rules outrank a new stylesheet rule) */
 var WIDE=window.matchMedia('(min-width: 601px)');
-function centreBtns(){var cs=document.querySelectorAll('#releases-grid > article.rel-card');for(var i=0;i<cs.length;i++){if(WIDE.matches)cs[i].style.setProperty('grid-template-rows','1fr auto auto','important');else cs[i].style.removeProperty('grid-template-rows');var ks=cs[i].querySelectorAll(':scope > .rel-btns, :scope > .rel-tl-toggle');
+function centreBtns(){var cs=document.querySelectorAll('#releases-grid > article.rel-card');for(var i=0;i<cs.length;i++){if(cs[i]._folding)continue;   /* (a card that is folding keeps the rows the fold gave it, until it is done) */
+if(WIDE.matches)cs[i].style.setProperty('grid-template-rows','1fr auto auto','important');else cs[i].style.removeProperty('grid-template-rows');var ks=cs[i].querySelectorAll(':scope > .rel-btns, :scope > .rel-tl-toggle');
   for(var k=0;k<ks.length;k++){var e=ks[k];if(WIDE.matches){e.style.setProperty('align-self','center','important');e.style.setProperty('margin-top','0','important');}
     else{e.style.removeProperty('align-self');e.style.removeProperty('margin-top');}}}}
 if(WIDE.addEventListener)WIDE.addEventListener('change',function(){centreBtns();setTimeout(function(){var r=document.querySelectorAll('.rel-track[data-kind]');for(var i=0;i<r.length;i++)paint(r[i],r[i].getAttribute('data-kind'));},60);});
@@ -7717,9 +7730,16 @@ function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.qu
 }
 addEventListener('resize',function(){var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap');if(aw){aw._grew=0;aw._grewCol=0;}[p.querySelector('.featured-btns'),p.querySelector('.f-actions')].forEach(function(e){if(e)e.style.removeProperty('translate');});});
 function mark(){q=0;tlNames();btnEdge();glass();listenLeft();kitTidy();toonTitles();centreBtns();oneWatch();plates();nameLetters();confettiClear();uiTitles();toggles();metaList();heroTidy();featTidy();heroFit();heroEq();colEq();titleFit();mpYt();apart();balance();labels();tileAlign();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
-  var bs=document.querySelectorAll('input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}
+  var bs=document.querySelectorAll('input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');var todo=[];
+  /* (two passes: every reading first, then every change. Read and written in turn, each song row's reading made the browser restyle the
+     whole page, once per row: opening an album's tracklist on a phone froze the page for over two seconds - owner, 2026-12-08, "content
+     bouncing around and glitching". Now the page is restyled once.) */
+  for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){todo.push([b,k,1]);}
     /* (a song's row redraws its pill when it starts or stops playing: the new pill is painted again, so Pause is as green as Play) */
-    else if(k&&k!=='stream'&&b.classList.contains('rel-track')){var f=b.querySelector('.rel-track-word');if(f&&(f.offsetHeight>=30?!f.style.backgroundImage:(f.offsetHeight>0&&!b.querySelector(':scope > i.rtk-wash'))))paint(b,k);}}}
+    else if(k&&k!=='stream'&&b.classList.contains('rel-track')){var f=b.querySelector('.rel-track-word');if(f&&(f.offsetHeight>=30?!f.style.backgroundImage:(f.offsetHeight>0&&!b.querySelector(':scope > i.rtk-wash'))))todo.push([b,k,0]);}}
+  for(var j=0;j<todo.length;j++){var tb=todo[j][0];if(tb.classList.contains('rel-track')){var tf=tb.querySelector('.rel-track-word'),bfs=getComputedStyle(tb,'::before'),tup=tb.querySelectorAll(':scope > svg, :scope > .rel-track-word');
+      tb._pre={small:!!(tf&&tf!==tb&&tf.offsetHeight>0&&tf.offsetHeight<30),h:tf?tf.offsetHeight:0,bs:{left:bfs.left,height:bfs.height,width:bfs.width,borderTopLeftRadius:bfs.borderTopLeftRadius,transform:bfs.transform},stat:[].map.call(tup,function(e){return getComputedStyle(e).position==='static';})};}}
+  for(var j2=0;j2<todo.length;j2++){var t=todo[j2];if(t[2]){if(t[1])t[0].setAttribute('data-kind',t[1]);else t[0].removeAttribute('data-kind');}paint(t[0],t[1]);t[0]._pre=null;}}
 /* (the wash and the picture's colour are written on the button itself: the stylesheet's older rules for each place a
    button stands would otherwise decide, and differently in each place. The edge colour is left to the stylesheet so the
    gold edge on hover still shows.) */
@@ -7752,12 +7772,12 @@ function paint0(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.query
   if(c)b.style.setProperty('--kind','rgb('+c+')');else b.style.removeProperty('--kind');   /* (the stylesheet's edge colour follows the colour dealt this time) */
   /* (owner, 2026-12-04: "make the phone have the color buttons the desktop has" - on a phone a song's Play is a square drawn
      by the row itself, a picture over a word; the row hands it the same wash and edge through two variables, rule 84) */
-  if(b.classList.contains('rel-track')){var small=face&&face!==b&&face.offsetHeight>0&&face.offsetHeight<30,ws=b.querySelector(':scope > i.rtk-wash');
-    if(small&&c){var bs=getComputedStyle(b,'::before');if(!ws){ws=document.createElement('i');ws.className='rtk-wash';ws.setAttribute('aria-hidden','true');b.insertBefore(ws,b.firstChild);}
+  if(b.classList.contains('rel-track')){var pre=b._pre,small=pre?pre.small:(face&&face!==b&&face.offsetHeight>0&&face.offsetHeight<30),ws=b.querySelector(':scope > i.rtk-wash');
+    if(small&&c){var bs=pre?pre.bs:getComputedStyle(b,'::before');if(!ws){ws=document.createElement('i');ws.className='rtk-wash';ws.setAttribute('aria-hidden','true');b.insertBefore(ws,b.firstChild);}
       ws.style.cssText='position:absolute!important;pointer-events:none!important;z-index:0!important;display:block!important;left:'+bs.left+'!important;top:calc(50% - '+(parseFloat(bs.height)/2||0)+'px)!important;width:'+bs.width+'!important;height:'+bs.height+'!important;border-radius:'+bs.borderTopLeftRadius+'!important;transform:'+bs.transform+'!important;background:linear-gradient(180deg,rgba('+c+',.58),rgba('+c+',.36))!important;box-shadow:inset 0 0 0 1px rgba('+c+',.62)!important;';
-      var up=b.querySelectorAll(':scope > svg, :scope > .rel-track-word');for(var u=0;u<up.length;u++){if(getComputedStyle(up[u]).position==='static')up[u].style.setProperty('position','relative','important');up[u].style.setProperty('z-index','1','important');}}
+      var up=b.querySelectorAll(':scope > svg, :scope > .rel-track-word');for(var u=0;u<up.length;u++){if(pre&&pre.stat.length===up.length?pre.stat[u]:getComputedStyle(up[u]).position==='static')up[u].style.setProperty('position','relative','important');up[u].style.setProperty('z-index','1','important');}}
     else if(ws)ws.remove();}
-  if(face&&face!==b&&b.classList.contains('rel-track')&&face.offsetHeight<30)face=null;   /* (on a phone a song row's Play is a picture over a word, not a pill: nothing to wash) */
+  if(face&&face!==b&&b.classList.contains('rel-track')&&(b._pre?b._pre.h:face.offsetHeight)<30)face=null;   /* (on a phone a song row's Play is a picture over a word, not a pill: nothing to wash) */
   b._kf=face;if(!face)return;
   /* (owner, 2026-12-04: "make the streaming service buttons white backfill white black text" - a store's button is a white
      tile with black words; its logo keeps the store's own colours) */
@@ -7789,7 +7809,13 @@ function paint0(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.query
   if(!(b.closest&&b.closest('.f-actions')))for(var j=0;j<sv.length;j++)sv[j].style.removeProperty('color');}
 function soon(){if(!q)q=setTimeout(mark,180);}
 mark();addEventListener('load',soon);
-new MutationObserver(function(rs){for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type==='attributes'&&r.attributeName==='data-kind')continue;soon();return;}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-expanded','aria-label','class']});
+new MutationObserver(function(rs){var now=false,any=false;for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type==='attributes'&&r.attributeName==='data-kind')continue;any=true;
+  if(r.type==='attributes'&&(r.attributeName==='aria-expanded'||(r.attributeName==='class'&&r.target.classList&&r.target.classList.contains('section'))))now=true;}
+  if(now&&!mark._busy){clearTimeout(q);q=0;mark._busy=1;try{mark();}finally{mark._busy=0;}}else if(any)soon();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-expanded','aria-label','class']});
+/* (owner, 2026-12-08: "polish the music section more. i see content bouncing around and glitching" - a section opened with its cards hidden until
+   then, so they were drawn once untidied and tidied 180ms later: on a phone each album card came up 348px tall and dropped to 318, and every
+   card under it jumped 30px. When a section opens or closes - or anything is expanded - the tidy-up now runs at once, before the page is drawn,
+   so the cards appear already in place. Everything else still waits the 180ms.) */
 })();</script>
 <script>/* PHOTO CREDITS (owner's request: "every single image that has a credit, anytime it's displayed, show a little credit
    bubble down in the bottom right hand corner like the profile image does"). Each photo below is matched by its file name
@@ -7903,7 +7929,7 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     if (b) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', (open ? 'Close ' : 'Expand ') + name.trim()); var w = b.querySelector('.btn-word'); if (w) w.textContent = open ? 'Close' : 'Expand';   /* (owner, 2026-12-04: "make all the show and hide buttons expand and close buttons") */ }
     if (fold) window.inkFlipRun(fold);
     var moved = head.getBoundingClientRect().top - before; if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
-    requestAnimationFrame(function() { requestAnimationFrame(function() { root.style.overflowAnchor = ''; document.body.style.overflowAnchor = ''; }); });
+    requestAnimationFrame(function() { requestAnimationFrame(function() { if (window._anchorRelease) window._anchorRelease(); else { root.style.overflowAnchor = ''; document.body.style.overflowAnchor = ''; } }); });
     /* (what measures itself - tracklists, marquees - measures again now it shows; once the opened card has been drawn, so the
        tap is answered first) */
     if (open) requestAnimationFrame(function() { setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 0); });
