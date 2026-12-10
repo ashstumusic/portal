@@ -696,6 +696,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #party #featured-open .f-open-word { font: 700 16px/1 var(--font-ui, system-ui) !important; letter-spacing: -.01em; }
   #party #featured-open:focus-visible { outline: 2px solid #fff !important; outline-offset: 3px !important; }
   #party #featured-open:active { scale: .96; }
+  @media (hover: hover) and (pointer: fine) { #party:has(.featured-art-wrap:hover) #featured-open { background: var(--btn-hov-bg, #F2C14E) !important; color: var(--btn-hov-fg, #111) !important; -webkit-text-fill-color: var(--btn-hov-fg, #111) !important; border-color: transparent !important; } }   /* (a click on the cover does what Expand does, so under the mouse the cover lights Expand gold: the cover had shown nothing at all - 2026-12-10, "polish the featured section") */
   #party #featured-play { background: rgba(12, 14, 20, .82) !important; background-image: none !important; -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); color: #fff !important; -webkit-text-fill-color: #fff !important; border: 1px solid rgba(255, 255, 255, .16) !important; cursor: pointer; transition: background-color .15s ease, scale .1s ease; }
   #party #featured-play * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
   #party #featured-play:is(:hover, :focus-visible) { background: var(--btn-hov-bg, #F2C14E) !important; color: var(--btn-hov-fg, #111) !important; -webkit-text-fill-color: var(--btn-hov-fg, #111) !important; }
