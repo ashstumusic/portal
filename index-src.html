@@ -681,6 +681,10 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #party .featured-art-wrap { position: relative !important; }
   #party .featured-art-wrap { container-type: inline-size; }
   #party #featured-open { order: 5 !important; align-self: center !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; height: 48px !important; min-height: 48px !important; width: auto !important; min-width: 0 !important; padding: 0 24px 0 19px !important; margin: 0 !important; border-radius: 12px !important; cursor: pointer; }
+  #party #featured-open { background: rgba(14, 16, 21, .9) !important; background-image: none !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border: 1px solid rgba(255, 255, 255, .2) !important; box-shadow: 0 3px 12px rgba(0, 0, 0, .28) !important; transition: background-color .15s ease, color .15s ease, scale .1s ease; }   /* (a solid dark fill, the toolbar's charcoal: about 4:1 against the panel's haze, where the slate of other Expands was 1.2:1 - WCAG 1.4.11 asks 3:1. 2026-12-09, "polish the featured section") */
+  #party #featured-open * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
+  #party #featured-open:is(:hover, :focus-visible) { background: var(--btn-hov-bg, #F2C14E) !important; color: var(--btn-hov-fg, #111) !important; -webkit-text-fill-color: var(--btn-hov-fg, #111) !important; border-color: transparent !important; }
+  @media (forced-colors: active) { #party #featured-open { background: ButtonFace !important; color: ButtonText !important; -webkit-text-fill-color: ButtonText !important; border-color: ButtonText !important; } }
   #party #featured-open .f-open-ico { width: 18px !important; height: 18px !important; flex: none; }
   #party #featured-open .f-open-word { font: 700 16px/1 var(--font-ui, system-ui) !important; letter-spacing: -.01em; }
   #party #featured-open:focus-visible { outline: 2px solid #fff !important; outline-offset: 3px !important; }
@@ -7343,7 +7347,7 @@ function kind(b){
   if(/ nav-listen-btn /.test(c))return '';
   if(/ (k-search-btn|k-si-input) /.test(c)||/^search/.test(t))return 'tools';   /* (owner, 2026-12-04: "put the search bar in the same category as the tools and make them the same color" - search, Settings and the Tools button are one kind) */
   if(/ nav-logo /.test(c)&&window.matchMedia&&matchMedia('(max-width: 767.98px)').matches)return '';   /* (phones: the logo is Home, and the Home link lies over it unseen - no fill, or the logo shows through a grey veil: owner's option B, 2026-12-08) */
-  if(id==='featured-play')return '';   /* (the Play pill on the featured cover keeps its own dark backing over the photo: a colour wash read as pale grey there - 2026-12-09) */
+  if(id==='featured-play'||id==='featured-open')return '';   /* (the featured Expand keeps its own dark fill: the slate wash measured 1.2:1 against the panel's haze - 2026-12-09) */   /* (the Play pill on the featured cover keeps its own dark backing over the photo: a colour wash read as pale grey there - 2026-12-09) */
   if(/ nav-logo /.test(c))return 'nav';   /* (its Home pill takes the colour; the logo beside it is left alone) */
   if(b.tagName==='A'&&STORE.test(h)&&(b.querySelector('.pt')||/ (rel-btn|f-store|sec-store|vid-yt) /.test(c))||/ (f-store|pt-btn|sec-store) /.test(c))return 'stream';
   if(id==='lb-min'||id==='fs-collapse')return 'nav';   /* (owner, 2026-12-06: "make the minimize button not red" - both players' Minimize wear the slate of the nav buttons; only Close is red) */   /* (2026-12-05 night, "bring parity to all the minimize buttons": the music player's Minimize too) */   /* (owner: "make the minimize button ... be like the close button" - both put the player away, so both wear Close's colour) */
