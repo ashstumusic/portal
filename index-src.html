@@ -1104,7 +1104,7 @@ place();setTimeout(place,600);setTimeout(place,2000);
 <!-- (the quote at the foot of the page, in a footer of its own - the toolbar's dark glass - set apart from the cream photo
      section above: owner, 2026-11-28. One of the TAGLINES below is chosen on each visit) -->
 <footer class="site-foot" aria-label="Privacy">
-  <p class="foot-privacy"><a href="/privacy/">My privacy &amp; safety promise</a></p>
+  <p class="foot-privacy"><a href="/privacy/">My Privacy &amp; Safety Promise</a></p>
 </footer>
 <div id="player-bar" role="region" aria-label="Now playing">
   <div id="np-bar-progress">
@@ -3850,6 +3850,8 @@ function kitShowUrl(u) {   // (a web address as it is shown: short; the link kee
   return s;
 }
 function kitDocKind(title) { return /promise|privacy/i.test(title) ? 'PRIVACY' : 'PRESS KIT'; }
+/* (a document's formal title - the browser tab's, the file's own, the page footers' - beside its bigger, informal heading: the promise is headed "My Privacy & Safety Promise" and titled "Privacy & Safety Promise". Owner, 2026-12-10.) */
+function kitFormalTitle(title) { return kitDocKind(title) === 'PRIVACY' ? String(title).replace(/^my\s+/i, '') : title; }
 // The stacked logo drawn as a picture, for Word: the same letters, colours and spacing as the PDF's. -> { png, w, h } in points
 // THE LOGO'S LETTERS (owner, 2026-12-07: "make the letters on the corporate logo the more rounded font from the name on the back
 // side" of the business card - SF Compact Rounded Bold - then "the letters are at inconsistent heights and stuff. though it looks good
@@ -4061,7 +4063,7 @@ document.addEventListener('click', function(e) {
 });
 document.addEventListener('click', function(e) {
   var a = e.target.closest && e.target.closest('a[href^="/privacy/"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  e.preventDefault(); kitDoc('#privacy', 'My privacy & safety promise', a);
+  e.preventDefault(); kitDoc('#privacy', 'Privacy & Safety Promise', a);
 });
 function kitDocMount() {
   MP.mount(_kdlg, { title: _kdlg.querySelector('.kd-bar-title'), actions: [_kdlg._dl], prev: _kdlg.querySelector('.kd-prev'), next: _kdlg.querySelector('.kd-next'),
@@ -4127,7 +4129,7 @@ function kitDoc(src, name, opener, file) {
   page.classList.toggle('kd-privacy', src === '#privacy'); dl.hidden = false;
   if (src === '#privacy') {
     /* (it downloads as the press kit's documents do - plain text, PDF or Word - from its text copy: owner, 2026-11-29) */
-    var ptxt = '/privacy/Ash Stu - My Privacy & Safety Promise.txt', pname = 'Ash Stu - My Privacy & Safety Promise.txt';
+    var ptxt = '/privacy/Ash Stu - Privacy & Safety Promise.txt', pname = 'Ash Stu - Privacy & Safety Promise.txt';
     dl.href = kitUrl(ptxt); dl.setAttribute('download', pname); dl.setAttribute('aria-label', 'Download ' + name); dl.title = 'Download ' + name;
     _kdlg.querySelector('.kd-bar-title').textContent = name; page.classList.remove('kd-lyrics');
     kitPaperNote(page, 'Opening ' + escHtml(name) + '\u2026');
@@ -4690,11 +4692,11 @@ function kitPdf(txt, sig) {
     }
   });
   // THE FOOTER of every page
-  pages.forEach(function(p, n) { pg = p; rect(ML, 50, CW, .6, RULE); text('ash stu  ·  ' + D.title + '  ·  ashstu.art', ML, 38, 'F1', K.foot, GREY, .3); var pn = 'Page ' + (n + 1) + ' of ' + pages.length, pw = wid(pn, 'F1', K.foot, .3) - .3; text(pn, ML + CW - pw, 38, 'F1', K.foot, GREY, .3); });
+  pages.forEach(function(p, n) { pg = p; rect(ML, 50, CW, .6, RULE); text('ash stu  ·  ' + kitFormalTitle(D.title) + '  ·  ashstu.art', ML, 38, 'F1', K.foot, GREY, .3); var pn = 'Page ' + (n + 1) + ' of ' + pages.length, pw = wid(pn, 'F1', K.foot, .3) - .3; text(pn, ML + CW - pw, 38, 'F1', K.foot, GREY, .3); });
   var objs = [], add = function(o) { objs.push(o); return objs.length; };
   var cat = add(''), pagesId = add(''), base = function(n) { return add('<< /Type /Font /Subtype /Type1 /BaseFont /' + n + ' /Encoding /WinAnsiEncoding >>'); };
   var f1 = base('Helvetica'), f2 = base('Helvetica-Bold'), f3 = base('Helvetica-Oblique');
-  var info = add('<< /Title (' + enc('ash stu - ' + D.title) + ') /Author (ash stu) /Subject (' + enc(kind === 'PRIVACY' ? 'Privacy' : 'Press kit') + ') /Creator (ashstu.art) >>');
+  var info = add('<< /Title (' + enc('ash stu - ' + kitFormalTitle(D.title)) + ') /Author (ash stu) /Subject (' + enc(kind === 'PRIVACY' ? 'Privacy' : 'Press kit') + ') /Creator (ashstu.art) >>');
   var kids = [];
   pages.forEach(function(p) {
     var c = p.ops.join('\n');
@@ -4837,10 +4839,10 @@ function kitDocx(txt, sig) {
   var M = T(K.M);
   var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>' + body.join('') + '<w:sectPr><w:footerReference w:type="default" r:id="rId9"/><w:pgSz w:w="' + T(K.W) + '" w:h="' + T(K.H) + '"/><w:pgMar w:top="' + T(K.HEAD) + '" w:right="' + M + '" w:bottom="' + M + '" w:left="' + M + '" w:header="' + T(36) + '" w:footer="' + T(36) + '" w:gutter="0"/></w:sectPr></w:body></w:document>';
   var fo = { sz: K.foot, c: GREY, sp: 6 }, fld = function(code) { return '<w:fldSimple w:instr=" ' + code + ' ">' + run('1', fo) + '</w:fldSimple>'; };
-  var footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + NS + '>' + par(run('ash stu  ·  ' + D.title + '  ·  ashstu.art', fo) + run('Page ', merge(fo, { tab: 1 })) + fld('PAGE') + run(' of ', fo) + fld('NUMPAGES'), { tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', line: 11, bdr: '<w:pBdr><w:top w:val="single" w:sz="5" w:space="8" w:color="' + K.RULE + '"/></w:pBdr>' }) + '</w:ftr>';
+  var footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + NS + '>' + par(run('ash stu  ·  ' + kitFormalTitle(D.title) + '  ·  ashstu.art', fo) + run('Page ', merge(fo, { tab: 1 })) + fld('PAGE') + run(' of ', fo) + fld('NUMPAGES'), { tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', line: 11, bdr: '<w:pBdr><w:top w:val="single" w:sz="5" w:space="8" w:color="' + K.RULE + '"/></w:pBdr>' }) + '</w:ftr>';
   var types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/>' + (signed ? '<Default Extension="svg" ContentType="image/svg+xml"/>' : '') + '<Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
   var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
-  var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + esc('ash stu - ' + D.title) + '</dc:title><dc:subject>' + (kind === 'PRIVACY' ? 'Privacy' : 'Press kit') + '</dc:subject><dc:creator>ash stu</dc:creator><cp:lastModifiedBy>ash stu</cp:lastModifiedBy></cp:coreProperties>';
+  var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + esc('ash stu - ' + kitFormalTitle(D.title)) + '</dc:title><dc:subject>' + (kind === 'PRIVACY' ? 'Privacy' : 'Press kit') + '</dc:subject><dc:creator>ash stu</dc:creator><cp:lastModifiedBy>ash stu</cp:lastModifiedBy></cp:coreProperties>';
   var RT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
   var drels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + (signed ? '<Relationship Id="rId1" Type="' + RT + 'image" Target="media/signature.png"/><Relationship Id="rId2" Type="' + RT + 'image" Target="media/signature.svg"/>' : '') + (logo ? '<Relationship Id="rId3" Type="' + RT + 'image" Target="media/logo.png"/>' : '') + '<Relationship Id="rId9" Type="' + RT + 'footer" Target="footer1.xml"/></Relationships>';
   var parts = [['[Content_Types].xml', types], ['_rels/.rels', rels], ['docProps/core.xml', core], ['word/document.xml', doc], ['word/_rels/document.xml.rels', drels], ['word/footer1.xml', footer]];

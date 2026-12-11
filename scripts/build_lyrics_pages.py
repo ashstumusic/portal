@@ -1131,7 +1131,7 @@ def main():
     PRIV_UPDATED = '2026-11-30'
     priv_body = '''<main id="main">
 <article class="privacy" aria-labelledby="privacy-h" lang="en">
-<header><h1 id="privacy-h">My privacy &amp; safety promise</h1>
+<header><h1 id="privacy-h">My Privacy &amp; Safety Promise</h1>
 <p class="byline">ash stu &middot; last updated 30 November 2026</p></header>
 
 <p>Dear visitors,</p>
@@ -1171,13 +1171,13 @@ def main():
         if _cls == 'sign':
             _txt += ['']
         _txt += [_p, '']
-    with open(os.path.join(ROOT, 'privacy', 'Ash Stu - My Privacy & Safety Promise.txt'), 'w', encoding='utf-8') as fp:
+    with open(os.path.join(ROOT, 'privacy', 'Ash Stu - Privacy & Safety Promise.txt'), 'w', encoding='utf-8') as fp:   # (named by its formal title; its heading inside stays "My Privacy & Safety Promise" - owner, 2026-12-10)
         fp.write('\n'.join(_txt).rstrip() + '\n')
-    priv_ld = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'My privacy & safety promise | ' + ARTIST, 'url': SITE + '/privacy/', 'inLanguage': 'en', 'dateModified': PRIV_UPDATED,
+    priv_ld = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'Privacy & Safety Promise | ' + ARTIST, 'url': SITE + '/privacy/', 'inLanguage': 'en', 'dateModified': PRIV_UPDATED,
                'publisher': {'@type': 'Person', 'name': ARTIST, 'url': SITE + '/'}}
     os.makedirs(os.path.join(ROOT, 'privacy'), exist_ok=True)
     with open(os.path.join(ROOT, 'privacy', 'index.html'), 'w', encoding='utf-8') as fp:
-        fp.write(page('My privacy & safety promise | ' + ARTIST, 'My promise about your information and your downloads on ashstu.art: no ads, no analytics, no tracking cookies, nothing sold or shared - only the messages you choose to send me.',
+        fp.write(page('Privacy & Safety Promise | ' + ARTIST, 'My promise about your information and your downloads on ashstu.art: no ads, no analytics, no tracking cookies, nothing sold or shared - only the messages you choose to send me.',
                       SITE + '/privacy/', 'website', SITE + '/Images/social-card.jpg', ARTIST, priv_body, priv_ld)
                  .replace(f'<footer><p>Lyrics © {ARTIST} ({ARTIST_FULL}). Published by the artist at <a href="{SITE}/">ashstu.art</a>.</p></footer>\n', '')   # (no copyright line on the privacy promise: owner, 2026-11-29)
                  .replace('</head>', PRIVACY_STYLE, 1)
