@@ -136,8 +136,10 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-ra
 @media (prefers-reduced-motion: reduce) { .privacy .sign .sig { animation: none; } }
 @media print, (forced-colors: active) { .privacy .sign .sig { object-position: 50% 50%; background: none; -webkit-mask: none; mask: none; animation: none; } }
 .privacy .sign .sn { display: block; }   /* (set plainly: the rule that spread the name to the signature's width is gone - owner, 2026-12-02) */
-.privacy .policies { margin: 0 0 16px; font-size: 15px; color: var(--dim); overflow-wrap: anywhere; }
-.privacy .policies a { color: var(--body); }
+.privacy .policies { margin: 0 0 16px; font-size: 15px; color: var(--dim); overflow-wrap: break-word; }
+.privacy .policies a { color: var(--body); text-decoration-color: rgb(247 197 73 / .7); }   /* (the same gold underline as every other link in the letter) */
+.privacy p { text-wrap: pretty; }
+.privacy .policies .nb { white-space: nowrap; }   /* (no "promise." alone on a paragraph's last line where the browser can help it) */
 .privacy .sign { margin: 40px 0 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .08); color: var(--ink); font: 400 17px/1.6 var(--sf); }
 @media (max-width: 600px) { body { padding: 16px 16px 64px; } .privacy { padding: 32px 24px 24px; border-radius: 24px; } .privacy h1 { font-size: 28px; } .site { padding-bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) { .privacy { animation: none; } * { transition: none !important; } }
@@ -168,9 +170,9 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-ra
 
 <p>You have the right to ask what data I have, or have it corrected or deleted. This applies to everyone globally, including residents of the EU, the UK, and California. I never hold more than the messages you choose to send me, I promise.</p>
 
-<p class="policies">GitHub's privacy policy:<br><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</a></p>
+<p class="policies">GitHub's privacy policy:<br><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"><span class="nb">docs.github.com</span>/<wbr><span class="nb">en</span>/<wbr><span class="nb">site-policy</span>/<wbr><span class="nb">privacy-policies</span>/<wbr><span class="nb">github-general-privacy-statement</span></a></p>
 
-<p class="policies">Formspree's privacy policy:<br><a href="https://formspree.io/legal/privacy-policy/">https://formspree.io/legal/privacy-policy/</a></p>
+<p class="policies">Formspree's privacy policy:<br><a href="https://formspree.io/legal/privacy-policy/"><span class="nb">formspree.io</span>/<wbr><span class="nb">legal</span>/<wbr><span class="nb">privacy-policy</span></a></p>
 
 <p class="sign">Sincerely,<br><span class="signed"><img class="sig" src="/Images/signature.svg?v=7" alt="Ashton Stubblefield's signature" width="589" height="180" decoding="async"><span class="sn">Ashton Stubblefield (ash stu)</span></span></p>
 </article>
