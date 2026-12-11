@@ -199,8 +199,10 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-ra
 @media (prefers-reduced-motion: reduce) { .privacy .sign .sig { animation: none; } }
 @media print, (forced-colors: active) { .privacy .sign .sig { object-position: 50% 50%; background: none; -webkit-mask: none; mask: none; animation: none; } }
 .privacy .sign .sn { display: block; }   /* (set plainly: the rule that spread the name to the signature's width is gone - owner, 2026-12-02) */
-.privacy .policies { margin: 0 0 16px; font-size: 15px; color: var(--dim); overflow-wrap: anywhere; }
-.privacy .policies a { color: var(--body); }
+.privacy .policies { margin: 0 0 16px; font-size: 15px; color: var(--dim); overflow-wrap: break-word; }
+.privacy .policies a { color: var(--body); text-decoration-color: rgb(247 197 73 / .7); }   /* (the same gold underline as every other link in the letter) */
+.privacy p { text-wrap: pretty; }
+.privacy .policies .nb { white-space: nowrap; }   /* (no "promise." alone on a paragraph's last line where the browser can help it) */
 .privacy .sign { margin: 40px 0 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .08); color: var(--ink); font: 400 17px/1.6 var(--sf); }
 @media (max-width: 600px) { body { padding: 16px 16px 64px; } .privacy { padding: 32px 24px 24px; border-radius: 24px; } .privacy h1 { font-size: 28px; } .site { padding-bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) { .privacy { animation: none; } * { transition: none !important; } }
@@ -1155,6 +1157,18 @@ def main():
 <p class="sign">Sincerely,<br><span class="signed"><img class="sig" src="/Images/signature.svg?v=7" alt="Ashton Stubblefield's signature" width="589" height="180" decoding="async"><span class="sn">Ashton Stubblefield (ash stu)</span></span></p>
 </article>
 </main>'''
+    # (on the page the two policy addresses read as the document viewer shows them - no "https://", and a long one breaks only after a
+    # "/", never in the middle of a word: it had broken as "github-general- / privacy-statement". The text file keeps the full address,
+    # which the PDF and Word copies make into links. 2026-12-10, "polish the privacy promise")
+    def _priv_shown(body):
+        def _clean(m):
+            u, w = m.group(1), m.group(2)
+            if not w.startswith('http'):
+                return m.group(0)
+            shown = re.sub(r'^https?://', '', w).rstrip('/')
+            shown = '/<wbr>'.join(f'<span class="nb">{seg}</span>' for seg in shown.split('/'))   # (each part whole: a browser also breaks at a hyphen)
+            return f'<a href="{u}">{shown}</a>'
+        return re.sub(r'<a href="(https?://[^"]+)">([^<]*)</a>', _clean, body)
     # (the promise as a plain-text file, for its Download in the document viewer: owner, 2026-11-29, "allow the promise to be downloaded")
     import html as _h
     _paras = re.findall(r'<p(?: class="([^"]*)")?>(.*?)</p>', priv_body, re.S)
@@ -1178,7 +1192,7 @@ def main():
     os.makedirs(os.path.join(ROOT, 'privacy'), exist_ok=True)
     with open(os.path.join(ROOT, 'privacy', 'index.html'), 'w', encoding='utf-8') as fp:
         fp.write(page('Privacy & Safety Promise | ' + ARTIST, 'My promise about your information and your downloads on ashstu.art: no ads, no analytics, no tracking cookies, nothing sold or shared - only the messages you choose to send me.',
-                      SITE + '/privacy/', 'website', SITE + '/Images/social-card.jpg', ARTIST, priv_body, priv_ld)
+                      SITE + '/privacy/', 'website', SITE + '/Images/social-card.jpg', ARTIST, _priv_shown(priv_body), priv_ld)
                  .replace(f'<footer><p>Lyrics © {ARTIST} ({ARTIST_FULL}). Published by the artist at <a href="{SITE}/">ashstu.art</a>.</p></footer>\n', '')   # (no copyright line on the privacy promise: owner, 2026-11-29)
                  .replace('</head>', PRIVACY_STYLE, 1)
                  .replace('<a href="/">ash stu</a>', PRIVACY_HOME, 1)
