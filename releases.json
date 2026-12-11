@@ -137,7 +137,9 @@
           "bytes": 8444
         }
       ]
-    }
+    },
+    "art3x": "Images/Releases/My Anima-hi.webp",
+    "art3w": 1200
   },
   {
     "name": "ash stu, Vol. II",
@@ -340,7 +342,9 @@
           "bytes": 10151
         }
       ]
-    }
+    },
+    "art3x": "Images/Releases/Ash Stu, Vol. II-hi.webp",
+    "art3w": 1000
   },
   {
     "name": "ash stu, Vol. I",
@@ -675,6 +679,8 @@
           "bytes": 12011
         }
       ]
-    }
+    },
+    "art3x": "Images/Releases/Ash Stu, Vol. I-hi.webp",
+    "art3w": 1200
   }
 ]

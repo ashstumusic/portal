@@ -298,7 +298,7 @@ def inject_featured(page, rel, rel_idx=0):
         r'(<img src=")[^"]*(" alt=")[^"]*("\s*class="featured-art featured-art-rounded")',
         # (a sharper copy for high-resolution screens, when the release has one: the same files the album cards use)
         lambda m: m.group(1) + esc(rel['art'])
-        + (f'" srcset="{esc(rel["art"].replace(" ", "%20"))} 504w, {esc(rel["art2x"].replace(" ", "%20"))} 800w" sizes="(max-width: 767px) 50vw, 400px' if rel.get('art2x') else '')
+        + (f'" srcset="{esc(rel["art"].replace(" ", "%20"))} 504w, {esc(rel["art2x"].replace(" ", "%20"))} 800w' + (f', {esc(rel["art3x"].replace(" ", "%20"))} {int(rel["art3w"])}w' if rel.get('art3x') else '') + '" sizes="(max-width: 767px) 240px, 490px' if rel.get('art2x') else '')
         + m.group(2) + esc(rel['name']) + m.group(3),
         page, count=1,
     )

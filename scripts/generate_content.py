@@ -109,6 +109,15 @@ def parse_links_txt(path):
     return links
 
 
+def _hi_w(name):
+    """The width of a release's sharpest cover copy, for its srcset."""
+    try:
+        from PIL import Image
+        return Image.open(os.path.join('Images', 'Releases', name + '-hi.webp')).width
+    except Exception:
+        return 1000
+
+
 def cover_tint(path):
     """Average colour of a cover, as #rrggbb (None if Pillow is not installed or the file can't be read)."""
     try:
@@ -218,6 +227,9 @@ def gen_releases():
             # A sharper copy of the cover for high-resolution screens, if one has been made
             # (Images/Releases/<name>-800.webp). Listed only when the file exists, so the page never asks for a missing one.
             **({'art2x': f'Images/Releases/{name}-800.webp'} if os.path.isfile(os.path.join('Images', 'Releases', name + '-800.webp')) else {}),
+            # (and a sharper one still, up to 1200px, for a large cover on a sharp screen - the home page's latest release is drawn up to
+            # 560px wide, 1120 device pixels on a Retina screen; made from the PNG as <name>-hi.webp. 2026-12-10)
+            **({'art3x': f'Images/Releases/{name}-hi.webp', 'art3w': _hi_w(name)} if os.path.isfile(os.path.join('Images', 'Releases', name + '-hi.webp')) else {}),
             # The cover's average colour, shown in its square while the picture is still loading (a slow connection
             # otherwise shows a black box). Needs Pillow; without it the field is simply left out.
             **({'tint': cover_tint(art)} if cover_tint(art) else {}),
