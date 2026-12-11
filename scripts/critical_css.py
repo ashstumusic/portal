@@ -142,10 +142,13 @@ def main():
     full = os.path.getsize(os.path.join(ROOT, href))
     # the full stylesheet: fetched at once at high priority (preload), applied when it arrives, without holding the first
     # paint; window.__css resolves then (the script loader waits on it). A plain link for no JavaScript.
+    # Once it has loaded, the critical copy is taken out (2026-12-11): every rule in it is also in the full stylesheet, so
+    # nothing changes (checked: every element's computed style, with and without it), but while it stayed the browser
+    # tried each of those ~2,000 rules twice every time it worked out styles. If the stylesheet fails, the copy stays.
     swap = (f'<style id="critical-css">{css}</style>'
             f'<link rel="preload" href="{href}" as="style" id="full-css">'
             '<script>window.__css=new Promise(function(done){var l=document.getElementById("full-css"),ok=0;'
-            'function fin(){if(ok)return;ok=1;done();}'
+            'function fin(e){if(ok)return;ok=1;if(e&&e.type==="load"&&l.sheet){var c=document.getElementById("critical-css");if(c)c.remove();}done();}'
             'function apply(){l.removeEventListener("load",apply);l.addEventListener("load",fin);l.addEventListener("error",fin);l.rel="stylesheet";}'
             'l.addEventListener("load",apply);l.addEventListener("error",function(){l.rel="stylesheet";fin();});'
             'setTimeout(function(){if(l.rel!=="stylesheet")l.rel="stylesheet";setTimeout(fin,50);},8000);});</script>'

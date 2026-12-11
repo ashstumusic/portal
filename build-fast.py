@@ -169,6 +169,7 @@ css_min = minify_css(css)
 # which are most of the file: less for a phone to download and parse before the page can answer a tap. Only the output
 # changes; the sources keep their boosters as written. No page may ever use id="_".)
 css_min = css_min.replace('#\\#', '#_')
+if os.environ.get('CSS_DUMP'): open(os.environ['CSS_DUMP'], 'w').write(css_min)   # (the stylesheet before layering, for checking tools)
 
 # Cascade layers in place of those boosters (owner, 2026-12-01: "load as fast as physically possible"). The boosters were
 # 1.3 MB of the 2.0 MB stylesheet; scripts/css_layers.py writes the same order of precedence with @layer - a rule goes in
