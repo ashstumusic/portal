@@ -31,7 +31,7 @@ MAP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'css_layers.
 # decides. The site was built and checked against that, so the layers stop there too (Firefox, which counted up to 1023
 # and so ranked the longest boosters differently, now gets the same order as the others).
 ID_CAP = 255
-_BOOST_ARG = re.compile(r'(?:#(?:_|\\#)+)+\Z')       # the argument of a booster :not(): only ids made of "_" and "\#"
+_BOOST_ARG = re.compile(r'(?:#(?:_|\\#|\\9(?![0-9a-fA-F]))+)+\Z')   # (also "#\\9", an id of a tab: written as a booster in places, 2026-12; counted as one, it had made layer 255's level 70 ids, padded onto every rule there)       # the argument of a booster :not(): only ids made of "_" and "\#"
 
 
 def _skip_string(s, i):
@@ -177,6 +177,12 @@ def _pad(sel, k):
     return sel + b if at is None else sel[:at] + b + sel[at:]
 
 
+# An id written again and again in one compound ("#music#music#music") is a booster made of a real id: it matches what the
+# id alone matches and counts once per copy. Read as the id plus a booster, it no longer raises its layer's level - every
+# rule of a layer is padded to the most real ids any of its selectors has (it had made layer 255 pad all its rules to 18).
+_REPEAT_ID = re.compile(r'(?<!\\)(#[A-Za-z][\w-]*)(?:\1(?![\w-]))+')
+
+
 def _split_decls(body):
     normal, important = [], []
     for d in _split_top(body, ';'):
@@ -197,6 +203,7 @@ def _collect(nodes, path, raws, rules):
             for sel in _split_top(nd[1], ','):
                 sel = sel.strip()
                 if not sel: continue
+                sel = _REPEAT_ID.sub(lambda m: m.group(1) + ':not(' + '#_' * (len(m.group(0)) // len(m.group(1)) - 1) + ')', sel)   # ("#music#music": one id and a booster)
                 bare, boost = _strip_boosters(sel)
                 real = _ids(bare)
                 assert _ids(sel) == boost + real, 'id count: ' + sel[:120]

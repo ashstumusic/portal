@@ -21,6 +21,14 @@ what the old one did. (Checked as well: every element's computed styles, before 
 A selector that already ends in a class, an id or a tag is left as it is, and so is a list with an entry that ends in
 none of those (`*`, an attribute alone). Run on the minified stylesheet, after the cascade layers (build-fast.py); the
 sources are not changed. The critical CSS is copied out of the finished stylesheet, so it has the same selectors.
+
+Each copy carries only the entries of the list that end in its own key (2026-12-11, "start the stylesheet shrinking project"):
+the copies were each written with the WHOLE list, so a list of 40 buttons was written 40 times over - the size grew with the
+square of the list, about half of the 1.5 MB stylesheet. An element matching the list matches some entry, and the copy for
+that entry's key now holds it, so the same elements match. What :is() weighs is the weight of its heaviest entry, whichever
+matched; the copy keeps exactly that weight with a padding that matches every element: ":not(#_)" per id, ":not(._)" per
+class, ":not(_)" per tag (no element has the id or class "_" or is named "_"). And a run of class paddings
+":not(._):not(._)" is written ":not(._._)", which weighs the same.
 """
 import re
 from css_layers import _skip_string, _match_close, _split_top
@@ -90,6 +98,47 @@ def _key(sel):
     return None
 
 
+_PE_NAMES = ('before', 'after', 'first-line', 'first-letter')
+
+
+def specificity(sel):
+    """A selector's weight as (ids, classes, tags), as Selectors 4 counts it."""
+    a = b = c = 0
+    i, n = 0, len(sel)
+    while i < n:
+        ch = sel[i]
+        if ch == '\\' or _NAME.match(ch) or ord(ch) > 127:
+            j = _ident_end(sel, i); c += 1; i = max(j, i + 1); continue          # a tag
+        if ch == '#': i = _ident_end(sel, i + 1); a += 1; continue
+        if ch == '.': i = _ident_end(sel, i + 1); b += 1; continue
+        if ch == '[': i = _match_close(sel, i); b += 1; continue
+        if ch == ':':
+            pe = sel.startswith('::', i)
+            k = i + 2 if pe else i + 1
+            j = _ident_end(sel, k); name = sel[k:j].lower()
+            arg = None
+            if j < n and sel[j] == '(':
+                e = _match_close(sel, j); arg = sel[j + 1:e - 1]; j = e
+            if pe or name in _PE_NAMES: c += 1
+            elif name in ('is', 'not', 'has', 'matches'):
+                m = max(specificity(x) for x in _split_top(arg, ','))
+                a += m[0]; b += m[1]; c += m[2]
+            elif name == 'where': pass
+            elif name in ('nth-child', 'nth-last-child') and arg and re.search(r'\sof\s', arg):
+                m = max(specificity(x) for x in _split_top(arg[re.search(r'\sof\s', arg).end():], ','))
+                a += m[0]; b += m[1] + 1; c += m[2]
+            else: b += 1
+            i = j; continue
+        i += 1                                                                   # *, combinators, spaces
+    return (a, b, c)
+
+
+def _pad(w):
+    """Selectors that match every element and weigh exactly w."""
+    a, b, c = w
+    return ((':not(' + '#_' * a + ')') if a else '') + ((':not(' + '._' * b + ')') if b else '') + ((':not(' + ' '.join(['_'] * c) + ')') if c else '')
+
+
 def bucket_selector(sel):
     """One selector -> the selectors to write in its place (itself, unless it ends in a list)."""
     st = _last_compound(sel)
@@ -106,8 +155,16 @@ def bucket_selector(sel):
                 if kk is None: return [sel]                # an entry with no ending to file under: leave the rule be
                 if kk not in keys: keys.append(kk)
             head = sel[:st] + ''.join(x for _, x in ps[:idx])
-            tail = ''.join(x for _, x in ps[idx:])
-            return [head + ':where(' + kk + ')' + tail for kk in keys]
+            rest = ''.join(x for _, x in ps[idx + 1:])
+            if re.search(r'-(?:moz|ms|o)-', t):             # an entry Chrome may drop as unknown: its weight is not known here
+                return [head + ':where(' + kk + ')' + t + rest for kk in keys]
+            pad = _pad(max(specificity(a) for a in args)) if t.startswith(':is(') else ''
+            out = []
+            for kk in keys:
+                mine = [a.strip() for a in args if _key(a) == kk]
+                body = '' if mine == [kk] else ':where(' + ','.join(mine) + ')'
+                out.append(head + ':where(' + kk + ')' + body + pad + rest)
+            return out
     return [sel]
 
 
@@ -145,6 +202,7 @@ def bucketize(css):
         return ''.join(res)
 
     out = walk(0, len(css))
+    out = re.sub(r'(?::not\(\._\)){2,}', lambda m: ':not(' + '._' * (len(m.group(0)) // 8) + ')', out)
     bucketize.last = tuple(made)
     return out
 
