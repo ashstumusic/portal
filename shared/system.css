@@ -11269,3 +11269,7 @@ html.mp-open:not(#\9):not(#\9) body { touch-action: none !important; }
    something opens or closes used to write overflow-anchor into the root's and the body's own style, and each write restyled the whole page
    (about 50ms each, two or four on every press, before the press could be drawn). They now set this class on the root instead. */
 html.no-anc, html.no-anc > body { overflow-anchor: none !important; }
+
+/* (the featured cover opens the album as Expand does, so under a mouse it shows the hand, as every link does; an older rule from when the
+   cover did nothing gave it the arrow - 2026-12-10, "polish the featured section") */
+@media (hover: hover) and (pointer: fine) { :root.psy #party .featured-art-wrap:not(#\#) { cursor: pointer !important; } }
