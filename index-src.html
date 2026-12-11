@@ -6647,9 +6647,10 @@ function write(sec,v){if(v===null||sec._band===v)return;sec._band=v;
 function upd(sec){write(sec,read(sec));}
 function updAll(){var v=secs.map(read);secs.forEach(function(sec,i){write(sec,v[i]);});}
 updAll();
-secs.forEach(function(sec){
-  if('ResizeObserver' in window)new ResizeObserver(function(){upd(sec);}).observe(sec);
-  new MutationObserver(function(){upd(sec);}).observe(sec,{attributes:true,attributeFilter:['class']});});
+/* (one watcher for all of them, measuring every section and then writing, once per change: a watcher per section measured and wrote in turn,
+   and each write made the next one's measuring lay the page out again - 80-100ms as the page loaded, 400ms on a slow phone - 2026-12-11) */
+var ro='ResizeObserver' in window?new ResizeObserver(updAll):null,mo=new MutationObserver(function(rs){for(var i=0;i<rs.length;i++)if(rs[i].oldValue!==rs[i].target.getAttribute('class')){updAll();return;}});
+secs.forEach(function(sec){if(ro)ro.observe(sec);mo.observe(sec,{attributes:true,attributeOldValue:true,attributeFilter:['class']});});
 window.addEventListener('load',updAll);
 /* (the press kit card the same: its words above, its buttons and "In the press kit" panel - its thumbnails - in the band) */
 var ek=document.getElementById('epk');
@@ -7288,7 +7289,7 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
   /* (owner, 2026-12-06, "keep polishing the 60s video effect": the film's grain was a fine single-pixel speckle, which reads as digital noise;
      it is now 16mm-like - grains half as large again and softened, at the same strength - and the name's own grain matches it) */
   var grain=null;(function(){var box=v.parentNode;grain=document.createElement('i');grain.setAttribute('aria-hidden','true');grain.className='hero-grain';
-    grain.style.cssText="position:absolute!important;inset:-128px!important;z-index:6!important;pointer-events:none!important;background:url('/Images/embedded/film-grain-16mm.png?v=1') 0 0 / 576px 576px repeat!important;mix-blend-mode:overlay!important;opacity:calc(.18 * var(--reel, 0))!important;";   /* (.18 - owner, 2026-12-06: "tone down the intensity of the grain on the 60s film but keep all the color and lighting and every other quality"; was .28) */
+    grain.style.cssText="position:absolute!important;inset:-128px!important;z-index:6!important;pointer-events:none!important;background:url('/Images/embedded/film-grain-16mm.webp?v=1') 0 0 / 576px 576px repeat!important;mix-blend-mode:overlay!important;opacity:calc(.18 * var(--reel, 0))!important;";   /* (.18 - owner, 2026-12-06: "tone down the intensity of the grain on the 60s film but keep all the color and lighting and every other quality"; was .28) */
     box.appendChild(grain);box.classList.add('own-grain');})();
   /* MORE OF A 1960s PROJECTION (owner, 2026-12-06: "polish the 60s effect on the hero video more"). Three things old film does, kept small:
      - gate weave: the film never sat perfectly still in the gate - the picture drifts a pixel at a time, a few times a second. Whole pixels
@@ -7368,7 +7369,7 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
      else: the section cards, the toolbar and the players are all in front of it. It moves and rests with the hero's.
      (Its blend is hard-light: the hero's, overlay, shows nothing on a background that is nearly black.) */
   var bgGrain=document.createElement('i');bgGrain.setAttribute('aria-hidden','true');bgGrain.className='body-grain';
-  bgGrain.style.cssText="position:fixed!important;inset:-128px!important;z-index:0!important;pointer-events:none!important;background:url('/Images/embedded/film-grain.png?v=2') 0 0 / 384px 384px repeat!important;mix-blend-mode:hard-light!important;opacity:.09!important;";   /* (owner, 2026-12-05, once it was live: "the site body film grain is far too intense" - a little over a third of its first strength; and it lies still - see below) */
+  bgGrain.style.cssText="position:fixed!important;inset:-128px!important;z-index:0!important;pointer-events:none!important;background:url('/Images/embedded/film-grain.webp?v=1') 0 0 / 384px 384px repeat!important;mix-blend-mode:hard-light!important;opacity:.09!important;";   /* (owner, 2026-12-05, once it was live: "the site body film grain is far too intense" - a little over a third of its first strength; and it lies still - see below) */
   function bgPlace(){var st=document.querySelector('body > .cut-stars');if(st){if(st.nextSibling!==bgGrain)st.parentNode.insertBefore(bgGrain,st.nextSibling);}else if(!bgGrain.isConnected)document.body.appendChild(bgGrain);}
   bgPlace();
   function size(){for(var i=0;i<toons.length;i++)toonSize(toons[i]);}
@@ -8022,9 +8023,13 @@ function paint0(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.query
   if(!(b.closest&&b.closest('.f-actions')))for(var j=0;j<sv.length;j++)sv[j].style.removeProperty('color');}
 function soon(){if(!q)q=setTimeout(mark,180);}
 mark();addEventListener('load',soon);
-new MutationObserver(function(rs){var now=false,any=false;for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type==='attributes'&&r.attributeName==='data-kind')continue;any=true;
+new MutationObserver(function(rs){var now=false,any=false,first=new Map();for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type!=='attributes')continue;var fk=r.attributeName,fm=first.get(r.target);if(!fm)first.set(r.target,fm={});if(!(fk in fm))fm[fk]=r.oldValue;}
+  /* (only a real change counts: a class taken off and put back in the same pass - the album rows' tag-below, measured that way - or set to what it
+     already was, left the page as it was but still counted, so every tidy-up scheduled the next: the page ran it five times a second for ever, idle -
+     2026-12-11, performance) */
+  for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type==='attributes'&&(r.attributeName==='data-kind'||first.get(r.target)[r.attributeName]===r.target.getAttribute(r.attributeName)))continue;any=true;
   if(r.type==='attributes'&&(r.attributeName==='aria-expanded'||(r.attributeName==='class'&&r.target.classList&&r.target.classList.contains('section'))))now=true;}
-  if(now&&!mark._busy){clearTimeout(q);q=0;mark._busy=1;try{mark();}finally{mark._busy=0;}}else if(any)soon();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-expanded','aria-label','class']});
+  if(now&&!mark._busy){clearTimeout(q);q=0;mark._busy=1;try{mark();}finally{mark._busy=0;}}else if(any)soon();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-expanded','aria-label','class']});
 /* (owner, 2026-12-08: "polish the music section more. i see content bouncing around and glitching" - a section opened with its cards hidden until
    then, so they were drawn once untidied and tidied 180ms later: on a phone each album card came up 348px tall and dropped to 318, and every
    card under it jumped 30px. When a section opens or closes - or anything is expanded - the tidy-up now runs at once, before the page is drawn,
