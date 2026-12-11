@@ -185,6 +185,18 @@
 <link rel="manifest" href="site.webmanifest"/>
 
 
+<script>/* ONE PRESS, ONE CHANGE (owner, 2026-12-10: "ensure tabs dont close and pop open again right after. ensure no ghost clicks") - a
+   double-click or double-tap on something that opens and closes (a button with aria-expanded: an album's Expand, Lyrics, a section's
+   Expand, the press kit, Listen, Menu; or the face of a card or section, which opens and closes it too) used to open it and shut it again
+   at once, or the other way round. The second click of a double-click is now dropped on those, so the first press always stands. Keyboard
+   presses carry no click count and are never dropped; a second press after a pause is an ordinary press. Registered first, on window.
+   On a phone a second tap carries no click count, and the card it opened has moved under the finger by then: the second tap landed on
+   the card's face and closed it again. So for 450ms after a press opens or closes something, another opening or closing press on the same
+   card, section or toolbar is dropped too; its other buttons (Play, Download, a song) answer as always. */
+(function(){var last=0,scope=null,shown=0;addEventListener('click',function(e){if(!e.isTrusted||!(e.detail>=1))return;var t=e.target;if(!t||!t.closest)return;if(t.closest('input, textarea, select, [contenteditable], .k-palette'))return;
+  var b=t.closest('button, a, [role=button], summary');var hit=b?b.hasAttribute('aria-expanded'):!!t.closest('.rel-card, section.sec-fold, .epk-card');if(!hit)return;
+  var sc=t.closest('nav')?b:(t.closest('.rel-track-wrap, .rel-card, .epk-card, section.sec-fold')||b),now=e.timeStamp||performance.now();   /* (when the finger came up, not when the page got round to it: the first press can keep it busy for a moment) */
+  if(e.detail>=2||(sc===scope&&(now-last<450||now<shown+250))){e.preventDefault();e.stopImmediatePropagation();return;}last=now;scope=sc;shown=Infinity;requestAnimationFrame(function(){setTimeout(function(){shown=performance.now();},0);});},true);})();   /* (and a press made before the first one's result was on screen, or within a quarter second of it, was made without seeing it: dropped as well) */</script>
 <script>window.whenIdle=function(f,t){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:t||1500});else setTimeout(f,200);};</script>
 <script data-k-init>(function(r){try{localStorage.removeItem("k-theme")}catch(e){}r.setAttribute("data-theme","dark");r.setAttribute("data-theme-lock","dark");r.classList.add("js","psy","k-inline-search","no-hatch");var h=new Image();h.fetchPriority="low";h.crossOrigin="anonymous";h.onload=function(){r.classList.remove("no-hatch")};addEventListener("load",function(){if(document.querySelector("#about .bio-name, #about .bio-tagline"))h.src="/Images/pencil-hatch.webp"})})(document.documentElement)</script><!-- (the pencil texture only shades About's name and tagline, which are pinned for now: it is fetched only when they are on the page, and only after the page has loaded, so it never competes with the stylesheet the first paint waits for) -->
 <!-- (owner, 2026-12-04: "upon reload i still the the old font for the latest release in the featured section ... ensure every font is
@@ -878,7 +890,8 @@ panel under it; Listen again, Escape, a press anywhere else, focus moving elsewh
 (function(){var nav=document.querySelector('nav.nav'),b=nav&&nav.querySelector('.nav-listen-btn'),p=document.getElementById('nav-listen-panel');if(!b||!p)return;
 var y0=0;function set(o,f){nav.classList.toggle('listen-open',o);b.setAttribute('aria-expanded',String(o));if(o)y0=scrollY;if(!o&&f)b.focus({preventScroll:true});}
 b.addEventListener('click',function(e){e.stopPropagation();set(!nav.classList.contains('listen-open'));});
-document.addEventListener('click',function(e){if(nav.classList.contains('listen-open')&&!p.contains(e.target)&&!b.contains(e.target))set(false);});
+var eat=false;addEventListener('pointerdown',function(e){eat=nav.classList.contains('listen-open')&&!nav.contains(e.target);},true);   /* (decided when the press begins: by the time it ends, focus moving to what was pressed has closed the list already) */
+addEventListener('click',function(e){var o=nav.classList.contains('listen-open');if(o&&!p.contains(e.target)&&!b.contains(e.target))set(false);if(eat&&e.isTrusted){eat=false;e.preventDefault();e.stopImmediatePropagation();}},true);   /* (a press on the page outside the open list only closes it, as a tap outside the Menu does: it used to close it and press whatever was underneath too - the featured Expand, a song's Play - 2026-12-10, "ensure no ghost clicks". The toolbar's own buttons still answer.) */
 p.addEventListener('click',function(e){if(e.target.closest('a'))setTimeout(function(){set(false);},0);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('listen-open')){e.stopPropagation();set(false,true);}},true);
 addEventListener('scroll',function(){if(nav.classList.contains('listen-open')&&Math.abs(scrollY-y0)>60)set(false);},{passive:true});
@@ -3453,7 +3466,7 @@ cardLyricsKick();
   /* (one rule for every script that rests scroll anchoring - this press hold, the folds' animation, a section opening: it comes back only once
      the last of them has finished, so none of them switches it back on in the middle of another's change) */
   window._anchorRelease = function() { var w = (window._anchorUntil || 0) - performance.now(); if (w > 0) { setTimeout(window._anchorRelease, w + 20); return; }
-    document.documentElement.style.removeProperty('overflow-anchor'); document.body.style.removeProperty('overflow-anchor'); };
+    document.documentElement.classList.remove('no-anc'); };   /* (a class, not the root's own style: writing the root's style restyled the whole page, about 50ms a write, on every press - 2026-12-10) */
   document.addEventListener('click', function(e) {
     if (!e.isTrusted) return;   /* (only a visitor's own press is held still: the page opening a section itself, with a click it makes - /press-kit/ -
        was held too, and dragged the page back 767px from where it had just landed. 2026-12-09) */
@@ -3461,7 +3474,7 @@ cardLyricsKick();
     if (!el || !el.closest('main') || el.closest('a[href], dialog, .vid-lightbox, nav, .nav, #player-bar')) return;
     /* (the browser's scroll anchoring rests for a moment after any press in the page - every branch below, including the folds' own Expand
        buttons that return early: it moved the page 55px on a phone opening Music, and this script or the fold moved it back) */
-    window._anchorUntil = performance.now() + 1800; document.documentElement.style.setProperty('overflow-anchor', 'none'); document.body.style.setProperty('overflow-anchor', 'none'); clearTimeout(anchorOff);
+    window._anchorUntil = performance.now() + 1800; document.documentElement.classList.add('no-anc'); clearTimeout(anchorOff);
     anchorOff = setTimeout(window._anchorRelease, 1850);   /* (back on once the fold has finished moving: switched back on mid-fold, at the end of the hold below, it moved the page itself) */
     el = el.closest('button, [role="button"], .rel-card, .vid-card-wrap, .rel-track-wrap') || el;
     /* (a section's own fold - its Show / Hide, or a click on its header - holds the section's heading still, not the button:
@@ -6798,7 +6811,7 @@ window.inkFlipPrep=function(K,b){if(calm()||!K||K._folding)return null;
   flipPrep={K:K,b:b,H:K.getBoundingClientRect().height,inner:inner,outer:after(K,null),t:performance.now()};return flipPrep;};
 window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t>800)return;p.done=true;if(flipPrep===p)flipPrep=null;
   var K=p.K,h=K.getBoundingClientRect().height,d=p.H-h;if(!(d>6)||!K.animate)return;
-  var root=document.documentElement,bod=document.body;root.style.overflowAnchor='none';bod.style.overflowAnchor='none';
+  var root=document.documentElement,bod=document.body;root.classList.add('no-anc');
   K._folding=true;K.style.setProperty('height',p.H+'px','important');K.style.setProperty('max-height','none','important');if(/grid/.test(getComputedStyle(K).display)){K._gtr=[K.style.getPropertyValue('grid-template-rows'),K.style.getPropertyPriority('grid-template-rows')];if(/fr\b/.test(K._gtr[0]||''))K.style.setProperty('grid-template-rows',K._gtr[0].replace(/[\d.]+fr\b/g,'auto'),'important');K.style.setProperty('align-content','start','important');}   /* (held at its old height while it folds, an album card's stretching first row (1fr) took all the room the tracklist left, so its buttons - the pressed Close among them - dropped 264px down the card and the page chased them: owner, 2026-12-08, "content bouncing around and glitching". While it folds the row is sized to its contents, as in the closed card.) */
   var moved=[],R=getComputedStyle(K).borderTopLeftRadius||'0px',dur=Math.round(Math.min(560,260+d*.16)),ease='cubic-bezier(.32,.72,0,1)',an=[];
   /* (the clip is the card's own inline rule, reading one animated length: some cards' stylesheet clips are forced, and a forced
@@ -6825,7 +6838,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     if(pull>0)requestAnimationFrame(function(){requestAnimationFrame(function(){window._foldPull=Math.max(0,(window._foldPull||1)-1);});});
     K.style.removeProperty('height');K.style.removeProperty('max-height');K.style.removeProperty('clip-path');if(K._gtr){if(K._gtr[0])K.style.setProperty('grid-template-rows',K._gtr[0],K._gtr[1]);K._gtr=null;K.style.removeProperty('align-content');}moved.forEach(function(e){e.style.removeProperty('translate');});an.forEach(function(a){try{a.cancel();}catch(e){}});
     /* (scroll anchoring stays off until the page has settled at its new height, or it scrolls the page to keep something below in place) */
-    requestAnimationFrame(function(){requestAnimationFrame(function(){if(window._anchorRelease)window._anchorRelease();else{root.style.overflowAnchor='';bod.style.overflowAnchor='';}});});};
+    requestAnimationFrame(function(){requestAnimationFrame(function(){if(window._anchorRelease)window._anchorRelease();else{root.classList.remove('no-anc');}});});};
   an[0].onfinish=end;K._foldT=setTimeout(end,dur+300);};
 /* a press on anything open: note where everything is, before the page acts on it */
 window.addEventListener('click',function(e){
@@ -7265,11 +7278,11 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
       var st=L.style;st.setProperty('--strip-top',(pr.bottom-lr.top)+'px');st.setProperty('--strip-H',H2+'px');st.setProperty('--strip-w',rw+'px');st.setProperty('--strip-h',rh+'px');st.setProperty('--strip-x',ox+'px');st.setProperty('--strip-y',(oy-(pr.height-H2))+'px');L.classList.add('strip-fit');}
     if(ph.complete)fit();ph.addEventListener('load',fit);addEventListener('resize',fit);setTimeout(fit,1500);setTimeout(fit,4000);if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(fit);}).observe(L);})();   /* (and again whenever the column itself changes height - it now runs down to the wave beside a taller release panel: 2026-12-07) */
   var dip=document.createElement('i');dip.className='hero-dip';dip.setAttribute('aria-hidden','true');v.parentNode.insertBefore(dip,halo.nextSibling);
-  (function(){var g=halo.getContext('2d',{willReadFrequently:true}),last=0,CW=192,CH=108,ok=true;
+  (function(){var g=halo.getContext('2d',{willReadFrequently:true}),last=0,CW=192,CH=108,ok=true,sc=document.createElement('canvas'),sg=sc.getContext('2d');   /* (the film is first shrunk on the graphics card, into sc, which is never read, and only that 192 x 108 picture is copied back for the glow: drawing the film straight into a canvas the page reads copied the whole full-size frame back each time - about a quarter of the page's time while the film ran, so taps on the toolbar waited up to 0.8s. Same glow, pixel for pixel. 2026-12-10, "ensure no ghost clicks or other bugs") */
     function draw(t){requestAnimationFrame(draw);if(!ok||!v.classList.contains('is-on')||!seen||document.hidden||v.readyState<2||t-last<41)return;last=t;   /* (a glow for every frame: 24 a second) */
       var r=v.getBoundingClientRect();if(!r.width)return;var ch=Math.max(40,Math.round(CW*r.height/r.width));if(halo.width!==CW||halo.height!==ch){halo.width=CW;halo.height=ch;}CH=ch;
       var vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;var sc=Math.max(r.width/vw,r.height/vh),sw=r.width/sc,sh=r.height/sc,op=(getComputedStyle(v).objectPosition||'50% 50%').split(' ').map(parseFloat),sx=(vw-sw)*(isNaN(op[0])?.5:op[0]/100),sy=(vh-sh)*(isNaN(op[1])?.5:op[1]/100);
-      try{g.drawImage(v,sx,sy,sw,sh,0,0,CW,CH);var im=g.getImageData(0,0,CW,CH),d=im.data;
+      try{if(sc.width!==CW||sc.height!==CH){sc.width=CW;sc.height=CH;}sg.drawImage(v,sx,sy,sw,sh,0,0,CW,CH);g.drawImage(sc,0,0);var im=g.getImageData(0,0,CW,CH),d=im.data;
         for(var i=0;i<d.length;i+=4){var L=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255,k=L>.5?Math.min(1,(L-.5)/.4):0;k*=k;d[i]=Math.min(255,d[i]*k*1.05);d[i+1]=d[i+1]*k*.72;d[i+2]=d[i+2]*k*.45;d[i+3]=255;}
         g.putImageData(im,0,0);}catch(e){ok=false;}}   /* (a picture the browser will not let the page read is simply left without it) */
     requestAnimationFrame(draw);})();
@@ -7674,7 +7687,7 @@ function labels(){var ls=document.querySelectorAll('.sec-listen-label, .f-listen
 document.addEventListener('click',function(){setTimeout(balance,80);setTimeout(balance,650);},true);
 /* (owner, 2026-12-05: "ensure nothing overlaps when the music card is expanding/closing back and forth, the content i mean" - a card is laid
    out again in the same instant its open/closed mark changes, before the browser draws, where it used to wait 80ms in the old layout) */
-(function(){var gr=document.getElementById('releases-grid');if(!gr||!window.MutationObserver)return;new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.matches&&t.matches('article.rel-card')){t._bl='';}}balance();}).observe(gr,{subtree:true,attributes:true,attributeFilter:['class']});})();   /* (a section or card that has just opened or closed is balanced at once) */
+(function(){var gr=document.getElementById('releases-grid');if(!gr||!window.MutationObserver)return;new MutationObserver(function(ms){var any=false;for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.matches&&t.matches('article.rel-card')){t._bl='';any=true;}}if(any)balance();}).observe(gr,{subtree:true,attributes:true,attributeFilter:['class']});})();   /* (a section or card that has just opened or closed is balanced at once; a change inside a card - a button's hover or playing mark - no longer lays all the cards out again: that took up to 220ms on every press, before the press could be drawn. 2026-12-10) */
 /* (owner, 2026-12-05, screenshot of four tiles where "YouTube Music" had wrapped: "align the content of these bubbles perfectly" - in
    every group of streaming tiles the logos stand on one line and the names on one line. Each name is kept to a single
    line where the tiles are wide enough; where they are not (narrow phones), every tile in the group puts its logo at
@@ -8014,12 +8027,12 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     var b = sec.querySelector('.sec-toggle'), name = (sec.querySelector('.section-h') || {}).textContent || '';
     /* (every change in one go - the card, its button's state and words - then one measurement: the button's state used to
        change after the measurement, so the next thing to measure, the ink pop, made the browser restyle the page again) */
-    root.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none';
+    root.classList.add('no-anc');
     sec.classList.toggle('sec-open', open);
     if (b) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', (open ? 'Close ' : 'Expand ') + name.trim()); var w = b.querySelector('.btn-word'); if (w) w.textContent = open ? 'Close' : 'Expand';   /* (owner, 2026-12-04: "make all the show and hide buttons expand and close buttons") */ }
     if (fold) window.inkFlipRun(fold);
     var moved = head.getBoundingClientRect().top - before; if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
-    requestAnimationFrame(function() { requestAnimationFrame(function() { if (window._anchorRelease) window._anchorRelease(); else { root.style.overflowAnchor = ''; document.body.style.overflowAnchor = ''; } }); });
+    requestAnimationFrame(function() { requestAnimationFrame(function() { if (window._anchorRelease) window._anchorRelease(); else { root.classList.remove('no-anc'); } }); });
     /* (what measures itself - tracklists, marquees - measures again now it shows; once the opened card has been drawn, so the
        tap is answered first) */
     if (open) requestAnimationFrame(function() { setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 0); });
