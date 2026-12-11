@@ -7638,13 +7638,14 @@ function heroRow(){var p=document.getElementById('party');if(!p)return;heroRowUn
   var c=Math.floor(Math.min(360,avail,Wd-2*side-G-textW));
   if(c<Math.max(colC*1.25,96)){heroTall(p,aw,colC,L,I);return;}
   [aw,t,op].forEach(function(e){if(e)I(e,'zoom','1');});
-  I(p,'display','grid');I(p,'grid-template-columns',c+'px minmax(0, '+textW+'px)');I(p,'grid-template-rows','1fr auto auto auto 1fr');I(p,'column-gap',G+'px');I(p,'row-gap','12px');
+  I(p,'display','grid');I(p,'grid-template-columns',c+'px minmax(0, max-content)');   /* (the words' column is as wide as they need, up to all the room beside the cover: a title that arrives or changes later still wraps inside it) */I(p,'grid-template-rows','1fr auto auto auto 1fr');I(p,'column-gap',G+'px');I(p,'row-gap','12px');
   I(p,'justify-content','center');I(p,'align-content','stretch');I(p,'align-items','center');I(p,'padding-top',PT+'px');I(p,'padding-bottom',PB+'px');I(p,'padding-left',side+'px');I(p,'padding-right',side+'px');
   I(aw,'grid-column','1');I(aw,'grid-row','1 / 6');I(aw,'width',c+'px');I(aw,'height',c+'px');I(aw,'align-self','center');I(aw,'justify-self','start');I(aw,'margin','0');
   tags.forEach(function(g){I(g,'grid-column','2');I(g,'grid-row','2');I(g,'justify-self','start');I(g,'align-self','end');I(g,'margin','0');I(g,'zoom','1');});   /* (the tag and "now playing", which takes its place while the album plays, share one place) */
   I(t,'grid-column','2');I(t,'grid-row','3');I(t,'justify-self','stretch');I(t,'text-align','left');I(t,'margin','0');I(t,'width','auto');I(t,'max-width','100%');
   I(op,'grid-column','2');I(op,'grid-row','4');I(op,'justify-self','start');I(op,'align-self','start');I(op,'margin','0');
   p._rowL=L;p.classList.add('f-row');
+  if(window.ResizeObserver&&!p._rowRO){var seen=new Map();p._rowRO=new ResizeObserver(function(es){var again=false;es.forEach(function(x){var k=Math.round(x.contentRect.width)+'x'+Math.round(x.contentRect.height),was=seen.get(x.target);seen.set(x.target,k);if(was&&was!==k)again=true;});if(again&&p._rowL){seen.clear();requestAnimationFrame(heroRow);}});p._rowRO.observe(t);p._rowRO.observe(p);}   /* (a title that grows to two lines, or a panel that changes width, after the panel was set - the album's real name arrives a moment after the page, and the photograph's column can settle later - has the panel set again, so it still fits) */
   /* (the words beside it must fit the panel's height; if they cannot, the column stays) */
   var pr=p.getBoundingClientRect(),bot=Math.max(op.getBoundingClientRect().bottom,t.getBoundingClientRect().bottom);if(bot>pr.bottom-PB+1||(tag&&tag.getBoundingClientRect().top<pr.top+PT-1)){I(p,'row-gap','6px');bot=op.getBoundingClientRect().bottom;if(bot>pr.bottom-PB+1){heroRowUndo(p);L=[];heroTall(p,aw,colC,L,I);}}}
 /* (and where neither fits - a window too narrow for the cover and the words side by side and too short for the column, 280-320px phones held
