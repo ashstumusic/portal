@@ -699,9 +699,9 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #party .featured-art-wrap { position: relative !important; }
   #party .featured-art-wrap { container-type: inline-size; }
   #party #featured-open { order: 5 !important; align-self: center !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; height: 48px !important; min-height: 48px !important; width: auto !important; min-width: 0 !important; padding: 0 22.5px 1.3px 20.5px !important; margin: 0 !important; border-radius: 12px !important; cursor: pointer; }
-  #party #featured-open { background: rgba(14, 16, 21, .9) !important; background-image: none !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border: 1px solid rgba(255, 255, 255, .2) !important; box-shadow: 0 3px 12px rgba(0, 0, 0, .28) !important; transition: scale .1s ease !important; -webkit-user-select: none !important; user-select: none !important; -webkit-tap-highlight-color: transparent !important; }   /* (no white words on the gold, ever: the fill and the words change together at once - no fade that showed white on gold for a moment - and the word cannot be selected, which painted it as white highlighted text on a click: owner, 2026-12-09, "dont allow the white text ... upon click or highlight") */
+  #party #featured-open { background: rgba(255, 255, 255, .12) !important; background-image: none !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border: 1px solid rgba(255, 255, 255, .45) !important; box-shadow: 0 3px 12px rgba(0, 0, 0, .28) !important; transition: scale .1s ease !important; -webkit-user-select: none !important; user-select: none !important; -webkit-tap-highlight-color: transparent !important; }   /* (no white words on the gold, ever: the fill and the words change together at once - no fade that showed white on gold for a moment - and the word cannot be selected, which painted it as white highlighted text on a click: owner, 2026-12-09, "dont allow the white text ... upon click or highlight") */
   #party #featured-open *, #party #featured-open::selection, #party #featured-open *::selection { -webkit-user-select: none !important; user-select: none !important; transition: none !important; background: transparent !important; }   /* (a solid dark fill, the toolbar's charcoal: about 4:1 against the panel's haze, where the slate of other Expands was 1.2:1 - WCAG 1.4.11 asks 3:1. 2026-12-09, "polish the featured section") */
-  #party #featured-open * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
+  #party #featured-open * { color: inherit !important; -webkit-text-fill-color: inherit !important; }   /* (2026-12-11: on the panel's night ground the dark fill vanished, so Expand is a light glass - white words on a .12 white wash with a .45 white edge, the edge about 4:1 against the ground; gold on hover as before) */
   #party #featured-open:is(:hover, :focus-visible) { background: var(--btn-hov-bg, #F2C14E) !important; color: var(--btn-hov-fg, #111) !important; -webkit-text-fill-color: var(--btn-hov-fg, #111) !important; border-color: transparent !important; }
   @media (forced-colors: active) { #party #featured-open { background: ButtonFace !important; color: ButtonText !important; -webkit-text-fill-color: ButtonText !important; border-color: ButtonText !important; } }
   #party #featured-open .f-open-ico { width: 18px !important; height: 18px !important; flex: none; }
@@ -2867,6 +2867,7 @@ if (otl) otl.style.maxHeight = '0';
 });
 syncTracklistExpanded();
 if (!wasOpen) {
+if (window.closeOtherCards) window.closeOtherCards(targetCard);   /* (one card open at a time: the other sections and the press kit close; Music, which holds the album, stays) */
 targetCard.classList.add('tracks-open');
 syncTracklistExpanded();
 recalcTracklistHeight(tl);
@@ -5293,12 +5294,13 @@ if (gal) gal.id = 'epk-photos'; if (vids) vids.id = 'epk-live-videos';
 more.setAttribute('aria-controls', ['epk-bio', 'tracklist-kit', 'epk-live-videos', 'epk-photos', 'epk-sheet-0', 'epk-sheet-1'].filter(function(id) { return card.querySelector('#' + id); }).join(' '));
 more.innerHTML = '<svg class="rel-dl-ico epk-show-chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 var setMore = function(open) {
+  if (open && card.classList.contains('kit-collapsed') && window.closeOtherCards) window.closeOtherCards(card.closest('#epk') || card);   /* (one card open at a time) */
   card.classList.toggle('kit-collapsed', !open);
   more.setAttribute('aria-expanded', String(open));
   more.setAttribute('aria-label', (open ? 'Close' : 'Expand') + ' the bio, audio tracks, live videos, photographs, fact sheet and lyrics sheet');
   if (open) { openList(); queueMarquees(); }   /* (opening the card opens its tracklist too: owner's request) */
 };
-setMore(false);
+setMore(false); card._setMore = setMore;
 var _rb = card.querySelector('.rel-btns'); _rb.insertBefore(more, _rb.firstChild);   /* (Show first, then Download: owner's request; same order for the keyboard) */
 more.addEventListener('click', function(e) { e.stopPropagation(); setMore(card.classList.contains('kit-collapsed')); });
 /* THE KIT AS ONE LIST (owner, 2026-12-04: "make the navigation be restricted to the epk when controlling an epk track, for
@@ -8122,11 +8124,12 @@ anything that scrolls to something inside a shut one (a search result, a lyric).
 is headerless: owner's request), so it stays open. Without JavaScript nothing folds. */
 (function() {
   var secs = [].slice.call(document.querySelectorAll('section.sec-fold'));
-  function set(sec, open, slid) {
+  function set(sec, open, slid, quiet) {
     if (sec.classList.contains('sec-open') === open) return;
+    if (open && window.closeOtherCards) window.closeOtherCards(sec);   /* (one card open at a time: owner, 2026-12-11, "anytime one card is open, all of the others must close") */
     /* (closed from its heading or the space round it, not its button: it slides shut all the same - owner, 2026-11-28) */
     var tg = sec.querySelector('.sec-toggle');
-    var fold = (!open && window.inkFlipPrep) ? window.inkFlipPrep(sec, null) : null;   /* (it folds shut: see the ink pop's script) */
+    var fold = (!open && !quiet && window.inkFlipPrep) ? window.inkFlipPrep(sec, null) : null;   /* (it folds shut: see the ink pop's script) */
     /* (nothing on screen moves: the heading stays exactly where it was, as the press kit's does. The browser's scroll
        anchoring had held on to the Show button, which rises as the picture strip goes, and scrolled the page by the
        strip's height - owner, 2026-11-28, "make all of the cards expand as smoothly as the epk, without shifting or
@@ -8145,6 +8148,23 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
        tap is answered first) */
     if (open) requestAnimationFrame(function() { setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 0); });
   }
+  /* ONE CARD OPEN AT A TIME (owner, 2026-12-11: "anytime one card is open, all of the others must close"). Whatever opens - a
+     section (Contact, Music, Videos), the press kit, an album - every other open card closes first: the sections and the kit;
+     albums already close one another (setTracklist). What holds the opened card is left open (an album keeps Music open). The others
+     close at once, without their fold, and the card being opened stays exactly where it was on screen: a card closing above it
+     would otherwise pull it up the page under the pointer. */
+  window.closeOtherCards = function(keep) {
+    if (!keep || closeOtherCards._busy) return; closeOtherCards._busy = 1;
+    try {
+      var top0 = keep.getBoundingClientRect().top, kit = document.querySelector('#epk .epk-card');
+      secs.forEach(function(sec) { if (sec.classList.contains('sec-open') && !sec.contains(keep) && !keep.contains(sec)) set(sec, false, false, true); });
+      if (kit && kit._setMore && !kit.classList.contains('kit-collapsed') && !kit.contains(keep) && !keep.contains(kit)) kit._setMore(false);
+      var shut = 0; document.querySelectorAll('#releases-grid .rel-card.tracks-open').forEach(function(c) { if (c !== keep && !c.contains(keep)) { c.classList.remove('tracks-open'); var tl = c.querySelector('.rel-tracklist'); if (tl) tl.style.maxHeight = '0'; shut = 1; } });   /* (an album left open inside a closed Music would greet you open when Music next opens) */
+      if (shut && typeof syncTracklistExpanded === 'function') syncTracklistExpanded();
+      var d = keep.getBoundingClientRect().top - top0;
+      if (Math.abs(d) >= 1) { var r = document.documentElement, sb = r.style.scrollBehavior; r.style.scrollBehavior = 'auto'; window.scrollBy(0, d); r.style.scrollBehavior = sb; }
+    } finally { closeOtherCards._busy = 0; }
+  };
   window.openSection = function(id) {
     var sec = document.getElementById(id); if (!sec) return;
     if (sec.classList.contains('sec-fold')) set(sec, true);
