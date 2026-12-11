@@ -719,7 +719,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #party .f-title-link { color: inherit !important; -webkit-text-fill-color: inherit !important; text-decoration: none !important; border-radius: 8px; outline-offset: 4px; }
   #party .f-title-link:is(:hover, :focus-visible) { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 5px !important; }
   #party .f-title-link:focus-visible { outline: 2px solid #fff !important; }
-  #party .featured-title .toon-sheen { text-align: left !important; }   /* (the shine is a copy of the title's words only: centred across the words AND the ›, it ran half an arrow to the right and the title looked doubled as it swept - 2026-12-09) */
+  #party .featured-title .toon-sheen { text-align: inherit !important; text-box: trim-both cap alphabetic !important; }   /* (the shine lies exactly on the letters: the title is trimmed to its capitals and baseline and the shine was not, so it swept 8px below them - a doubled ghost of the name - since the title became a block on 2026-12-10; and it follows the title's own alignment, so a name on two lines, centred, or left beside the cover, lines up too. Its old left alignment was for a › that is gone. 2026-12-10, "polish the featured section") */   /* (the shine is a copy of the title's words only: centred across the words AND the ›, it ran half an arrow to the right and the title looked doubled as it swept - 2026-12-09) */
   @media (pointer: coarse) { #party .featured-title .f-title-link { display: inline-block !important; padding-block: 4px !important; margin-block: -4px !important; } }   /* (44px to tap, as every control here; the layout does not move) */
   #party .f-title-chev { display: inline-block; width: .5em; height: .5em; margin-left: .2em; vertical-align: .04em; transition: translate .18s ease; }
   #party .f-title-link:is(:hover, :focus-visible) .f-title-chev { translate: 3px 0; }
@@ -7628,7 +7628,7 @@ function heroFit(force){var sec=document.getElementById('latest'),p=document.get
 function heroRowUndo(p){if(!p||!p._rowL)return;p._rowL.forEach(function(x){x[0].style.removeProperty(x[1]);});p._rowL=null;p.classList.remove('f-row');p.classList.remove('f-tall');}
 function heroRow(){var p=document.getElementById('party');if(!p)return;heroRowUndo(p);
   var aw=p.querySelector('.featured-art-wrap'),t=p.querySelector('.featured-title'),op=document.getElementById('featured-open');if(!aw||!t||!op||!p.getClientRects().length)return;
-  var vis=function(e){return e&&e.getClientRects().length&&getComputedStyle(e).display!=='none';},tag=[].filter.call(p.querySelectorAll(':scope > .featured-badge, :scope > .party-eq'),vis)[0]||null;
+  var vis=function(e){return e&&e.getClientRects().length&&getComputedStyle(e).display!=='none';},tags=[].slice.call(p.querySelectorAll(':scope > .featured-badge, :scope > .party-eq')),tag=tags.filter(vis)[0]||null;
   var colC=aw.getBoundingClientRect().width;if(colC>=150)return;
   var L=[],I=function(e,k,v){if(e){e.style.setProperty(k,v,'important');L.push([e,k]);}};
   var H=p.clientHeight,Wd=p.clientWidth,PT=12,PB=48,G=24,side=Math.max(20,Math.min(40,Math.round(Wd*.05))),avail=H-PT-PB;
@@ -7637,11 +7637,11 @@ function heroRow(){var p=document.getElementById('party');if(!p)return;heroRowUn
   var textW=Math.ceil(Math.max(bw,ow,Math.min(tW,Math.max(220,Wd*.42))))+4;   /* (4px to spare: a column exactly as wide as the title broke it onto two lines by a fraction of a pixel) */
   var c=Math.floor(Math.min(360,avail,Wd-2*side-G-textW));
   if(c<Math.max(colC*1.25,96)){heroTall(p,aw,colC,L,I);return;}
-  [tag,aw,t,op].forEach(function(e){if(e)I(e,'zoom','1');});
+  [aw,t,op].forEach(function(e){if(e)I(e,'zoom','1');});
   I(p,'display','grid');I(p,'grid-template-columns',c+'px minmax(0, '+textW+'px)');I(p,'grid-template-rows','1fr auto auto auto 1fr');I(p,'column-gap',G+'px');I(p,'row-gap','12px');
   I(p,'justify-content','center');I(p,'align-content','stretch');I(p,'align-items','center');I(p,'padding-top',PT+'px');I(p,'padding-bottom',PB+'px');I(p,'padding-left',side+'px');I(p,'padding-right',side+'px');
   I(aw,'grid-column','1');I(aw,'grid-row','1 / 6');I(aw,'width',c+'px');I(aw,'height',c+'px');I(aw,'align-self','center');I(aw,'justify-self','start');I(aw,'margin','0');
-  if(tag){I(tag,'grid-column','2');I(tag,'grid-row','2');I(tag,'justify-self','start');I(tag,'align-self','end');I(tag,'margin','0');}
+  tags.forEach(function(g){I(g,'grid-column','2');I(g,'grid-row','2');I(g,'justify-self','start');I(g,'align-self','end');I(g,'margin','0');I(g,'zoom','1');});   /* (the tag and "now playing", which takes its place while the album plays, share one place) */
   I(t,'grid-column','2');I(t,'grid-row','3');I(t,'justify-self','stretch');I(t,'text-align','left');I(t,'margin','0');I(t,'width','auto');I(t,'max-width','100%');
   I(op,'grid-column','2');I(op,'grid-row','4');I(op,'justify-self','start');I(op,'align-self','start');I(op,'margin','0');
   p._rowL=L;p.classList.add('f-row');
