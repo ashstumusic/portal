@@ -2860,12 +2860,21 @@ if (!targetCard) return;
 var tl = targetCard.querySelector('.rel-tracklist');
 if (!tl) return;
 var wasOpen = targetCard.classList.contains('tracks-open');
+var _top0 = targetCard.getBoundingClientRect().top, _shut = 0, _snapped = [];
+/* (the album that closes takes its closed shape at once - its cover's .28s shrink would otherwise go on after the album pressed was put back in
+   place, and pull it up 128px a moment later; as the fold does, see inkFlipRun) */
+function _snap(c) { c.classList.add('fold-now'); _snapped.push([c]); }   /* (the class stops every easing inside the card - system.css, .fold-now; reading each part's transition one by one made the browser work out the page's styles once per part, 350ms) */
 document.querySelectorAll('#releases-grid .rel-card.tracks-open').forEach(function(c) {   /* (the albums' lists only: the press kit's sampler is always open) */
+if (c !== targetCard) { _shut = 1; if (!wasOpen) _snap(c); }
 c.classList.remove('tracks-open');
 var otl = c.querySelector('.rel-tracklist');
 if (otl) otl.style.maxHeight = '0';
 });
 syncTracklistExpanded();
+/* (another album closing above this one pulled it up the page - 44px on a phone, at times 590px on a computer - out from under the pointer: the
+   album pressed stays where it was on screen, as a song's lyrics already do - 2026-12-11) */
+if (_shut && !wasOpen) { var _hold = function() { var _d = targetCard.getBoundingClientRect().top - _top0; if (Math.abs(_d) >= 1) { var _r = document.documentElement, _sb = _r.style.scrollBehavior; _r.style.scrollBehavior = 'auto'; window.scrollBy(0, _d); _r.style.scrollBehavior = _sb; _top0 = targetCard.getBoundingClientRect().top; } }; _hold(); queueMicrotask(_hold); requestAnimationFrame(_hold); }   /* (held at once, again once the page's watchers have answered the change - the albums' balancing reshapes the closed album further, 128px more on a computer - and once more before the next picture is drawn) */
+if (_snapped.length) requestAnimationFrame(function() { requestAnimationFrame(function() { _snapped.forEach(function(x) { if (x.length === 1) { x[0].classList.remove('fold-now'); return; } if (x[1]) x[0].style.setProperty('transition', x[1], x[2]); else x[0].style.removeProperty('transition'); }); }); });
 if (!wasOpen) {
 if (window.closeOtherCards) window.closeOtherCards(targetCard);   /* (one card open at a time: the other sections and the press kit close; Music, which holds the album, stays) */
 targetCard.classList.add('tracks-open');
@@ -6646,7 +6655,7 @@ function write(sec,v){if(v===null||sec._band===v)return;sec._band=v;
   if(v)sec.style.setProperty('--band-h',v);else sec.style.removeProperty('--band-h');}
 function upd(sec){write(sec,read(sec));}
 function updAll(){var v=secs.map(read);secs.forEach(function(sec,i){write(sec,v[i]);});}
-updAll();
+if(!('ResizeObserver' in window))updAll();   /* (with a size watcher the first measuring is its first report, made once the browser has laid the page out itself: measured here, as the page was still being built, it made the browser work out every style of the page early - 330ms on a slow phone - 2026-12-11) */
 /* (one watcher for all of them, measuring every section and then writing, once per change: a watcher per section measured and wrote in turn,
    and each write made the next one's measuring lay the page out again - 80-100ms as the page loaded, 400ms on a slow phone - 2026-12-11) */
 var ro='ResizeObserver' in window?new ResizeObserver(updAll):null,mo=new MutationObserver(function(rs){for(var i=0;i<rs.length;i++)if(rs[i].oldValue!==rs[i].target.getAttribute('class')){updAll();return;}});
@@ -7347,7 +7356,8 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
   (function(){var g=dust.getContext('2d'),last=0,W=0,H=0;
     /* (it idles when there is nothing to do: off screen, in a hidden tab or with the film resting, it touches nothing - the page's styles are
        read and written only when something has changed, and the shade's strength is copied only while the film is fading or showing) */
-    var wasOn=null,lastOp='',live=null,lastSeed=0,lastDipF=0;
+    var wasOn=null,lastOp='',live=null,lastSeed=0,lastDipF=0,dSz=[0,0];
+    if('ResizeObserver' in window)new ResizeObserver(function(es){var r=es[es.length-1].contentRect;dSz=[Math.round(r.width),Math.round(r.height)];}).observe(dust);else{var dr=function(){var r=dust.getBoundingClientRect();dSz=[Math.round(r.width),Math.round(r.height)];};dr();addEventListener('resize',dr);}
     function frame(t){requestAnimationFrame(frame);var on=!off()&&v.classList.contains('is-on')&&seen&&!document.hidden;
       var alive=!off()&&seen&&!document.hidden;   /* (the name's own film: always, unless motion is off) */
       if(alive!==live){live=alive;if(brand)brand.style.setProperty('animation',alive?'gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite':'none','important');}
@@ -7356,7 +7366,7 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
         if(on&&brand&&live){brand.style.setProperty('animation','none','important');void brand.offsetWidth;brand.style.setProperty('animation','gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite','important');}}   /* (the name's weave restarted with the film's, so the two move as one) */
       if(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')){var op=getComputedStyle(v).opacity;if(op!==lastOp){lastOp=op;box.style.setProperty('--reel',op);filmName(parseFloat(op)||0);var f=parseFloat(op)||0,up=f>=(parseFloat(lastDipF)||0);lastDipF=f;dip.style.opacity=up?(Math.min(1,4*f*(1-f))*.9).toFixed(3):'0';   /* (owner, 2026-12-06: "when the video is fading out, just fade right into the next photo, dont fade to black" - only the film's coming in dips through black; going out, it dissolves straight into the photo) */}}   /* (the section's film: as strong as the film is showing) */
       if(!on||t-last<41)return;last=t;   /* (once per frame of film: 24 a second, as the reel runs) */
-      var r=dust.getBoundingClientRect();if(Math.round(r.width)!==W||Math.round(r.height)!==H){W=dust.width=Math.round(r.width);H=dust.height=Math.round(r.height);}
+      if(dSz[0]!==W||dSz[1]!==H){W=dust.width=dSz[0];H=dust.height=dSz[1];}   /* (its size from a size watcher, not measured 24 times a second: each measuring made the browser work out the page's styles again - 2026-12-11) */
       g.clearRect(0,0,W,H);if(Math.random()>.14)return;   /* (most frames are clean: dirt on about one frame in seven) */
       var n=1+(Math.random()*2|0);for(var i=0;i<n;i++){var x=Math.random()*W,y=Math.random()*H,dark=Math.random()<.7;
         g.fillStyle=dark?'rgba(8,6,4,.55)':'rgba(255,248,230,.4)';g.beginPath();g.ellipse(x,y,.6+Math.random()*1.6,.5+Math.random()*1.2,Math.random()*3,0,6.283);g.fill();}
@@ -7652,7 +7662,7 @@ function heroFit(force){var sec=document.getElementById('latest'),p=document.get
     I(p,'height',ch+'px');I(p,'min-height','0');I(p,'flex','none');I(p,'justify-content','center');
     I(sec,'height',(room+top)+'px');I(sec,'min-height','0');I(sec,'max-height',(room+top)+'px');
      /* (too short a window for the photograph and the panel together: the panel takes the height it needs and the page scrolls) */
-     if(p.scrollHeight>p.clientHeight+2){flow.forEach(function(c){U(c,['zoom']);});if(fa&&box)fa._w=0;U(p,['height','flex']);U(sec,['height','max-height']);}}
+     if((function(){var pr=p.getBoundingClientRect(),a=1/0,z=-1/0;flow.forEach(function(c){var r=c.getBoundingClientRect();if(r.height){a=Math.min(a,r.top);z=Math.max(z,r.bottom);}});return z+pb>pr.bottom+2||a-pt<pr.top-2;})()){flow.forEach(function(c){U(c,['zoom']);});   /* (overflow judged by the panel's own parts: its scrollHeight counted the background glow, which reaches 217px past its edges on purpose, so on every phone and tablet the panel was judged too tall, its fitted height undone, and the home section came out shorter than the screen - 76px on a 390 x 844 phone - after first appearing a full screen tall: everything under it jumped up as the page loaded. 2026-12-11) */if(fa&&box)fa._w=0;U(p,['height','flex']);U(sec,['height','max-height']);}}
   p._fit=sig();if(force)p._lockK=vk;}
 /* (a fitting settles in up to three passes - one fitting can change what the next measures - and where it still alternates between two sizes the
    smaller is kept, so Play and Download stay on the first screen) */
