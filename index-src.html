@@ -7564,8 +7564,9 @@ function heroFit(force){var sec=document.getElementById('latest'),p=document.get
      window really changes size - then held. It used to be refitted on every pass of the page's tidy-up, and while the page scrolled some
      of the panel's parts measured differently for a moment, so the cover jumped (191 to 400px on an iPad, and back), and on some windows
      each fitting changed what the next one measured, so the cover flickered between two sizes (541 and 598px at 1920 x 969). */
-  var vk=innerWidth+'x'+vh;if(!force&&p._lockK===vk)return;
+  var vk=innerWidth+'x'+vh;if(!force&&p._lockK===vk)return;if(!force&&p._rowL)return;   /* (a panel set side by side is held until the next real fitting) */
   var compact=matchMedia('(hover: none), (pointer: coarse), (max-width: 1279px)').matches;
+  heroRowUndo(p);   /* (measured as the usual column: see heroRow) */
   U(sec,['height','min-height','max-height']);U(left,['height','min-height','max-height','flex']);U(p,['height','min-height','max-height','flex','padding-top','padding-bottom']);p._gap=0;I(p,'row-gap','16px');flow.forEach(function(c){U(c,['zoom']);});
   var nat=aw._natW,sq=function(v){v=Math.round(v);I(aw,'width',v+'px');I(aw,'height',v+'px');I(aw,'max-width','none');I(aw,'max-height','none');I(aw,'min-height','0');I(aw,'flex','0 0 auto');return v;};
   sq(nat);
@@ -7618,8 +7619,57 @@ function heroFit(force){var sec=document.getElementById('latest'),p=document.get
   p._fit=sig();if(force)p._lockK=vk;}
 /* (a fitting settles in up to three passes - one fitting can change what the next measures - and where it still alternates between two sizes the
    smaller is kept, so Play and Download stay on the first screen) */
+/* THE PANEL SIDE BY SIDE IN A SHORT WINDOW (owner, 2026-12-10, a screenshot of an iPad window 1134 x 326: "I found this weird bug with
+   this weird screen size. optimize for every possible window size") - the panel stacks its tag, cover, title and Expand in one column, and a
+   window much wider than it is tall left that column 210-270px of height: the cover came out 50-60px, a stamp. Wherever the column would make
+   the cover smaller than 150px and there is the width for it, the cover stands at the left, as tall as the panel allows (up to 360px), and the
+   tag, the title and Expand stand beside it, left-aligned, as an album does in a music app. Everything else - the photograph's size, the wave,
+   the panel's height - is left as the fitting made it. */
+function heroRowUndo(p){if(!p||!p._rowL)return;p._rowL.forEach(function(x){x[0].style.removeProperty(x[1]);});p._rowL=null;p.classList.remove('f-row');p.classList.remove('f-tall');}
+function heroRow(){var p=document.getElementById('party');if(!p)return;heroRowUndo(p);
+  var aw=p.querySelector('.featured-art-wrap'),t=p.querySelector('.featured-title'),op=document.getElementById('featured-open');if(!aw||!t||!op||!p.getClientRects().length)return;
+  var vis=function(e){return e&&e.getClientRects().length&&getComputedStyle(e).display!=='none';},tag=[].filter.call(p.querySelectorAll(':scope > .featured-badge, :scope > .party-eq'),vis)[0]||null;
+  var colC=aw.getBoundingClientRect().width;if(colC>=150)return;
+  var L=[],I=function(e,k,v){if(e){e.style.setProperty(k,v,'important');L.push([e,k]);}};
+  var H=p.clientHeight,Wd=p.clientWidth,PT=12,PB=48,G=24,side=Math.max(20,Math.min(40,Math.round(Wd*.05))),avail=H-PT-PB;
+  var rg=document.createRange();rg.selectNodeContents(t);var tW=Math.ceil(rg.getBoundingClientRect().width/(parseFloat(getComputedStyle(t).zoom)||1));
+  var ow=op.getBoundingClientRect().width/(parseFloat(getComputedStyle(op).zoom)||1),bw=tag?tag.getBoundingClientRect().width/(parseFloat(getComputedStyle(tag).zoom)||1):0;
+  var textW=Math.ceil(Math.max(bw,ow,Math.min(tW,Math.max(220,Wd*.42))))+4;   /* (4px to spare: a column exactly as wide as the title broke it onto two lines by a fraction of a pixel) */
+  var c=Math.floor(Math.min(360,avail,Wd-2*side-G-textW));
+  if(c<Math.max(colC*1.25,96)){heroTall(p,aw,colC,L,I);return;}
+  [tag,aw,t,op].forEach(function(e){if(e)I(e,'zoom','1');});
+  I(p,'display','grid');I(p,'grid-template-columns',c+'px minmax(0, '+textW+'px)');I(p,'grid-template-rows','1fr auto auto auto 1fr');I(p,'column-gap',G+'px');I(p,'row-gap','12px');
+  I(p,'justify-content','center');I(p,'align-content','stretch');I(p,'align-items','center');I(p,'padding-top',PT+'px');I(p,'padding-bottom',PB+'px');I(p,'padding-left',side+'px');I(p,'padding-right',side+'px');
+  I(aw,'grid-column','1');I(aw,'grid-row','1 / 6');I(aw,'width',c+'px');I(aw,'height',c+'px');I(aw,'align-self','center');I(aw,'justify-self','start');I(aw,'margin','0');
+  if(tag){I(tag,'grid-column','2');I(tag,'grid-row','2');I(tag,'justify-self','start');I(tag,'align-self','end');I(tag,'margin','0');}
+  I(t,'grid-column','2');I(t,'grid-row','3');I(t,'justify-self','stretch');I(t,'text-align','left');I(t,'margin','0');I(t,'width','auto');I(t,'max-width','100%');
+  I(op,'grid-column','2');I(op,'grid-row','4');I(op,'justify-self','start');I(op,'align-self','start');I(op,'margin','0');
+  p._rowL=L;p.classList.add('f-row');
+  /* (the words beside it must fit the panel's height; if they cannot, the column stays) */
+  var pr=p.getBoundingClientRect(),bot=Math.max(op.getBoundingClientRect().bottom,t.getBoundingClientRect().bottom);if(bot>pr.bottom-PB+1||(tag&&tag.getBoundingClientRect().top<pr.top+PT-1)){I(p,'row-gap','6px');bot=op.getBoundingClientRect().bottom;if(bot>pr.bottom-PB+1){heroRowUndo(p);L=[];heroTall(p,aw,colC,L,I);}}}
+/* (and where neither fits - a window too narrow for the cover and the words side by side and too short for the column, 280-320px phones held
+   sideways, or a 600 x 260 window - the cover keeps a proper size in the usual column and the first screen is simply taller than the window,
+   as the photograph's own rule already allows: the page scrolls to the rest. The photograph is never made smaller for it.) */
+function heroTall(p,aw,colC,L,I){if(colC>=110)return;var sec=document.getElementById('latest');if(!sec)return;
+  var c=Math.floor(Math.min(240,p.clientWidth-48));if(c<colC+30)return;
+  [].forEach.call(p.children,function(k){if(getComputedStyle(k).position!=='absolute')I(k,'zoom','1');});
+  I(aw,'width',c+'px');I(aw,'height',c+'px');I(p,'height','auto');I(p,'max-height','none');I(p,'min-height','0');I(p,'flex','none');I(p,'padding-top','24px');I(p,'padding-bottom','64px');I(p,'row-gap','16px');
+  I(sec,'height','auto');I(sec,'max-height','none');
+  p._rowL=L;p.classList.add('f-tall');}
+(function(){var k0=innerWidth+'x'+innerHeight;addEventListener('resize',function(){var k=innerWidth+'x'+innerHeight;if(k===k0)return;k0=k;heroRowUndo(document.getElementById('party'));});})();   /* (while a window is being resized the panel is the usual column; heroFitSettle sets the row again once it has settled) */
+/* THE BIG NAME ALWAYS FITS ITS PHOTOGRAPH (owner, 2026-12-10, same screenshot) - the name had three fixed sizes by window width (128, 96,
+   64px), so a window wide but short, whose photograph column is narrow, got a name wider than the column: its letters broke onto two lines,
+   the top line ran up under the toolbar, and its shadow layers (one line) no longer matched it. It now keeps its size wherever it fits and is
+   scaled down as one piece - letters, outline and shadow together - just enough to fit the column with even margins, and to stay below the
+   toolbar. It never breaks onto two lines. */
+function heroNameFit(){var col=document.querySelector('#latest .hero-split-left'),br=document.getElementById('hero-brand'),nm=br&&br.querySelector('.hero-name');if(!col||!nm||!br.getClientRects().length)return;
+  br.style.removeProperty('zoom');nm.style.setProperty('white-space','nowrap','important');
+  var c=col.getBoundingClientRect(),ls=nm.querySelectorAll('.name-l');if(!ls.length||!c.width)return;
+  var l=1e9,r=-1e9,t=1e9,b=-1e9;[].forEach.call(ls,function(x){var q=x.getBoundingClientRect();l=Math.min(l,q.left);r=Math.max(r,q.right);t=Math.min(t,q.top);b=Math.max(b,q.bottom);});
+  var mL=Math.max(12,l-c.left),aw=c.width-2*mL,ah=b-(c.top+8),k=Math.min(1,aw/(r-l),ah/(b-t));
+  if(k<.995)br.style.setProperty('zoom',(Math.floor(k*1000)/1000).toString(),'important');}
 function heroFitSettle(){var aw=document.querySelector('#party .featured-art-wrap');if(!aw)return;aw._grewCol=0;aw._grew=0;if(typeof heroTidy==='function')heroTidy();   /* (heroTidy's "grow into the room left" is measured again here (the cover's own size, a tenth over the layout's, stays as first measured), once the fonts are in, so where it settles no longer depends on how fast the page loaded - an iPad came out 179 or 191) */var seen=[];for(var i=0;i<4;i++){heroFit(true);var w=aw.offsetWidth;if(seen.indexOf(w)>=0)break;seen.push(w);}
-  if(seen.length>1&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2))){for(var j=0;j<3&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2));j++)heroFit(true);}if(typeof colEq==='function')colEq();}
+  if(seen.length>1&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2))){for(var j=0;j<3&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2));j++)heroFit(true);}if(typeof colEq==='function')colEq();heroRow();if(typeof heroNameFit==='function')heroNameFit();}
 addEventListener('resize',function(){var aw=document.querySelector('#party .featured-art-wrap'),p=document.getElementById('party');if(aw)aw._cardW=0;if(p)p._lockK=0;clearTimeout(heroFit._t);heroFit._t=setTimeout(heroFitSettle,320);});
 (function(){var go=function(){setTimeout(heroFitSettle,400);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(heroFitSettle,450);});};if(document.readyState==='complete')go();else addEventListener('load',go);})();   /* (this script can arrive after the page has loaded: then it fits at once) */
 /* (owner, 2026-12-04: "ensure the music releases are separated from each other on mobile. and video cards too" - on a phone
