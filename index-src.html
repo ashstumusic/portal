@@ -6820,9 +6820,12 @@ function after(el,stop){var out=[],x=el;while(x&&x!==stop&&x!==document.body){va
 var flipPrep=null;
 window.inkFlipPrep=function(K,b){if(calm()||!K||K._folding)return null;
   var inner=b&&K.contains(b)&&b!==K?after(b,K).map(function(e){return [e,e.getBoundingClientRect().top];}):[];
-  flipPrep={K:K,b:b,H:K.getBoundingClientRect().height,inner:inner,outer:after(K,null),t:performance.now()};return flipPrep;};
+  var ghost=null;try{ghost=K.cloneNode(true);if(b&&K.contains(b)&&b!==K){var path=[],x=b;while(x&&x!==K){path.unshift([].indexOf.call(x.parentNode.children,x));x=x.parentNode;}var gb=ghost;path.forEach(function(i){gb=gb&&gb.children[i];});if(gb)gb.style.setProperty('visibility','hidden','important');}}catch(e){}   /* (the copy without the button just pressed - its Close, now an Expand on the card itself, showed twice for a moment) */   /* (the card as it looks this moment, open - see "the content rises with the edge" below) */
+  flipPrep={K:K,b:b,H:K.getBoundingClientRect().height,inner:inner,outer:after(K,null),t:performance.now(),ghost:ghost,oT:K.offsetTop,oL:K.offsetLeft,oW:K.offsetWidth};return flipPrep;};
 window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t>800)return;p.done=true;if(flipPrep===p)flipPrep=null;
-  var K=p.K,h=K.getBoundingClientRect().height,d=p.H-h;if(!(d>6)||!K.animate)return;
+  var K=p.K;if(typeof balance==='function'&&K.matches&&K.matches('.rel-card'))try{balance();}catch(e){}   /* (an album card takes its closed shape - its smaller cover - before it is measured: measured first, its fold aimed 91px too low on a phone, left a blank band under the card and jumped at the end - 2026-12-11) */
+  K.classList.add('fold-now');K._noTr=[];[K].concat([].slice.call(K.querySelectorAll('*'))).forEach(function(e){if(e.closest('.fold-ghost'))return;var cs=getComputedStyle(e);if(cs.transitionDuration&&cs.transitionDuration.split(',').some(function(v){return parseFloat(v)>0;})){K._noTr.push([e,e.style.getPropertyValue('transition'),e.style.getPropertyPriority('transition')]);e.style.setProperty('transition','none','important');}});   /* (and on each part that eases, directly: a stylesheet rule could not outrank the cover's own) */   /* (nothing inside eases into its closed shape while it folds - the cover shrank over a moment, so the card was measured mid-change and its fold aimed 91px too low on a phone, leaving a blank band under the card and a jump at the end; see .fold-now in system.css) */
+  var h=K.getBoundingClientRect().height,d=p.H-h;if(!(d>6)||!K.animate){K.classList.remove('fold-now');if(K._noTr){K._noTr.forEach(function(x){if(x[1])x[0].style.setProperty('transition',x[1],x[2]);else x[0].style.removeProperty('transition');});K._noTr=null;}return;}
   var root=document.documentElement,bod=document.body;root.classList.add('no-anc');
   K._folding=true;K.style.setProperty('height',p.H+'px','important');K.style.setProperty('max-height','none','important');if(/grid/.test(getComputedStyle(K).display)){K._gtr=[K.style.getPropertyValue('grid-template-rows'),K.style.getPropertyPriority('grid-template-rows')];if(/fr\b/.test(K._gtr[0]||''))K.style.setProperty('grid-template-rows',K._gtr[0].replace(/[\d.]+fr\b/g,'auto'),'important');K.style.setProperty('align-content','start','important');}   /* (held at its old height while it folds, an album card's stretching first row (1fr) took all the room the tracklist left, so its buttons - the pressed Close among them - dropped 264px down the card and the page chased them: owner, 2026-12-08, "content bouncing around and glitching". While it folds the row is sized to its contents, as in the closed card.) */
   var moved=[],R=getComputedStyle(K).borderTopLeftRadius||'0px',dur=Math.round(Math.min(560,260+d*.16)),ease='cubic-bezier(.32,.72,0,1)',an=[];
@@ -6830,6 +6833,24 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
      rule outranks an animation of clip-path itself) */
   K.style.setProperty('clip-path','inset(0 0 var(--slide-h, 0px) 0 round '+R+')','important');
   an.push(K.animate([{'--slide-h':'0px'},{'--slide-h':d+'px'}],{duration:dur,easing:ease,fill:'forwards'}));
+  /* THE CONTENT RISES WITH THE EDGE (owner, 2026-12-11: "when a card is closing have the content raise up along with the closing bottom edge
+     of the card"). The page closes the card at once, so what was closing - an album's songs, a section's cards - vanished on the first frame
+     and the edge slid up over an empty card. Now a copy of the card as it was a moment ago, open, lies over it: its lower part, everything
+     below where the closed card now ends, rides up with the edge - the last song stays on the edge - and slides away under the closed card's
+     new bottom. The copy is the card's own markup beside it (so the page's styles dress it the same), at the end of its row of siblings, out
+     of the way of the page's order and reading (inert, hidden from screen readers, never pressed), and gone the moment the fold ends. If
+     placing it moves anything at all, it is taken away again and the card folds as before. */
+  var gh=p.ghost;if(gh&&K.parentElement){var par=K.parentElement,nx=K.nextElementSibling,k0=K.getBoundingClientRect().top,n0=nx?nx.getBoundingClientRect().top:0;
+    gh.setAttribute('aria-hidden','true');gh.setAttribute('inert','');gh.removeAttribute('tabindex');gh.classList.add('fold-ghost');
+    var GS={position:'absolute',top:p.oT+'px',left:p.oL+'px',width:p.oW+'px',height:p.H+'px','max-height':'none','min-height':'0',margin:'0','z-index':'3','pointer-events':'none',transform:'none',
+      translate:'0 calc(-1 * var(--slide-h, 0px))','clip-path':'inset(calc('+h+'px + var(--slide-h, 0px)) 0 0 0)',animation:'none',transition:'none'};
+    for(var gk in GS)gh.style.setProperty(gk,GS[gk],'important');
+    par.appendChild(gh);
+    /* (then set exactly on the card: the card's offsetTop counts from the nearest positioned ancestor, but a list laid out on its own
+       (contain: layout) places the copy from itself - on a phone the copy sat 60px low and left a blank band under the closed card) */
+    var KR=K.getBoundingClientRect(),GR=gh.getBoundingClientRect();if(Math.abs(KR.top-GR.top)>.5||Math.abs(KR.left-GR.left)>.5){gh.style.setProperty('top',(p.oT+KR.top-GR.top)+'px','important');gh.style.setProperty('left',(p.oL+KR.left-GR.left)+'px','important');}
+    if(Math.abs(K.getBoundingClientRect().top-k0)>.5||(nx&&Math.abs(nx.getBoundingClientRect().top-n0)>.5)){gh.remove();gh=null;}
+    else{an.push(gh.animate([{'--slide-h':'0px'},{'--slide-h':d+'px'}],{duration:dur,easing:ease,fill:'forwards'}));K._ghost=gh;}}
   p.inner.forEach(function(x){if(!x[0].isConnected||!x[0].getClientRects().length)return;var dy=x[1]-x[0].getBoundingClientRect().top;if(Math.abs(dy)<1)return;
     x[0].style.setProperty('translate','0 var(--fold-y, 0px)','important');moved.push(x[0]);
     an.push(x[0].animate([{'--fold-y':dy+'px'},{'--fold-y':'0px'}],{duration:dur,easing:ease,fill:'forwards'}));});
@@ -6848,6 +6869,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
   var end=function(){if(!K._folding)return;K._folding=false;clearTimeout(K._foldT);cancelAnimationFrame(pullRaf);
     if(pull>pulled){scrollBy({top:pulled-pull,behavior:'instant'});pulled=pull;}
     if(pull>0)requestAnimationFrame(function(){requestAnimationFrame(function(){window._foldPull=Math.max(0,(window._foldPull||1)-1);});});
+    if(K._ghost){K._ghost.remove();K._ghost=null;}K.classList.remove('fold-now');if(K._noTr){K._noTr.forEach(function(x){if(x[1])x[0].style.setProperty('transition',x[1],x[2]);else x[0].style.removeProperty('transition');});K._noTr=null;}
     K.style.removeProperty('height');K.style.removeProperty('max-height');K.style.removeProperty('clip-path');if(K._gtr){if(K._gtr[0])K.style.setProperty('grid-template-rows',K._gtr[0],K._gtr[1]);K._gtr=null;K.style.removeProperty('align-content');}moved.forEach(function(e){e.style.removeProperty('translate');});an.forEach(function(a){try{a.cancel();}catch(e){}});
     /* (scroll anchoring stays off until the page has settled at its new height, or it scrolls the page to keep something below in place) */
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(window._anchorRelease)window._anchorRelease();else{root.classList.remove('no-anc');}});});};
