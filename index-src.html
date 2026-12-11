@@ -3852,7 +3852,7 @@ function kitShowUrl(u) {   // (a web address as it is shown: short; the link kee
 function kitDocKind(title) { return /promise|privacy/i.test(title) ? 'PRIVACY' : 'PRESS KIT'; }
 /* (a document's formal title - the browser tab's, the file's own, the page footers' - beside its bigger, informal heading: the promise is headed "My Privacy & Safety Promise" and titled "Privacy & Safety Promise". Owner, 2026-12-10.) */
 /* (the words at the top right of a document, over its web address: what it is. Owner, 2026-12-10: "update the header, the bit above the web link, PRIVACY" - it now names the promise by its title) */
-function kitDocLabel(title) { return kitDocKind(title) === 'PRIVACY' ? 'PRIVACY & SAFETY' : 'PRESS KIT'; }
+function kitDocLabel(title, D) { if (kitDocKind(title) === 'PRIVACY') return 'PRIVACY & SAFETY'; if (D && D.lyric && D.blocks && D.blocks[0] && D.blocks[0].t === 'from') return 'LYRICS'; return 'PRESS KIT'; }   /* (one song's own sheet, downloaded beside the song, says LYRICS: it is not part of the press kit - 2026-12-11) */
 /* (and the page footers name it short too: "Privacy & Safety" - owner, 2026-12-10, "shorten the official title in the header and footer just privacy and safety") */
 function kitFootTitle(title) { return kitDocKind(title) === 'PRIVACY' ? 'Privacy & Safety' : kitFormalTitle(title); }
 function kitFormalTitle(title) { return kitDocKind(title) === 'PRIVACY' ? String(title).replace(/^my\s+/i, '') : title; }
@@ -3933,8 +3933,8 @@ var KIT_PAPER_CSS = (function(K) { var c = function(h) { return '#' + h; };
   '.sig{display:block;width:150pt;max-width:60%;height:auto;margin:4pt 0 -6pt -3pt;filter:brightness(0)}' +   // (owner, 2026-12-06: "make my signature black on the promise doc. and tighten the signature and the print name together vertically")
   '@media screen and (forced-colors:none){.sig{filter:none;object-position:-300vw 0;background:' + c(K.INK) + ';-webkit-mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat;mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat}}' +
   '.foot{display:flex;justify-content:space-between;gap:12pt;margin-top:36pt;padding-top:8pt;border-top:.6pt solid ' + c(K.RULE) + ';font-size:' + K.foot + 'pt;letter-spacing:.3pt;color:' + c(K.GREY) + ';line-height:11pt}' +
-  '.note{padding:30pt 0;color:' + c(K.SOFT) + '}' +
-  '@media (max-width:640px){.sheet{padding:26pt 18pt 22pt}h1{font-size:21pt;line-height:25pt;margin-top:20pt}h3{font-size:14pt;line-height:18pt}.fact{display:block;margin-bottom:5pt}.fact dt{line-height:11pt}.pair{gap:0 10pt;flex-wrap:wrap}.pair .r{white-space:normal;margin-left:auto;text-align:right}}';   /* (phones: a fact's label over its value) */
+  '.note{padding:30pt 0;color:' + c(K.SOFT) + '}.nb{white-space:nowrap}p,.lead{text-wrap:pretty}' +   /* (no word left alone on a paragraph's last line, as on the promise's page) */
+  '@media (max-width:640px){.sheet{padding:26pt 18pt 22pt}h1{font-size:21pt;line-height:25pt;margin-top:20pt}h3{font-size:14pt;line-height:18pt}.fact{display:block;margin-bottom:5pt}.fact dt{line-height:11pt}.pair{display:block}.pair .r{display:block;white-space:normal;margin:0 0 3pt;text-align:left}}';   /* (phones: a fact's label over its value) */
 })(KIT_DOC);
 function kitPaper(page, html) {
   var root = page.shadowRoot || page.attachShadow({ mode: 'open' });
@@ -3945,13 +3945,13 @@ function kitPaper(page, html) {
 function kitPaperNote(page, html) { kitPaper(page, '<p class="note">' + html + '</p>'); }
 function kitDocPaper(txt, signed) {
   var D = kitDocParse(txt), out = [], hn = 0, skip = false;
-  var a = function(u, shown) { return '<a href="' + escHtml(kitHref(u)) + '" target="_blank" rel="noopener noreferrer">' + escHtml(shown) + '</a>'; };
+  var a = function(u, shown) { return '<a href="' + escHtml(kitHref(u)) + '" target="_blank" rel="noopener noreferrer">' + String(shown).split('/').map(function(seg) { return '<span class="nb">' + escHtml(seg) + '</span>'; }).join('/<wbr>') + '</a>'; };   /* (a long address breaks only after a "/", never mid-word: "github-" / "general-privacy-statement" on a phone - 2026-12-11) */
   var rich = function(s, full) {
     if (full) return a(full, kitShowUrl(full));
     return s.split(KIT_URL).map(function(p, k) { if (!(k % 2)) return escHtml(p); var u = p.replace(/[.,;)]+$/, ''); return a(u, kitShowUrl(u)) + escHtml(p.slice(u.length)); }).join('');
   };
   var hue = function() { return ' style="--h:#' + KIT_HUES[hn++ % 6] + '"'; };
-  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu">' + 'ashstu'.split('').map(function(c, k) { return '<span class="b' + (k === KIT_DOC.lean.k ? ' lean' : '') + '" aria-hidden="true" style="background:#' + KIT_LOGO_HUES[k] + ';border-radius:' + KIT_DOC.tileRadius + 'pt;box-shadow:0 0 0 ' + KIT_DOC.tileOutW + 'pt #' + KIT_DOC.tileRim + ',inset 0 0 0 ' + KIT_DOC.tileRimW + 'pt #' + KIT_DOC.tileRim + '"><svg viewBox="0 0 ' + KIT_DOC.tile + ' ' + KIT_DOC.tile + '" width="100%" height="100%"><path d="' + kitGlyphSvg(c, 0, 0, KIT_DOC.tile, KIT_DOC.tileFS, 'f') + '" fill="#' + KIT_DOC.tileRim + '"/><path d="' + kitGlyphSvg(c, 0, 0, KIT_DOC.tile, KIT_DOC.tileFS) + '" fill="#' + KIT_DOC.tileInk + '" stroke="#' + KIT_DOC.tileRim + '" stroke-width="' + 2 * KIT_DOC.tileLetterRimW + '"/></svg></span>'; })   /* (each letter its own outline, in a small picture of its block: exact, and the same shape as the PDF's and Word's) */.join('') + '</span><span class="who"><span class="doc">' + escHtml(kitDocLabel(D.title)) + '</span><a class="site" href="https://ashstu.art">ashstu.art</a></span></div>');
+  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu">' + 'ashstu'.split('').map(function(c, k) { return '<span class="b' + (k === KIT_DOC.lean.k ? ' lean' : '') + '" aria-hidden="true" style="background:#' + KIT_LOGO_HUES[k] + ';border-radius:' + KIT_DOC.tileRadius + 'pt;box-shadow:0 0 0 ' + KIT_DOC.tileOutW + 'pt #' + KIT_DOC.tileRim + ',inset 0 0 0 ' + KIT_DOC.tileRimW + 'pt #' + KIT_DOC.tileRim + '"><svg viewBox="0 0 ' + KIT_DOC.tile + ' ' + KIT_DOC.tile + '" width="100%" height="100%"><path d="' + kitGlyphSvg(c, 0, 0, KIT_DOC.tile, KIT_DOC.tileFS, 'f') + '" fill="#' + KIT_DOC.tileRim + '"/><path d="' + kitGlyphSvg(c, 0, 0, KIT_DOC.tile, KIT_DOC.tileFS) + '" fill="#' + KIT_DOC.tileInk + '" stroke="#' + KIT_DOC.tileRim + '" stroke-width="' + 2 * KIT_DOC.tileLetterRimW + '"/></svg></span>'; })   /* (each letter its own outline, in a small picture of its block: exact, and the same shape as the PDF's and Word's) */.join('') + '</span><span class="who"><span class="doc">' + escHtml(kitDocLabel(D.title, D)) + '</span><a class="site" href="https://ashstu.art">ashstu.art</a></span></div>');
   out.push('<h1>' + escHtml(D.title) + '</h1>');
   D.blocks.forEach(function(b) {
     var ind = b.ind ? ' ind' : '';
@@ -3970,7 +3970,7 @@ function kitDocPaper(txt, signed) {
     else if (b.t === 'song') { out.push('<div class="song"' + hue() + '><h3>' + escHtml(b.s) + '</h3>' + (b.from ? '<p>' + escHtml(b.from) + '</p>' : '') + '</div>'); skip = true; }
     else if (b.t === 'line') out.push('<p class="line">' + rich(b.s) + '</p>');
   });
-  out.push('<p class="foot"><span>ash stu  ·  ' + escHtml(D.title) + '  ·  ashstu.art</span></p>');
+  out.push('<p class="foot"><span>ash stu  ·  ' + escHtml(kitFootTitle(D.title)) + '  ·  ashstu.art</span></p>');   /* (as the PDF's and Word's footers: the promise is "Privacy & Safety" there) */
   return out.join('');
 }
 /* THE MEDIA READER (owner, 2026-12-04: "i dont just mean the same layout. i mean the same reader ... make the mediaplayer a
@@ -4145,7 +4145,7 @@ function kitDoc(src, name, opener, file) {
   }
   dl.href = kitUrl(src); dl.setAttribute('download', name); dl.setAttribute('aria-label', 'Download ' + name); dl.title = 'Download ' + name;
   page.classList.toggle('kd-lyrics', /lyrics/i.test(name));
-  _kdlg.querySelector('.kd-bar-title').textContent = name.replace(/\.[a-z0-9]+$/i, '');
+  _kdlg.querySelector('.kd-bar-title').textContent = name.replace(/\.[a-z0-9]+$/i, '').replace(/^ash stu\s+-\s+/i, '');   /* (the document's own title, as the promise's bar shows it: "Fact Sheet", not "Ash Stu - Fact Sheet" - 2026-12-11) */
   (function(ml) { if (!ml) return; var t = _kdlg.querySelector('.kd-bar-title'), c = document.createElement('span'); c.className = 'kp-count'; c.textContent = ml; t.appendChild(document.createTextNode(' ')); t.appendChild(c); })(window.MediaPlayer && opener && opener.closest && opener.closest('#epk') ? MediaPlayer.label('doc', opener) : '');
   kitPaperNote(page, 'Opening ' + escHtml(name) + '\u2026');
   if (!_kdlg.open) { kitDocMount(); document.documentElement.classList.add('kd-open'); }
@@ -4577,6 +4577,11 @@ function kitDocParse(txt) {
   // (no gap at the very start or end, never two in a row)
   B = B.filter(function(x, k) { return x.t !== 'gap' || (k > 0 && B[k - 1].t !== 'gap'); });
   while (B.length && B[0].t === 'gap') B.shift(); while (B.length && B[B.length - 1].t === 'gap') B.pop();
+  // (and none beside a section heading or a song's title: each brings its own space - a blank line in the file added another line's
+  // height to it, so a section's first row stood 40px under its heading where the promise's paragraphs follow theirs closely.
+  // 2026-12-11, "make them all look as high quality as the promise")
+  var heads = { h: 1, song: 1 };
+  B = B.filter(function(x, k) { return x.t !== 'gap' || !((B[k - 1] && B[k - 1].t === 'h') || (B[k + 1] && heads[B[k + 1].t])); });   /* (a song's words keep their breath after its title) */
   // (the opening paragraph of a fact sheet or lyric sheet is its introduction, set larger; a dated letter has none)
   var first = B.filter(function(x) { return x.t !== 'gap'; })[0]; if (first && first.t === 'p') first.lead = true;
   return { title: title, blocks: B, lyric: lyric };
@@ -4642,7 +4647,7 @@ function kitPdf(txt, sig) {
   if (K.tileJoin) K.joinCols.forEach(function(jc) { var jxp = ML + oL + jc * TT + (jc - .5) * TG, jyp = r1 - K.tileRowGap / 2, jhp = K.tileJoin * TT; rect(jxp - jhp, jyp - jhp, 2 * jhp, 2 * jhp, rgb(K.tileRim)); });   /* (the join of s, h, t and u) */
   kitLogoOrder().forEach(function(k) { var ch = 'ashstu'[k], x = ML + oL + (k % 3) * (TT + TG), yb = k < 3 ? r1 : r2; var bw = K.tileRimW;
     if (k === LN.k) { var a = LN.deg * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), cx = x + TT / 2, cy = yb + TT / 2, ex = cx + LN.dx * TT - (cs * cx + sn * cy), ey = cy - LN.dy * TT - (-sn * cx + cs * cy); pg.ops.push('q ' + [cs, -sn, sn, cs, ex, ey].map(function(v) { return v.toFixed(5); }).join(' ') + ' cm'); }   /* (the leaning block: turned clockwise about its centre - the page's y runs up - and moved to where it rests) */ rrect(x, yb, TT, TT, K.tileRadius, rgb(K.tileRim)); rrect(x + bw, yb + bw, TT - 2 * bw, TT - 2 * bw, K.tileRadius - bw, rgb(KIT_LOGO_HUES[k])); var gp = kitGlyphPdf(ch, x, yb, TT, K.tileFS); pg.ops.push(col(rgb(K.tileRim)) + ' rg ' + kitGlyphPdf(ch, x, yb, TT, K.tileFS, 'f') + ' f');   /* (the rim's fillets) */ pg.ops.push('q 1 j 1 J ' + (2 * K.tileLetterRimW).toFixed(2) + ' w ' + col(rgb(K.tileRim)) + ' RG ' + gp + ' S Q'); pg.ops.push(col(rgb(K.tileInk)) + ' rg ' + gp + ' f'); if (k === LN.k) pg.ops.push('Q'); });   /* (the letter's own outline: the rim stroked round, then the fill) */   /* (the colour-block logo: six squares, white letters) */
-  var kind = kitDocKind(D.title), klab = kitDocLabel(D.title), kw = wid(klab, 'F2', K.label, 1.2) - 1.2; text(klab, ML + CW - kw, L1, 'F2', K.label, GREY, 1.2);
+  var kind = kitDocKind(D.title), klab = kitDocLabel(D.title, D), kw = wid(klab, 'F2', K.label, 1.2) - 1.2; text(klab, ML + CW - kw, L1, 'F2', K.label, GREY, 1.2);
   var site = 'ashstu.art', sw = wid(site, 'F1', K.meta, .2) - .2; text(site, ML + CW - sw, L2, 'F1', K.meta, GREY, .2); pg.links.push([ML + CW - sw, L2 - 2.5, ML + CW, L2 + 8, 'https://ashstu.art']);
   rect(ML, r2 - OWp - 9, CW, .6, RULE);
   y = r2 - OWp - 9 - 26;
@@ -4700,7 +4705,7 @@ function kitPdf(txt, sig) {
   var objs = [], add = function(o) { objs.push(o); return objs.length; };
   var cat = add(''), pagesId = add(''), base = function(n) { return add('<< /Type /Font /Subtype /Type1 /BaseFont /' + n + ' /Encoding /WinAnsiEncoding >>'); };
   var f1 = base('Helvetica'), f2 = base('Helvetica-Bold'), f3 = base('Helvetica-Oblique');
-  var info = add('<< /Title (' + enc('ash stu - ' + kitFormalTitle(D.title)) + ') /Author (ash stu) /Subject (' + enc(kind === 'PRIVACY' ? 'Privacy' : 'Press kit') + ') /Creator (ashstu.art) >>');
+  var info = add('<< /Title (' + enc('ash stu - ' + kitFormalTitle(D.title)) + ') /Author (ash stu) /Subject (' + enc(kind === 'PRIVACY' ? 'Privacy' : klab === 'LYRICS' ? 'Lyrics' : 'Press kit') + ') /Creator (ashstu.art) >>');
   var kids = [];
   pages.forEach(function(p) {
     var c = p.ops.join('\n');
@@ -4812,7 +4817,7 @@ function kitDocx(txt, sig) {
   var kind = kitDocKind(D.title), cellPr = function(w, mb) { return '<w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/><w:tcBorders><w:bottom w:val="single" w:sz="5" w:space="0" w:color="' + K.RULE + '"/></w:tcBorders><w:tcMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/><w:bottom w:w="' + T(mb) + '" w:type="dxa"/></w:tcMar><w:vAlign w:val="bottom"/></w:tcPr>'; };
   var tiny = '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>';   /* (the logo's line at 1pt, so no font's descent adds air under the picture) */
   var left = logo ? par(drawing(2, 'logo', 'ash stu', 'rId3', null, logo.w, logo.h).replace('<w:r>', '<w:r>' + tiny), { auto: 1, line: 12 }).replace('</w:pPr>', tiny + '</w:pPr>') : par(run('ash stu', { b: 1, sz: K.logo }), { line: 22 });
-  var right = par(run(kitDocLabel(D.title), { b: 1, sz: K.label, c: GREY, sp: 24 }), { jc: 'right', line: WL_1 }) + par('<w:fldSimple w:instr=" HYPERLINK &quot;https://ashstu.art&quot; ">' + run('ashstu.art', { sz: K.meta, c: GREY, sp: 4 }) + '</w:fldSimple>', { jc: 'right', line: WL_2, after: T(WL_A) });
+  var right = par(run(kitDocLabel(D.title, D), { b: 1, sz: K.label, c: GREY, sp: 24 }), { jc: 'right', line: WL_1 }) + par('<w:fldSimple w:instr=" HYPERLINK &quot;https://ashstu.art&quot; ">' + run('ashstu.art', { sz: K.meta, c: GREY, sp: 4 }) + '</w:fldSimple>', { jc: 'right', line: WL_2, after: T(WL_A) });
   body.push('<w:tbl><w:tblPr><w:tblW w:w="' + CWT + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="' + (CWT / 2) + '"/><w:gridCol w:w="' + (CWT / 2) + '"/></w:tblGrid><w:tr><w:tc>' + cellPr(CWT / 2, WL_LOGO) + left + '</w:tc><w:tc>' + cellPr(CWT / 2, WL_TEXT) + right + '</w:tc></w:tr></w:tbl>');
   body.push(par(run(D.title, { b: 1, sz: K.title[0], sp: -8 }), { before: T(26 - 6), after: T(4), line: K.title[1] }));
   var lastLine = {}; D.blocks.forEach(function(b, bi) { if (b.t === 'line') { var n = D.blocks.slice(bi + 1).filter(function(q) { return q.t !== 'gap'; })[0]; if (!n || n.t !== 'line') lastLine[bi] = 1; } });
