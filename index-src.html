@@ -7952,7 +7952,9 @@ function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.qu
     if((!before&&p.scrollHeight>p.clientHeight+1)||(fa.getBoundingClientRect().bottom+scrollY>(typeof heroVh==='function'?heroVh():innerHeight))){aw.style.setProperty('width',ow,'important');aw.style.setProperty('height',oh,'important');}aw._grewCol=gk;}   /* ("fits on the first screen" is judged by the page position, the same at any scroll: it was only checked at the very top, so once scrolled the cover grew - 191 to 400px on an iPad - and shrank back at the top; owner, 2026-12-08) */   /* (the cover grows only if Play and Download still fit on the first screen. It tries again whenever the column's width or the panel's height changes - it had tried once only, early, while the Listen-on card still stood round the streaming buttons and took the room: owner, 2026-12-08, "keep polishing the featured section") */
 }
 addEventListener('resize',function(){var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap');if(aw){aw._grew=0;aw._grewCol=0;}[p.querySelector('.featured-btns'),p.querySelector('.f-actions')].forEach(function(e){if(e)e.style.removeProperty('translate');});});
-function mark(){q=0;tlNames();btnEdge();glass();listenLeft();kitTidy();toonTitles();centreBtns();oneWatch();plates();nameLetters();confettiClear();uiTitles();toggles();metaList();heroTidy();featTidy();heroFit();heroEq();colEq();titleFit();mpYt();apart();balance();labels();tileAlign();var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
+var MARK_STEPS=[tlNames,btnEdge,glass,listenLeft,kitTidy,toonTitles,centreBtns,oneWatch,plates,nameLetters,confettiClear,uiTitles,toggles,metaList,heroTidy,featTidy,heroFit,heroEq,colEq,titleFit,mpYt,apart,balance,labels,tileAlign];   /* (the tidy-up's steps, in order: see mark, and markFirst below) */
+function mark(){q=0;for(var si=0;si<MARK_STEPS.length;si++)MARK_STEPS[si]();markRest();}
+function markRest(){var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
   var bs=document.querySelectorAll('input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');var todo=[];
   /* (two passes: every reading first, then every change. Read and written in turn, each song row's reading made the browser restyle the
      whole page, once per row: opening an album's tracklist on a phone froze the page for over two seconds - owner, 2026-12-08, "content
@@ -8032,7 +8034,14 @@ function paint0(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.query
   /* (owner, 2026-12-04: "make the button contents all be white, not the surrounding color" - the picture and word keep the button's own white; only the face and edge carry the kind's colour) */
   if(!(b.closest&&b.closest('.f-actions')))for(var j=0;j<sv.length;j++)sv[j].style.removeProperty('color');}
 function soon(){if(!q)q=setTimeout(mark,180);}
-mark();addEventListener('load',soon);
+/* THE FIRST TIDY-UP IN SHORT TURNS (2026-12-11, performance: "Total Blocking Time of 0ms"). Its 25 steps and the buttons' painting ran as one
+   task of half a second on a phone, and a tap in that time got no answer. The first run now takes them a few at a time, giving the browser a
+   turn whenever 8ms have gone by; the page's later scripts wait for it to finish (window.__jobWait, see build-fast.py), so they still run after
+   it, as before. Every later tidy-up runs whole, as before. */
+function markFirst(){window.__jobWait=new Promise(function(done){var i=0,ch=window.MessageChannel?new MessageChannel():null;
+  function go(){var t=performance.now();q=0;while(i<=MARK_STEPS.length){try{if(i<MARK_STEPS.length)MARK_STEPS[i]();else markRest();}catch(e){(function(e){setTimeout(function(){throw e;});})(e);}i++;if(i<=MARK_STEPS.length&&performance.now()-t>8){if(ch)ch.port2.postMessage(0);else setTimeout(go,0);return;}}done();}
+  if(ch)ch.port1.onmessage=go;go();});}
+markFirst();addEventListener('load',soon);
 new MutationObserver(function(rs){var now=false,any=false,first=new Map();for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type!=='attributes')continue;var fk=r.attributeName,fm=first.get(r.target);if(!fm)first.set(r.target,fm={});if(!(fk in fm))fm[fk]=r.oldValue;}
   /* (only a real change counts: a class taken off and put back in the same pass - the album rows' tag-below, measured that way - or set to what it
      already was, left the page as it was but still counted, so every tidy-up scheduled the next: the page ran it five times a second for ever, idle -

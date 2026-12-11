@@ -307,6 +307,8 @@ if _plain:
         "function(){\n" + m.group(1) + "\n}" for m in _tail) + (
         "],i=0,ch=new MessageChannel();"
         "function run(){var t=performance.now();while(i<q.length){try{q[i++]()}catch(e){(function(e){setTimeout(function(){throw e})})(e)}"
+        "var w=window.__jobWait;if(w){window.__jobWait=null;w.then(run,run);return}"   # (a job that goes on in short turns of its own - the first tidy-up, markFirst in index-src - is waited for before the next)
+        ""
         "if(i<q.length&&performance.now()-t>8){ch.port2.postMessage(0);return}}done()}"
         "ch.port1.onmessage=run;ch.port2.postMessage(0)});")
     _esb0 = os.path.join(ROOT, "node_modules", ".bin", "esbuild")
