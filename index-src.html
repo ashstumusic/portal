@@ -242,7 +242,8 @@ html.kit-swap #fs-player, html.kit-swap #fs-player *, html.kit-swap dialog, html
 }
 /* (owner, 2026-12-05: "make the media player header have a distinct tone from the lower part" - the top strip of both full players, the
    song one and the video/reader one, is one lighter slate band across the whole width) */
-#fs-player > .fs-content > .fs-head, dialog.mp > .mp-bar { background: rgb(40, 44, 58) !important; box-shadow: 0 0 0 100vmax rgb(40, 44, 58) !important; clip-path: inset(-100vmax -100vmax -8px -100vmax) !important; }
+#fs-player > .fs-head.fs-head, dialog.mp > .mp-bar { background: rgb(40, 44, 58) !important; box-shadow: 0 0 0 100vmax rgb(40, 44, 58) !important; clip-path: inset(-100vmax -100vmax -8px -100vmax) !important; }
+#fs-player > .fs-head.fs-head.fs-head { box-shadow: 0 0 0 64px rgb(40, 44, 58) !important; clip-path: inset(-64px -64px -8px -64px) !important; }   /* (the same band, drawn only as far as it shows: the bar is at most 40px from the sides and 59px from the top. Spread 100vmax, it made a layer of about 6000 x 5000 pixels on a phone - past what many phones' graphics chips draw, and iPhone Safari would then leave the bar out now and then. Owner, 2026-12-12: "on mobile sometimes the mediaplayer header dissapears for songs") */
 /* (owner, 2026-12-05, two screenshots: "polish and optimize the ui here" - the video player's header and the rows of the Videos card.
    Rows: Play is the same tile as YouTube beside it - same width, same height, picture above word - where it was a smaller, shorter button.
    Header: every control is one height, so the band is even; on phones the title and Close share the first line and the other
@@ -252,14 +253,14 @@ html.kit-swap #fs-player, html.kit-swap #fs-player *, html.kit-swap dialog, html
 /* (owner, 2026-12-05: "make the mediaplayer header be the same height no matter what media it is displaying" - one fixed height for the
    header of the video, photograph, document and song players alike) */
 dialog.mp > .mp-bar { align-items: center !important; height: 48px !important; min-height: 48px !important; max-height: 48px !important; box-sizing: border-box !important; flex: none !important; }
-#fs-player > .fs-content > .fs-head { height: 48px !important; min-height: 48px !important; box-sizing: border-box !important; align-items: center !important; }
-@media (min-width: 601px) { #fs-player > .fs-content { padding-top: 12px !important; } #fs-player > .fs-content > .fs-head { top: 8px !important; } dialog.mp { padding-top: 8px !important; } }   /* (owner, later: "vertically tighten the header of the media player" - 48px with 8px above and below, where it was 60px with 16px) */
+#fs-player > .fs-head.fs-head { height: 48px !important; min-height: 48px !important; box-sizing: border-box !important; align-items: center !important; }
+@media (min-width: 601px) { #fs-player > .fs-content { padding-top: 12px !important; } #fs-player > .fs-head.fs-head { top: 8px !important; } dialog.mp { padding-top: 8px !important; } }   /* (owner, later: "vertically tighten the header of the media player" - 48px with 8px above and below, where it was 60px with 16px) */
 dialog.mp > .mp-bar > .mp-actions { align-items: center !important; }
 dialog.mp > .mp-bar > .mp-actions > *, dialog.mp > .mp-bar > .mp-close { height: 40px !important; min-height: 40px !important; box-sizing: border-box !important; margin-top: 0 !important; margin-bottom: 0 !important; }
 dialog.mp > .mp-bar > .mp-actions > a.vid-yt { padding: 4px 8px !important; gap: 2px !important; min-width: 64px !important; }
 @media (max-width: 600px) {
   dialog.mp > .mp-bar { height: 104px !important; min-height: 104px !important; max-height: 104px !important; grid-template-rows: 44px 44px !important; align-content: start !important; }
-  #fs-player > .fs-content > .fs-head { height: 44px !important; min-height: 44px !important; }
+  #fs-player > .fs-head.fs-head { height: 44px !important; min-height: 44px !important; }
   dialog.mp > .mp-bar { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; grid-template-areas: "title close" "actions actions" !important; gap: 8px !important; padding: 0 0 8px !important; }
   dialog.mp > .mp-bar > .mp-title { grid-area: title !important; min-width: 0 !important; align-self: center !important; margin: 0 !important; }
   dialog.mp > .mp-bar > .mp-close { grid-area: close !important; justify-self: end !important; }
@@ -1160,11 +1161,9 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
 <div id="sr-status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap"></div>
 <div id="sr-announce" aria-live="assertive" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap"></div>
 <div id="fs-player" class="fs-player" role="dialog" aria-modal="true" aria-label="Now playing" aria-hidden="true" inert>
-  <div class="fs-content">
-    <span class="fs-grabber" aria-hidden="true"></span>
-    <!-- The bar every viewer has (owner, 2026-11-25: "make the media player more standardized across the mediums"): what is
-         showing on the left, Close on the right with the same X as the video, photo and document viewers -->
-    <div class="fs-head"><p class="fs-head-title" aria-hidden="true">Now playing</p>
+  <!-- (the bar is the player's own child, not part of the scrolling content: pinned inside a scrolling box, iPhone Safari could carry it off
+       or leave it undrawn while the lyrics scrolled - owner, 2026-12-12: "on mobile sometimes the mediaplayer header dissapears for songs") -->
+  <div class="fs-head"><p class="fs-head-title" aria-hidden="true">Now playing</p>
     <!-- (owner, 2026-12-05: "add a minimize button to the max music player" - as the video viewer has: Minimize puts the player away and the
          song carries on in the small bar (what this one button, then called Close, always did - it keeps its id, since other code presses it);
          Close ends it, as the small bar's own Close does. Esc and a swipe down minimize.) -->
@@ -1174,6 +1173,11 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
     <button type="button" class="fs-collapse fs-end" id="fs-end" aria-label="Close player and stop the music" title="Close">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="btn-word" aria-hidden="true">Close</span>
     </button></div>
+  <div class="fs-content">
+    <span class="fs-grabber" aria-hidden="true"></span>
+    <!-- The bar every viewer has (owner, 2026-11-25: "make the media player more standardized across the mediums"): what is
+         showing on the left, Close on the right with the same X as the video, photo and document viewers -->
+
     <div class="fs-art-wrap" id="fs-art-wrap">
       <div class="fs-art-placeholder" id="fs-art-placeholder">
         <svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="3" fill="none"/><path d="M11 6V14"/><path d="M11 6c3 0 5 1 5 4s-2 4-5 4"/><path d="M16 6c3 0 5 1 5 4s-2 4-5 4"/></svg>
