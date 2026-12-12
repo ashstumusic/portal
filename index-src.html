@@ -7956,12 +7956,24 @@ function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.qu
 addEventListener('resize',function(){var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap');if(aw){aw._grew=0;aw._grewCol=0;}[p.querySelector('.featured-btns'),p.querySelector('.f-actions')].forEach(function(e){if(e)e.style.removeProperty('translate');});});
 var MARK_STEPS=[tlNames,btnEdge,glass,listenLeft,kitTidy,toonTitles,centreBtns,oneWatch,plates,nameLetters,confettiClear,uiTitles,toggles,metaList,heroTidy,featTidy,heroFit,heroEq,colEq,titleFit,mpYt,apart,balance,labels,tileAlign];   /* (the tidy-up's steps, in order: see mark, and markFirst below) */
 function mark(){q=0;for(var si=0;si<MARK_STEPS.length;si++)MARK_STEPS[si]();markRest();}
+/* THE CLOSED SECTIONS' BUTTONS ARE PAINTED WHEN THE PAGE HAS A MOMENT (2026-12-11, performance). About 100 of the page's ~210 buttons are inside Music
+   while it is folded shut - unseen - yet the first tidy-up dealt each its kind and wash during the page's start, a phone's busiest time.
+   They are now left to the browser's idle moments after the page has loaded, a few at a time; opening a section before then paints them at once
+   (an opening section runs the tidy-up straight away, before it is drawn: see the watcher below), so a button is never seen unpainted. */
+var BTN_SEL='input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]',
+    SHUT='#music.sec-fold:not(.sec-open) .section-inner',LATE=false;   /* (Music only: a video's YouTube tile painted late took tileAlign's one-line padding instead of the painter's - 1px shorter, its name unwrapped - so Videos keeps its buttons painted at the start, and looks exactly as before) */
+function paintLate(dl){if(LATE)return;var bs=document.querySelectorAll(BTN_SEL),t=performance.now();
+  for(var i=0;i<bs.length;i++){var b=bs[i];if(b._lp||!b.closest(SHUT))continue;b._lp=1;var k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){if(k)b.setAttribute('data-kind',k);else b.removeAttribute('data-kind');paint(b,k);}
+    if(dl&&dl.timeRemaining&&!dl.didTimeout?dl.timeRemaining()<2:performance.now()-t>6){idle(paintLate);return;}}
+  LATE=true;}
+function idle(f){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:1000});else setTimeout(f,60);}
+(function(){var go=function(){setTimeout(function(){idle(paintLate);},300);};if(document.readyState==='complete')go();else addEventListener('load',go);})();   /* (this part of the script runs in short turns of its own, often after the page's load has already happened) */
 function markRest(){var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
-  var bs=document.querySelectorAll('input.k-si-input, button, a.sec-store, a[data-newtab], a[target="_blank"], a.rel-btn, a.rel-lyrics-toggle, a.f-store, header a, nav a, a[download]');var todo=[];
+  var bs=document.querySelectorAll(BTN_SEL);var todo=[];
   /* (two passes: every reading first, then every change. Read and written in turn, each song row's reading made the browser restyle the
      whole page, once per row: opening an album's tracklist on a phone froze the page for over two seconds - owner, 2026-12-08, "content
      bouncing around and glitching". Now the page is restyled once.) */
-  for(var i=0;i<bs.length;i++){var b=bs[i],k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){todo.push([b,k,1]);}
+  for(var i=0;i<bs.length;i++){var b=bs[i];if(!LATE&&b.closest(SHUT))continue;var k=kind(b);if(b.getAttribute('data-kind')!==(k||null)){todo.push([b,k,1]);}
     /* (a song's row redraws its pill when it starts or stops playing: the new pill is painted again, so Pause is as green as Play) */
     else if(k&&k!=='stream'&&b.classList.contains('rel-track')){var f=b.querySelector('.rel-track-word');if(f&&(f.offsetHeight>=30?!f.style.backgroundImage:(f.offsetHeight>0&&!b.querySelector(':scope > i.rtk-wash'))))todo.push([b,k,0]);}}
   for(var j=0;j<todo.length;j++){var tb=todo[j][0];if(tb.classList.contains('rel-track')){var tf=tb.querySelector('.rel-track-word'),bfs=getComputedStyle(tb,'::before'),tup=tb.querySelectorAll(':scope > svg, :scope > .rel-track-word');
@@ -8044,13 +8056,18 @@ function markFirst(){window.__jobWait=new Promise(function(done){var i=0,ch=wind
   function go(){var t=performance.now();q=0;while(i<=MARK_STEPS.length){try{if(i<MARK_STEPS.length)MARK_STEPS[i]();else markRest();}catch(e){(function(e){setTimeout(function(){throw e;});})(e);}i++;if(i<=MARK_STEPS.length&&performance.now()-t>8){if(ch)ch.port2.postMessage(0);else setTimeout(go,0);return;}}done();}
   if(ch)ch.port1.onmessage=go;go();});}
 markFirst();addEventListener('load',soon);
+/* (changes inside the page's decorations - a section's drawn icon, the stars, the covers rolling in a closed section's peek, the player's clock, the
+   film reel - hold no button and move nothing the tidy-up measures, yet each one set off a whole tidy-up: thirteen in a phone's first six seconds,
+   ~45ms each. 2026-12-11, performance) */
+var DECOR='.section-ico, .ib-f, .cut-stars, .sec-peek, .np-time, #np-clock-dur, #hero-reel';
+function decor(t){var e=t&&(t.nodeType===1?t:t.parentElement);return !!(e&&e.closest&&e.closest(DECOR));}
 new MutationObserver(function(rs){var now=false,any=false,first=new Map();for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type!=='attributes')continue;var fk=r.attributeName,fm=first.get(r.target);if(!fm)first.set(r.target,fm={});if(!(fk in fm))fm[fk]=r.oldValue;}
   /* (only a real change counts: a class taken off and put back in the same pass - the album rows' tag-below, measured that way - or set to what it
      already was, left the page as it was but still counted, so every tidy-up scheduled the next: the page ran it five times a second for ever, idle -
      2026-12-11, performance) */
-  for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type==='attributes'&&(r.attributeName==='data-kind'||first.get(r.target)[r.attributeName]===r.target.getAttribute(r.attributeName)))continue;any=true;
+  for(var i=0;i<rs.length;i++){var r=rs[i];if(r.type==='attributes'&&(r.attributeName==='data-kind'||first.get(r.target)[r.attributeName]===r.target.getAttribute(r.attributeName)))continue;if(decor(r.target))continue;any=true;
   if(r.type==='attributes'&&(r.attributeName==='aria-expanded'||(r.attributeName==='class'&&r.target.classList&&r.target.classList.contains('section'))))now=true;}
-  if(now&&!mark._busy){clearTimeout(q);q=0;mark._busy=1;try{mark();}finally{mark._busy=0;}}else if(any)soon();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-expanded','aria-label','class']});
+  if(now&&!mark._busy){LATE=true;clearTimeout(q);q=0;mark._busy=1;try{mark();}finally{mark._busy=0;}}else if(any)soon();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-expanded','aria-label','class']});
 /* (owner, 2026-12-08: "polish the music section more. i see content bouncing around and glitching" - a section opened with its cards hidden until
    then, so they were drawn once untidied and tidied 180ms later: on a phone each album card came up 348px tall and dropped to 318, and every
    card under it jumped 30px. When a section opens or closes - or anything is expanded - the tidy-up now runs at once, before the page is drawn,
@@ -8361,7 +8378,7 @@ plain icon, still. */
     if (!shapes.length) return;
     var runs = [];
     shapes.forEach(function(sh) { subpaths(sh).forEach(function(r) {
-      var L = r.el.getTotalLength(), n = Math.max(12, Math.ceil(L / .1)), pts = [];
+      var L = r.el.getTotalLength(), n = Math.max(12, Math.ceil(L / .25)), pts = [];   /* (a point every quarter unit - about a third of a pixel. Every tenth of a unit made each icon a long task on a phone (2,400 measurements); a straight join between points a quarter apart strays from the curve by under a hundredth of a pixel. 2026-12-11, performance) */
       for (var i = 0; i <= n; i++) { var q = r.el.getPointAtLength(L * i / n); pts.push([q.x, q.y]); }
       runs.push({ pts: pts, closed: r.closed });
       if (r.temp) r.el.remove();
