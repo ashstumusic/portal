@@ -3750,8 +3750,10 @@ function zipName(rel) { var n = rel.tracks.length; return 'Download ' + rel.name
 /* (owner, 2026-12-04: "make the albums in the descriptions on the rows of the media in the epk be underlined to link to those
    albums on the page and highlight the album and open the tracklist, like the links on the albums in the video
    descriptions down below" - the same link a video's row carries: it lands on the album, opens its tracklist and rings it) */
-function albumLink(name) { var rel = RELEASE_LIST.filter(function(r) { return r.name === name; })[0]; if (!rel) return escHtml(name);
-  return '<a class="epk-album-link" href="/' + albumHref(rel) + '" style="color:inherit!important;text-decoration:underline rgba(247,197,73,.6)!important;text-underline-offset:3px!important;text-decoration-thickness:auto!important;cursor:pointer!important;pointer-events:auto!important">' + escHtml(name) + '</a>'; }
+function albumLink(name, inButton) { var rel = RELEASE_LIST.filter(function(r) { return r.name === name; })[0]; if (!rel) return escHtml(name);
+  return '<' + (inButton ? 'span data-href' : 'a href') + '="/' + albumHref(rel) + '" class="epk-album-link" style="color:inherit!important;text-decoration:underline rgba(247,197,73,.6)!important;text-underline-offset:3px!important;text-decoration-thickness:auto!important;cursor:pointer!important;pointer-events:auto!important">' + escHtml(name) + (inButton ? '</span>' : '</a>'); }
+/* (inButton: inside a kit song's Play button the name is drawn and clicked the same, but it is not a second control inside the button - a link
+   in a button is not allowed in HTML and screen readers flatten it; the row's click opens the album as the link did. 2026-12-12 audit) */
 function albumHref(rel) { return 'albums/' + String(rel.name).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '/'; }
 function renderFeatured(rel) {
 if (!rel) return;
@@ -5484,14 +5486,14 @@ KIT.files.forEach(function(f, k) {
       '<svg class="rel-track-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12z" fill="currentColor"/></svg>' +
       '<svg class="rel-track-eq" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="10" width="3" height="10" rx="1"/><rect x="10.5" y="4" width="3" height="16" rx="1"/><rect x="17" y="7" width="3" height="13" rx="1"/></svg>' +
       '<span class="rel-track-word" aria-hidden="true"><span class="rtw-play">Play</span><span class="rtw-on">Pause</span><span class="rtw-off">Play</span></span>' +   /* (a word with the picture: owner's rule; it follows the song's state) */
-      '<span class="rel-track-title">' + escHtml(t.title) + '<span class="epk-album"><span class="epk-dash"> - </span>from ' + albumLink(RELEASE_LIST[f.ri].name) + (f.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(f.length) + '</span>' : '') + '</span></span>' +   /* (the album part a shade dimmer, so the song's name leads) */
+      '<span class="rel-track-title">' + escHtml(t.title) + '<span class="epk-album"><span class="epk-dash"> - </span>from ' + albumLink(RELEASE_LIST[f.ri].name, true) + (f.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(f.length) + '</span>' : '') + '</span></span>' +   /* (the album part a shade dimmer, so the song's name leads) */
       (f.length ? '<span class="epk-from">' + escHtml(f.length) + '</span>' : '');   /* (how long: a booker with three minutes picks fast) */
     // (a kit song plays the kit's songs in turn; a song of the latest release plays that release, as on its own card)
     row.addEventListener('click', function(e) {
       /* (the album's name is a link inside the row's button: a click on it goes to the album and does not play the song.
          Some browsers hand a click inside a button to the button itself, so the place clicked is checked too.) */
       var al = row.querySelector('.epk-album-link');
-      if (al && e && e.clientX) { var ar = al.getBoundingClientRect(); if (e.target === al || (e.clientX >= ar.left - 3 && e.clientX <= ar.right + 3 && e.clientY >= ar.top - 4 && e.clientY <= ar.bottom + 4)) { e.preventDefault(); location.assign(al.getAttribute('href')); return; } }
+      if (al && e && e.clientX) { var ar = al.getBoundingClientRect(); if (e.target === al || (e.clientX >= ar.left - 3 && e.clientX <= ar.right + 3 && e.clientY >= ar.top - 4 && e.clientY <= ar.bottom + 4)) { e.preventDefault(); location.assign(al.getAttribute('data-href') || al.getAttribute('href')); return; } }
       if (row.classList.contains('active')) { npToggle(); return; } if (idx >= 0) playKit(idx); else playTrack(f.ri, f.ti); });
     wrap.appendChild(row);
     // (the song's own Download, in the format the visitor picks: owner's request)
@@ -7207,6 +7209,7 @@ var root=document.documentElement,rm=window.matchMedia?matchMedia('(prefers-redu
 function off(){return rm.matches||root.classList.contains('psy-calm')||(navigator.connection&&navigator.connection.saveData);}
 /* (owner, 2026-12-06: "allow the hero image to linger a little longer before the video comes back" - the photo rests 9 seconds between runs of the reel, was 5) */
 var seen=true,loaded=false,ready=false,resting=0,OUT=2.7,FADE=4000,SLOW=.3,REST=9000,t0=-1,ending=0,armed=0;
+var filmWake=[];function wakeFilm(){for(var i=0;i<filmWake.length;i++)filmWake[i]();}   /* (the film's two drawing loops rest when there is nothing to draw - off screen, a hidden tab, effects off - and these wake them: they had asked for every frame for ever, so a phone never had an idle moment, even scrolled far from the hero. 2026-12-12 audit) */
 /* THE ENDING (owner, 2026-12-04: "at the end of the hero video, slow it down and make the fade out longer and in sync with
    the slow down"): over its last 2.7 s of film the reel eases down from full speed to under a third, which takes 4 s of
    real time, and the fade back to the photo runs over those same 4 s. */
@@ -7215,7 +7218,7 @@ function endStop(){ending=0;box.classList.remove('reel-ending');try{v.playbackRa
 function endStep(now){if(!ending)return;if((v.paused&&!v.ended)||off()){endStop();return;}var p=Math.min(1,(now-ending)/FADE);try{v.playbackRate=1-(1-SLOW)*p;}catch(e){}if(p<1)requestAnimationFrame(endStep);}
 function endStart(){if(ending)return;ending=performance.now();box.classList.add('reel-ending');hide();requestAnimationFrame(endStep);}
 function hide(){v.classList.remove('is-on');}
-function sync(){if(off()||!seen||document.hidden){hide();if(ending)endStop();if(!v.paused)v.pause();return;}
+function sync(){wakeFilm();if(off()||!seen||document.hidden){hide();if(ending)endStop();if(!v.paused)v.pause();return;}
   if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=7';   /* (owner, 2026-12-06: "keep polishing the 60s video effect" - the reel is now 24 frames a second, the speed of film, not the phone's 30: every fifth frame dropped, none blended, as a projector shows it; quality as before, 2.6 MB) */v.load();return;}
   if(!ready||resting)return;
   t0=v.currentTime;var p=v.play();if(p&&p.catch)p.catch(function(){});}
@@ -7327,12 +7330,13 @@ toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonSt
     if(ph.complete)fit();ph.addEventListener('load',fit);addEventListener('resize',fit);setTimeout(fit,1500);setTimeout(fit,4000);if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(fit);}).observe(L);})();   /* (and again whenever the column itself changes height - it now runs down to the wave beside a taller release panel: 2026-12-07) */
   var dip=document.createElement('i');dip.className='hero-dip';dip.setAttribute('aria-hidden','true');v.parentNode.insertBefore(dip,halo.nextSibling);
   (function(){var g=halo.getContext('2d',{willReadFrequently:true}),last=0,CW=192,CH=108,ok=true,sc=document.createElement('canvas'),sg=sc.getContext('2d');   /* (the film is first shrunk on the graphics card, into sc, which is never read, and only that 192 x 108 picture is copied back for the glow: drawing the film straight into a canvas the page reads copied the whole full-size frame back each time - about a quarter of the page's time while the film ran, so taps on the toolbar waited up to 0.8s. Same glow, pixel for pixel. 2026-12-10, "ensure no ghost clicks or other bugs") */
-    function draw(t){requestAnimationFrame(draw);if(!ok||!v.classList.contains('is-on')||!seen||document.hidden||v.readyState<2||t-last<41)return;last=t;   /* (a glow for every frame: 24 a second) */
+    var dRun=1;filmWake.push(function(){if(!dRun&&ok){dRun=1;requestAnimationFrame(draw);}});
+    function draw(t){if(!ok||!v.classList.contains('is-on')||!seen||document.hidden){dRun=0;return;}requestAnimationFrame(draw);if(v.readyState<2||t-last<41)return;last=t;   /* (a glow for every frame: 24 a second) */
       var r=v.getBoundingClientRect();if(!r.width)return;var ch=Math.max(40,Math.round(CW*r.height/r.width));if(halo.width!==CW||halo.height!==ch){halo.width=CW;halo.height=ch;}CH=ch;
-      var vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;var sc=Math.max(r.width/vw,r.height/vh),sw=r.width/sc,sh=r.height/sc,op=(getComputedStyle(v).objectPosition||'50% 50%').split(' ').map(parseFloat),sx=(vw-sw)*(isNaN(op[0])?.5:op[0]/100),sy=(vh-sh)*(isNaN(op[1])?.5:op[1]/100);
+      var vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;var zs=Math.max(r.width/vw,r.height/vh),sw=r.width/zs,sh=r.height/zs,op=(getComputedStyle(v).objectPosition||'50% 50%').split(' ').map(parseFloat),sx=(vw-sw)*(isNaN(op[0])?.5:op[0]/100),sy=(vh-sh)*(isNaN(op[1])?.5:op[1]/100);
       try{if(sc.width!==CW||sc.height!==CH){sc.width=CW;sc.height=CH;}sg.drawImage(v,sx,sy,sw,sh,0,0,CW,CH);g.drawImage(sc,0,0);var im=g.getImageData(0,0,CW,CH),d=im.data;
         for(var i=0;i<d.length;i+=4){var L=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255,k=L>.5?Math.min(1,(L-.5)/.4):0;k*=k;d[i]=Math.min(255,d[i]*k*1.05);d[i+1]=d[i+1]*k*.72;d[i+2]=d[i+2]*k*.45;d[i+3]=255;}
-        g.putImageData(im,0,0);}catch(e){ok=false;}}   /* (a picture the browser will not let the page read is simply left without it) */
+        g.putImageData(im,0,0);}catch(e){ok=false;}}   /* (a picture the browser will not let the page read is simply left without it) (2026-12-12 audit: the scale was also called sc, hiding the shrink canvas, so drawImage(sc) threw on the first frame and the glow had been off since 12-10 without a sign - the scale is zs now) */
     requestAnimationFrame(draw);})();
   var dust=document.createElement('canvas');dust.className='hero-dust';dust.setAttribute('aria-hidden','true');
   dust.style.cssText='position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:5!important;pointer-events:none!important;mix-blend-mode:normal!important;opacity:0;transition:opacity .6s!important;';
@@ -7360,8 +7364,10 @@ toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonSt
        read and written only when something has changed, and the shade's strength is copied only while the film is fading or showing) */
     var wasOn=null,lastOp='',live=null,lastSeed=0,lastDipF=0,dSz=[0,0];
     if('ResizeObserver' in window)new ResizeObserver(function(es){var r=es[es.length-1].contentRect;dSz=[Math.round(r.width),Math.round(r.height)];}).observe(dust);else{var dr=function(){var r=dust.getBoundingClientRect();dSz=[Math.round(r.width),Math.round(r.height)];};dr();addEventListener('resize',dr);}
-    function frame(t){requestAnimationFrame(frame);var on=!off()&&v.classList.contains('is-on')&&seen&&!document.hidden;
+    var fRun=1;filmWake.push(function(){if(!fRun){fRun=1;requestAnimationFrame(frame);}});
+    function frame(t){var on=!off()&&v.classList.contains('is-on')&&seen&&!document.hidden;
       var alive=!off()&&seen&&!document.hidden;   /* (the name's own film: always, unless motion is off) */
+      if(alive||(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')))requestAnimationFrame(frame);else fRun=0;   /* (rests once this frame has made its last changes; wakeFilm starts it again) */
       if(alive!==live){live=alive;if(brand)brand.style.setProperty('animation',alive?'gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite':'none','important');}
       if(alive&&t-lastSeed>41){lastSeed=t;seed=seed%97+1;turb.setAttribute('seed',seed);}   /* (its grain moves with the film's, 24 times a second) */
       if(on!==wasOn){wasOn=on;dust.style.opacity=on?'1':'0';v.style.setProperty('animation',on?'gate-weave 2.2s steps(1,end) infinite':'none','important');if(!on)g.clearRect(0,0,W,H);
@@ -7394,7 +7400,7 @@ toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonSt
     bgPlace();bgGrain.style.setProperty('animation',on?'reel-grain 1.25s steps(1) infinite':'none','important');}
   size();boil();addEventListener('resize',size);addEventListener('load',size);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
   setInterval(function(){size();boil();},1500);
-  new MutationObserver(function(){if(tRun||!v.classList.contains('is-on'))return;tRun=1;requestAnimationFrame(toonStep);}).observe(v,{attributes:true,attributeFilter:['class']});})();
+  new MutationObserver(function(){wakeFilm();if(tRun||!v.classList.contains('is-on'))return;tRun=1;requestAnimationFrame(toonStep);}).observe(v,{attributes:true,attributeFilter:['class']});})();
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;sync();},{threshold:.05}).observe(v.parentNode);
 document.addEventListener('visibilitychange',sync);
 new MutationObserver(function(rs){for(var i=0;i<rs.length;i++)if(rs[i].target===root){sync();return;}}).observe(root,{attributes:true,attributeFilter:['class']});
