@@ -139,6 +139,26 @@ def _pad(w):
     return ((':not(' + '#_' * a + ')') if a else '') + ((':not(' + '._' * b + ')') if b else '') + ((':not(' + ' '.join(['_'] * c) + ')') if c else '')
 
 
+def _keys(sel):
+    """Every key an element matching sel must carry one of: [its own key], or through a list in its last compound the
+    keys of all that list's entries. None if some element could match without any."""
+    k = _key(sel)
+    if k: return [k]
+    sel = sel.strip()
+    ps = _parts(sel[_last_compound(sel):])
+    if ps is None: return None
+    for kind, t in ps:
+        if kind == 'pseudo' and t.startswith(':is(') or kind == 'pseudo' and t.startswith(':where('):
+            out = []
+            for a in _split_top(t[t.index('(') + 1:-1], ','):
+                ks = _keys(a)
+                if not ks: out = None; break
+                for x in ks:
+                    if x not in out: out.append(x)
+            if out: return out
+    return None
+
+
 def bucket_selector(sel):
     """One selector -> the selectors to write in its place (itself, unless it ends in a list)."""
     st = _last_compound(sel)
@@ -149,11 +169,13 @@ def bucket_selector(sel):
         if k == 'pseudo' and _LIST.match(t):
             args = _split_top(t[t.index('(') + 1:-1], ',')
             if len(args) < 2: return [sel]                 # one entry: the browser files it by that entry
-            keys = []
+            keys, akeys = [], []
             for a in args:
-                kk = _key(a)
-                if kk is None: return [sel]                # an entry with no ending to file under: leave the rule be
-                if kk not in keys: keys.append(kk)
+                ks = _keys(a)
+                if not ks: return [sel]                    # an entry with no ending to file under: leave the rule be
+                akeys.append(ks)
+                for kk in ks:
+                    if kk not in keys: keys.append(kk)
             head = sel[:st] + ''.join(x for _, x in ps[:idx])
             rest = ''.join(x for _, x in ps[idx + 1:])
             if re.search(r'-(?:moz|ms|o)-', t):             # an entry Chrome may drop as unknown: its weight is not known here
@@ -161,11 +183,44 @@ def bucket_selector(sel):
             pad = _pad(max(specificity(a) for a in args)) if t.startswith(':is(') else ''
             out = []
             for kk in keys:
-                mine = [a.strip() for a in args if _key(a) == kk]
+                mine = [a.strip() for a, ks in zip(args, akeys) if kk in ks]
                 body = '' if mine == [kk] else ':where(' + ','.join(mine) + ')'
                 out.append(head + ':where(' + kk + ')' + body + pad + rest)
             return out
     return [sel]
+
+
+def _insert_pad(sel, pad):
+    """sel with pad added to its last compound, before a pseudo-element if it has one."""
+    if not pad: return sel
+    st = _last_compound(sel); ps = _parts(sel[st:])
+    if ps and ps[-1][0] == 'pe': return sel[:st] + ''.join(x for _, x in ps[:-1]) + pad + ps[-1][1]
+    return sel + pad
+
+
+_ROOT_PREFIX = re.compile(r'\A(?::root(?:\.[\w-]+)*\s+)?')
+
+
+def expand_ancestor_list(sel):
+    """`:root.psy :is(.a .b, .c) *` -> `:root.psy .a .b *, :root.psy .c *` (same weight, padded as above). A rule that
+    ends in "any element" is tried on every element; the browser can turn most away at once by the classes it knows an
+    element's ancestors carry - but it cannot read them out of a list. Only a list standing alone right after :root
+    (or at the start) is opened: there "inside one of these" and "inside this one" mean the same, the root being above
+    every entry. [sel] when it does not apply."""
+    m = _ROOT_PREFIX.match(sel); head = m.group(0); i = len(head)
+    if not sel.startswith(':is(', i): return [sel]
+    e = _match_close(sel, i + 3)
+    if e >= len(sel) or sel[e] not in ' >+~': return [sel]          # the list must be a compound of its own
+    args = [a.strip() for a in _split_top(sel[i + 4:e - 1], ',')]
+    if len(args) < 2 or any(re.search(r':root|\bhtml\b|&|-(?:moz|ms|o)-', a) for a in args): return [sel]
+    rest = sel[e:]
+    top = max(specificity(a) for a in args)
+    out = []
+    for a in args:
+        w = specificity(a); d = tuple(x - y for x, y in zip(top, w))
+        if min(d) < 0: out.append(_insert_pad(head + ':where(' + a + ')' + rest, _pad(top)))
+        else: out.append(_insert_pad(head + a + rest, _pad(d)))
+    return out
 
 
 def bucketize(css):
@@ -195,6 +250,7 @@ def bucketize(css):
                     s = s.strip()
                     if not s: continue
                     new = bucket_selector(s)
+                    if new == [s] and _key(s) is None: new = expand_ancestor_list(s)
                     if len(new) > 1: made[0] += 1; made[1] += len(new)
                     sels += new
                 res.append(','.join(sels) + css[j:close])
