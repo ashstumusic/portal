@@ -919,7 +919,7 @@ t.addEventListener('pointerleave',function(){if(cur)cur.classList.remove('is-hom
 addEventListener('resize',soon);addEventListener('load',soon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);
 if('ResizeObserver' in window){var ro=new ResizeObserver(soon);ro.observe(nav);nav.querySelectorAll('.nav-tv, .k-si--bar, .nav-platforms').forEach(function(e){ro.observe(e);});}
 if('MutationObserver' in window)new MutationObserver(soon).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});   /* (class too: the logo hides while the big name shows, owner 2026-12-08) */
-soon();setTimeout(soon,600);setTimeout(soon,2000);   /* (in the next frame, not at once: read in the middle of the page being built, it made the browser work out styles and layout early, out of turn) */
+place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page is built: 2026-12-11, moving this to the next frame made the first paint ~280ms later on a desktop - the layout it asks for early is the one the first paint needs anyway) */
 })();</script>
 <!-- Hover filters for the streaming logos (pt-gold in use): the coloured shape turns
      solid gold (pt-mono: black); white details stay white and cut-outs stay transparent. -->
