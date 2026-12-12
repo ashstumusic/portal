@@ -907,8 +907,9 @@ var t=document.createElement('div');t.className='nav-tv-home';t.setAttribute('ar
 var st={position:'absolute',display:'none',margin:'0',padding:'0',border:'0',background:'transparent','z-index':'60',cursor:'pointer','border-radius':'8px','-webkit-tap-highlight-color':'transparent','pointer-events':'auto'};
 for(var k in st)t.style.setProperty(k,st[k],'important');nav.appendChild(t);var cur=null;
 function shown(){var l=nav.querySelectorAll('.nav-tv');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.width>4&&r.height>4&&!l[i].classList.contains('shut')&&getComputedStyle(l[i]).visibility!=='hidden')return l[i];}return null;}
-function place(){var v=shown();if(cur&&cur!==v)cur.classList.remove('is-home-hover');cur=v;if(!v){t.style.setProperty('display','none','important');return;}
-  var r=v.getBoundingClientRect(),n=nav.getBoundingClientRect();
+var last='';function place(){var v=shown();if(cur&&cur!==v)cur.classList.remove('is-home-hover');cur=v;if(!v){if(last!=='none'){last='none';t.style.setProperty('display','none','important');}return;}
+  var r=v.getBoundingClientRect(),n=nav.getBoundingClientRect(),k=[(r.left-n.left-nav.clientLeft),(r.top-n.top-nav.clientTop),r.width,r.height].join();
+  if(k===last)return;last=k;   /* (2026-12-11, speed: written only when it moved - each write made the browser lay the toolbar out again) */
   t.style.setProperty('left',(r.left-n.left-nav.clientLeft)+'px','important');t.style.setProperty('top',(r.top-n.top-nav.clientTop)+'px','important');
   t.style.setProperty('width',r.width+'px','important');t.style.setProperty('height',r.height+'px','important');t.style.setProperty('display','block','important');}
 var q=0;function soon(){if(!q)q=requestAnimationFrame(function(){q=0;place();});}
@@ -918,7 +919,7 @@ t.addEventListener('pointerleave',function(){if(cur)cur.classList.remove('is-hom
 addEventListener('resize',soon);addEventListener('load',soon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);
 if('ResizeObserver' in window){var ro=new ResizeObserver(soon);ro.observe(nav);nav.querySelectorAll('.nav-tv, .k-si--bar, .nav-platforms').forEach(function(e){ro.observe(e);});}
 if('MutationObserver' in window)new MutationObserver(soon).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});   /* (class too: the logo hides while the big name shows, owner 2026-12-08) */
-place();setTimeout(place,600);setTimeout(place,2000);
+soon();setTimeout(soon,600);setTimeout(soon,2000);   /* (in the next frame, not at once: read in the middle of the page being built, it made the browser work out styles and layout early, out of turn) */
 })();</script>
 <!-- Hover filters for the streaming logos (pt-gold in use): the coloured shape turns
      solid gold (pt-mono: black); white details stay white and cut-outs stay transparent. -->
@@ -7282,7 +7283,8 @@ function toonKey(a){var t=toons[0];if(!t||a===tLast)return;tLast=a;t.el.style.se
   /* (owner, an hour later, screenshot of the blue second printing: "im not liking this logo effect" - it is gone. Over the reel
      the name is exactly the name: its own colours, its red block, nothing added and nothing dulled.) */
   if(t.k)t.k.style.setProperty('opacity','0','important');}
-function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonStep);else{tRun=0;toonKey(0);}}
+function toonStep(ts){var a=parseFloat(v._opT===ts&&ts!==undefined?v._op:getComputedStyle(v).opacity)||0;   /* (2026-12-11, speed: in a frame where the film's own loop has just read the reel's fade, that reading is used - reading it again after the other loop's changes made the browser work out styles a second time each frame) */
+toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonStep);else{tRun=0;toonKey(0);}}
 (function(){var h=document.querySelector('#hero-brand .hero-name'),n=document.querySelector('.nav-logo .hero-name');
   /* (owner, 2026-12-05 evening, screenshot of the toolbar: "ensure the logo stands out against the background fill of the toolbar" - the
      name's dark ink edge vanished into the dark toolbar and took the purple and blue letters with it. A cream keyline was tried and
@@ -7364,7 +7366,7 @@ function toonStep(){var a=parseFloat(getComputedStyle(v).opacity)||0;toonKey(a);
       if(alive&&t-lastSeed>41){lastSeed=t;seed=seed%97+1;turb.setAttribute('seed',seed);}   /* (its grain moves with the film's, 24 times a second) */
       if(on!==wasOn){wasOn=on;dust.style.opacity=on?'1':'0';v.style.setProperty('animation',on?'gate-weave 2.2s steps(1,end) infinite':'none','important');if(!on)g.clearRect(0,0,W,H);
         if(on&&brand&&live){brand.style.setProperty('animation','none','important');void brand.offsetWidth;brand.style.setProperty('animation','gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite','important');}}   /* (the name's weave restarted with the film's, so the two move as one) */
-      if(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')){var op=getComputedStyle(v).opacity;if(op!==lastOp){lastOp=op;box.style.setProperty('--reel',op);filmName(parseFloat(op)||0);var f=parseFloat(op)||0,up=f>=(parseFloat(lastDipF)||0);lastDipF=f;dip.style.opacity=up?(Math.min(1,4*f*(1-f))*.9).toFixed(3):'0';   /* (owner, 2026-12-06: "when the video is fading out, just fade right into the next photo, dont fade to black" - only the film's coming in dips through black; going out, it dissolves straight into the photo) */}}   /* (the section's film: as strong as the film is showing) */
+      if(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')){var op=getComputedStyle(v).opacity;v._op=op;v._opT=t;if(op!==lastOp){lastOp=op;box.style.setProperty('--reel',op);filmName(parseFloat(op)||0);var f=parseFloat(op)||0,up=f>=(parseFloat(lastDipF)||0);lastDipF=f;dip.style.opacity=up?(Math.min(1,4*f*(1-f))*.9).toFixed(3):'0';   /* (owner, 2026-12-06: "when the video is fading out, just fade right into the next photo, dont fade to black" - only the film's coming in dips through black; going out, it dissolves straight into the photo) */}}   /* (the section's film: as strong as the film is showing) */
       if(!on||t-last<41)return;last=t;   /* (once per frame of film: 24 a second, as the reel runs) */
       if(dSz[0]!==W||dSz[1]!==H){W=dust.width=dSz[0];H=dust.height=dSz[1];}   /* (its size from a size watcher, not measured 24 times a second: each measuring made the browser work out the page's styles again - 2026-12-11) */
       g.clearRect(0,0,W,H);if(Math.random()>.14)return;   /* (most frames are clean: dirt on about one frame in seven) */
@@ -7432,11 +7434,11 @@ function kind(b){
    (a section's Listen on / Watch on, the latest release's), the bubble is white, its label black, and each button gets
    a fine grey edge so it still reads as a button on the white) */
 function bubble(b){var box=b.closest('.sec-listen, .featured-btns, .rel-listen');if(!box)return;
-  if(!box._w){var cs=getComputedStyle(box),bg=cs.backgroundColor,has=(bg&&bg!=='transparent'&&!/, 0\)$/.test(bg))||cs.boxShadow!=='none'||parseFloat(cs.borderTopWidth)>0;/* (on phones the row had no plate of its own; it gets the same one, so it stands apart there too) */
-    if(false&&!has){box._w=2;}else{box._w=1;
+  if(!box._w){/* (on phones the row had no plate of its own; it gets the same one, so it stands apart there too) */
+    {box._w=1;   /* (2026-12-11, speed: the two style reads that stood here - the row's own plate and the Music card's colour - fed nothing any more, and each one made the browser work out the page's styles again in the middle of painting the buttons, ~40ms a time on a phone) */
     /* (owner, 2026-12-04, after asking for it white: 'make the "listen on" card dark like the section cards, but the streaming
        buttons themselves stay white' - the card takes a section card's own dark face and edge; its label is light again) */
-    var sc=getComputedStyle(document.querySelector('#music')||document.body),sb=sc.backgroundColor,dark=(sb&&!/, 0\)$/.test(sb)&&sb!=='transparent')?sb:'rgb(18,20,27)';
+    
     /* (owner, later: "make the listen on bubbles visually distinct from the card behind them" - the bubble is a lifted plate: a
        lighter, bluer glass than the card, a bright hairline all round and a soft shadow under it) */
     box.style.setProperty('background','linear-gradient(180deg, rgba(70,78,104,.72), rgba(44,50,70,.72))','important');box.style.setProperty('backdrop-filter','blur(14px) saturate(1.3)','important');box.style.setProperty('-webkit-backdrop-filter','blur(14px) saturate(1.3)','important');
