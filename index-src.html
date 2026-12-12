@@ -7435,7 +7435,7 @@ function kind(b){
    a fine grey edge so it still reads as a button on the white) */
 function bubble(b){var box=b.closest('.sec-listen, .featured-btns, .rel-listen');if(!box)return;
   if(!box._w){/* (on phones the row had no plate of its own; it gets the same one, so it stands apart there too) */
-    {box._w=1;   /* (2026-12-11, speed: the two style reads that stood here - the row's own plate and the Music card's colour - fed nothing any more, and each one made the browser work out the page's styles again in the middle of painting the buttons, ~40ms a time on a phone) */
+    {box._w=1;var cs=getComputedStyle(box);   /* (its corner radius is read below. 2026-12-11: the row's plate test and the Music card's colour, read here too, fed nothing any more) */
     /* (owner, 2026-12-04, after asking for it white: 'make the "listen on" card dark like the section cards, but the streaming
        buttons themselves stay white' - the card takes a section card's own dark face and edge; its label is light again) */
     
