@@ -8154,6 +8154,18 @@ var ar=a.getBoundingClientRect(),rr=r.getBoundingClientRect();if(ar.left<rr.left
     var old = function() { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { if (document.execCommand('copy')) done(); } catch (e) {} ta.remove(); b.focus(); };   /* ("Copied" only when it was; and the button keeps the focus the hidden field took) */
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, old); else old();
   });
+  /* (owner, 2026-12-12: "make the email copy to clipboard upon click, activating the button as well" - a click or tap on the address
+     itself copies it, and the Copy button beside it is pressed with it: it dips as under a finger, then says "Copied to clipboard" with
+     its tick, and screen readers hear "Email address copied". Not when words are being selected, so the address can still be picked
+     out by hand. The Copy button stays the way in for keyboards, so the address adds no second stop.) */
+  var addr = document.querySelector('#contact .contact-address');
+  if (addr) { addr.style.setProperty('cursor', 'pointer', 'important'); addr.title = 'Click to copy';
+    addr.addEventListener('click', function(e) {
+      var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed && String(sel).trim()) { e.stopPropagation(); return; }
+      e.stopPropagation();   /* (a click in an open card closes it - not this one: it copies) */
+      b.style.setProperty('transform', 'scale(.97)', 'important'); setTimeout(function() { b.style.removeProperty('transform'); }, 140);
+      b.click();
+    }); }
   /* (a click anywhere else on the contact card presses Copy: owner, 2026-11-28, "when you click the contact card, make it
      select the copy to clipboard button" - not on its own buttons or the address link, nor when words are being selected) */
   var card = document.getElementById('contact');
