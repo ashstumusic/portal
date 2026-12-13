@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import song_keys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ICON_V = hashlib.sha256(open(os.path.join(ROOT, 'favicon.svg'), 'rb').read()).hexdigest()[:8]   # (the icons' version, as build-fast.py gives the home page: a browser that kept an old icon fetches the new one)
 SITE = 'https://ashstu.art'
 ARTIST = 'ash stu'
 ARTIST_FULL = 'Ashton Stubblefield'
@@ -234,9 +235,9 @@ def page(title, description, canonical, og_type, image, image_alt, body, jsonld,
 <meta name="twitter:description" content="{esc(description)}">
 <meta name="twitter:image" content="{esc(image)}">
 <meta name="twitter:image:alt" content="{esc(image_alt)}">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v={ICON_V}" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v={ICON_V}" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v={ICON_V}">
 <script type="application/ld+json">
 {json.dumps(jsonld, ensure_ascii=False, indent=1)}
 </script>

@@ -242,6 +242,11 @@ for _n in ('favicon.ico', 'apple-touch-icon.png', 'site.webmanifest'):
     assert f'href="{_n}"' in html, _n
     html = html.replace(f'href="{_n}"', f'href="{_n}?v={_fv}"')
 html = html.replace('<link href="favicon.svg"', f'<link href="favicon.svg?v={_fv}"')   # the vector icon (browsers that take SVG icons prefer it)
+# (the pages made apart from this one - the 404 page, the privacy page - get the same version, or a browser that kept the old icon shows it there)
+for _pg in ('404.html', os.path.join('privacy', 'index.html')):
+    _t = open(_pg, encoding='utf-8').read()
+    _u = re.sub(r'href="/(favicon\.(?:svg|ico)|apple-touch-icon\.png)(?:\?v=[0-9a-f]+)?"', lambda m: f'href="/{m.group(1)}?v={_fv}"', _t)
+    if _u != _t: open(_pg, 'w', encoding='utf-8').write(_u)
 
 # minify JSON-LD
 def min_jsonld(m):
