@@ -505,6 +505,7 @@
     input.setAttribute('aria-expanded', String(m === 'search'));
     if (m === 'search') { all = gatherItems(); active = 0; render(); }
     else { list.replaceChildren(); input.removeAttribute('aria-activedescendant'); renderMenu(null); }
+    if (typeof placePin === 'function' && dlg.open) placePin();
   }
   menuBox.addEventListener('click', (e) => {
     const l = e.target.closest('.k-menu-link'), r = e.target.closest('.settings-row'), f = e.target.closest('.settings-fold');
@@ -604,6 +605,44 @@
     barSearch = makeSearch(box, {}); root.classList.add('k-inline-search'); }
   const menuBtns = () => $$('.nav-toggle, .k-settings-btn');
   function syncMenuBtns(open) { const m = open && dlg.dataset.mode === 'menu'; for (const b of menuBtns()) { b.setAttribute('aria-expanded', String(m)); if (b.matches('.nav-toggle')) b.setAttribute('aria-label', m ? 'Close menu' : 'Open menu'); } }
+  // (owner, 2026-12-12: "make the menu button highlight the same as the listen button, and remain visible while the menu is open, instead
+  // of the close button, on mobile") - where the toolbar's Menu button opens the menu (phones, tablets), the panel opens below the
+  // toolbar, the dimming starts below it too, and a gold Menu button stands exactly where the toolbar's is (the page behind a modal
+  // dialog cannot be pressed, so this one lives in the dialog): pressing it closes the menu. The red Close button is not shown there.
+  const pin = doc.createElement('button');
+  pin.type = 'button'; pin.className = 'k-menu-pin'; pin.hidden = true;
+  pin.setAttribute('aria-label', 'Close menu'); pin.setAttribute('aria-expanded', 'true');
+  pin.innerHTML = '<span class="kmp-bar"></span><span class="kmp-bar"></span><span class="kmp-bar"></span><span class="kmp-word" aria-hidden="true">Menu</span>';
+  pin.addEventListener('click', (e) => { e.stopPropagation(); closePalette(); });
+  dlg.prepend(pin);
+  const pinCss = doc.createElement('style');
+  pinCss.textContent = '.k-menu-pin{position:fixed;z-index:9;margin:0;padding:0;border:0;border-radius:12px;background:#F7C549;color:#111;box-shadow:inset 0 0 0 1px #F7C549,0 0 14px rgba(247,197,73,.45);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}'
+    + '.k-menu-pin[hidden]{display:none}.k-menu-pin:focus{outline:none}.k-menu-pin:focus-visible{outline:2px solid #fff;outline-offset:2px}'
+    + '.k-menu-pin .kmp-bar{position:absolute;left:calc(50% - 8px);width:16px;height:2px;border-radius:2px;background:currentColor}'
+    + '.k-menu-pin .kmp-bar:nth-child(1){top:9px}.k-menu-pin .kmp-bar:nth-child(2){top:14px}.k-menu-pin .kmp-bar:nth-child(3){top:19px}'
+    + '.k-menu-pin .kmp-word{position:absolute;left:0;right:0;top:29px;text-align:center;white-space:nowrap}';
+  doc.head.append(pinCss);
+  const pinBack = doc.createElement('style'); doc.head.append(pinBack);
+  function placePin() {
+    const t = $$('.nav-toggle').find((x) => x.offsetWidth && x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden' && !x.closest('[hidden]'));
+    const on = dlg.open && dlg.dataset.mode === 'menu' && !!t;
+    const box = $('.k-palette-box', dlg), cls = $('.k-palette-close', dlg);
+    dlg.classList.toggle('k-pinned', on); pin.hidden = !on;
+    if (!on) { pinBack.textContent = ''; for (const k of ['margin-top', 'max-height', 'overflow-y', 'overscroll-behavior']) box?.style.removeProperty(k); cls?.style.removeProperty('display'); menuBox.style.removeProperty('max-height'); menuBox.style.removeProperty('overflow-y'); return; }
+    const r = t.getBoundingClientRect(), bar = t.closest('.nav') || t.parentElement;
+    const nb = Math.round(Math.max(r.bottom, bar.getBoundingClientRect().bottom));
+    const w = $('.btn-word', t), f = w ? getComputedStyle(w) : null;
+    pin.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` + (f ? `;font:${f.font};letter-spacing:${f.letterSpacing}` : '');
+    const p = pin.getBoundingClientRect();   // (if the dialog itself is ever moved, put the button back over the toolbar's)
+    if (Math.abs(p.left - r.left) > 0.5 || Math.abs(p.top - r.top) > 0.5) { pin.style.left = (2 * r.left - p.left) + 'px'; pin.style.top = (2 * r.top - p.top) + 'px'; }
+    pinBack.textContent = `.k-palette.k-pinned::backdrop{top:${nb}px !important}`;
+    box?.style.setProperty('margin-top', (nb + 8) + 'px', 'important');
+    box?.style.setProperty('max-height', `calc(100dvh - ${nb + 16}px)`, 'important'); box?.style.setProperty('overflow-y', 'auto', 'important'); box?.style.setProperty('overscroll-behavior', 'contain', 'important');   // (a phone on its side: the whole menu scrolls in the room under the toolbar)
+    cls?.style.setProperty('display', 'none', 'important');
+    menuBox.style.setProperty('max-height', 'none', 'important'); menuBox.style.setProperty('overflow-y', 'visible', 'important');   // (one scroller, not a list scrolling inside a box that scrolls)
+  }
+  // (the toolbar lays itself out again a moment after a resize or a turn of the phone: follow it until it has settled)
+  addEventListener('resize', () => { if (!dlg.open) return; placePin(); requestAnimationFrame(placePin); setTimeout(placePin, 150); setTimeout(placePin, 450); }, { passive: true });
   function openPalette(opts) {
     if (dlg.open) return;
     const menu = !!(opts && opts.menu);
@@ -615,6 +654,7 @@
     dlg.showModal();
     setMode(menu ? 'menu' : 'search');
     syncMenuBtns(true);
+    placePin();
     dlg.setAttribute('aria-label', menu ? (matchMedia(PHONE_BAR).matches ? 'Menu' : 'Site settings') : 'Search');
     // PATTERN (menu dialog): a native <dialog> opened with showModal(), so the page behind is inert and Tab stays inside.
     // Focus starts on the first SECTION button (phones) or the first setting (wide screens), never on a streaming
@@ -636,6 +676,7 @@
     dlg.close();
     palette.open = false;
     syncMenuBtns(false);
+    placePin();
     if (restore && opener?.isConnected) opener.focus();
     // After a finger closed it, the button would keep its focus colour (gold) until something else was tapped: let go of it.
     // (Keyboard and mouse keep focus on the button, as they should.)
@@ -652,7 +693,7 @@
   });
   dlg.addEventListener('click', (e) => { if (e.target === dlg) closePalette(); });
   $('.k-palette-close', dlg).addEventListener('click', () => closePalette());
-  dlg.addEventListener('close', () => { if (dlg.open) return; palette.open = false; syncMenuBtns(false); });   // the event arrives a moment after closing: if the sheet was reopened meanwhile (fast double press), it must not mark the buttons closed
+  dlg.addEventListener('close', () => { if (dlg.open) return; palette.open = false; syncMenuBtns(false); placePin(); });   // the event arrives a moment after closing: if the sheet was reopened meanwhile (fast double press), it must not mark the buttons closed
   doc.addEventListener('keydown', (e) => {
     const typing = /^(input|textarea|select)$/i.test(doc.activeElement?.tagName || '') || doc.activeElement?.isContentEditable;
     if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (barSearch && barSearch.offsetWidth) { if (dlg.open) closePalette(false); barSearch.focus(); barSearch.select(); } else if (!dlg.open) openPalette(); else closePalette(); }
