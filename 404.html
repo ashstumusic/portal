@@ -8,21 +8,19 @@
 <title>Page not found | Ash Stu</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="preload" href="/Fonts/subsetted/Boiled-Pasta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/Fonts/subsetted/SF-Pro.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* The page GitHub Pages serves for any address that does not exist (it is used at every depth of the site, so every
    address in it starts with "/"). Self-contained on purpose: the site's own fonts and colours, no scripts.
    Accessibility: one heading, plain words, two real links with 44px targets and a visible focus ring; nothing moves. */
-@font-face { font-family: 'Logo'; src: url('/Fonts/subsetted/Boiled-Pasta.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'UI'; src: url('/Fonts/subsetted/SF-Pro.woff2') format('woff2'); font-weight: 1 1000; font-display: swap; }
 * { box-sizing: border-box; margin: 0; }
 html { color-scheme: dark; }
 body { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 32px 20px; background: #07090C; color: #F2F4F6; font: 400 18px/1.55 'UI', system-ui, sans-serif; text-align: center; }
 main { max-width: 34rem; }
-.name { display: inline-block; font: 400 clamp(56px, 16vw, 104px)/1 'Logo', cursive; color: #F7C549; text-decoration: none; filter: drop-shadow(3px 3px 0 rgb(223 43 44 / .55));
-  /* (the name as it is everywhere else on the site: lower case, in its own spectrum - it stood here in capitals and plain gold) */
-  background: linear-gradient(90deg, #5EB547 0%, #F9B92E 17%, #F07F24 33%, #D9383F 50%, #94449A 67%, #1A9AD6 83%, #5EB547 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding: 0 .08em .12em; }
+.name { display: inline-block; line-height: 0; border-radius: 12px; }
+.name img { display: block; width: clamp(140px, 36vw, 200px); height: auto; }
+  /* (the site's logo, as the toolbar shows it - the six blocks - in place of the hand-drawn name, which is the home page's big title only: owner, 2026-12-12, "update the logo on the 404 page ... to be the toolbar corporate logo instead") */
 h1 { margin: 28px 0 10px; font: 700 clamp(24px, 5vw, 32px)/1.2 'UI', system-ui, sans-serif; }
 p { color: rgb(242 244 246 / .82); }
 nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
@@ -32,12 +30,12 @@ a:focus-visible { outline: 3px solid #F7C549; outline-offset: 3px; border-radius
 /* Phones: one even column (wrapping left "Videos" alone on a second row) */
 @media (max-width: 480px) { nav { flex-direction: column; align-items: center; } nav a { justify-content: center; width: min(100%, 280px); } }
 nav a svg { flex: none; }   /* (every button: a picture and a word) */
-@media (forced-colors: active) { nav a { border: 1px solid ButtonText; } .name { filter: none; background: none; -webkit-text-fill-color: currentColor; color: LinkText; } }
+@media (forced-colors: active) { nav a { border: 1px solid ButtonText; } .name { outline: 1px solid LinkText; outline-offset: 4px; } }
 </style>
 </head>
 <body>
 <main>
-  <a class="name" href="/" aria-label="ash stu, home page">ash stu</a>
+  <a class="name" href="/" aria-label="ash stu, home page"><img src="/Images/embedded/ash-stu-logo.svg?v=18" alt="" width="200" height="135"></a>
   <h1>This page isn’t here</h1>
   <p>The address may be mistyped, or the page may have moved. The music, videos and lyrics are all on the home page.</p>
   <nav aria-label="Where to go">
