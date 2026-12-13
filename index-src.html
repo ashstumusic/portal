@@ -3866,6 +3866,9 @@ function kitShowUrl(u) {   // (a web address as it is shown: short; the link kee
   if (s.length > 44 && s.indexOf('?') > 0) s = s.slice(0, s.indexOf('?'));
   return s;
 }
+function kitSignLines(D) {   // (a signed letter's sign-off - "Sincerely," and the printed name under the signature - set flush right with the signature, in every format: owner, 2026-12-12, "on the promise document, make the signature blocks 3 lines be right aligned")
+  var i = -1; D.blocks.forEach(function(b, k) { if (i < 0 && b.t === 'p' && b.s === 'Sincerely,') i = k; }); if (i < 0) return [];
+  var j = i + 1; while (j < D.blocks.length && D.blocks[j].t === 'gap') j++; return D.blocks[j] && D.blocks[j].t === 'p' ? [D.blocks[i], D.blocks[j]] : [D.blocks[i]]; }
 function kitDocKind(title) { return /promise|privacy/i.test(title) ? 'PRIVACY' : 'PRESS KIT'; }
 /* (a document's formal title - the browser tab's, the file's own, the page footers' - beside its bigger, informal heading: the promise is headed "My Privacy & Safety Promise" and titled "Privacy & Safety Promise". Owner, 2026-12-10.) */
 /* (the words at the top right of a document, over its web address: what it is. Owner, 2026-12-10: "update the header, the bit above the web link, PRIVACY" - it now names the promise by its title) */
@@ -3929,7 +3932,7 @@ var KIT_PAPER_CSS = (function(K) { var c = function(h) { return '#' + h; };
   '*{box-sizing:border-box;margin:0;padding:0}' +
   '.sheet{max-width:' + K.W + 'pt;margin:0 auto;padding:' + K.HEAD + 'pt ' + K.M + 'pt 36pt;background:#fff;color:' + c(K.INK) + ';font:' + K.body[0] + 'pt/' + K.body[1] + 'pt Helvetica,Arial,sans-serif;text-align:left;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}' +
   'a{color:' + c(K.LINK) + ';text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}a:focus-visible{outline:2pt solid ' + c(K.LINK) + ';outline-offset:1pt}' +
-  '.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12pt;padding-bottom:8.4pt;border-bottom:.6pt solid ' + c(K.RULE) + '}' +
+  '.head{display:flex;flex-direction:column;align-items:center;gap:7pt;padding-bottom:8.4pt;border-bottom:.6pt solid ' + c(K.RULE) + '}.head .site{display:block;font-size:' + K.meta + 'pt;line-height:1;letter-spacing:.2pt;color:' + c(K.GREY) + ';text-box:trim-both cap alphabetic}'   /* (the letterhead centred, and only the logo and the site's address: owner, 2026-12-12, "on documents, make the header center the content, and be just the logo and site domain") */ +
   '.brand{isolation:isolate;position:relative}.brand .b{position:relative}' +
   '.brand::after{content:"";position:absolute;z-index:-1;background:#' + K.tileRim + ';width:' + (2 * K.tileJoin * K.tile).toFixed(3) + 'pt;height:' + (2 * K.tileJoin * K.tile).toFixed(3) + 'pt;left:calc(' + (K.tileOutW + K.lean.left * K.tile + K.joinCols[0] * K.tile + (K.joinCols[0] - .5) * K.tileGap - K.tileJoin * K.tile).toFixed(3) + 'pt);top:calc(' + (K.tileOutW + K.lean.top * K.tile + K.tile + K.tileRowGap / 2 - K.tileJoin * K.tile).toFixed(3) + 'pt)}' +   /* (the join of s, h, t and u) */   /* (each block's outer border is its own outer shadow, not a layer behind it: the leaning block, turned by a transform, painted that layer OVER its own colour and showed grey - owner, 2026-12-09, "ensure the a on the document corporate logo is filled with color and not grey") */
   '.brand::before{content:"";position:absolute;z-index:-1;background:#' + K.tileRim + ';width:' + (2 * K.tileJoin * K.tile).toFixed(3) + 'pt;height:' + (2 * K.tileJoin * K.tile).toFixed(3) + 'pt;left:calc(' + (K.tileOutW + K.lean.left * K.tile + K.joinCols[1] * K.tile + (K.joinCols[1] - .5) * K.tileGap - K.tileJoin * K.tile).toFixed(3) + 'pt);top:calc(' + (K.tileOutW + K.lean.top * K.tile + K.tile + K.tileRowGap / 2 - K.tileJoin * K.tile).toFixed(3) + 'pt)}' +      /* (each block's outer border is its own outer shadow, not a layer behind it: the leaning block, turned by a transform, painted that layer OVER its own colour and showed grey - owner, 2026-12-09, "ensure the a on the document corporate logo is filled with color and not grey") */
@@ -3947,7 +3950,7 @@ var KIT_PAPER_CSS = (function(K) { var c = function(h) { return '#' + h; };
   '.rel{line-height:17pt}.rel b{font-size:' + K.rel[0] + 'pt;margin-right:8pt}.rel span{font-size:' + K.rel[1] + 'pt;color:' + c(K.GREY) + '}' +
   '.song{margin:' + K.songBefore + 'pt 0 8pt}h3{font-size:' + K.song[0] + 'pt;line-height:' + K.song[1] + 'pt;letter-spacing:-.2pt;font-weight:700}.song p{font-size:' + K.from + 'pt;line-height:14pt;font-style:italic;color:' + c(K.GREY) + '}' +
   '.line{line-height:' + K.line[1] + 'pt;padding-left:' + K.ind + 'pt;text-indent:-' + K.ind + 'pt}' +
-  '.sig{display:block;width:150pt;max-width:60%;height:auto;margin:4pt 0 -6pt -3pt;filter:brightness(0)}' +   // (owner, 2026-12-06: "make my signature black on the promise doc. and tighten the signature and the print name together vertically")
+  '.sig{display:block;width:150pt;max-width:60%;height:auto;margin:4pt -3pt -6pt auto;filter:brightness(0)}.sign{text-align:right}' +   // (owner, 2026-12-06: "make my signature black on the promise doc. and tighten the signature and the print name together vertically")
   '@media screen and (forced-colors:none){.sig{filter:none;object-position:-300vw 0;background:' + c(K.INK) + ';-webkit-mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat;mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat}}' +
   '.foot{display:flex;justify-content:space-between;gap:12pt;margin-top:36pt;padding-top:8pt;border-top:.6pt solid ' + c(K.RULE) + ';font-size:' + K.foot + 'pt;letter-spacing:.3pt;color:' + c(K.GREY) + ';line-height:11pt}' +
   '.note{padding:30pt 0;color:' + c(K.SOFT) + '}.nb{white-space:nowrap}p,.lead{text-wrap:pretty}' +   /* (no word left alone on a paragraph's last line, as on the promise's page) */
@@ -3967,8 +3970,8 @@ function kitDocPaper(txt, signed) {
     if (full) return a(full, kitShowUrl(full));
     return s.split(KIT_URL).map(function(p, k) { if (!(k % 2)) return escHtml(p); var u = p.replace(/[.,;)]+$/, ''); return a(u, kitShowUrl(u)) + escHtml(p.slice(u.length)); }).join('');
   };
-  var hue = function() { return ' style="--h:#' + KIT_HUES[hn++ % 6] + '"'; };
-  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu">' + 'ashstu'.split('').map(function(c, k) { return '<span class="b' + (k === KIT_DOC.lean.k ? ' lean' : '') + '" aria-hidden="true" style="background:#' + KIT_LOGO_HUES[k] + ';border-radius:' + KIT_DOC.tileRadius + 'pt;box-shadow:0 0 0 ' + KIT_DOC.tileOutW + 'pt #' + KIT_DOC.tileRim + ',inset 0 0 0 ' + KIT_DOC.tileRimW + 'pt #' + KIT_DOC.tileRim + '"><svg viewBox="0 0 ' + KIT_DOC.tile + ' ' + KIT_DOC.tile + '" width="100%" height="100%"><path d="' + kitGlyphSvg(c, 0, 0, KIT_DOC.tile, KIT_DOC.tileFS, 'f') + '" fill="#' + KIT_DOC.tileRim + '"/><path d="' + kitGlyphSvg(c, 0, 0, KIT_DOC.tile, KIT_DOC.tileFS) + '" fill="#' + KIT_DOC.tileInk + '" stroke="#' + KIT_DOC.tileRim + '" stroke-width="' + 2 * KIT_DOC.tileLetterRimW + '"/></svg></span>'; })   /* (each letter its own outline, in a small picture of its block: exact, and the same shape as the PDF's and Word's) */.join('') + '</span><span class="who"><span class="doc">' + escHtml(kitDocLabel(D.title, D)) + '</span><a class="site" href="https://ashstu.art">ashstu.art</a></span></div>');
+  var hue = function() { return ' style="--h:#' + KIT_HUES[hn++ % 6] + '"'; }, SIGN = kitSignLines(D);
+  out.push('<div class="head"><span class="brand" role="img" aria-label="ash stu">' + 'ashstu'.split('').map(function(c, k) { return '<span class="b' + (k === KIT_DOC.lean.k ? ' lean' : '') + '" aria-hidden="true" style="background:#' + KIT_LOGO_HUES[k] + ';border-radius:' + KIT_DOC.tileRadius + 'pt;box-shadow:0 0 0 ' + KIT_DOC.tileOutW + 'pt #' + KIT_DOC.tileRim + ',inset 0 0 0 ' + KIT_DOC.tileRimW + 'pt #' + KIT_DOC.tileRim + '"><svg viewBox="0 0 ' + KIT_DOC.tile + ' ' + KIT_DOC.tile + '" width="100%" height="100%"><path d="' + kitGlyphSvg(c, 0, 0, KIT_DOC.tile, KIT_DOC.tileFS, 'f') + '" fill="#' + KIT_DOC.tileRim + '"/><path d="' + kitGlyphSvg(c, 0, 0, KIT_DOC.tile, KIT_DOC.tileFS) + '" fill="#' + KIT_DOC.tileInk + '" stroke="#' + KIT_DOC.tileRim + '" stroke-width="' + 2 * KIT_DOC.tileLetterRimW + '"/></svg></span>'; })   /* (each letter its own outline, in a small picture of its block: exact, and the same shape as the PDF's and Word's) */.join('') + '</span><a class="site" href="https://ashstu.art">ashstu.art</a></div>');
   out.push('<h1>' + escHtml(D.title) + '</h1>');
   D.blocks.forEach(function(b) {
     var ind = b.ind ? ' ind' : '';
@@ -3977,7 +3980,7 @@ function kitDocPaper(txt, signed) {
     if (b.t === 'meta') out.push('<p class="meta">' + escHtml(b.s) + '</p>');
     else if (b.t === 'from') out.push('<p class="from">' + escHtml(b.s) + '</p>');
     else if (b.t === 'p') {
-      out.push('<p class="' + (b.lead ? 'lead' : /:$/.test(b.s) ? 'b' : '') + ind + '">' + rich(b.s) + '</p>');
+      out.push('<p class="' + (b.lead ? 'lead' : /:$/.test(b.s) ? 'b' : '') + ind + (SIGN.indexOf(b) >= 0 ? ' sign' : '') + '">' + rich(b.s) + '</p>');
       if (signed && b.s === 'Sincerely,') out.push('<img class="sig" src="/Images/signature.svg?v=7" width="589" height="180" alt="Signed: Ashton Stubblefield">');
     }
     else if (b.t === 'h') { out.push('<h2' + hue() + '>' + escHtml(b.s) + '</h2>'); skip = true; }
@@ -4656,21 +4659,21 @@ function kitPdf(txt, sig) {
       var w = wid(hit, f, size); text(hit, cx, yy, f, size, LINK); pg.links.push([cx, yy - 2.5, cx + w, yy + size * .82, kitHref(map[hit])]); cx += w; rest = rest.slice(at + hit.length);
     }
   };
-  // THE LETTERHEAD: the stacked logo at the left; what the document is, and the site, at the right on the same two lines; a hairline
+  // THE LETTERHEAD: the logo centred, the site's address centred under it, a hairline (owner, 2026-12-12: centred, just the logo and the domain)
   newPage();
   var TT = K.tile, TG = K.tileGap, LN = K.lean, OWp = K.tileOutW, oL = OWp + LN.left * TT, top = H - K.HEAD, r1 = top - OWp - LN.top * TT - TT,   /* (measured from the logo's outer border, as Word's picture is) */ r2 = r1 - TT - K.tileRowGap, L1 = r1 + (TT - .718 * K.label) / 2, L2 = r2 + (TT - .718 * K.meta) / 2;   /* (each line's capitals centred on its row of blocks - .718 is Helvetica's cap height - as in the viewer and Word: owner, 2026-12-07, "polish the header on the documents") */
+  var LX = ML + (CW - (oL + 3 * TT + 2 * TG + OWp)) / 2;   /* (the logo's left edge, so its outer border is centred on the text column) */
   var leanCm = function(x, yb) { var a = LN.deg * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), cx = x + TT / 2, cy = yb + TT / 2, ex = cx + LN.dx * TT - (cs * cx + sn * cy), ey = cy - LN.dy * TT - (-sn * cx + cs * cy); return 'q ' + [cs, -sn, sn, cs, ex, ey].map(function(v) { return v.toFixed(5); }).join(' ') + ' cm'; };
-  kitLogoOrder().forEach(function(k0) { var x0 = ML + oL + (k0 % 3) * (TT + TG), y0 = k0 < 3 ? r1 : r2; if (k0 === LN.k) pg.ops.push(leanCm(x0, y0)); rrect(x0 - K.tileOutW, y0 - K.tileOutW, TT + 2 * K.tileOutW, TT + 2 * K.tileOutW, K.tileRadius + K.tileOutW, rgb(K.tileRim)); if (k0 === LN.k) pg.ops.push('Q'); });   /* (the outer border, under every block) */
-  if (K.tileJoin) K.joinCols.forEach(function(jc) { var jxp = ML + oL + jc * TT + (jc - .5) * TG, jyp = r1 - K.tileRowGap / 2, jhp = K.tileJoin * TT; rect(jxp - jhp, jyp - jhp, 2 * jhp, 2 * jhp, rgb(K.tileRim)); });   /* (the join of s, h, t and u) */
-  kitLogoOrder().forEach(function(k) { var ch = 'ashstu'[k], x = ML + oL + (k % 3) * (TT + TG), yb = k < 3 ? r1 : r2; var bw = K.tileRimW;
+  kitLogoOrder().forEach(function(k0) { var x0 = LX + oL + (k0 % 3) * (TT + TG), y0 = k0 < 3 ? r1 : r2; if (k0 === LN.k) pg.ops.push(leanCm(x0, y0)); rrect(x0 - K.tileOutW, y0 - K.tileOutW, TT + 2 * K.tileOutW, TT + 2 * K.tileOutW, K.tileRadius + K.tileOutW, rgb(K.tileRim)); if (k0 === LN.k) pg.ops.push('Q'); });   /* (the outer border, under every block) */
+  if (K.tileJoin) K.joinCols.forEach(function(jc) { var jxp = LX + oL + jc * TT + (jc - .5) * TG, jyp = r1 - K.tileRowGap / 2, jhp = K.tileJoin * TT; rect(jxp - jhp, jyp - jhp, 2 * jhp, 2 * jhp, rgb(K.tileRim)); });   /* (the join of s, h, t and u) */
+  kitLogoOrder().forEach(function(k) { var ch = 'ashstu'[k], x = LX + oL + (k % 3) * (TT + TG), yb = k < 3 ? r1 : r2; var bw = K.tileRimW;
     if (k === LN.k) { var a = LN.deg * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), cx = x + TT / 2, cy = yb + TT / 2, ex = cx + LN.dx * TT - (cs * cx + sn * cy), ey = cy - LN.dy * TT - (-sn * cx + cs * cy); pg.ops.push('q ' + [cs, -sn, sn, cs, ex, ey].map(function(v) { return v.toFixed(5); }).join(' ') + ' cm'); }   /* (the leaning block: turned clockwise about its centre - the page's y runs up - and moved to where it rests) */ rrect(x, yb, TT, TT, K.tileRadius, rgb(K.tileRim)); rrect(x + bw, yb + bw, TT - 2 * bw, TT - 2 * bw, K.tileRadius - bw, rgb(KIT_LOGO_HUES[k])); var gp = kitGlyphPdf(ch, x, yb, TT, K.tileFS); pg.ops.push(col(rgb(K.tileRim)) + ' rg ' + kitGlyphPdf(ch, x, yb, TT, K.tileFS, 'f') + ' f');   /* (the rim's fillets) */ pg.ops.push('q 1 j 1 J ' + (2 * K.tileLetterRimW).toFixed(2) + ' w ' + col(rgb(K.tileRim)) + ' RG ' + gp + ' S Q'); pg.ops.push(col(rgb(K.tileInk)) + ' rg ' + gp + ' f'); if (k === LN.k) pg.ops.push('Q'); });   /* (the letter's own outline: the rim stroked round, then the fill) */   /* (the colour-block logo: six squares, white letters) */
-  var kind = kitDocKind(D.title), klab = kitDocLabel(D.title, D), kw = wid(klab, 'F2', K.label, 1.2) - 1.2; text(klab, ML + CW - kw, L1, 'F2', K.label, GREY, 1.2);
-  var site = 'ashstu.art', sw = wid(site, 'F1', K.meta, .2) - .2; text(site, ML + CW - sw, L2, 'F1', K.meta, GREY, .2); pg.links.push([ML + CW - sw, L2 - 2.5, ML + CW, L2 + 8, 'https://ashstu.art']);
-  rect(ML, r2 - OWp - 9, CW, .6, RULE);
-  y = r2 - OWp - 9 - 26;
+  var kind = kitDocKind(D.title), site = 'ashstu.art', sw = wid(site, 'F1', K.meta, .2) - .2, SB = r2 - OWp - 7 - .718 * K.meta; text(site, ML + (CW - sw) / 2, SB, 'F1', K.meta, GREY, .2); pg.links.push([ML + (CW - sw) / 2, SB - 2.5, ML + (CW + sw) / 2, SB + 8, 'https://ashstu.art']);
+  rect(ML, SB - 8.4, CW, .6, RULE);
+  y = SB - 8.4 - 26;
   wrap(D.title, 'F2', K.title[0], CW).forEach(function(x) { text(x, ML, y - 19, 'F2', K.title[0], INK, -.4); y -= K.title[1]; });
   y -= 4;
-  var sp = 0, hn = 0, sigAt = null;
+  var sp = 0, hn = 0, sigAt = null, SIGN = kitSignLines(D);
   // (the height of a song - its heading and every line down to the next heading - so it can be kept whole on one page)
   var songH = function(bi) { var h = 11 + 8, b0 = D.blocks[bi]; h += wrap(b0.s, 'F2', K.song[0], CW).length * K.song[1] + (b0.from ? 14 : 0);
     for (var j = bi + 1; j < D.blocks.length && D.blocks[j].t !== 'song' && D.blocks[j].t !== 'h'; j++) { var q = D.blocks[j]; h += q.t === 'gap' ? K.gap : q.t === 'line' ? wrap(show(q.s), 'F1', K.line[0], CW - K.ind).length * K.line[1] : K.body[1]; } return h; };
@@ -4683,9 +4686,9 @@ function kitPdf(txt, sig) {
     else if (b.t === 'p') {
       var f = !b.lead && /:$/.test(b.s) ? 'F2' : 'F1', size = b.lead ? K.lead[0] : BS, ld = b.lead ? K.lead[1] : BL, c = b.lead ? SOFT : INK, signing = sig && b.s === 'Sincerely,', sh = signing ? sig.pt * sig.h / sig.w : 0;
       var map = targets(b.s), ls = wrap(show(b.s), f, size, lim); if (signing) need(ld + sh + 29);   // (the signature and the name under it stay with "Sincerely,")
-      ls.forEach(function(ln) { need(ld); rich(ln, x, y - size, f, size, c, map); y -= ld; });
+      var flushR = SIGN.indexOf(b) >= 0; ls.forEach(function(ln) { need(ld); rich(ln, flushR ? ML + CW - wid(ln, f, size) : x, y - size, f, size, c, map); y -= ld; });
       if (b.lead) y -= 8;
-      if (signing) { sigAt = [pg, y - 4]; y -= sh - 1; }   // (the name's capitals about 5pt under the signature's lowest stroke)
+      if (signing) { sigAt = [pg, y - 4, ML + CW - sig.pt]; y -= sh - 1; }   // (the name's capitals about 5pt under the signature's lowest stroke)
     }
     else if (b.t === 'h') {
       if (y < TOP) y -= K.sectionBefore; need(70);   // (a heading never alone at the foot of a page)
@@ -4727,7 +4730,7 @@ function kitPdf(txt, sig) {
   pages.forEach(function(p) {
     var c = p.ops.join('\n');
     if (sigAt && sigAt[0] === p) { var k = sig.pt / sig.w;   /* (the signature's own curves, as filled outlines: sharp at any size, in print too) */
-      c += '\nq ' + k.toFixed(5) + ' 0 0 ' + (-k).toFixed(5) + ' ' + (ML - 3) + ' ' + sigAt[1].toFixed(1) + ' cm ' + col(INK) + ' rg\n' + sig.d.replace(/M([-\d.]+) ([-\d.]+)/g, '$1 $2 m\n').replace(/C([-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+)/g, '$1 c\n').replace(/Z/g, 'h\n') + 'f*\nQ'; }
+      c += '\nq ' + k.toFixed(5) + ' 0 0 ' + (-k).toFixed(5) + ' ' + sigAt[2].toFixed(1) + ' ' + sigAt[1].toFixed(1) + ' cm ' + col(INK) + ' rg\n' + sig.d.replace(/M([-\d.]+) ([-\d.]+)/g, '$1 $2 m\n').replace(/C([-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+)/g, '$1 c\n').replace(/Z/g, 'h\n') + 'f*\nQ'; }
     var cs = add('<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream');
     var an = p.links.map(function(l) { return '<< /Type /Annot /Subtype /Link /Rect [' + l.slice(0, 4).map(function(v) { return v.toFixed(1); }).join(' ') + '] /Border [0 0 0] /A << /S /URI /URI (' + enc(l[4]) + ') >> >>'; }).join(' ');
     kids.push(add('<< /Type /Page /Parent ' + pagesId + ' 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 ' + f1 + ' 0 R /F2 ' + f2 + ' 0 R /F3 ' + f3 + ' 0 R >> >> /Contents ' + cs + ' 0 R' + (an ? ' /Annots [' + an + ']' : '') + ' >>'));
@@ -4808,7 +4811,7 @@ function kitVideoBrand(u8, to) {
 // A text file as a Word document (DOCX), set by the document standard (KIT_DOC): the same letterhead, type, colours and spacing
 // as the PDF, in Arial. Lines are set at exact heights, as in the PDF; the logo is a picture (see the standard's last note).
 function kitDocx(txt, sig) {
-  var K = KIT_DOC, D = kitDocParse(txt), body = [], signed = false, hn = 0, sp = 0, T = function(pt) { return Math.round(pt * 20); }, CWT = T(K.W - 2 * K.M);
+  var K = KIT_DOC, D = kitDocParse(txt), body = [], SIGN = kitSignLines(D), signed = false, hn = 0, sp = 0, T = function(pt) { return Math.round(pt * 20); }, CWT = T(K.W - 2 * K.M);
   var INK = K.INK, SOFT = K.SOFT, GREY = K.GREY, LINK = K.LINK;
   var esc = function(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var run = function(t, o) { o = o || {};
@@ -4833,9 +4836,9 @@ function kitDocx(txt, sig) {
   var WL_LOGO = 8.2, WL_TEXT = 8.2, WL_1 = 12.05, WL_2 = 16.7 - (1.5 - KIT_DOC.tileRowGap), WL_A = .75 + KIT_DOC.tileOutW;   /* (the picture's outer border below the rows lifts them by tileOutW: the lines rise with them) */   /* (rows stacked since 2026-12-09: the top row 1.5pt nearer the bottom one) */
   var kind = kitDocKind(D.title), cellPr = function(w, mb) { return '<w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/><w:tcBorders><w:bottom w:val="single" w:sz="5" w:space="0" w:color="' + K.RULE + '"/></w:tcBorders><w:tcMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/><w:bottom w:w="' + T(mb) + '" w:type="dxa"/></w:tcMar><w:vAlign w:val="bottom"/></w:tcPr>'; };
   var tiny = '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>';   /* (the logo's line at 1pt, so no font's descent adds air under the picture) */
-  var left = logo ? par(drawing(2, 'logo', 'ash stu', 'rId3', null, logo.w, logo.h).replace('<w:r>', '<w:r>' + tiny), { auto: 1, line: 12 }).replace('</w:pPr>', tiny + '</w:pPr>') : par(run('ash stu', { b: 1, sz: K.logo }), { line: 22 });
-  var right = par(run(kitDocLabel(D.title, D), { b: 1, sz: K.label, c: GREY, sp: 24 }), { jc: 'right', line: WL_1 }) + par('<w:fldSimple w:instr=" HYPERLINK &quot;https://ashstu.art&quot; ">' + run('ashstu.art', { sz: K.meta, c: GREY, sp: 4 }) + '</w:fldSimple>', { jc: 'right', line: WL_2, after: T(WL_A) });
-  body.push('<w:tbl><w:tblPr><w:tblW w:w="' + CWT + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="' + (CWT / 2) + '"/><w:gridCol w:w="' + (CWT / 2) + '"/></w:tblGrid><w:tr><w:tc>' + cellPr(CWT / 2, WL_LOGO) + left + '</w:tc><w:tc>' + cellPr(CWT / 2, WL_TEXT) + right + '</w:tc></w:tr></w:tbl>');
+  var left = logo ? par(drawing(2, 'logo', 'ash stu', 'rId3', null, logo.w, logo.h).replace('<w:r>', '<w:r>' + tiny), { auto: 1, line: 12, jc: 'center' }).replace('</w:pPr>', tiny + '</w:pPr>') : par(run('ash stu', { b: 1, sz: K.logo }), { line: 22, jc: 'center' });
+  var site = par('<w:fldSimple w:instr=" HYPERLINK &quot;https://ashstu.art&quot; ">' + run('ashstu.art', { sz: K.meta, c: GREY, sp: 4 }) + '</w:fldSimple>', { jc: 'center', before: T(4), line: 10, after: T(WL_A) });   /* (the letterhead centred, just the logo and the address under it: owner, 2026-12-12) */
+  body.push('<w:tbl><w:tblPr><w:tblW w:w="' + CWT + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="' + CWT + '"/></w:tblGrid><w:tr><w:tc>' + cellPr(CWT, WL_TEXT - 2) + left + site + '</w:tc></w:tr></w:tbl>');
   body.push(par(run(D.title, { b: 1, sz: K.title[0], sp: -8 }), { before: T(26 - 6), after: T(4), line: K.title[1] }));
   var lastLine = {}; D.blocks.forEach(function(b, bi) { if (b.t === 'line') { var n = D.blocks.slice(bi + 1).filter(function(q) { return q.t !== 'gap'; })[0]; if (!n || n.t !== 'line') lastLine[bi] = 1; } });
   D.blocks.forEach(function(b, bi) {
@@ -4844,9 +4847,9 @@ function kitDocx(txt, sig) {
     if (b.t === 'meta') body.push(par(run(b.s, { sz: K.meta, c: GREY, sp: 4 }), { before: before, after: T(8), line: 13 }));
     else if (b.t === 'from') body.push(par(run(b.s, { i: 1, sz: K.from, c: GREY }), { before: before, after: T(8), line: 14 }));
     else if (b.t === 'p') {
-      body.push(par(rich(b.s, b.lead ? { sz: K.lead[0], c: SOFT } : { b: /:$/.test(b.s) }), { before: before, after: b.lead ? T(8) : 0, line: b.lead ? K.lead[1] : K.body[1], ind: ind ? '<w:ind w:left="' + ind + '"/>' : '', keep: sig && b.s === 'Sincerely,' }));
+      body.push(par(rich(b.s, b.lead ? { sz: K.lead[0], c: SOFT } : { b: /:$/.test(b.s) }), { before: before, after: b.lead ? T(8) : 0, line: b.lead ? K.lead[1] : K.body[1], ind: ind ? '<w:ind w:left="' + ind + '"/>' : '', jc: SIGN.indexOf(b) >= 0 ? 'right' : '', keep: sig && b.s === 'Sincerely,' }));
       /* (a signed letter: the signature under "Sincerely," - the vector itself for Words that read one (2016 on), a picture of it for the rest; its empty foot cropped) */
-      if (sig && sig.png && b.s === 'Sincerely,') { body.push(par(drawing(1, 'signature', "Ashton Stubblefield's signature", 'rId1', 'rId2', sig.pt, sig.pt * sig.h / sig.w * .85, '<a:srcRect b="15000"/>'), { keep: 1, before: T(4), auto: 1, line: 12 })); signed = true; }
+      if (sig && sig.png && b.s === 'Sincerely,') { body.push(par(drawing(1, 'signature', "Ashton Stubblefield's signature", 'rId1', 'rId2', sig.pt, sig.pt * sig.h / sig.w * .85, '<a:srcRect b="15000"/>'), { keep: 1, before: T(4), auto: 1, line: 12, jc: 'right' })); signed = true; }
     }
     else if (b.t === 'h') { body.push(bar(T(K.sectionBefore))); body.push(par(run(b.s, { b: 1, sz: K.h2, caps: 1, sp: 26 }), { keep: 1, before: T(8), after: T(12), line: 10, bdr: '<w:pBdr><w:bottom w:val="single" w:sz="5" w:space="5" w:color="' + K.RULE + '"/></w:pBdr>' })); sp = -1; }
     else if (b.t === 'fact') { var tab = T(K.labelCol), isU = KIT_URL.test(b.v) && !/\s/.test(b.v);
