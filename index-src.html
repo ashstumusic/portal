@@ -7426,7 +7426,7 @@ function kind(b){
   if(b.closest('.song-page-head, .song-page-nav'))return '';
   if(/ nav-listen-btn /.test(c))return '';
   if(/ (k-search-btn|k-si-input) /.test(c)||/^search/.test(t))return 'tools';   /* (owner, 2026-12-04: "put the search bar in the same category as the tools and make them the same color" - search, Settings and the Tools button are one kind) */
-  if(/ nav-logo /.test(c)&&window.matchMedia&&matchMedia('(max-width: 767.98px)').matches)return '';   /* (phones: the logo is Home, and the Home link lies over it unseen - no fill, or the logo shows through a grey veil: owner's option B, 2026-12-08) */
+  if(/ nav-logo /.test(c)&&window.matchMedia&&matchMedia('(max-width: 1279px), (hover: none) and (pointer: coarse)').matches)return '';   /* (tablets too since 2026-12-12: the logo is Home there now as well) */   /* (phones: the logo is Home, and the Home link lies over it unseen - no fill, or the logo shows through a grey veil: owner's option B, 2026-12-08) */
   if(id==='featured-play'||id==='featured-open')return '';   /* (the featured Expand keeps its own dark fill: the slate wash measured 1.2:1 against the panel's haze - 2026-12-09) */   /* (the Play pill on the featured cover keeps its own dark backing over the photo: a colour wash read as pale grey there - 2026-12-09) */
   if(/ nav-logo /.test(c))return 'nav';   /* (its Home pill takes the colour; the logo beside it is left alone) */
   if(b.tagName==='A'&&STORE.test(h)&&(b.querySelector('.pt')||/ (rel-btn|f-store|sec-store|vid-yt) /.test(c))||/ (f-store|pt-btn|sec-store) /.test(c))return 'stream';
