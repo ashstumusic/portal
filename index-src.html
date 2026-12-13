@@ -7217,15 +7217,15 @@ browser. It is re-mastered from the original at 1280 x 720; the grain is the sty
 var root=document.documentElement,rm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 function off(){return rm.matches||root.classList.contains('psy-calm')||(navigator.connection&&navigator.connection.saveData);}
 /* (owner, 2026-12-06: "allow the hero image to linger a little longer before the video comes back" - the photo rests 9 seconds between runs of the reel, was 5) */
-var seen=true,loaded=false,ready=false,resting=0,OUT=2.7,FADE=4000,SLOW=.3,REST=9000,t0=-1,ending=0,armed=0;
+var seen=true,loaded=false,ready=false,resting=0,OUT=2.7,FADE=2700,REST=9000,t0=-1,ending=0,armed=0;
 var filmWake=[];function wakeFilm(){for(var i=0;i<filmWake.length;i++)filmWake[i]();}   /* (the film's two drawing loops rest when there is nothing to draw - off screen, a hidden tab, effects off - and these wake them: they had asked for every frame for ever, so a phone never had an idle moment, even scrolled far from the hero. 2026-12-12 audit) */
 /* THE ENDING (owner, 2026-12-04: "at the end of the hero video, slow it down and make the fade out longer and in sync with
    the slow down"): over its last 2.7 s of film the reel eases down from full speed to under a third, which takes 4 s of
    real time, and the fade back to the photo runs over those same 4 s. */
 var box=v.parentNode;
 function endStop(){ending=0;box.classList.remove('reel-ending');try{v.playbackRate=1;}catch(e){}}
-function endStep(now){if(!ending)return;if((v.paused&&!v.ended)||off()){endStop();return;}var p=Math.min(1,(now-ending)/FADE);try{v.playbackRate=1-(1-SLOW)*p;}catch(e){}if(p<1)requestAnimationFrame(endStep);}
-function endStart(){if(ending)return;ending=performance.now();box.classList.add('reel-ending');hide();requestAnimationFrame(endStep);}
+function endStep(now){if(!ending)return;if((v.paused&&!v.ended)||off()){endStop();return;}if(now-ending<FADE)requestAnimationFrame(endStep);}   /* (NO SLOW-DOWN since 2026-12-12 - owner: "slower than last time the reel slows and fades. dont do any of that": the film keeps its own speed and fades over its last 2.7 s, running out as the fade ends) */
+function endStart(){if(ending)return;ending=performance.now();box.classList.add('reel-ending');hide();wakeFilm();requestAnimationFrame(endStep);}
 function hide(){v.classList.remove('is-on');}
 function sync(){wakeFilm();if(off()||!seen||document.hidden){hide();if(ending)endStop();if(!v.paused)v.pause();return;}
   if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=7';   /* (owner, 2026-12-06: "keep polishing the 60s video effect" - the reel is now 24 frames a second, the speed of film, not the phone's 30: every fifth frame dropped, none blended, as a projector shows it; quality as before, 2.6 MB) */v.load();return;}
@@ -7340,13 +7340,16 @@ toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonSt
   var dip=document.createElement('i');dip.className='hero-dip';dip.setAttribute('aria-hidden','true');v.parentNode.insertBefore(dip,halo.nextSibling);
   (function(){var g=halo.getContext('2d',{willReadFrequently:true}),last=0,CW=192,CH=108,ok=true,sc=document.createElement('canvas'),sg=sc.getContext('2d');   /* (the film is first shrunk on the graphics card, into sc, which is never read, and only that 192 x 108 picture is copied back for the glow: drawing the film straight into a canvas the page reads copied the whole full-size frame back each time - about a quarter of the page's time while the film ran, so taps on the toolbar waited up to 0.8s. Same glow, pixel for pixel. 2026-12-10, "ensure no ghost clicks or other bugs") */
     var dRun=1;filmWake.push(function(){if(!dRun&&ok){dRun=1;requestAnimationFrame(draw);}});
-    function draw(t){if(!ok||!v.classList.contains('is-on')||!seen||document.hidden){dRun=0;return;}requestAnimationFrame(draw);if(v.readyState<2||t-last<41)return;last=t;   /* (a glow for every frame: 24 a second) */
+    function draw(t){if(!ok||v.ended||!(v.classList.contains('is-on')||box.classList.contains('reel-ending'))||!seen||document.hidden){dRun=0;return;}requestAnimationFrame(draw);if(v.readyState<2||t-last<41)return;last=t;   /* (a glow for every frame: 24 a second) */
       var r=v.getBoundingClientRect();if(!r.width)return;var ch=Math.max(40,Math.round(CW*r.height/r.width));if(halo.width!==CW||halo.height!==ch){halo.width=CW;halo.height=ch;}CH=ch;
       var vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;var zs=Math.max(r.width/vw,r.height/vh),sw=r.width/zs,sh=r.height/zs,op=(getComputedStyle(v).objectPosition||'50% 50%').split(' ').map(parseFloat),sx=(vw-sw)*(isNaN(op[0])?.5:op[0]/100),sy=(vh-sh)*(isNaN(op[1])?.5:op[1]/100);
       try{if(sc.width!==CW||sc.height!==CH){sc.width=CW;sc.height=CH;}sg.drawImage(v,sx,sy,sw,sh,0,0,CW,CH);g.drawImage(sc,0,0);var im=g.getImageData(0,0,CW,CH),d=im.data;
         for(var i=0;i<d.length;i+=4){var L=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255,k=L>.5?Math.min(1,(L-.5)/.4):0;k*=k;d[i]=Math.min(255,d[i]*k*1.05);d[i+1]=d[i+1]*k*.72;d[i+2]=d[i+2]*k*.45;d[i+3]=255;}
         g.putImageData(im,0,0);}catch(e){ok=false;}}   /* (a picture the browser will not let the page read is simply left without it) (2026-12-12 audit: the scale was also called sc, hiding the shrink canvas, so drawImage(sc) threw on the first frame and the glow had been off since 12-10 without a sign - the scale is zs now) */
-    requestAnimationFrame(draw);})();
+    requestAnimationFrame(draw);
+    /* (the glow is wiped when the film ends: it had stopped on a frame from near the end and shown it again for a moment as the next run faded in - owner, 2026-12-12, "sometimes the video after it fades out cuts back to another frame near the end") */
+    v.addEventListener('ended',function(){try{g.clearRect(0,0,halo.width,halo.height);}catch(e){}});
+    v.addEventListener('seeking',function(){if(!v.classList.contains('is-on'))try{g.clearRect(0,0,halo.width,halo.height);}catch(e){}});})();
   var dust=document.createElement('canvas');dust.className='hero-dust';dust.setAttribute('aria-hidden','true');
   dust.style.cssText='position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:5!important;pointer-events:none!important;mix-blend-mode:normal!important;opacity:0;transition:opacity .6s!important;';
   v.parentNode.appendChild(dust);
