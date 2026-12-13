@@ -495,6 +495,7 @@
     h = head + '<p class="k-menu-label k-menu-group">Pages</p>' + navHtml + h;   // Pages (Home and the sections) first, then Search & settings
     void platsHtml;   // (the streaming buttons left the menu, 2026-12-08: the bar's own Listen button opens them on every screen) Listen on and the streaming buttons come last, as they end the desktop bar at its right edge
     menuBox.innerHTML = h; menuBox.classList.remove('searching');
+    if (dlg.classList.contains('k-pinned')) $('.k-menu-title', menuBox)?.style.setProperty('display', 'none', 'important');   // (redrawn while open from the toolbar: still no heading under the gold Menu button)
     makeSearch($('.k-si', menuBox), { flow: true, onQuery: (has) => menuBox.classList.toggle('searching', has), beforeRun: () => closePalette(false) });
     // (the menu's search field has its own full-width line now, so it keeps the same hint as the toolbar's: "Search songs, lyrics, videos")
     if (keep != null) $$('.settings-row', menuBox)[keep]?.focus({ preventScroll: true });
@@ -620,27 +621,45 @@
     + '.k-menu-pin[hidden]{display:none}.k-menu-pin:focus{outline:none}.k-menu-pin:focus-visible{outline:2px solid #fff;outline-offset:2px}'
     + '.k-menu-pin .kmp-bar{position:absolute;left:calc(50% - 8px);width:16px;height:2px;border-radius:2px;background:currentColor}'
     + '.k-menu-pin .kmp-bar:nth-child(1){top:9px}.k-menu-pin .kmp-bar:nth-child(2){top:14px}.k-menu-pin .kmp-bar:nth-child(3){top:19px}'
-    + '.k-menu-pin .kmp-word{position:absolute;left:0;right:0;top:29px;text-align:center;white-space:nowrap}';
+    + '.k-menu-pin .kmp-word{position:absolute;left:0;right:0;top:29px;text-align:center;white-space:nowrap}'
+    + '.k-menu-notch{position:fixed;z-index:9;width:12px;height:12px;background:rgb(31,34,43);border-top:1px solid rgba(255,255,255,.12);border-left:1px solid rgba(255,255,255,.12);border-radius:2px 0 0;transform:rotate(45deg);pointer-events:none;animation:k-notch-in .22s ease-out both}'
+    + '.k-menu-notch[hidden]{display:none}@keyframes k-notch-in{0%,40%{opacity:0}100%{opacity:1}}@media (prefers-reduced-motion: reduce){.k-menu-notch{animation:none}}';
   doc.head.append(pinCss);
   const pinBack = doc.createElement('style'); doc.head.append(pinBack);
+  // (owner, 2026-12-12: "polish the menu panel on mobile") - opened from the toolbar, the menu is the Listen panel's twin: the same solid
+  // ground, 16px corners, 16px inside, 12px from the screen's edges on phones, the same shadow, a small notch pointing up at the gold Menu
+  // button, and it grows out of that button. Its "MENU" heading is not shown there (the gold button above already says it; the dialog is
+  // still named "Menu" for screen readers), so "Pages" heads the panel as "Listen on" heads Listen's.
+  const notch = doc.createElement('span'); notch.className = 'k-menu-notch'; notch.hidden = true; notch.setAttribute('aria-hidden', 'true'); dlg.prepend(notch);
+  const BOX_P = { 'margin-top': '', 'max-height': '', 'overflow-y': 'auto', 'overscroll-behavior': 'contain', 'background': 'rgb(31, 34, 43)', 'border': '0', 'border-radius': '16px',
+    'box-shadow': 'rgba(255, 255, 255, 0.12) 0 0 0 1px, rgba(0, 0, 0, 0.5) 0 16px 40px 0', 'backdrop-filter': 'none', '-webkit-backdrop-filter': 'none', 'transform-origin': '' };
+  const PHONE_P = { 'width': 'calc(100% - 24px)', 'max-width': 'none', 'margin-left': '12px', 'margin-right': '12px' };
+  const MENU_P = { 'max-height': 'none', 'overflow-y': 'visible', 'padding': '16px' };
   function placePin() {
     const t = $$('.nav-toggle').find((x) => x.offsetWidth && x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden' && !x.closest('[hidden]'));
     const on = dlg.open && dlg.dataset.mode === 'menu' && !!t;
-    const box = $('.k-palette-box', dlg), cls = $('.k-palette-close', dlg);
-    dlg.classList.toggle('k-pinned', on); pin.hidden = !on;
-    if (!on) { pinBack.textContent = ''; for (const k of ['margin-top', 'max-height', 'overflow-y', 'overscroll-behavior']) box?.style.removeProperty(k); cls?.style.removeProperty('display'); menuBox.style.removeProperty('max-height'); menuBox.style.removeProperty('overflow-y'); return; }
+    const box = $('.k-palette-box', dlg), cls = $('.k-palette-close', dlg), ttl = $('.k-menu-title', menuBox);
+    const set = (e, P, v) => { if (e) for (const k in P) { if (v === false) e.style.removeProperty(k); else e.style.setProperty(k, v[k] ?? P[k], 'important'); } };
+    dlg.classList.toggle('k-pinned', on); pin.hidden = !on; notch.hidden = !on;
+    if (!on) { if (!dlg._pinnedOnce) return; dlg._pinnedOnce = false;   // (only what this added is taken away: other scripts write the box's own inline styles)
+      pinBack.textContent = ''; set(box, BOX_P, false); set(box, PHONE_P, false); set(menuBox, MENU_P, false); cls?.style.removeProperty('display'); ttl?.style.removeProperty('display'); return; }
+    dlg._pinnedOnce = true;
     const r = t.getBoundingClientRect(), bar = t.closest('.nav') || t.parentElement;
     const nb = Math.round(Math.max(r.bottom, bar.getBoundingClientRect().bottom));
     const w = $('.btn-word', t), f = w ? getComputedStyle(w) : null;
     pin.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` + (f ? `;font:${f.font};letter-spacing:${f.letterSpacing}` : '');
     const p = pin.getBoundingClientRect();   // (if the dialog itself is ever moved, put the button back over the toolbar's)
-    if (Math.abs(p.left - r.left) > 0.5 || Math.abs(p.top - r.top) > 0.5) { pin.style.left = (2 * r.left - p.left) + 'px'; pin.style.top = (2 * r.top - p.top) + 'px'; }
+    const dx = Math.abs(p.left - r.left) > 0.5 ? r.left - p.left : 0, dy = Math.abs(p.top - r.top) > 0.5 ? r.top - p.top : 0;
+    if (dx || dy) { pin.style.left = (r.left + dx) + 'px'; pin.style.top = (r.top + dy) + 'px'; }
     pinBack.textContent = `.k-palette.k-pinned::backdrop{top:${nb}px !important}`;
-    box?.style.setProperty('margin-top', (nb + 8) + 'px', 'important');
-    box?.style.setProperty('max-height', `calc(100dvh - ${nb + 16}px)`, 'important'); box?.style.setProperty('overflow-y', 'auto', 'important'); box?.style.setProperty('overscroll-behavior', 'contain', 'important');   // (a phone on its side: the whole menu scrolls in the room under the toolbar)
-    cls?.style.setProperty('display', 'none', 'important');
-    menuBox.style.setProperty('max-height', 'none', 'important'); menuBox.style.setProperty('overflow-y', 'visible', 'important');   // (one scroller, not a list scrolling inside a box that scrolls)
+    const top = nb + 8, cx = r.left + r.width / 2;
+    if (innerWidth < 768) set(box, PHONE_P, {}); else set(box, PHONE_P, false);
+    set(box, BOX_P, { 'margin-top': top + 'px', 'max-height': `calc(100dvh - ${top + 8}px)`, 'transform-origin': `${Math.round(cx - (box.getBoundingClientRect().left || 12))}px -8px` });   // (a phone on its side: the whole menu scrolls in the room under the toolbar)
+    set(menuBox, MENU_P, {});   // (one scroller, not a list scrolling inside a box that scrolls)
+    cls?.style.setProperty('display', 'none', 'important'); ttl?.style.setProperty('display', 'none', 'important');
+    notch.style.cssText = `left:${cx - 6 + dx}px;top:${top - 6 + dy}px`;
   }
+
   // (the toolbar lays itself out again a moment after a resize or a turn of the phone: follow it until it has settled)
   addEventListener('resize', () => { if (!dlg.open) return; placePin(); requestAnimationFrame(placePin); setTimeout(placePin, 150); setTimeout(placePin, 450); }, { passive: true });
   function openPalette(opts) {
