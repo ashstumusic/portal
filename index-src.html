@@ -3867,6 +3867,7 @@ function kitShowUrl(u) {   // (a web address as it is shown: short; the link kee
   return s;
 }
 function kitPageNo(n) { return (n < 10 ? '0' : '') + n; }   // (page numbers in the footers, two digits: "PAGE 01 of 03")
+var SIG_TAIL = 23 / 589;   // (the signature's cross-stroke runs 23 of its 589 units past the letters: the letters - "...field" - are what sit flush with the sign-off's edge, the thin tail hangs past it like hung punctuation. Owner, 2026-12-13: "the signature block of the promise letter is still not perfectly right aligned" - with the tail's tip on the edge, the name looked short)
 function kitSignLines(D) {   // (a signed letter's sign-off - "Sincerely," and the printed name under the signature - set flush right with the signature, in every format: owner, 2026-12-12, "on the promise document, make the signature blocks 3 lines be right aligned")
   var i = -1; D.blocks.forEach(function(b, k) { if (i < 0 && b.t === 'p' && b.s === 'Sincerely,') i = k; }); if (i < 0) return [];
   var j = i + 1; while (j < D.blocks.length && D.blocks[j].t === 'gap') j++; return D.blocks[j] && D.blocks[j].t === 'p' ? [D.blocks[i], D.blocks[j]] : [D.blocks[i]]; }
@@ -3951,7 +3952,7 @@ var KIT_PAPER_CSS = (function(K) { var c = function(h) { return '#' + h; };
   '.rel{line-height:17pt}.rel b{font-size:' + K.rel[0] + 'pt;margin-right:8pt}.rel span{font-size:' + K.rel[1] + 'pt;color:' + c(K.GREY) + '}' +
   '.song{margin:' + K.songBefore + 'pt 0 8pt}h3{font-size:' + K.song[0] + 'pt;line-height:' + K.song[1] + 'pt;letter-spacing:-.2pt;font-weight:700}.song p{font-size:' + K.from + 'pt;line-height:14pt;font-style:italic;color:' + c(K.GREY) + '}' +
   '.line{line-height:' + K.line[1] + 'pt;padding-left:' + K.ind + 'pt;text-indent:-' + K.ind + 'pt}' +
-  '.sig{display:block;width:150pt;max-width:60%;height:auto;margin:4pt -.75pt -6pt auto;filter:brightness(0)}.sign{text-align:right}'   /* (the signature's ink ends on the same edge as "Sincerely," and the name: owner, 2026-12-12, "ensure the signature is enought to the right so it aligns with the other two lines") */ +   // (owner, 2026-12-06: "make my signature black on the promise doc. and tighten the signature and the print name together vertically")
+  '.sig{display:block;width:150pt;max-width:60%;height:auto;margin:4pt -.75pt -6pt auto;translate:' + (SIG_TAIL * 100).toFixed(2) + '% 0;filter:brightness(0)}.sign{text-align:right}'   /* (the signature's ink ends on the same edge as "Sincerely," and the name: owner, 2026-12-12, "ensure the signature is enought to the right so it aligns with the other two lines") */ +   // (owner, 2026-12-06: "make my signature black on the promise doc. and tighten the signature and the print name together vertically")
   '@media screen and (forced-colors:none){.sig{filter:none;object-position:-300vw 0;background:' + c(K.INK) + ';-webkit-mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat;mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat}}' +
   '.foot{display:flex;justify-content:center;gap:12pt;margin-top:36pt;padding-top:8pt;border-top:.6pt solid ' + c(K.RULE) + ';font-size:' + K.foot + 'pt;letter-spacing:.3pt;color:' + c(K.GREY) + ';line-height:11pt}' +
   '.note{padding:30pt 0;color:' + c(K.SOFT) + '}.nb{white-space:nowrap}p,.lead{text-wrap:pretty}' +   /* (no word left alone on a paragraph's last line, as on the promise's page) */
@@ -4690,7 +4691,7 @@ function kitPdf(txt, sig) {
       var map = targets(b.s), ls = wrap(show(b.s), f, size, lim); if (signing) need(ld + sh + 29);   // (the signature and the name under it stay with "Sincerely,")
       var flushR = SIGN.indexOf(b) >= 0; ls.forEach(function(ln) { need(ld); rich(ln, flushR ? ML + CW - wid(ln, f, size) : x, y - size, f, size, c, map); y -= ld; });
       if (b.lead) y -= 8;
-      if (signing) { sigAt = [pg, y - 4, ML + CW - sig.pt + 1]; y -= sh - 1; }   // (the name's capitals about 5pt under the signature's lowest stroke)
+      if (signing) { sigAt = [pg, y - 4, ML + CW - sig.pt + 1 + sig.pt * SIG_TAIL]; y -= sh - 1; }   // (the name's capitals about 5pt under the signature's lowest stroke)
     }
     else if (b.t === 'h') {
       if (y < TOP) y -= K.sectionBefore; need(70);   // (a heading never alone at the foot of a page)
@@ -4851,7 +4852,7 @@ function kitDocx(txt, sig) {
     else if (b.t === 'p') {
       body.push(par(rich(b.s, b.lead ? { sz: K.lead[0], c: SOFT } : { b: /:$/.test(b.s) }), { before: before, after: b.lead ? T(8) : 0, line: b.lead ? K.lead[1] : K.body[1], ind: ind ? '<w:ind w:left="' + ind + '"/>' : '', jc: SIGN.indexOf(b) >= 0 ? 'right' : '', keep: sig && b.s === 'Sincerely,' }));
       /* (a signed letter: the signature under "Sincerely," - the vector itself for Words that read one (2016 on), a picture of it for the rest; its empty foot cropped) */
-      if (sig && sig.png && b.s === 'Sincerely,') { body.push(par(drawing(1, 'signature', "Ashton Stubblefield's signature", 'rId1', 'rId2', sig.pt, sig.pt * sig.h / sig.w * .85, '<a:srcRect b="15000"/>'), { keep: 1, before: T(4), auto: 1, line: 12, jc: 'right', ind: '<w:ind w:right="-20"/>' })); signed = true; }
+      if (sig && sig.png && b.s === 'Sincerely,') { body.push(par(drawing(1, 'signature', "Ashton Stubblefield's signature", 'rId1', 'rId2', sig.pt, sig.pt * sig.h / sig.w * .85, '<a:srcRect b="15000"/>'), { keep: 1, before: T(4), auto: 1, line: 12, jc: 'right', ind: '<w:ind w:right="-' + Math.round(20 + sig.pt * SIG_TAIL * 20) + '"/>' })); signed = true; }
     }
     else if (b.t === 'h') { body.push(bar(T(K.sectionBefore))); body.push(par(run(b.s, { b: 1, sz: K.h2, caps: 1, sp: 26 }), { keep: 1, before: T(8), after: T(12), line: 10, bdr: '<w:pBdr><w:bottom w:val="single" w:sz="5" w:space="5" w:color="' + K.RULE + '"/></w:pBdr>' })); sp = -1; }
     else if (b.t === 'fact') { var tab = T(K.labelCol), isU = KIT_URL.test(b.v) && !/\s/.test(b.v);
