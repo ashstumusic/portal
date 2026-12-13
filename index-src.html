@@ -3842,7 +3842,7 @@ function kitUrl(p) { return String(p).split('/').map(encodeURIComponent).join('/
    LINKS     In link blue, never underlined on paper. Web addresses are shown short - no https://, no www., no tracking string after
              a "?" when the address is long - and lead to the full address.
    LETTERS   Signed in black under "Sincerely,", the printed name about 5pt under the signature's lowest stroke.
-   FOOTER    A hairline, then "ash stu · <title> · ashstu.art" at the left and "Page n of N" at the right, on every page.
+   FOOTER    A hairline, then the page count alone, centred: "PAGE 01 of 03" (since 2026-12-12; the viewer, one long sheet, says "PAGES 01–03 of 03").
    (In Word the logo is a picture, drawn from the same letters: Word cuts off the tops of letters set as tightly as the logo's.) */
 var KIT_DOC = {
   W: 612, H: 792, M: 72, HEAD: 54,
@@ -3866,6 +3866,7 @@ function kitShowUrl(u) {   // (a web address as it is shown: short; the link kee
   if (s.length > 44 && s.indexOf('?') > 0) s = s.slice(0, s.indexOf('?'));
   return s;
 }
+function kitPageNo(n) { return (n < 10 ? '0' : '') + n; }   // (page numbers in the footers, two digits: "PAGE 01 of 03")
 function kitSignLines(D) {   // (a signed letter's sign-off - "Sincerely," and the printed name under the signature - set flush right with the signature, in every format: owner, 2026-12-12, "on the promise document, make the signature blocks 3 lines be right aligned")
   var i = -1; D.blocks.forEach(function(b, k) { if (i < 0 && b.t === 'p' && b.s === 'Sincerely,') i = k; }); if (i < 0) return [];
   var j = i + 1; while (j < D.blocks.length && D.blocks[j].t === 'gap') j++; return D.blocks[j] && D.blocks[j].t === 'p' ? [D.blocks[i], D.blocks[j]] : [D.blocks[i]]; }
@@ -3950,9 +3951,9 @@ var KIT_PAPER_CSS = (function(K) { var c = function(h) { return '#' + h; };
   '.rel{line-height:17pt}.rel b{font-size:' + K.rel[0] + 'pt;margin-right:8pt}.rel span{font-size:' + K.rel[1] + 'pt;color:' + c(K.GREY) + '}' +
   '.song{margin:' + K.songBefore + 'pt 0 8pt}h3{font-size:' + K.song[0] + 'pt;line-height:' + K.song[1] + 'pt;letter-spacing:-.2pt;font-weight:700}.song p{font-size:' + K.from + 'pt;line-height:14pt;font-style:italic;color:' + c(K.GREY) + '}' +
   '.line{line-height:' + K.line[1] + 'pt;padding-left:' + K.ind + 'pt;text-indent:-' + K.ind + 'pt}' +
-  '.sig{display:block;width:150pt;max-width:60%;height:auto;margin:4pt -3pt -6pt auto;filter:brightness(0)}.sign{text-align:right}' +   // (owner, 2026-12-06: "make my signature black on the promise doc. and tighten the signature and the print name together vertically")
+  '.sig{display:block;width:150pt;max-width:60%;height:auto;margin:4pt -.75pt -6pt auto;filter:brightness(0)}.sign{text-align:right}'   /* (the signature's ink ends on the same edge as "Sincerely," and the name: owner, 2026-12-12, "ensure the signature is enought to the right so it aligns with the other two lines") */ +   // (owner, 2026-12-06: "make my signature black on the promise doc. and tighten the signature and the print name together vertically")
   '@media screen and (forced-colors:none){.sig{filter:none;object-position:-300vw 0;background:' + c(K.INK) + ';-webkit-mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat;mask:url(/Images/signature.svg?v=7) center/100% 100% no-repeat}}' +
-  '.foot{display:flex;justify-content:space-between;gap:12pt;margin-top:36pt;padding-top:8pt;border-top:.6pt solid ' + c(K.RULE) + ';font-size:' + K.foot + 'pt;letter-spacing:.3pt;color:' + c(K.GREY) + ';line-height:11pt}' +
+  '.foot{display:flex;justify-content:center;gap:12pt;margin-top:36pt;padding-top:8pt;border-top:.6pt solid ' + c(K.RULE) + ';font-size:' + K.foot + 'pt;letter-spacing:.3pt;color:' + c(K.GREY) + ';line-height:11pt}' +
   '.note{padding:30pt 0;color:' + c(K.SOFT) + '}.nb{white-space:nowrap}p,.lead{text-wrap:pretty}' +   /* (no word left alone on a paragraph's last line, as on the promise's page) */
   '@media (max-width:640px){.sheet{padding:26pt 18pt 22pt}h1{font-size:21pt;line-height:25pt;margin-top:20pt}h3{font-size:14pt;line-height:18pt}.fact{display:block;margin-bottom:5pt}.fact dt{line-height:11pt}.pair{display:block}.pair .r{display:block;white-space:normal;margin:0 0 3pt;text-align:left}}';   /* (phones: a fact's label over its value) */
 })(KIT_DOC);
@@ -3990,7 +3991,8 @@ function kitDocPaper(txt, signed) {
     else if (b.t === 'song') { out.push('<div class="song"' + hue() + '><h3>' + escHtml(b.s) + '</h3>' + (b.from ? '<p>' + escHtml(b.from) + '</p>' : '') + '</div>'); skip = true; }
     else if (b.t === 'line') out.push('<p class="line">' + rich(b.s) + '</p>');
   });
-  out.push('<p class="foot"><span>ash stu  ·  ' + escHtml(kitFootTitle(D.title)) + '  ·  ashstu.art</span></p>');   /* (as the PDF's and Word's footers: the promise is "Privacy & Safety" there) */
+  var np = 1; try { kitPdf(txt, null); np = kitPdf._n || 1; } catch (e) {}   /* (the viewer is one long sheet: its footer gives the printed pages it holds, as the PDF counts them) */
+  out.push('<p class="foot"><span>' + (np > 1 ? 'PAGES ' + kitPageNo(1) + '–' + kitPageNo(np) : 'PAGE ' + kitPageNo(1)) + ' of ' + kitPageNo(np) + '</span></p>');   /* (as the PDF's and Word's footers: the promise is "Privacy & Safety" there) */
   return out.join('');
 }
 /* THE MEDIA READER (owner, 2026-12-04: "i dont just mean the same layout. i mean the same reader ... make the mediaplayer a
@@ -4688,7 +4690,7 @@ function kitPdf(txt, sig) {
       var map = targets(b.s), ls = wrap(show(b.s), f, size, lim); if (signing) need(ld + sh + 29);   // (the signature and the name under it stay with "Sincerely,")
       var flushR = SIGN.indexOf(b) >= 0; ls.forEach(function(ln) { need(ld); rich(ln, flushR ? ML + CW - wid(ln, f, size) : x, y - size, f, size, c, map); y -= ld; });
       if (b.lead) y -= 8;
-      if (signing) { sigAt = [pg, y - 4, ML + CW - sig.pt]; y -= sh - 1; }   // (the name's capitals about 5pt under the signature's lowest stroke)
+      if (signing) { sigAt = [pg, y - 4, ML + CW - sig.pt + 1]; y -= sh - 1; }   // (the name's capitals about 5pt under the signature's lowest stroke)
     }
     else if (b.t === 'h') {
       if (y < TOP) y -= K.sectionBefore; need(70);   // (a heading never alone at the foot of a page)
@@ -4721,7 +4723,7 @@ function kitPdf(txt, sig) {
     }
   });
   // THE FOOTER of every page
-  pages.forEach(function(p, n) { pg = p; rect(ML, 50, CW, .6, RULE); text('ash stu  ·  ' + kitFootTitle(D.title) + '  ·  ashstu.art', ML, 38, 'F1', K.foot, GREY, .3); var pn = 'Page ' + (n + 1) + ' of ' + pages.length, pw = wid(pn, 'F1', K.foot, .3) - .3; text(pn, ML + CW - pw, 38, 'F1', K.foot, GREY, .3); });
+  kitPdf._n = pages.length; pages.forEach(function(p, n) { pg = p; rect(ML, 50, CW, .6, RULE); var pn = 'PAGE ' + kitPageNo(n + 1) + ' of ' + kitPageNo(pages.length), pw = wid(pn, 'F1', K.foot, .3) - .3; text(pn, ML + (CW - pw) / 2, 38, 'F1', K.foot, GREY, .3); });   /* (the footer is the page count alone, centred: owner, 2026-12-12, "remove all the content from the current footers, replace with page numbers, and current page coutners, PAGE 00 of 00") */
   var objs = [], add = function(o) { objs.push(o); return objs.length; };
   var cat = add(''), pagesId = add(''), base = function(n) { return add('<< /Type /Font /Subtype /Type1 /BaseFont /' + n + ' /Encoding /WinAnsiEncoding >>'); };
   var f1 = base('Helvetica'), f2 = base('Helvetica-Bold'), f3 = base('Helvetica-Oblique');
@@ -4849,7 +4851,7 @@ function kitDocx(txt, sig) {
     else if (b.t === 'p') {
       body.push(par(rich(b.s, b.lead ? { sz: K.lead[0], c: SOFT } : { b: /:$/.test(b.s) }), { before: before, after: b.lead ? T(8) : 0, line: b.lead ? K.lead[1] : K.body[1], ind: ind ? '<w:ind w:left="' + ind + '"/>' : '', jc: SIGN.indexOf(b) >= 0 ? 'right' : '', keep: sig && b.s === 'Sincerely,' }));
       /* (a signed letter: the signature under "Sincerely," - the vector itself for Words that read one (2016 on), a picture of it for the rest; its empty foot cropped) */
-      if (sig && sig.png && b.s === 'Sincerely,') { body.push(par(drawing(1, 'signature', "Ashton Stubblefield's signature", 'rId1', 'rId2', sig.pt, sig.pt * sig.h / sig.w * .85, '<a:srcRect b="15000"/>'), { keep: 1, before: T(4), auto: 1, line: 12, jc: 'right' })); signed = true; }
+      if (sig && sig.png && b.s === 'Sincerely,') { body.push(par(drawing(1, 'signature', "Ashton Stubblefield's signature", 'rId1', 'rId2', sig.pt, sig.pt * sig.h / sig.w * .85, '<a:srcRect b="15000"/>'), { keep: 1, before: T(4), auto: 1, line: 12, jc: 'right', ind: '<w:ind w:right="-20"/>' })); signed = true; }
     }
     else if (b.t === 'h') { body.push(bar(T(K.sectionBefore))); body.push(par(run(b.s, { b: 1, sz: K.h2, caps: 1, sp: 26 }), { keep: 1, before: T(8), after: T(12), line: 10, bdr: '<w:pBdr><w:bottom w:val="single" w:sz="5" w:space="5" w:color="' + K.RULE + '"/></w:pBdr>' })); sp = -1; }
     else if (b.t === 'fact') { var tab = T(K.labelCol), isU = KIT_URL.test(b.v) && !/\s/.test(b.v);
@@ -4866,9 +4868,9 @@ function kitDocx(txt, sig) {
   });
   var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   var M = T(K.M);
-  var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>' + body.join('') + '<w:sectPr><w:footerReference w:type="default" r:id="rId9"/><w:pgSz w:w="' + T(K.W) + '" w:h="' + T(K.H) + '"/><w:pgMar w:top="' + T(K.HEAD) + '" w:right="' + M + '" w:bottom="' + M + '" w:left="' + M + '" w:header="' + T(36) + '" w:footer="' + T(36) + '" w:gutter="0"/></w:sectPr></w:body></w:document>';
-  var fo = { sz: K.foot, c: GREY, sp: 6 }, fld = function(code) { return '<w:fldSimple w:instr=" ' + code + ' ">' + run('1', fo) + '</w:fldSimple>'; };
-  var footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + NS + '>' + par(run('ash stu  ·  ' + kitFootTitle(D.title) + '  ·  ashstu.art', fo) + run('Page ', merge(fo, { tab: 1 })) + fld('PAGE') + run(' of ', fo) + fld('NUMPAGES'), { tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', line: 11, bdr: '<w:pBdr><w:top w:val="single" w:sz="5" w:space="8" w:color="' + K.RULE + '"/></w:pBdr>' }) + '</w:ftr>';
+  var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>' + body.join('') + '<w:sectPr><w:footerReference w:type="default" r:id="rId9"/><w:pgSz w:w="' + T(K.W) + '" w:h="' + T(K.H) + '"/><w:pgMar w:top="' + T(K.HEAD) + '" w:right="' + M + '" w:bottom="' + M + '" w:left="' + M + '" w:header="' + T(36) + '" w:footer="' + T(36) + '" w:gutter="0"/><w:pgNumType w:fmt="decimalZero"/></w:sectPr></w:body></w:document>';
+  var fo = { sz: K.foot, c: GREY, sp: 6 }, fld = function(code) { return '<w:fldSimple w:instr=" ' + code + ' \\# &quot;00&quot; ">' + run('01', fo) + '</w:fldSimple>'; };
+  var footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + NS + '>' + par(run('PAGE ', fo) + fld('PAGE') + run(' of ', fo) + fld('NUMPAGES'), { jc: 'center', line: 11, bdr: '<w:pBdr><w:top w:val="single" w:sz="5" w:space="8" w:color="' + K.RULE + '"/></w:pBdr>' }) + '</w:ftr>';
   var types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/>' + (signed ? '<Default Extension="svg" ContentType="image/svg+xml"/>' : '') + '<Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
   var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
   var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + esc('ash stu - ' + kitFormalTitle(D.title)) + '</dc:title><dc:subject>' + (kind === 'PRIVACY' ? 'Privacy' : 'Press kit') + '</dc:subject><dc:creator>ash stu</dc:creator><cp:lastModifiedBy>ash stu</cp:lastModifiedBy></cp:coreProperties>';
