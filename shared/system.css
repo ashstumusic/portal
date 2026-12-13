@@ -5718,11 +5718,6 @@ html.fs-locked .cut-stars { visibility: hidden !important; }   /* (the stars are
 /* High Contrast mode (forced colors): drawn shadows disappear there, so every control's keyboard focus is shown as a solid
    outline in the system's highlight colour */
 @media (forced-colors: active) { :root :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }
-/* Video player: the Captions button (pressed = on), in the bar beside YouTube and Close */
-:root.psy #vid-lightbox .lb-cc[hidden]:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { display: none !important; }
-:root.psy #vid-lightbox .lb-cc[aria-pressed="false"]:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { opacity: .8; }
-:root.psy #vid-lightbox .lb-cc[aria-pressed="false"] svg:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { opacity: .6; }
-:root.psy #vid-lightbox .lb-cc svg, :root.psy #vid-lightbox .lb-cc svg *:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { fill: none !important; }
 /* Press kit live videos: the song's lyrics, opened under the video */
 :root.psy #epk .epk-video-btns > .epk-vlyr .lyr-chev:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { transition: transform .25s ease; }
 :root.psy #epk .epk-video-btns > .epk-vlyr.open .lyr-chev:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { transform: rotate(180deg); }
@@ -5732,9 +5727,6 @@ html.fs-locked .cut-stars { visibility: hidden !important; }   /* (the stars are
 :root.psy #epk .epk-vlyr-panel .rel-lyric-line:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { display: block; font: 400 16px/1.55 'LyricsText', var(--font-ui); color: var(--text-1); }
 :root.psy #epk .epk-vlyr-panel:focus-visible:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { outline: 3px solid var(--gold, #F7C549); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { :root.psy #epk .epk-video-btns > .epk-vlyr .lyr-chev:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { transition: none; } }
-:root.psy #vid-lightbox .lb-cc[aria-pressed="true"]:not(:hover, :focus-visible):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { box-shadow: inset 0 0 0 2px var(--gold, #F7C549) !important; }
-:root.psy #vid-lightbox .lb-cc[aria-pressed="true"]:not(:hover, :focus-visible) svg:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { color: var(--gold, #F7C549) !important; }
-@media (forced-colors: active) { :root.psy #vid-lightbox .lb-cc[aria-pressed="true"]:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { outline: 2px solid Highlight; } }
 
 /* Contact and Press Kit: two toolbar buttons into one section; each lands just above its part, clear of the toolbar */
 :root #contact, :root #epk { scroll-margin-top: 0; }   /* (sections again: they land like Music and Videos) */
@@ -6387,8 +6379,8 @@ html.fs-locked .cut-stars { visibility: hidden !important; }   /* (the stars are
 
 /* Compact buttons in bars and dialogs (YouTube / Captions / Close in the video viewer, Close in the player and
    Settings, Download / Close on the fact sheet): one 15px/600 word (were 13, 15 and 11px) */
-:root.psy :is(#lb-yt, #lb-cc, #lb-close, #fs-collapse, .k-palette-close, .kd-close, .kd-head .epk-file) :is(.btn-word, span:not(.pt)):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#),
-:root.psy :is(#lb-yt, #lb-cc):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { font-size: 15px !important; font-weight: 600 !important; }
+:root.psy :is(#lb-yt, #lb-close, #fs-collapse, .k-palette-close, .kd-close, .kd-head .epk-file) :is(.btn-word, span:not(.pt)):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#),
+:root.psy :is(#lb-yt):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { font-size: 15px !important; font-weight: 600 !important; }
 /* Row pills (Lyrics, Download, Play beside a track): one 13px/600 word in the UI face (the open Lyrics pill switched
    to the narrow label face) */
 :root.psy :is(.rel-track-wrap, .epk-tracks, .epk-videos, .rel-tracklist) .rel-lyrics-toggle:not(.kd-close):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#),
@@ -6397,19 +6389,19 @@ html.fs-locked .cut-stars { visibility: hidden !important; }   /* (the stars are
 :root.psy .k-menu-plat .btn-word:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { font-size: 11px !important; }
 
 /* Dark buttons: one material (the row pills were a fainter 6% fill, Captions a different near-black) */
-:root.psy :is(.rel-lyrics-toggle:not(.open), #lb-cc:not([aria-pressed="true"])):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) {
+:root.psy :is(.rel-lyrics-toggle:not(.open)):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) {
   background: rgb(255 255 255 / .1) !important;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .26), inset 0 1px 0 rgb(255 255 255 / .22) !important;
 }
 /* ON is solid white with a dark label everywhere (Captions-on was a gold ring; the docked player's Shuffle/Repeat
    a 92% white with a grey icon) */
-:root.psy :is(#lb-cc[aria-pressed="true"], .np-ctrl[aria-pressed="true"], .fs-ctrl[aria-pressed="true"], .rel-lyrics-toggle.open):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) {
+:root.psy :is(.np-ctrl[aria-pressed="true"], .fs-ctrl[aria-pressed="true"], .rel-lyrics-toggle.open):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) {
   background: #fff !important; color: #111 !important;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2), 0 1px 2px rgb(0 0 0 / .3) !important;
 }
-:root.psy :is(#lb-cc[aria-pressed="true"], .np-ctrl[aria-pressed="true"], .fs-ctrl[aria-pressed="true"], .rel-lyrics-toggle.open) :is(svg, .btn-word):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { color: #111 !important; }
+:root.psy :is(.np-ctrl[aria-pressed="true"], .fs-ctrl[aria-pressed="true"], .rel-lyrics-toggle.open) :is(svg, .btn-word):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { color: #111 !important; }
 /* Hover and keyboard focus stay gold on top of ON */
-:root.psy :is(#lb-cc, .np-ctrl, .fs-ctrl, .rel-lyrics-toggle):is(:hover, :focus-visible):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { background: var(--hig-accent) !important; color: #111 !important; }
+:root.psy :is(.np-ctrl, .fs-ctrl, .rel-lyrics-toggle):is(:hover, :focus-visible):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { background: var(--hig-accent) !important; color: #111 !important; }
 
 /* Search tags: one neutral chip with its picture and word (they were gold, white, outlined, orange, pink and blue by type) */
 :root.psy .k-si-tagP, :root.psy .k-si-tag[data-tag]:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) {
