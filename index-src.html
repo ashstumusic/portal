@@ -3770,11 +3770,11 @@ if (title) { var fo = document.getElementById('featured-open'); if (fo) { fo.set
 var badgeEl = document.getElementById('featured-badge');
 if (badgeEl) {
 var hasLinks = !!(rel.apple || rel.spotify);
-badgeEl.innerHTML = hasLinks ? '<span class="party-dot" aria-hidden="true"></span> Latest Release' : SOON_ICON + ' Coming soon to streaming';
+badgeEl.innerHTML = hasLinks ? '<span class="party-dot" aria-hidden="true"></span> Latest Release' : SOON_ICON + ' Upcoming Release';   /* (owner, 2026-12-13: "make the featured release be the upcoming release instead, 'My Anima'") */
 // .soon flips the badge gold (announcement voice) vs red (release pop)
 badgeEl.classList.toggle('soon', !hasLinks);
 var partyEl = document.getElementById('party');
-if (partyEl) partyEl.classList.toggle('is-soon', !hasLinks);
+if (partyEl) { partyEl.classList.toggle('is-soon', !hasLinks); partyEl.setAttribute('aria-label', hasLinks ? 'Latest release' : 'Upcoming release'); }
 }
 }
 // PRESS KIT CARD (owner's request: "make it look just like the music releases. make everything clickable. music should

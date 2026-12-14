@@ -5,10 +5,10 @@
     "youtube": "https://youtu.be/QfRGP06VvE8",
     "year": 2026,
     "captions": "Video Files/Captions/VCR.vtt",
+    "secs": 316,
     "thumb": "Video Files/Thumbnails/VCR.webp",
     "thumb2x": "Video Files/Thumbnails/VCR-1280.webp",
-    "tint": "#736a59",
-    "secs": 316
+    "tint": "#736a59"
   },
   {
     "title": "The Helpful Raven",
@@ -16,10 +16,10 @@
     "youtube": "https://youtu.be/hhjA5XBQCOU",
     "year": 2026,
     "captions": "Video Files/Captions/The Helpful Raven.vtt",
+    "secs": 154,
     "thumb": "Video Files/Thumbnails/The Helpful Raven.webp",
     "thumb2x": "Video Files/Thumbnails/The Helpful Raven-1280.webp",
-    "tint": "#9ca6ab",
-    "secs": 154
+    "tint": "#9ca6ab"
   },
   {
     "title": "The Cloud for the Desert",
@@ -27,10 +27,10 @@
     "youtube": "https://youtu.be/hyWst3-CvFo",
     "year": 2026,
     "captions": "Video Files/Captions/The Cloud for the Desert.vtt",
+    "secs": 138,
     "thumb": "Video Files/Thumbnails/The Cloud for the Desert.webp",
     "thumb2x": "Video Files/Thumbnails/The Cloud for the Desert-1280.webp",
-    "tint": "#80816d",
-    "secs": 138
+    "tint": "#80816d"
   },
   {
     "title": "Why Have Eyes",
@@ -38,10 +38,10 @@
     "youtube": "https://youtu.be/YB-GkZ3C-6U",
     "year": 2026,
     "captions": "Video Files/Captions/Why Have Eyes.vtt",
+    "secs": 143,
     "thumb": "Video Files/Thumbnails/Why Have Eyes.webp",
     "thumb2x": "Video Files/Thumbnails/Why Have Eyes-1280.webp",
-    "tint": "#837b73",
-    "secs": 143
+    "tint": "#837b73"
   },
   {
     "title": "Brain Dead Corollary",
@@ -49,10 +49,10 @@
     "youtube": "https://youtu.be/SU1zjY0_skg",
     "year": 2026,
     "captions": "Video Files/Captions/Brain Dead Corollary.vtt",
+    "secs": 199,
     "thumb": "Video Files/Thumbnails/Brain Dead Corollary.webp",
     "thumb2x": "Video Files/Thumbnails/Brain Dead Corollary-1280.webp",
-    "tint": "#39282b",
-    "secs": 199
+    "tint": "#39282b"
   },
   {
     "title": "Theory of Hope",
@@ -60,9 +60,9 @@
     "youtube": "https://youtu.be/twQA1tZK9GI",
     "year": 2026,
     "captions": "Video Files/Captions/Theory of Hope.vtt",
+    "secs": 343,
     "thumb": "Video Files/Thumbnails/Theory of Hope.webp",
     "thumb2x": "Video Files/Thumbnails/Theory of Hope-1280.webp",
-    "tint": "#2e2626",
-    "secs": 343
+    "tint": "#2e2626"
   }
 ]

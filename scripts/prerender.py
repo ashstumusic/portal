@@ -327,7 +327,7 @@ def inject_featured(page, rel, rel_idx=0):
     page = re.sub(r'(<span id="f-title-desc" hidden>)[^<]*(</span>)', lambda m: m.group(1) + 'Shows its tracklist' + ((', streaming links and download' if _hz2 else ' and streaming links') if _hs2 else (' and download' if _hz2 else '')) + ', in Music' + m.group(2), page, count=1)
     page = re.sub(r'(id="featured-open" aria-label=")[^"]*(" aria-describedby="f-title-desc" title=")[^"]*(")', lambda m: m.group(1) + 'Expand ' + esc(rel['name']) + m.group(2) + 'Expand ' + esc(rel['name']) + m.group(3), page, count=1)   # (the round Open on the cover: owner, 2026-12-09)   # (the title is the way in: owner, 2026-12-09)
     page = re.sub(
-        r'(<p class="featured-title">)[^<]*(</p>)',
+        r'(<p class="featured-title"[^>]*>)[^<]*(</p>)',
         lambda m: m.group(1) + esc(rel['name']) + m.group(2),
         page, count=1,
     )
@@ -345,13 +345,14 @@ def inject_featured(page, rel, rel_idx=0):
     # matches what the JS render would produce.
     has_links = bool(rel.get('apple') or rel.get('spotify'))
     badge = ('<span class="party-dot" aria-hidden="true"></span> Latest Release'   # (the same red siren dot the script draws: a star flashed here before it - owner, 2026-11-28)
-             if has_links else 'Coming soon to streaming')
+             if has_links else 'Upcoming Release')   # (owner, 2026-12-13: My Anima, "the upcoming release")
     badge_cls = 'featured-badge' if has_links else 'featured-badge soon'
     page = re.sub(
         r'<span class="featured-badge[^"]*"([^>]*)>.*?(</span>\s*<div class="featured-art-wrap)',
         lambda m: f'<span class="{badge_cls}"' + m.group(1) + '>' + badge + m.group(2),
         page, count=1, flags=re.DOTALL,
     )
+    page = page.replace('id="party" role="region" aria-label="Latest release"', 'id="party" role="region" aria-label="' + ('Latest release' if has_links else 'Upcoming release') + '"', 1)
     return page
 
 

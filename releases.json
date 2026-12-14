@@ -4,6 +4,8 @@
     "type": "Album",
     "art": "Images/Releases/My Anima.webp",
     "art2x": "Images/Releases/My Anima-800.webp",
+    "art3x": "Images/Releases/My Anima-hi.webp",
+    "art3w": 1200,
     "tint": "#a7774f",
     "year": 2026,
     "apple": null,
@@ -69,7 +71,7 @@
         "lyrics": "Audio/My Anima/09. Lucky to Grieve (unreleased)"
       }
     ],
-    "featured": false,
+    "featured": true,
     "zip": {
       "name": "ash stu - My Anima.zip",
       "bytes": 40339759,
@@ -137,15 +139,15 @@
           "bytes": 8444
         }
       ]
-    },
-    "art3x": "Images/Releases/My Anima-hi.webp",
-    "art3w": 1200
+    }
   },
   {
     "name": "ash stu, Vol. II",
     "type": "Album",
     "art": "Images/Releases/Ash Stu, Vol. II.webp",
     "art2x": "Images/Releases/Ash Stu, Vol. II-800.webp",
+    "art3x": "Images/Releases/Ash Stu, Vol. II-hi.webp",
+    "art3w": 1000,
     "tint": "#917c6d",
     "year": 2026,
     "date": "2026-06-04",
@@ -209,7 +211,7 @@
         "secs": 122
       }
     ],
-    "featured": true,
+    "featured": false,
     "zip": {
       "name": "ash stu, Vol. II.zip",
       "bytes": 71928538,
@@ -342,15 +344,15 @@
           "bytes": 10151
         }
       ]
-    },
-    "art3x": "Images/Releases/Ash Stu, Vol. II-hi.webp",
-    "art3w": 1000
+    }
   },
   {
     "name": "ash stu, Vol. I",
     "type": "Album",
     "art": "Images/Releases/Ash Stu, Vol. I.webp",
     "art2x": "Images/Releases/Ash Stu, Vol. I-800.webp",
+    "art3x": "Images/Releases/Ash Stu, Vol. I-hi.webp",
+    "art3w": 1200,
     "tint": "#744838",
     "year": 2025,
     "date": "2025-06-04",
@@ -679,8 +681,6 @@
           "bytes": 12011
         }
       ]
-    },
-    "art3x": "Images/Releases/Ash Stu, Vol. I-hi.webp",
-    "art3w": 1200
+    }
   }
 ]
