@@ -4600,7 +4600,7 @@ function kitDocParse(txt) {
     var cols = t.split(/\s{2,}/);
     if (cols.length === 3 && cols[1] === '-') { B.push({ t: 'rel', a: cols[0], b: cols[2] }); continue; }
     if (cols.length === 2) { B.push({ t: 'pair', a: cols[0], b: cols[1].replace(/^,\s*/, ''), ind: ind }); continue; }
-    if (/last updated/i.test(t) && !B.some(function(x) { return x.t !== 'gap'; })) { B.push({ t: 'meta', s: t.replace(/\s+-\s+/, '  ·  ') }); continue; }
+    if ((/last updated/i.test(t) || /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/.test(t)) && !B.some(function(x) { return x.t !== 'gap'; })) {   /* (the line under the title: the date by itself since 2026-12-13 - owner, "remove text last updated from promise doc. just write the date by itself") */ B.push({ t: 'meta', s: t.replace(/\s+-\s+/, '  ·  ') }); continue; }
     B.push({ t: 'p', s: t, ind: ind });
   }
   // (no gap at the very start or end, never two in a row)
