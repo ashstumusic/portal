@@ -815,9 +815,9 @@
       master = actx.createGain(); master.gain.value = 0.5;
       const tone = actx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 7000; tone.Q.value = 0.5;
       const c = actx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 6; c.attack.value = 0.002; c.release.value = 0.12;
-      const room = actx.createConvolver(), wet = actx.createGain(), sr = actx.sampleRate, n = Math.round(sr * 0.9), ir = actx.createBuffer(2, n, sr);
+      const room = actx.createConvolver(), wet = actx.createGain(), sr = actx.sampleRate, n = Math.round(sr * 0.75), ir = actx.createBuffer(2, n, sr);
       for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { lp += ((Math.random() * 2 - 1) - lp) * 0.35; d[i] = lp * Math.pow(1 - i / n, 2.6) * (i < sr * 0.012 ? i / (sr * 0.012) : 1); } }
-      room.buffer = ir; wet.gain.value = 0.16;
+      room.buffer = ir; wet.gain.value = 0.11;   // (a little more subtle: owner, 2026-12-13 - was .16 and .9s)
       master.connect(tone); tone.connect(c); tone.connect(room); room.connect(wet).connect(c); c.connect(actx.destination);
     }
     // (quieter while a song or a video plays: the interface stays out of the music's way)
