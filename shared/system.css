@@ -670,9 +670,9 @@ html { overscroll-behavior-y: auto; }   /* (was none: with it Safari would not s
 
 /* Streaming buttons (Apple Music, Spotify, YouTube): white with black
    text at rest; gold on mouse-over / focus as before. */
-:root.psy :is(.f-btn, .rel-btn:not(.rel-btn--label), .vid-yt):not(:hover, :focus-visible),
+:root.psy :is(.f-btn, .rel-btn:not(.rel-btn--label), .vid-yt):not([data-brand]):not(:hover, :focus-visible),
 :root.psy .vid-lightbox .vid-yt:not(:hover, :focus-visible) { color: #111 !important;; }
-:root.psy :is(.f-btn, .rel-btn:not(.rel-btn--label), .vid-yt):not(:hover, :focus-visible) :is(span, svg) { color: #111 !important; }
+:root.psy :is(.f-btn, .rel-btn:not(.rel-btn--label), .vid-yt):not([data-brand]):not(:hover, :focus-visible) :is(span, svg) { color: #111 !important; }   /* (not the company-coloured streaming buttons, [data-brand]: their logo and word are white - owner, 2026-12-08; this old rule made their words #111, 4.1:1 on Spotify green - 2026-12-13 audit) */
 
 /* ── Logo mark: the tilted hand-drawn star ────────────────────────────
    Left of the name in the home section and the toolbar; a way home on
