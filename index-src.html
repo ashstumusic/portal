@@ -490,6 +490,10 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      inside moves) */
   #party .featured-badge { padding: 7px 12.15px 5px 13.85px !important; }
   #party .featured-badge.soon { font-size: 12px !important; letter-spacing: .07em !important; padding-left: 12.9px !important; padding-right: 12px !important; width: max-content !important; max-width: none !important; }   /* (the longer "Coming soon to streaming" fits the narrowest panel: with the tag's wide spacing it was cut off at "STREAMIN" - 2026-12-10) */
+  /* (owner, 2026-12-13: "make the color of the content of the upcoming release tag be a more visible color" - the Upcoming Release tag's words and
+     clock in the site's gold, 10:1 on the dark pill (the red was 5.3:1); and the full-size capitals of Latest Release again, now that its words are short) */
+  #party .featured-badge.soon { color: #F7C549 !important; -webkit-text-fill-color: #F7C549 !important; font-size: 13px !important; letter-spacing: .14em !important; }
+  #party .featured-badge.soon :is(svg, svg *) { color: #F7C549 !important; stroke: #F7C549 !important; }
   #party > .party-eq { padding-left: 9.5px !important; padding-right: 8.1px !important; }
   #party .featured-badge > .party-dot { width: 10px !important; height: 10px !important; flex: none !important; }
   /* (owner, 2026-12-05 night, screenshot of an open album: "fix the close text font color" - once an album was opened, its Close word went
