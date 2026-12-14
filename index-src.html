@@ -688,9 +688,8 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* THE LATEST RELEASE PANEL, AFTER THE REVIEWS (owner, 2026-12-07, "fix them all"): the cover gets the panel's rounded corners and lifts off the
      background on a soft shadow; the title keeps its colour with a faint shadow so it reads where the background turns light; no red dot in the
      tag (it read as "LIVE"); */
-  #party .featured-art-wrap { border-radius: 12px !important; box-shadow: 0 12px 30px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .25) !important; }
-  #party .featured-art-wrap > :is(img, .art-sheen) { border-radius: 12px !important; }
-  @media (max-width: 600px) { #party .featured-art-wrap, #party .featured-art-wrap > :is(img, .art-sheen) { border-radius: 8px !important; } }
+  #party .featured-art-wrap { border-radius: 0 !important; box-shadow: 0 12px 30px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .25) !important; }
+  #party .featured-art-wrap > :is(img, .art-sheen) { border-radius: 0 !important; }   /* (square: owner, 2026-12-13, "dont round the corners of the artwork at all" - the artwork is square everywhere, see the rule near the top) */
   #party .featured-art-wrap { position: relative !important; }
   #party .featured-art-wrap { container-type: inline-size; }
   #party #featured-open { order: 5 !important; align-self: center !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; height: 48px !important; min-height: 48px !important; width: auto !important; min-width: 0 !important; padding: 0 22.5px 1.3px 20.5px !important; margin: 0 !important; border-radius: 12px !important; cursor: pointer; }
