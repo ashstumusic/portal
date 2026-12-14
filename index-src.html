@@ -3344,7 +3344,7 @@ seen.forEach(function(o) { o.over = o.el.scrollWidth > o.el.clientWidth; });
 var still = _titlesStill() || (window.matchMedia && matchMedia('(max-width: 767px)').matches);
 seen.forEach(function(o) {
 if (!o.over) return;
-if (still) { o.el.classList.add('title-wrap'); return; }
+if (still || o.el.closest('#epk')) { o.el.classList.add('title-wrap'); return; }   /* (Press Kit too: its titles carry the album's name and link, which the scrolling copy loses, and its video names beside them wrap) */
 o.el.classList.add('marquee');
 o.el.style.setProperty('--marquee-duration', Math.max(4, o.text.length * 0.3) + 's');
 var sp = document.createElement('span');
@@ -3363,6 +3363,7 @@ function watchCardSizes() {
 if (!_mqRO) return;
 _mqRO.disconnect();
 document.querySelectorAll('.releases-grid .rel-card').forEach(function(c) { _mqRO.observe(c); });
+var kit = document.getElementById('epk'); if (kit) _mqRO.observe(kit);   /* (the Press Kit's song titles too: after a window resize they stayed as measured before, cut off with "...") */
 }
 var _relGrid = document.querySelector('.releases-grid');
 if (_relGrid) {
