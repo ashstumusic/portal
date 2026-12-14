@@ -812,17 +812,17 @@
     if (!master) {
       // (polish, owner 2026-12-13 "polish the sounds": the notes go through a gentle tone (the tape's top end softened above 7 kHz), then
       // dry and into a small warm room - a short reverb made here from fading noise, no file - then one soft limiter)
-      master = actx.createGain(); master.gain.value = 0.5;
-      const tone = actx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 7000; tone.Q.value = 0.5;
+      master = actx.createGain(); master.gain.value = 0.32;
+      const tone = actx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 5200; tone.Q.value = 0.5;
       const c = actx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 6; c.attack.value = 0.002; c.release.value = 0.12;
       const room = actx.createConvolver(), wet = actx.createGain(), sr = actx.sampleRate, n = Math.round(sr * 0.75), ir = actx.createBuffer(2, n, sr);
       for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { lp += ((Math.random() * 2 - 1) - lp) * 0.35; d[i] = lp * Math.pow(1 - i / n, 2.6) * (i < sr * 0.012 ? i / (sr * 0.012) : 1); } }
-      room.buffer = ir; wet.gain.value = 0.11;   // (a little more subtle: owner, 2026-12-13 - was .16 and .9s)
+      room.buffer = ir; wet.gain.value = 0.09;   // (a little more subtle: owner, 2026-12-13 - was .16 and .9s)
       master.connect(tone); tone.connect(c); tone.connect(room); room.connect(wet).connect(c); c.connect(actx.destination);
     }
     // (quieter while a song or a video plays: the interface stays out of the music's way)
     const busy = [...doc.querySelectorAll('audio, video')].some((m) => !m.paused && !m.muted && m.volume > 0 && !m.closest('.hero-reel, #latest'));
-    master.gain.setTargetAtTime(busy ? 0.22 : 0.5, actx.currentTime, 0.02);
+    master.gain.setTargetAtTime(busy ? 0.13 : 0.32, actx.currentTime, 0.02);   // (more subtle: owner, 2026-12-13 - was .5 / .22)
     return actx;
   }
   function flute() {   // the notes, decoded once; each note's start found in the decoded sound (decoders shift it by a few ms)
@@ -858,7 +858,7 @@
     while (voices.length >= 8) { const v = voices.shift(); try { v.g.gain.cancelScheduledValues(at); v.g.gain.setTargetAtTime(0.0001, at, 0.012); v.src.stop(at + 0.08); } catch {} }
     const src = actx.createBufferSource(), g = actx.createGain(), rel = Math.min(0.22, 0.07 + len * 0.18);
     src.buffer = fluteBuf; src.detune.value = (Math.random() * 2 - 1) * 5;
-    if (len >= 0.3) { const lfo = actx.createOscillator(), depth = actx.createGain(); lfo.frequency.value = 0.55 + Math.random() * 0.5; depth.gain.value = 4; lfo.connect(depth).connect(src.detune); lfo.start(at); lfo.stop(at + len + 0.3); }
+    if (len >= 0.3) { const lfo = actx.createOscillator(), depth = actx.createGain(); lfo.frequency.value = 0.55 + Math.random() * 0.5; depth.gain.value = 2.5; lfo.connect(depth).connect(src.detune); lfo.start(at); lfo.stop(at + len + 0.3); }
     gain *= 0.9 + Math.random() * 0.12;
     g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(gain, at + 0.004); g.gain.setValueAtTime(gain, at + len); g.gain.setTargetAtTime(0.0001, at + len, rel / 4);
     let out = g; if (pan && actx.createStereoPanner) { const p = actx.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
@@ -874,15 +874,15 @@
   // note n (0-9, from the old ten-note scale) to a recorded key in each register; past the top it drops an octave (5 steps)
   const reg = (base, n) => { let i = base + (((n % 10) + 10) % 10); while (i >= FLUTE_N) i -= 5; return i; };
   const INSTR = {
-    xylophone: (n, t) => play(reg(5, n), t, 0.2, 0.55),
+    xylophone: (n, t) => play(reg(5, n), t, 0.15, 0.5),
     marimba: (n, t) => play(reg(2, n), t, 0.32, 0.6),
-    glock: (n, t) => { const i = reg(7, n); chordOf([i, Math.min(FLUTE_N - 1, i + 2)], t, 0.5, 0.5); },   // (two notes at once, a third or a fourth apart)
+    glock: (n, t) => { const i = reg(7, n); chordOf([i, Math.min(FLUTE_N - 1, i + 2)], t, 0.4, 0.42); },   // (two notes at once, a third or a fourth apart)
     block: (n, t) => play(reg(2, n), t, 0.07, 0.6),
-    triangle: (n, t) => chordOf(CHORDS.top, t, 0.85, 0.5),
-    chord: (n, t) => chordOf(CHORDS[n] || CHORDS.open, t, n === 'done' ? 0.7 : 0.45, 0.55),
+    triangle: (n, t) => chordOf(CHORDS.top, t, 0.7, 0.42),
+    chord: (n, t) => chordOf(CHORDS[n] || CHORDS.open, t, n === 'done' ? 0.6 : 0.4, 0.45),
   };
   function placeOf(b) {   // where the press was: its sound leans that way (read before anything changes, so no extra layout work)
-    try { const r = b.getBoundingClientRect(); placePan = Math.max(-0.25, Math.min(0.25, ((r.left + r.width / 2) / (innerWidth || 1) - 0.5) * 0.5)); } catch { placePan = 0; }
+    try { const r = b.getBoundingClientRect(); placePan = Math.max(-0.25, Math.min(0.25, ((r.left + r.width / 2) / (innerWidth || 1) - 0.5) * 0.36)); } catch { placePan = 0; }
     const now = performance.now(); repeatK = b === repeatEl && now - repeatAt < 600 ? Math.max(0.7, repeatK * 0.9) : 1; repeatEl = b; repeatAt = now;
   }
   doc.addEventListener('visibilitychange', () => { if (doc.hidden && actx && actx.state === 'running') actx.suspend().catch(() => {}); });   // (asleep in a hidden tab; the next press wakes it)
