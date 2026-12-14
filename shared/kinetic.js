@@ -791,48 +791,67 @@
   // Vibration API). Sounds are OFF by default: a site that plays music
   // should never make surprise noises; turn on from the palette.
   let soundsOn = store.get('k-sounds') === 'on', actx = null;
-  // The sounds are a school band room's percussion shelf, made in the browser (no audio files): each is a struck
-  // bar or block built from its real overtone recipe - a few sine partials that die away at different speeds, plus a
-  // few milliseconds of filtered noise for the mallet hitting.
-  //   xylophone    rosewood bar: fundamental + a twelfth (3x), short and dry      - ordinary buttons
-  //   marimba      wider bar, two octaves up (4x), rounder, lower                  - opening a menu (a rising three-note figure)
-  //   glockenspiel steel bar: 2.76x and 5.4x, long ring, high                      - switches, and links out to streaming
-  //   wood block   two short knocks, no ring                                       - close, back, play/pause
-  //   triangle     clustered high partials, long shimmer                           - downloads
-  // Notes come from one pentatonic scale, so any run of presses is in tune with itself. A button always plays the
-  // same bar (picked from its name); rows in a list (sections, songs) step up the scale in order.
-  const SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];   // C major pentatonic, C5-A6
-  let noiseBuf = null, master = null;
+  // The sounds are a Mellotron flute section (owner, 2026-12-13: "make all the sounds be from a mellotron flute section"):
+  // the MKII flute's own tape recordings, one per key, from the Redtron SE SoundFont the owner supplied. Fifteen notes of
+  // one pentatonic scale, G2-E5 (the instrument's own range, so no note is pitch-shifted), one second each, are in
+  // Sounds/mellotron-flute.mp3 (130 KB, levelled to one loudness; made by scripts/make_ui_flute.py). It is fetched only
+  // when sounds are turned on. What each kind of press plays (the figures are as they were with the old percussion):
+  //   xylophone   a short middle note                       - ordinary buttons
+  //   marimba     lower, a little longer (a rising figure)  - opening a menu
+  //   glock       higher and held                           - switches, and links out to streaming
+  //   block       two clipped low notes                     - close, back, play/pause
+  //   triangle    a held C major chord at the top           - downloads
+  //   chord       C major (opening a menu), A minor lower (closing it), a wide C major (a message sent)
+  // and switches and links out sound two notes together.
+  // A button always plays the same note (picked from its name); rows in a list step up the scale in order.
+  const FLUTE_URL = '/Sounds/mellotron-flute.mp3', FLUTE_N = 15, FLUTE_STEP = 1.25;   // (each note's slot in the file: 1s of note, .25s of silence)
+  let master = null, fluteBuf = null, fluteAt = null, fluteLoad = null;
   function audio() {
     actx ??= new AudioContext();
     if (actx.state === 'suspended') actx.resume();
     if (!master) { master = actx.createGain(); master.gain.value = 0.5; const c = actx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 6; master.connect(c).connect(actx.destination); }
-    if (!noiseBuf) { noiseBuf = actx.createBuffer(1, Math.round(actx.sampleRate * 0.05), actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     return actx;
   }
-  function partial(f, gain, decay, at) {
-    if (f > 16000) return;
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(gain, at + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
-    o.connect(g).connect(master); o.start(at); o.stop(at + decay + 0.02);
+  function flute() {   // the notes, decoded once; each note's start found in the decoded sound (decoders shift it by a few ms)
+    fluteLoad ??= fetch(FLUTE_URL).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((ab) => new Promise((ok, no) => audio().decodeAudioData(ab, ok, no)))
+      .then((buf) => {
+        const d = buf.getChannelData(0), sr = buf.sampleRate; fluteAt = [];
+        for (let i = 0; i < FLUTE_N; i++) {
+          let k = Math.max(0, Math.round((i * FLUTE_STEP - 0.02) * sr)); const end = Math.min(d.length, Math.round((i * FLUTE_STEP + 0.25) * sr));
+          while (k < end && Math.abs(d[k]) < 0.03) k++;
+          fluteAt.push(Math.max(0, k / sr - 0.004));
+        }
+        fluteBuf = buf; return buf;
+      }).catch(() => { fluteLoad = null; });
+    return fluteLoad;
   }
-  function mallet(freq, gain, at, len = 0.012) {
-    const n = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
-    n.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2;
-    g.gain.setValueAtTime(gain, at); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
-    n.connect(f).connect(g).connect(master); n.start(at); n.stop(at + len + 0.01);
+  if (soundsOn) setTimeout(() => { try { flute(); } catch {} }, 3000);   // (sounds were left on: have the notes ready before the first press)
+  function play(idx, at, len, gain) {   // one flute note: its own tape attack, held for len, then let go over 90ms
+    idx = Math.max(0, Math.min(FLUTE_N - 1, idx));
+    const src = actx.createBufferSource(), g = actx.createGain();
+    src.buffer = fluteBuf;
+    g.gain.setValueAtTime(gain, at); g.gain.setValueAtTime(gain, at + len); g.gain.exponentialRampToValueAtTime(0.0001, at + len + 0.09);
+    src.connect(g).connect(master); src.start(at, fluteAt[idx], len + 0.1);
   }
+  // chords (owner, 2026-12-13: "make some sounds be chords, multiple notes at once"), as keys in the file: G2 A2 C3 D3 E3 G3 A3 C4 D4 E4 G4 A4 C5 D5 E5
+  const CHORDS = { open: [7, 9, 10], close: [1, 2, 4], top: [10, 12, 14], done: [5, 7, 9, 12] };   // C major, A minor (lower), C major at the top, a wide C major
+  // note n (0-9, from the old ten-note scale) to a recorded key in each register; past the top it drops an octave (5 steps)
+  const reg = (base, n) => { let i = base + (((n % 10) + 10) % 10); while (i >= FLUTE_N) i -= 5; return i; };
   const INSTR = {
-    xylophone: (f, t) => { partial(f, 0.20, 0.28, t); partial(f * 3, 0.07, 0.10, t); partial(f * 6.1, 0.02, 0.05, t); mallet(3200, 0.10, t); },
-    marimba: (f, t) => { f /= 2; partial(f, 0.24, 0.45, t); partial(f * 4, 0.05, 0.14, t); partial(f * 10, 0.012, 0.05, t); mallet(1400, 0.06, t, 0.018); },
-    glock: (f, t) => { f *= 2; partial(f, 0.11, 0.9, t); partial(f * 2.76, 0.045, 0.5, t); partial(f * 5.4, 0.018, 0.25, t); mallet(6000, 0.04, t, 0.006); },
-    block: (f, t) => { partial(f * 1.5, 0.16, 0.045, t); partial(f * 2.42, 0.08, 0.03, t); mallet(1800, 0.14, t, 0.02); },
-    triangle: (f, t) => { for (const [m, g] of [[1, 0.035], [1.33, 0.03], [1.78, 0.026], [2.31, 0.02], [2.9, 0.014]]) partial(4186 * m, g, 1.1, t); mallet(8000, 0.03, t, 0.005); },
+    xylophone: (n, t) => play(reg(5, n), t, 0.2, 0.55),
+    marimba: (n, t) => play(reg(2, n), t, 0.32, 0.6),
+    glock: (n, t) => { const i = reg(7, n); play(i, t, 0.5, 0.36); play(Math.min(FLUTE_N - 1, i + 2), t, 0.5, 0.3); },   // (two notes at once, a third or a fourth apart)
+    block: (n, t) => play(reg(2, n), t, 0.07, 0.6),
+    triangle: (n, t) => { for (const i of CHORDS.top) play(i, t, 0.85, 0.28); },
+    chord: (n, t) => { for (const i of CHORDS[n] || CHORDS.open) play(i, t, 0.45, 0.3); },
   };
   function strike(instr = 'xylophone', note = 0, delay = 0) {
     if (!soundsOn) return;
-    try { const a = audio(); INSTR[instr](SCALE[((note % SCALE.length) + SCALE.length) % SCALE.length], a.currentTime + delay); } catch {}
+    try {
+      const a = audio(), go = (late) => { try { INSTR[instr](note, a.currentTime + delay + late); } catch {} };
+      if (fluteBuf) go(0); else { const t0 = performance.now(); const p = flute(); if (p) p.then(() => { if (fluteBuf && performance.now() - t0 < 1500) go(0.01); }); }   // (the very first press waits for the notes; a press is dropped rather than played late)
+    } catch {}
   }
   function figure(instr, notes, gap = 0.075) { notes.forEach((n, i) => strike(instr, n, i * gap)); }
   function blip(up = true) { figure('glock', up ? [2, 4] : [4, 2], 0.09); }   // the switch sound, also used when the Sounds setting itself is flipped
@@ -841,7 +860,7 @@
   function soundFor(b) {
     if (b.matches('[role="switch"], .fx-toggle')) return blip(b.getAttribute('aria-checked') !== 'true' && b.getAttribute('aria-pressed') !== 'true');
     if (b.matches('.k-palette-close, .lb-close, .np-close, .fs-collapse, .lb-arrow')) return figure('block', [0, 0], 0.09);
-    if (b.matches('.nav-toggle, .k-settings-btn')) return b.getAttribute('aria-expanded') === 'true' ? figure('marimba', [4, 2, 0]) : figure('marimba', [0, 2, 4]);
+    if (b.matches('.nav-toggle, .k-settings-btn')) return strike('chord', b.getAttribute('aria-expanded') === 'true' ? 'close' : 'open');   // (a chord: owner, 2026-12-13)
     if (b.matches('.rel-dl, .btn-epk, [download]')) return strike('triangle');
     if (b.matches('.nav-platform, .k-menu-plat, .f-btn, a.rel-btn, .vid-yt, .contact-email-link')) return strike('glock', noteOf(b));
     if (b.matches('.fs-play, .np-play, .np-ctrl, .fs-ctrl, .vid-card')) return strike('block', 2);
@@ -856,7 +875,7 @@
     if (row) return strike('xylophone', rowIndex(row, '.rel-track, .track-row, [data-track]'));
     strike('xylophone', noteOf(b));
   }
-  window.kSound = { done: () => figure('glock', [0, 2, 4, 6], 0.08), fail: () => figure('block', [2, 0], 0.11) };   // (used by the contact form: sent / not sent)
+  window.kSound = { done: () => { figure('xylophone', [0, 2, 4], 0.08); strike('chord', 'done', 0.26); }, fail: () => figure('block', [2, 0], 0.11) };   // (used by the contact form: sent / not sent)
   doc.addEventListener('pointerdown', (e) => {
     const b = e.target.closest?.('button, .btn, [role="button"], [role="switch"], a[href], .sec-peek img, .rel-art-wrap, .rel-art, .vid-thumb, .featured-art, section.sec-open > .section-h') || (e.target.closest?.('#party') && !e.target.closest('a, button') ? doc.getElementById('party') : null);   // (pictures, panels and headings that act when pressed sound as buttons do)
     if (!b) return;
