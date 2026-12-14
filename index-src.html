@@ -2867,7 +2867,8 @@ if (!targetCard) return;
 var tl = targetCard.querySelector('.rel-tracklist');
 if (!tl) return;
 var wasOpen = targetCard.classList.contains('tracks-open');
-var _top0 = targetCard.getBoundingClientRect().top, _shut = 0, _snapped = [];
+var _pin = window._pressPin && window._pressPin() , _anc = (_pin && targetCard.contains(_pin)) ? _pin : targetCard;   /* (what is held still is what the visitor pressed, when it is in this album - the same thing the page's press hold keeps still. Holding the card's top instead, the two fought: the album opening grew above its own Expand, the press hold scrolled to keep Expand still and this scrolled straight back to keep the card still - a 40-66px bounce. Owner, 2026-12-14: "sometimes the page bounces around when expanding one tracklist from another") */
+var _top0 = _anc.getBoundingClientRect().top, _shut = 0, _snapped = [];
 /* (the album that closes takes its closed shape at once - its cover's .28s shrink would otherwise go on after the album pressed was put back in
    place, and pull it up 128px a moment later; as the fold does, see inkFlipRun) */
 function _snap(c) { c.classList.add('fold-now'); _snapped.push([c]); }   /* (the class stops every easing inside the card - system.css, .fold-now; reading each part's transition one by one made the browser work out the page's styles once per part, 350ms) */
@@ -2880,7 +2881,7 @@ if (otl) otl.style.maxHeight = '0';
 syncTracklistExpanded();
 /* (another album closing above this one pulled it up the page - 44px on a phone, at times 590px on a computer - out from under the pointer: the
    album pressed stays where it was on screen, as a song's lyrics already do - 2026-12-11) */
-if (_shut && !wasOpen) { var _hold = function() { var _d = targetCard.getBoundingClientRect().top - _top0; if (Math.abs(_d) >= 1) { var _r = document.documentElement, _sb = _r.style.scrollBehavior; _r.style.scrollBehavior = 'auto'; window.scrollBy(0, _d); _r.style.scrollBehavior = _sb; _top0 = targetCard.getBoundingClientRect().top; } }; _hold(); queueMicrotask(_hold); requestAnimationFrame(_hold); }   /* (held at once, again once the page's watchers have answered the change - the albums' balancing reshapes the closed album further, 128px more on a computer - and once more before the next picture is drawn) */
+if (_shut && !wasOpen) { var _hold = function() { if (!_anc.isConnected) return; var _d = _anc.getBoundingClientRect().top - _top0; if (Math.abs(_d) >= 1) { var _r = document.documentElement, _sb = _r.style.scrollBehavior; _r.style.scrollBehavior = 'auto'; window.scrollBy(0, _d); _r.style.scrollBehavior = _sb; _top0 = _anc.getBoundingClientRect().top; } }; _hold(); queueMicrotask(_hold); requestAnimationFrame(_hold); }   /* (held at once, again once the page's watchers have answered the change - the albums' balancing reshapes the closed album further, 128px more on a computer - and once more before the next picture is drawn) */
 if (_snapped.length) requestAnimationFrame(function() { requestAnimationFrame(function() { _snapped.forEach(function(x) { if (x.length === 1) { x[0].classList.remove('fold-now'); return; } if (x[1]) x[0].style.setProperty('transition', x[1], x[2]); else x[0].style.removeProperty('transition'); }); }); });
 if (!wasOpen) {
 if (window.closeOtherCards) window.closeOtherCards(targetCard);   /* (one card open at a time: the other sections and the press kit close; Music, which holds the album, stays) */
@@ -3504,6 +3505,7 @@ cardLyricsKick();
     var r = el.getBoundingClientRect(); if (!r.height && !r.width) return;
     stop(); pin = { el: el, top: r.top }; until = performance.now() + 800; raf = requestAnimationFrame(hold);
   }, true);
+  window._pressPin = function() { return pin && performance.now() < until ? pin.el : null; };   /* (for setTracklist: it holds the same thing still) */
   ['wheel', 'touchmove'].forEach(function(ev) { addEventListener(ev, stop, { passive: true }); });
   addEventListener('keydown', function(e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key) && !(e.target && e.target.closest && e.target.closest('button, input, textarea, select'))) stop(); });
 })();
