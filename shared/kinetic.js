@@ -809,7 +809,20 @@
   function audio() {
     actx ??= new AudioContext({ latencyHint: 'interactive' });
     if (actx.state === 'suspended') actx.resume();
-    if (!master) { master = actx.createGain(); master.gain.value = 0.5; const c = actx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 6; master.connect(c).connect(actx.destination); }
+    if (!master) {
+      // (polish, owner 2026-12-13 "polish the sounds": the notes go through a gentle tone (the tape's top end softened above 7 kHz), then
+      // dry and into a small warm room - a short reverb made here from fading noise, no file - then one soft limiter)
+      master = actx.createGain(); master.gain.value = 0.5;
+      const tone = actx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 7000; tone.Q.value = 0.5;
+      const c = actx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 6; c.attack.value = 0.002; c.release.value = 0.12;
+      const room = actx.createConvolver(), wet = actx.createGain(), sr = actx.sampleRate, n = Math.round(sr * 0.9), ir = actx.createBuffer(2, n, sr);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { lp += ((Math.random() * 2 - 1) - lp) * 0.35; d[i] = lp * Math.pow(1 - i / n, 2.6) * (i < sr * 0.012 ? i / (sr * 0.012) : 1); } }
+      room.buffer = ir; wet.gain.value = 0.16;
+      master.connect(tone); tone.connect(c); tone.connect(room); room.connect(wet).connect(c); c.connect(actx.destination);
+    }
+    // (quieter while a song or a video plays: the interface stays out of the music's way)
+    const busy = [...doc.querySelectorAll('audio, video')].some((m) => !m.paused && !m.muted && m.volume > 0 && !m.closest('.hero-reel, #latest'));
+    master.gain.setTargetAtTime(busy ? 0.22 : 0.5, actx.currentTime, 0.02);
     return actx;
   }
   function flute() {   // the notes, decoded once; each note's start found in the decoded sound (decoders shift it by a few ms)
@@ -829,12 +842,26 @@
   // (sounds were left on: the notes are fetched as soon as the page is idle, not 3s later, so even the first press answers at once;
   // owner, 2026-12-13, "make all of the noises more responsive")
   if (soundsOn) (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { try { flute(); } catch {} }, { timeout: 1200 });
-  function play(idx, at, len, gain) {   // one flute note: its own tape attack, held for len, then let go over 90ms
+  // One flute note: held for len, then let go (a longer note lets go more slowly, as a player lifting off the key). Each one is a
+  // touch different, as tape is: a few cents sharp or flat and a little louder or softer, so a run of presses never sounds stamped
+  // out. A chord's notes stand slightly apart, left to right, like players in a section. At most eight sound at once (the oldest
+  // fades out) and the same note started twice within 20ms is played once, so fast pressing stays clear.
+  const voices = [], lastAt = new Map();
+  function play(idx, at, len, gain, pan = 0) {
     idx = Math.max(0, Math.min(FLUTE_N - 1, idx));
-    const src = actx.createBufferSource(), g = actx.createGain();
-    src.buffer = fluteBuf;
-    g.gain.setValueAtTime(gain, at); g.gain.setValueAtTime(gain, at + len); g.gain.exponentialRampToValueAtTime(0.0001, at + len + 0.09);
-    src.connect(g).connect(master); src.start(at, fluteAt[idx], len + 0.1);
+    const k = idx + ':' + pan; if (at - (lastAt.get(k) ?? -1) < 0.02) return; lastAt.set(k, at);
+    while (voices.length >= 8) { const v = voices.shift(); try { v.g.gain.cancelScheduledValues(at); v.g.gain.setTargetAtTime(0.0001, at, 0.012); v.src.stop(at + 0.08); } catch {} }
+    const src = actx.createBufferSource(), g = actx.createGain(), rel = Math.min(0.22, 0.07 + len * 0.18);
+    src.buffer = fluteBuf; src.detune.value = (Math.random() * 2 - 1) * 5;
+    gain *= 0.9 + Math.random() * 0.12;
+    g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(gain, at + 0.004); g.gain.setValueAtTime(gain, at + len); g.gain.setTargetAtTime(0.0001, at + len, rel / 4);
+    let out = g; if (pan && actx.createStereoPanner) { const p = actx.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
+    src.connect(g); out.connect(master); src.start(at, fluteAt[idx], len + rel + 0.05);
+    const v = { src, g }; voices.push(v); src.onended = () => { const i = voices.indexOf(v); if (i >= 0) voices.splice(i, 1); };
+  }
+  function chordOf(list, t, len, total) {   // a chord as loud as one note, its voices spread across the stereo field
+    const n = list.length, each = total / Math.sqrt(n);
+    list.forEach((i, q) => play(i, t + q * 0.004, len, each, n > 1 ? (q / (n - 1) - 0.5) * 0.5 : 0));   // (4ms apart: played, not stamped)
   }
   // chords (owner, 2026-12-13: "make some sounds be chords, multiple notes at once"), as keys in the file: G2 A2 C3 D3 E3 G3 A3 C4 D4 E4 G4 A4 C5 D5 E5
   const CHORDS = { open: [7, 9, 10], close: [1, 2, 4], top: [10, 12, 14], done: [5, 7, 9, 12] };   // C major, A minor (lower), C major at the top, a wide C major
@@ -843,10 +870,10 @@
   const INSTR = {
     xylophone: (n, t) => play(reg(5, n), t, 0.2, 0.55),
     marimba: (n, t) => play(reg(2, n), t, 0.32, 0.6),
-    glock: (n, t) => { const i = reg(7, n); play(i, t, 0.5, 0.36); play(Math.min(FLUTE_N - 1, i + 2), t, 0.5, 0.3); },   // (two notes at once, a third or a fourth apart)
+    glock: (n, t) => { const i = reg(7, n); chordOf([i, Math.min(FLUTE_N - 1, i + 2)], t, 0.5, 0.5); },   // (two notes at once, a third or a fourth apart)
     block: (n, t) => play(reg(2, n), t, 0.07, 0.6),
-    triangle: (n, t) => { for (const i of CHORDS.top) play(i, t, 0.85, 0.28); },
-    chord: (n, t) => { for (const i of CHORDS[n] || CHORDS.open) play(i, t, 0.45, 0.3); },
+    triangle: (n, t) => chordOf(CHORDS.top, t, 0.85, 0.5),
+    chord: (n, t) => chordOf(CHORDS[n] || CHORDS.open, t, n === 'done' ? 0.7 : 0.45, 0.55),
   };
   function strike(instr = 'xylophone', note = 0, delay = 0) {
     if (!soundsOn) return;
