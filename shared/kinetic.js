@@ -804,7 +804,7 @@
   //   chord       C major (opening a menu), A minor lower (closing it), a wide C major (a message sent)
   // and switches and links out sound two notes together.
   // A button always plays the same note (picked from its name); rows in a list step up the scale in order.
-  const FLUTE_URL = '/Sounds/mellotron-flute.mp3', FLUTE_N = 15, FLUTE_STEP = 1.25;   // (each note's slot in the file: 1s of note, .25s of silence)
+  const FLUTE_URL = '/Sounds/mellotron-flute.mp3?v=3', FLUTE_N = 15, FLUTE_STEP = 1.25;   // (each note's slot in the file: 1s of note, .25s of silence)
   let master = null, fluteBuf = null, fluteAt = null, fluteLoad = null;
   function audio() {
     actx ??= new AudioContext({ latencyHint: 'interactive' });
@@ -846,13 +846,19 @@
   // touch different, as tape is: a few cents sharp or flat and a little louder or softer, so a run of presses never sounds stamped
   // out. A chord's notes stand slightly apart, left to right, like players in a section. At most eight sound at once (the oldest
   // fades out) and the same note started twice within 20ms is played once, so fast pressing stays clear.
+  // (second polish, owner 2026-12-13: a note held a third of a second or more drifts in pitch the way a Mellotron's tape does - a slow
+  // wobble of a few cents, each note at its own speed; a press is heard a little from where it was made - left on the left of the
+  // screen, right on the right; and the same button pressed again and again eases off a little, then comes back after a rest)
   const voices = [], lastAt = new Map();
+  let placePan = 0, repeatEl = null, repeatAt = 0, repeatK = 1;
   function play(idx, at, len, gain, pan = 0) {
     idx = Math.max(0, Math.min(FLUTE_N - 1, idx));
-    const k = idx + ':' + pan; if (at - (lastAt.get(k) ?? -1) < 0.02) return; lastAt.set(k, at);
+    pan = Math.max(-0.6, Math.min(0.6, pan + placePan)); gain *= repeatK;
+    const k = idx + ':' + pan.toFixed(2); if (at - (lastAt.get(k) ?? -1) < 0.02) return; lastAt.set(k, at);
     while (voices.length >= 8) { const v = voices.shift(); try { v.g.gain.cancelScheduledValues(at); v.g.gain.setTargetAtTime(0.0001, at, 0.012); v.src.stop(at + 0.08); } catch {} }
     const src = actx.createBufferSource(), g = actx.createGain(), rel = Math.min(0.22, 0.07 + len * 0.18);
     src.buffer = fluteBuf; src.detune.value = (Math.random() * 2 - 1) * 5;
+    if (len >= 0.3) { const lfo = actx.createOscillator(), depth = actx.createGain(); lfo.frequency.value = 0.55 + Math.random() * 0.5; depth.gain.value = 4; lfo.connect(depth).connect(src.detune); lfo.start(at); lfo.stop(at + len + 0.3); }
     gain *= 0.9 + Math.random() * 0.12;
     g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(gain, at + 0.004); g.gain.setValueAtTime(gain, at + len); g.gain.setTargetAtTime(0.0001, at + len, rel / 4);
     let out = g; if (pan && actx.createStereoPanner) { const p = actx.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
@@ -875,6 +881,11 @@
     triangle: (n, t) => chordOf(CHORDS.top, t, 0.85, 0.5),
     chord: (n, t) => chordOf(CHORDS[n] || CHORDS.open, t, n === 'done' ? 0.7 : 0.45, 0.55),
   };
+  function placeOf(b) {   // where the press was: its sound leans that way (read before anything changes, so no extra layout work)
+    try { const r = b.getBoundingClientRect(); placePan = Math.max(-0.25, Math.min(0.25, ((r.left + r.width / 2) / (innerWidth || 1) - 0.5) * 0.5)); } catch { placePan = 0; }
+    const now = performance.now(); repeatK = b === repeatEl && now - repeatAt < 600 ? Math.max(0.7, repeatK * 0.9) : 1; repeatEl = b; repeatAt = now;
+  }
+  doc.addEventListener('visibilitychange', () => { if (doc.hidden && actx && actx.state === 'running') actx.suspend().catch(() => {}); });   // (asleep in a hidden tab; the next press wakes it)
   function strike(instr = 'xylophone', note = 0, delay = 0) {
     if (!soundsOn) return;
     try {
@@ -915,13 +926,13 @@
     if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
     const t = e.composedPath ? e.composedPath()[0] : e.target;
     if (!t || !t.closest || t.closest('input[type="text"], input[type="email"], input[type="search"], textarea, [contenteditable]')) return;
-    const b = pressed(t); if (b) soundFor(b);
+    const b = pressed(t); if (b) { placeOf(b); soundFor(b); }
   }, true);
   doc.addEventListener('pointerdown', (e) => {
     const b = pressed(e.composedPath ? e.composedPath()[0] : e.target);   // (pictures, panels and headings that act when pressed sound as buttons do)
     if (!b) return;
     if (e.pointerType === 'touch' && navigator.vibrate && motionOK() && !b.matches('a[href]')) navigator.vibrate(6);
-    soundFor(b);
+    placeOf(b); soundFor(b);
   }, { passive: true });
 
   // Settings live in their own panel (the gear in the page footer), not in the search palette: settingsList() is what

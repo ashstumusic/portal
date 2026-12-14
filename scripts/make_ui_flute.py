@@ -54,7 +54,7 @@ def main(src):
     tmp = os.path.join(tempfile.mkdtemp(), 'flute.wav')
     w = wave.open(tmp, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(bytes(out)); w.close()
     dst = os.path.join(ROOT, 'Sounds', 'mellotron-flute.mp3'); os.makedirs(os.path.dirname(dst), exist_ok=True)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-ac', '1', '-ar', str(sr), '-c:a', 'libmp3lame', '-b:a', '56k', dst], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-ac', '1', '-ar', str(sr), '-c:a', 'libmp3lame', '-b:a', '96k', dst], check=True)
     print('wrote', dst, os.path.getsize(dst), 'bytes')
 
 if __name__ == '__main__':
