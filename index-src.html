@@ -202,7 +202,7 @@
    press on something that opens, closes, plays or pauses - or on a link to a section - is remembered; once the page's scripts have all
    run (window.__mainReady) it is pressed again, but only if nothing answered it meanwhile (its state and name are unchanged), so a
    press is never answered twice. Pressing the same thing again before then cancels it. */
-(function(){var D=document,pend=null,ready=0;function snap(b){return [b.getAttribute('aria-expanded'),b.getAttribute('aria-pressed'),b.getAttribute('aria-label'),b.className].join('|');}
+(function(){var D=document,pend=null,ready=0;function snap(b){return [b.getAttribute('aria-expanded'),b.getAttribute('aria-pressed'),b.getAttribute('aria-label')].join('|');}
   addEventListener('click',function(e){if(ready||!e.isTrusted)return;var t=e.target,b=t&&t.closest&&t.closest('button, a[href^="#"], [role=button]');if(!b)return;
     var a=b.matches('a[href^="#"]'),lab=b.getAttribute('aria-label')||'';if(!a&&!b.hasAttribute('aria-expanded')&&!b.hasAttribute('aria-pressed')&&!/^(Play|Pause)\b/.test(lab))return;
     if(pend&&pend.b===b){pend=null;D.documentElement.classList.remove('press-wait');return;}pend={b:b,s:snap(b),a:a};D.documentElement.classList.add('press-wait');},true);
@@ -7239,18 +7239,32 @@ toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonSt
       var st=L.style;st.setProperty('--strip-top',(pr.bottom-lr.top)+'px');st.setProperty('--strip-H',H2+'px');st.setProperty('--strip-w',rw+'px');st.setProperty('--strip-h',rh+'px');st.setProperty('--strip-x',ox+'px');st.setProperty('--strip-y',(oy-(pr.height-H2))+'px');L.classList.add('strip-fit');}
     if(ph.complete)fit();ph.addEventListener('load',fit);addEventListener('resize',fit);setTimeout(fit,1500);setTimeout(fit,4000);if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(fit);}).observe(L);})();   /* (and again whenever the column itself changes height - it now runs down to the wave beside a taller release panel: 2026-12-07) */
   var dip=document.createElement('i');dip.className='hero-dip';dip.setAttribute('aria-hidden','true');v.parentNode.insertBefore(dip,halo.nextSibling);
-  (function(){var g=halo.getContext('2d',{willReadFrequently:true}),last=0,CW=192,CH=108,ok=true,sc=document.createElement('canvas'),sg=sc.getContext('2d');   /* (the film is first shrunk on the graphics card, into sc, which is never read, and only that 192 x 108 picture is copied back for the glow: drawing the film straight into a canvas the page reads copied the whole full-size frame back each time - about a quarter of the page's time while the film ran, so taps on the toolbar waited up to 0.8s. Same glow, pixel for pixel. 2026-12-10, "ensure no ghost clicks or other bugs") */
+  (function(){/* (2026-12-13 audit: the glow is made on the graphics card - a tiny WebGL program does the shrink and the colour - because reading the
+       picture back for getImageData stalled the page about 25ms on every glow frame, 24 times a second: on a desktop the page fell to about 20
+       frames a second while the film played. The same crop, the same colours: light only where the film is bright, k = ((L - .5) / .4) squared,
+       warmed (1.05, .72, .45). Without WebGL, or if it fails, the old way below.) */
+    var gl=null,glP=null,glU=null;try{gl=halo.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
+      if(gl){var sh=function(t,src){var o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw 0;return o;};glP=gl.createProgram();
+        gl.attachShader(glP,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;uniform vec4 cr;void main(){u=vec2(cr.x+(p.x*.5+.5)*cr.z,cr.y+(.5-p.y*.5)*cr.w);gl_Position=vec4(p,0.,1.);}'));
+        gl.attachShader(glP,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 fp;void main(){vec3 c=vec3(0.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)c+=texture2D(t,u+vec2(float(i),float(j))*fp/3.).rgb;c/=9.;float L=dot(c,vec3(.2126,.7152,.0722));float k=L>.5?min(1.,(L-.5)/.4):0.;k*=k;gl_FragColor=vec4(min(1.,c.r*k*1.05),c.g*k*.72,c.b*k*.45,1.);}'));
+        gl.linkProgram(glP);if(!gl.getProgramParameter(glP,gl.LINK_STATUS))throw 0;gl.useProgram(glP);var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+        var pa=gl.getAttribLocation(glP,'p');gl.enableVertexAttribArray(pa);gl.vertexAttribPointer(pa,2,gl.FLOAT,false,0,0);var tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+        [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(function(q){gl.texParameteri(gl.TEXTURE_2D,q[0],q[1]);});
+        glU={cr:gl.getUniformLocation(glP,'cr'),fp:gl.getUniformLocation(glP,'fp')};}}catch(e){gl=null;}
+    var g=gl?null:halo.getContext('2d',{willReadFrequently:true}),last=0,CW=192,CH=108,ok=true,sc=document.createElement('canvas'),sg=gl?null:sc.getContext('2d');
+    function wipe(){try{if(gl){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}else g.clearRect(0,0,halo.width,halo.height);}catch(e){}}   /* (the film is first shrunk on the graphics card, into sc, which is never read, and only that 192 x 108 picture is copied back for the glow: drawing the film straight into a canvas the page reads copied the whole full-size frame back each time - about a quarter of the page's time while the film ran, so taps on the toolbar waited up to 0.8s. Same glow, pixel for pixel. 2026-12-10, "ensure no ghost clicks or other bugs") */
     var dRun=1;filmWake.push(function(){if(!dRun&&ok){dRun=1;requestAnimationFrame(draw);}});
     function draw(t){if(!ok||v.ended||!(v.classList.contains('is-on')||box.classList.contains('reel-ending'))||!seen||document.hidden){dRun=0;return;}requestAnimationFrame(draw);if(v.readyState<2||t-last<41)return;last=t;   /* (a glow for every frame: 24 a second) */
       var r=v.getBoundingClientRect();if(!r.width)return;var ch=Math.max(40,Math.round(CW*r.height/r.width));if(halo.width!==CW||halo.height!==ch){halo.width=CW;halo.height=ch;}CH=ch;
       var vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;var zs=Math.max(r.width/vw,r.height/vh),sw=r.width/zs,sh=r.height/zs,op=(getComputedStyle(v).objectPosition||'50% 50%').split(' ').map(parseFloat),sx=(vw-sw)*(isNaN(op[0])?.5:op[0]/100),sy=(vh-sh)*(isNaN(op[1])?.5:op[1]/100);
+      if(gl){try{gl.viewport(0,0,CW,CH);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);gl.uniform4f(glU.cr,sx/vw,sy/vh,sw/vw,sh/vh);gl.uniform2f(glU.fp,sw/vw/CW,sh/vh/CH);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}catch(e){ok=false;}return;}
       try{if(sc.width!==CW||sc.height!==CH){sc.width=CW;sc.height=CH;}sg.drawImage(v,sx,sy,sw,sh,0,0,CW,CH);g.drawImage(sc,0,0);var im=g.getImageData(0,0,CW,CH),d=im.data;
         for(var i=0;i<d.length;i+=4){var L=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255,k=L>.5?Math.min(1,(L-.5)/.4):0;k*=k;d[i]=Math.min(255,d[i]*k*1.05);d[i+1]=d[i+1]*k*.72;d[i+2]=d[i+2]*k*.45;d[i+3]=255;}
         g.putImageData(im,0,0);}catch(e){ok=false;}}   /* (a picture the browser will not let the page read is simply left without it) (2026-12-12 audit: the scale was also called sc, hiding the shrink canvas, so drawImage(sc) threw on the first frame and the glow had been off since 12-10 without a sign - the scale is zs now) */
     requestAnimationFrame(draw);
     /* (the glow is wiped when the film ends: it had stopped on a frame from near the end and shown it again for a moment as the next run faded in - owner, 2026-12-12, "sometimes the video after it fades out cuts back to another frame near the end") */
-    v.addEventListener('ended',function(){try{g.clearRect(0,0,halo.width,halo.height);}catch(e){}});
-    v.addEventListener('seeking',function(){if(!v.classList.contains('is-on'))try{g.clearRect(0,0,halo.width,halo.height);}catch(e){}});})();
+    v.addEventListener('ended',wipe);
+    v.addEventListener('seeking',function(){if(!v.classList.contains('is-on'))wipe();});})();
   var dust=document.createElement('canvas');dust.className='hero-dust';dust.setAttribute('aria-hidden','true');
   dust.style.cssText='position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:5!important;pointer-events:none!important;mix-blend-mode:normal!important;opacity:0;transition:opacity .6s!important;';
   v.parentNode.appendChild(dust);
