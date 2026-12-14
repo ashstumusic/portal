@@ -807,7 +807,7 @@
   const FLUTE_URL = '/Sounds/mellotron-flute.mp3', FLUTE_N = 15, FLUTE_STEP = 1.25;   // (each note's slot in the file: 1s of note, .25s of silence)
   let master = null, fluteBuf = null, fluteAt = null, fluteLoad = null;
   function audio() {
-    actx ??= new AudioContext();
+    actx ??= new AudioContext({ latencyHint: 'interactive' });
     if (actx.state === 'suspended') actx.resume();
     if (!master) { master = actx.createGain(); master.gain.value = 0.5; const c = actx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 6; master.connect(c).connect(actx.destination); }
     return actx;
@@ -826,7 +826,9 @@
       }).catch(() => { fluteLoad = null; });
     return fluteLoad;
   }
-  if (soundsOn) setTimeout(() => { try { flute(); } catch {} }, 3000);   // (sounds were left on: have the notes ready before the first press)
+  // (sounds were left on: the notes are fetched as soon as the page is idle, not 3s later, so even the first press answers at once;
+  // owner, 2026-12-13, "make all of the noises more responsive")
+  if (soundsOn) (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { try { flute(); } catch {} }, { timeout: 1200 });
   function play(idx, at, len, gain) {   // one flute note: its own tape attack, held for len, then let go over 90ms
     idx = Math.max(0, Math.min(FLUTE_N - 1, idx));
     const src = actx.createBufferSource(), g = actx.createGain();
@@ -858,6 +860,7 @@
   const noteOf = (el) => { let h = 0; for (const ch of (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 6; };
   const rowIndex = (el, sel) => { const all = $$(sel, el.closest('ul, ol, nav, .k-menu-links, .rel-tracklist') || doc); return Math.max(0, all.indexOf(el)); };
   function soundFor(b) {
+    if (b.matches('input[type="checkbox"], input[type="radio"]')) return blip(!b.checked);
     if (b.matches('[role="switch"], .fx-toggle')) return blip(b.getAttribute('aria-checked') !== 'true' && b.getAttribute('aria-pressed') !== 'true');
     if (b.matches('.k-palette-close, .lb-close, .np-close, .fs-collapse, .lb-arrow')) return figure('block', [0, 0], 0.09);
     if (b.matches('.nav-toggle, .k-settings-btn')) return strike('chord', b.getAttribute('aria-expanded') === 'true' ? 'close' : 'open');   // (a chord: owner, 2026-12-13)
@@ -876,8 +879,19 @@
     strike('xylophone', noteOf(b));
   }
   window.kSound = { done: () => { figure('xylophone', [0, 2, 4], 0.08); strike('chord', 'done', 0.26); }, fail: () => figure('block', [2, 0], 0.11) };   // (used by the contact form: sent / not sent)
+  // EVERY BUTTON SOUNDS (owner, 2026-12-13: "make every button have a noise"): anything that can be pressed - buttons, links, tabs,
+  // switches, checkboxes, sliders, drop-downs, and the buttons inside the document viewer (its shadow root: the press is read from
+  // the innermost element, not the viewer that holds it) - and a press from the keyboard (Enter or Space on it) sounds too.
+  const PRESSABLE = 'button, .btn, [role="button"], [role="switch"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="link"], summary, a[href], label[for], input[type="checkbox"], input[type="radio"], input[type="range"], input[type="submit"], input[type="button"], input[type="reset"], select, .sec-peek img, .rel-art-wrap, .rel-art, .vid-thumb, .featured-art, section.sec-open > .section-h';
+  const pressed = (t) => (t && t.closest && t.closest(PRESSABLE)) || (t && t.closest && t.closest('#party') && !t.closest('a, button') ? doc.getElementById('party') : null);
+  doc.addEventListener('keydown', (e) => {
+    if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+    const t = e.composedPath ? e.composedPath()[0] : e.target;
+    if (!t || !t.closest || t.closest('input[type="text"], input[type="email"], input[type="search"], textarea, [contenteditable]')) return;
+    const b = pressed(t); if (b) soundFor(b);
+  }, true);
   doc.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest?.('button, .btn, [role="button"], [role="switch"], a[href], .sec-peek img, .rel-art-wrap, .rel-art, .vid-thumb, .featured-art, section.sec-open > .section-h') || (e.target.closest?.('#party') && !e.target.closest('a, button') ? doc.getElementById('party') : null);   // (pictures, panels and headings that act when pressed sound as buttons do)
+    const b = pressed(e.composedPath ? e.composedPath()[0] : e.target);   // (pictures, panels and headings that act when pressed sound as buttons do)
     if (!b) return;
     if (e.pointerType === 'touch' && navigator.vibrate && motionOK() && !b.matches('a[href]')) navigator.vibrate(6);
     soundFor(b);

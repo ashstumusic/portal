@@ -1,6 +1,6 @@
 """Make Sounds/mellotron-flute.mp3, the site's interface sounds (owner, 2026-12-13: "make all the sounds be from a mellotron
 flute section"): fifteen keys of the Mellotron MKII flute - one pentatonic scale, G2 E5 in steps (G A C D E) - one second each
-with .25s of silence between, levelled to one loudness. shared/kinetic.js plays them (see "HAPTICS + OPTIONAL INTERFACE SOUNDS").
+with .25s of silence between, levelled to one loudness, each starting already at full voice (its slow tape swell cut). shared/kinetic.js plays them (see "HAPTICS + OPTIONAL INTERFACE SOUNDS").
 
 Source: "MKII Flute.sf2" from the Redtron SE SoundFont set (Redtron_SE.zip). Needs ffmpeg.
   python3 scripts/make_ui_flute.py "/path/to/MKII Flute.sf2"
@@ -36,8 +36,16 @@ def main(src):
     out = bytearray(); sr = None
     for n in NOTES:
         start, end, rate, corr = heads['flute' + n]; assert corr == 0; sr = sr or rate; assert rate == sr
-        a = array.array('h'); a.frombytes(b[so + start * 2:so + end * 2]); seg = a[:int(sr * LEN)]
-        on = next(k for k, x in enumerate(seg) if abs(x) > 1500)
+        a = array.array('h'); a.frombytes(b[so + start * 2:so + end * 2])
+        # (each note starts where its tape has already swelled to 70% of its loudness, after a 4ms fade-in: the flute's own
+        # attack took 50-150ms to reach half volume, so a short button note felt late - owner, 2026-12-13, "make all of the
+        # noises more responsive")
+        win = int(sr * .005); env = [max(abs(x) for x in a[k:k + win]) for k in range(0, int(sr * .6), win)]; pk = max(env)
+        cut = max(0, next(k for k, v in enumerate(env) if v >= pk * .7) * win - int(sr * .004))
+        seg = a[cut:cut + int(sr * LEN)]
+        nfi = int(sr * .004)
+        for k in range(nfi): seg[k] = int(seg[k] * k / nfi)
+        on = 0
         rms = math.sqrt(sum(x * x for x in seg[on:on + int(sr * .3)]) / int(sr * .3)); gk = LEVEL / rms
         seg = array.array('h', [max(-32767, min(32767, int(x * gk))) for x in seg])
         nf = int(sr * .06)
