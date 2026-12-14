@@ -1,9 +1,9 @@
 """Make the site icons from the six-TV logo (owner, 2026-12-09: "update the favicon", choosing "six TVs, two tiles when tiny").
 
 The rainbow "as" lettering (scripts/make_favicon.py) is retired: the site's mark is now the six TVs - a s h / s t u - as in the
-toolbar and on the business card. Every icon shows all six blocks (since 2026-12-13 the tab icon too: the blue star is retired).
+toolbar and on the business card. Large icons show the logo whole; the tab icon (since 2026-12-13) its six colour blocks filling the square, no letters.
 
-  favicon.svg            the logo, centred in a square, transparent (browsers draw this in the tab)
+  favicon.svg            the logo's six colour blocks filling the square (browsers draw this in the tab)
   favicon.ico            the same, drawn at 16, 32 and 48 px each
   favicon.png (512)      all six TVs, transparent ground
   favicon.webp (192)     all six TVs, transparent ground
@@ -14,7 +14,7 @@ Needs playwright (Chrome) and pillow. Run from anywhere: python3 scripts/make_fa
 """
 import io, os, re
 from playwright.sync_api import sync_playwright
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'Images', 'embedded', 'ash-stu-logo.svg')
@@ -35,24 +35,19 @@ _vb = [float(v) for v in re.search(r'viewBox="([^"]*)"', svg).group(1).split()] 
 SIX = framed(' '.join(f'{v:g}' for v in _vb))
 _side = max(_vb[2], _vb[3]); _sqvb = f'{_vb[0] - (_side - _vb[2]) / 2:g} {_vb[1] - (_side - _vb[3]) / 2:g} {_side:g} {_side:g}'   # (a square round it, the logo centred)
 
-# the tab icon: the corporate logo itself, six blocks, centred in a square (owner, 2026-12-13: "make a favicon", after the
-# logo replaced the hand-drawn name everywhere but the hero; the blue star of 2026-12-09 retired)
-with open(os.path.join(ROOT, 'favicon.svg'), 'w', encoding='utf-8') as f:
-    f.write(framed(_sqvb))
 
-def px16():
-    """The logo at 16 px, drawn pixel by pixel: the six colour blocks, 4 px each, in the logo's dark outline, 1 px between
-    (16 x 11, centred; its outer corners cut). The letters cannot be drawn at this size; from 32 px they are."""
+def tab_svg():
+    """The tab icon: the logo's six colour blocks filling the square - owner, 2026-12-13, "make the favicon more visible from a
+    distance": drawn as the logo (3:2) it filled only the middle two thirds of the tab's square and its letters were a blur.
+    Drawn on the 16 px grid, every edge on a whole pixel: blocks 4 x 6 in the logo's dark outline, 1 px between, the plate
+    16 x 15 standing on the bottom edge. No letters: at tab size they only muddied the colours (the large icons keep them)."""
     tiles = sorted((float(y), float(x), h) for x, y, h in re.findall(r'<rect class="hue"[^>]* x="([\d.]+)" y="([\d.]+)"[^>]*fill="(#[0-9A-Fa-f]{6})"', svg))
-    hues = [t[2] for t in tiles]   # (in reading order, by where each block stands: a s h / s t u)
     rim = re.search(r'fill="(#[0-9A-Fa-f]{6})"', svg).group(1)
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rectangle([0, 3, 15, 13], fill=rim)
-    for x, y in ((0, 3), (15, 3), (0, 13), (15, 13)): im.putpixel((x, y), (0, 0, 0, 0))
-    for k in range(6):
-        x, y = 1 + (k % 3) * 5, 4 + (k // 3) * 5
-        d.rectangle([x, y, x + 3, y + 3], fill=hues[k])
-    return im
+    out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><title>ash stu</title><rect y="1" width="16" height="15" rx="1.6" fill="' + rim + '"/>'
+    for k, t in enumerate(tiles):   # (in reading order, by where each block stands: a s h / s t u)
+        out += f'<rect x="{1 + (k % 3) * 5}" y="{2 + (k // 3) * 7}" width="4" height="6" rx=".9" fill="{t[2]}"/>'
+    return out + '</svg>'
+TAB = tab_svg()
 
 def render(page, markup, size, ground=None, inset=1.0):
     bg = ground or 'transparent'
@@ -64,12 +59,16 @@ def render(page, markup, size, ground=None, inset=1.0):
     page.wait_for_timeout(150)
     return Image.open(io.BytesIO(page.screenshot(omit_background=ground is None))).convert('RGBA')
 
+# the tab icon: the logo's six blocks filling the square (see tab_svg; the blue star of 2026-12-09 retired 2026-12-13)
+with open(os.path.join(ROOT, 'favicon.svg'), 'w', encoding='utf-8') as f:
+    f.write(TAB)
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
     pg = b.new_page(device_scale_factor=1)
     # tab icons: each size drawn at its own size
     six_square = framed(_sqvb)
-    small = [px16()] + [render(pg, six_square, s) for s in (32, 48)]   # (16 px by hand: drawn down from the logo it was a blur)
+    small = [render(pg, TAB, s) for s in (16, 32, 48)]   # (the tab icon at each size: its edges fall on whole pixels at 16, 32 and 48)
     small[2].save(os.path.join(ROOT, 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)], append_images=small[:2])
     # large icons
     render(pg, six_square, 512).save(os.path.join(ROOT, 'favicon.png'))
