@@ -3089,4 +3089,9 @@ main > section:not(:first-child) { content-visibility: auto; contain-intrinsic-s
 
 /* (the featured cover's sweep of light: the title's own - .toon-sheen - over the picture, same timing) */
 .art-sheen { position: absolute; inset: 0; z-index: 2; pointer-events: none; background-image: linear-gradient(105deg, rgba(255,255,255,0) 42%, rgba(255,255,255,.8) 50%, rgba(255,255,255,0) 58%); background-size: 300% 100%; background-position: 100% 0; background-repeat: no-repeat; }
-@media (prefers-reduced-motion: no-preference) { :root:not(.psy-calm) .art-sheen { animation: toonSheen 4.5s cubic-bezier(.4,0,.2,1) 1.2s infinite; } }
+@media (prefers-reduced-motion: no-preference) { :root:not(.psy-calm) .art-sheen { animation: artSheenX 4.5s cubic-bezier(.4,0,.2,1) 1.2s infinite; } }
+/* (the cover's sweep moves on the graphics card: the band is drawn once on a strip three covers wide that slides across, instead of
+   the cover being repainted each frame as the band's background position moved - 2026-12-13, the owner's runtime-performance brief.
+   Same path, timing and easing as before: the band enters from the left and leaves on the right.) */
+.art-sheen { inset: 0 auto 0 0 !important; width: 300% !important; background-size: 100% 100% !important; background-position: 0 0 !important; transform: translateX(-66.6667%); will-change: transform; }
+@keyframes artSheenX { 0%, 55% { transform: translateX(-66.6667%); } 85%, 100% { transform: translateX(0); } }
