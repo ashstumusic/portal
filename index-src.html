@@ -4734,7 +4734,7 @@ function kitPdf(txt, sig) {
   var objs = [], add = function(o) { objs.push(o); return objs.length; };
   var cat = add(''), pagesId = add(''), base = function(n) { return add('<< /Type /Font /Subtype /Type1 /BaseFont /' + n + ' /Encoding /WinAnsiEncoding >>'); };
   var f1 = base('Helvetica'), f2 = base('Helvetica-Bold'), f3 = base('Helvetica-Oblique');
-  var info = add('<< /Title (' + enc('ash stu - ' + kitFormalTitle(D.title)) + ') /Author (ash stu) /Subject (' + enc(kind === 'PRIVACY' ? 'Privacy' : klab === 'LYRICS' ? 'Lyrics' : 'Press kit') + ') /Creator (ashstu.art) >>');
+  var info = add('<< /Title (' + enc('ash stu - ' + kitFormalTitle(D.title)) + ') /Author (ash stu) /Subject (' + enc(kind === 'PRIVACY' ? 'Privacy' : kitDocLabel(D.title, D) === 'LYRICS' ? 'Lyrics' : 'Press kit')   /* (klab went with the letterhead's label on 2026-12-12 and this line kept it: every PDF but the promise's failed - found 2026-12-13) */ + ') /Creator (ashstu.art) >>');
   var kids = [];
   pages.forEach(function(p) {
     var c = p.ops.join('\n');
