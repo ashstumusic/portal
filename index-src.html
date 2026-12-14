@@ -1094,7 +1094,7 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
       <div class="bio-card-media">
   <!-- (the quotes, in the black sky over the two changing photos: owner, 2026-12-01, "put the quotes in the black section") -->
   <figure class="about-quote" aria-label="A quote">
-    <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I've always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen</span></p></div>
+    <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I&rsquo;ve always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen</span></p></div>
   </figure>
         <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=color3" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=3" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
@@ -6859,7 +6859,7 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
     if(w.length<=3)return w.join(N);
     w.splice(0,2,w[0]+N+w[1]);   /* (every first word, not only one- and two-letter ones: owner, minutes later, "the randy quote wraps after one word 'It's'") */
     if(w.length>1){var a=w.pop();w.push(w.pop()+N+a);}return w.join(' ');}).join(' ');}
-  function put(el,q){el.textContent='';('\u201C'+q.t+'\u201D').split('\n').forEach(function(l,i){if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(glue(l)));});   /* (a quote of two lines keeps its line break) */
+  function put(el,q){el.textContent='';('\u201C'+q.t.replace(/'/g,'\u2019')+'\u201D').split('\n').forEach(function(l,i){if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(glue(l)));});   /* (a quote of two lines keeps its line break) */
     el.classList.toggle('is-long',q.t.length>48);
     if(q.by){var c=document.createElement('span');c.className='bio-tagline-by';c.textContent='\u2014 '+q.by;if(q.w){c.appendChild(document.createTextNode(', '));var wk=document.createElement(q.i?'cite':'span');wk.textContent=q.w;if(q.i)wk.className='by-book';c.appendChild(wk);}el.appendChild(c);}}   /* (owner, 2026-12-05 late: "make all the books credits italicized" - a book's (or play's) title is set in italics; songs and the lecture keep plain type) */   /* (a quote carries its speaker: owner, 2026-11-28) */
   /* (owner, 2026-12-05: "better shuffle the order of the quotes" - they were shown in the list's order from a random start; now each round is
