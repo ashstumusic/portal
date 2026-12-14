@@ -1135,7 +1135,7 @@ def main():
     priv_body = '''<main id="main">
 <article class="privacy" aria-labelledby="privacy-h" lang="en">
 <header><h1 id="privacy-h">My Privacy &amp; Safety Promise</h1>
-<p class="byline">ash stu &middot; last updated 30 November 2026</p></header>
+<p class="byline">ash stu &middot; 30 November 2026</p></header>
 
 <p>Dear visitors,</p>
 
