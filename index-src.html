@@ -3070,6 +3070,10 @@ var _deepDone = false, _deepAt = 0;
 function openDeepSong() {
 if (_deepDone) return;
 var m = document.querySelector('meta[name="deep-song"]');
+/* (polish, 2026-12-14: the sections' script is set up in steps after the page has loaded, and could arrive after this - it then opened
+   Music itself, and opening Music shuts any album left open in it, so the song's album shut again and the page drifted back up to the
+   top: a song's page showed the top of the site, not the song. It waits here for that script, up to 5s) */
+if (m && m.content && !window.openSection && (openDeepSong._w = (openDeepSong._w || 0) + 1) < 50) { setTimeout(openDeepSong, 100); return; }
 if (m && m.content && window.openSection) openSection('music');   /* (a song's own page: Music opens first, so its album is there to land on) */
 if (!m || !m.content) return;
 var key = m.content, rIdx = -1, tIdx = -1, upcoming = false;
@@ -3101,7 +3105,8 @@ if (plain && lb) plain.classList.add('sr-only', 'is-tucked');
 // cost every visitor to a song page about 30MB (this song plus the next).
 if (!upcoming && (_src !== key || !npBar.classList.contains('show'))) playTrack(rIdx, tIdx, true);
 var smoved = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function(ev) { addEventListener(ev, function() { smoved = true; }, { once: true, passive: true }); });
-var land = function() { if (smoved) return; var top = Math.max(0, wrap.getBoundingClientRect().top + scrollY - 88); if (Math.abs(scrollY - top) > 2) scrollTo({ top: top, behavior: 'instant' }); };   /* (straight to the song, landing again as the page settles, as an album link does) */
+var dest = (upcoming && document.getElementById('song')) || wrap;   /* (a song not out yet is only "Soon · Unreleased" in its album, with no words: its page lands on its own heading and words at the top of Music instead - polish, 2026-12-14) */
+var land = function() { if (smoved) return; var top = Math.max(0, dest.getBoundingClientRect().top + scrollY - 88); if (Math.abs(scrollY - top) > 2) scrollTo({ top: top, behavior: 'instant' }); };   /* (straight to the song, landing again as the page settles, as an album link does) */
 [0, 250, 450, 800, 1100, 1600, 2200, 3000].forEach(function(ms) { setTimeout(land, ms); });
 setTimeout(function() { requestAnimationFrame(function() { if (window._deepReveal) window._deepReveal(); }); }, 820);   /* (shown once it has settled in view: see _deepReveal) */
 }

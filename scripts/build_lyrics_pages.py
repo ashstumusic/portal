@@ -676,7 +676,8 @@ def main():
                    # each song links to its neighbours, so a crawler (and a reader) can walk the whole set from any page
                    + _neighbours(songs, s) +
                    f'<p class="song-page-short">Short link: <a href="/{s["word"]}/">ashstu.art/{s["word"]}</a></p>\n</article>')
-        html = clone_page(title, description, url, art, alt, jsonld, extra + ('' if 'name="robots"' in (HOME_HTML or open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()) else ROBOTS_META), deep_key, s['title'], article)
+        html = clone_page(title, description, url, art, alt, jsonld, extra + ('' if 'name="robots"' in (HOME_HTML or open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()) else ROBOTS_META), deep_key, s['title'], article,
+                          early='music')   # (polish, 2026-12-14: as an album's page does - the top of the site is not shown first, then left)
         with open(path, 'w', encoding='utf-8') as f:
             f.write(html or page(title, description, url, 'music.song', art, alt, body, jsonld, extra))
         written.append((url, modified))
