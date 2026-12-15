@@ -11355,3 +11355,8 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
    screen - a press kit document's page ends above them: they floated over the page's bottom corners and covered its words as it scrolled.
    Videos and photos, which sit clear of them, are unchanged) */
 @media (max-width: 900px) { :root.psy dialog.mp.mp.mp.mp > .mp-stage:has(> .kit-doc[open]):not(._):not(._) { margin-bottom: calc(max(16px, env(safe-area-inset-bottom)) + 60px) !important; } }
+
+/* (polish, 2026-12-15: the full-screen player's lyrics - a line too long for the width carries on indented under itself, as on the album
+   cards, instead of starting again at the edge as if it were the next line. Every line still starts where it did) */
+:root.psy #fs-player .fs-lyric.fs-lyric--plain:not(._):not(._) { padding-left: calc(16px + 1.2em) !important; text-indent: -1.2em !important; }
+:root.psy #fs-player .fs-lyric > button:not(._):not(._) { padding-left: calc(16px + 1.2em) !important; text-indent: -1.2em !important; }
