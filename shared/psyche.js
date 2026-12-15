@@ -270,6 +270,10 @@
       let soft = 0;   // what is being marked: 0 a box, 1 a solid picture, 2 words
       const hero = $('.hero-split');
       if (hero) mark(0, 0, W, hero.getBoundingClientRect().bottom + sy, 0);   // the hero (and above) is off limits
+      // (the quote at the foot takes turns with others in the same box - it keeps the size of the tallest: the whole box is
+      // words, not just the quote showing when the sky was mapped. A star placed beside a short quote sat inside the next,
+      // longer one, between its words - polish, 2026-12-15)
+      for (const qw of $$('.bio-wall--bottom')) { const r = qw.getBoundingClientRect(); if (r.width && r.height) { soft = 2; mark(r.left, r.top + sy, r.right, r.bottom + sy); soft = 0; } }
       const rg = doc.createRange();
       for (const reg of [...$$('main > section:not(.hero-split)'), $('footer')]) {
         if (!reg) continue;
