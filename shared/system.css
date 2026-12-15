@@ -11372,3 +11372,10 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
 @property --unf-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --unf-s { syntax: '<number>'; inherits: false; initial-value: 1; }
 @property --unf-c { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+/* The full-screen player, put away, is not drawn at all once it has slid down (owner, 2026-12-15, an iPad screenshot: "sometimes the
+   mediaplayer header is apparent on the bottom of the screen"). It was only moved down by its own height: when Safari's toolbar shrinks,
+   the fixed player can keep the taller screen's height for a while, and its bar's dark band reaches above it, so the bar showed along the
+   bottom. Now it is hidden the moment the slide ends, and shown the moment it starts to open - the slides themselves are unchanged. */
+:root.psy #fs-player.fs-player:not(.open):not(._):not(._) { visibility: hidden !important; transition: transform .4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear .4s !important; }
+:root.psy #fs-player.fs-player.open:not(._):not(._) { visibility: visible !important; transition: transform .4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0s !important; }
