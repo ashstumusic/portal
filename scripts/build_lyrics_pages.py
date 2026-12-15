@@ -283,6 +283,13 @@ def iso_duration(rel_path):
         return ''
 
 
+def curly_q(t):
+    """A lyric line with typographic quote marks, as the page script shows it (curlyQ in index-src.html): every ' is an
+    apostrophe, a " after a space or at the line's start opens, any other closes. (polish, 2026-12-15)"""
+    t = re.sub(r'(^|[\s(\[\u2014-])"', '\\1\u201c', t or '')
+    return t.replace('"', '\u201d').replace("'", '\u2019')
+
+
 def clone_page(title, description, url, art, alt, jsonld, extra, deep_key, song_title, article='',
                deep_meta='deep-song', og_type='music.song', skip=('#song', 'Skip to the song'), early=None):
     """A song's page is the whole site with that song opened: the built
@@ -581,7 +588,7 @@ def main():
         listen.append('<li><a href="/#music">Play on ashstu.art</a></li>')
         if unrel:
             listen = ['<li>Not released yet</li>']
-        verses_html = '\n'.join('<p>' + '<br>\n'.join(esc(l) for l in v) + '</p>' for v in s['verses'])
+        verses_html = '\n'.join('<p>' + '<br>\n'.join(esc(curly_q(l)) for l in v) + '</p>' for v in s['verses'])
         others = [o for o in songs if o['release'] is rel and o is not s]
         more = ''
         if others:
