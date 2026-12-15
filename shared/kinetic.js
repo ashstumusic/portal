@@ -781,7 +781,9 @@
     hasKeys = true; syncKeys();
     // (the Tools menu is redrawn as a menu: its rows are numbered by the settings list, which has just gained the
     // shortcuts row - left as they were, pressing "Interface sounds" switched the shortcuts instead)
-    if (dlg.open) { if (dlg.dataset.mode === 'menu') renderMenu(null); else { all = gatherItems(); render(); } }
+    // (the redraw replaces the buttons, so focus goes back to the same one - found by its class and words - before this
+    // key does its work: it had fallen out of the menu, and the first Tab on a tablet with a keyboard only landed back on Home)
+    if (dlg.open) { if (dlg.dataset.mode === 'menu') { const a = doc.activeElement, id = a && menuBox.contains(a) && a !== menuBox ? a.className + '|' + a.textContent : null; renderMenu(null); if (id) [...menuBox.querySelectorAll('button, a[href], input')].find((x) => x.className + '|' + x.textContent === id)?.focus({ preventScroll: true }); } else { all = gatherItems(); render(); } }
   }, true);
   const sectionKeys = () => {
     const map = { h: doc.getElementById('top') || doc.body };
