@@ -5978,6 +5978,9 @@ lb.setAttribute('aria-hidden', 'true');
 lb.inert = true;
 document.body.style.overflow = '';
 MP.left(lb);
+/* (opened with nothing in focus - a video's own page opens it as the page loads - focus goes to the Play button of the video it shows: it
+   was left on nothing, and the next Tab began again at the top of the site - polish, 2026-12-14) */
+if (!_lbPrevFocus || _lbPrevFocus === document.body || !_lbPrevFocus.isConnected) { var _cw = !_lbKit && document.querySelectorAll('.vid-card-wrap')[_lbIdx]; _lbPrevFocus = (_cw && _cw.querySelector('.vid-play')) || _lbPrevFocus; }
 if (_lbPrevFocus) { _lbPrevFocus.focus(); _lbPrevFocus = null; }
 }
 // "Watch the video" on a song's page: a real link to YouTube that, here, opens the site's own viewer instead.
