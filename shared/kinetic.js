@@ -367,6 +367,26 @@
     for (const [key, words] of VOL) if (padded.includes(key + ' ')) extra += words;
     return (i._hay = base + extra);
   };
+  // One slip forgiven (2026-12-14, "polish more"): when nothing matches as typed, a word of 4 letters or more also finds a word
+  // one letter off - a letter missing, extra, wrong or two swapped ("ravn", "raevn", "ravem" find The Helpful Raven). Used only
+  // when the exact search finds nothing, so what an exact search shows never changes.
+  function oneOff(a, b) {
+    if (a === b) return true;
+    const la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false;
+    let i = 0; while (i < la && i < lb && a[i] === b[i]) i++;
+    if (la === lb) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+    return la > lb ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+  }
+  function nearIn(hay, w) {
+    if (hay.includes(w)) return true;
+    if (w.length < 4) return false;
+    for (const t of hay.split(/[^a-z0-9]+/)) {
+      if (t.length < w.length - 1) continue;
+      // the whole word, or its start (a word being typed: "raevn" in "ravens")
+      if (oneOff(t, w) || oneOff(t.slice(0, w.length), w) || oneOff(t.slice(0, w.length - 1), w) || oneOff(t.slice(0, w.length + 1), w)) return true;
+    }
+    return false;
+  }
   function goTo(target) {
     target.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto', block: 'start' });
     const focusable = target.matches('h1,h2,h3,[tabindex]') ? target : target.querySelector('h1, h2, h3');
@@ -390,7 +410,10 @@
   function render() {
     const typed = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const sw = songWord(typed, all), q = sw.words;
-    shown = all.filter((i) => { const hay = `${i.title} ${i.sub || ''} ${i.group}`.toLowerCase(); return q.every((w) => hay.includes(w)); });
+    // (found by the same words as the search bar - "vol 2", "cant", "presskit" - see hayOf; it had only the plain title and sub-line)
+    const pHay = (i) => `${hayOf(i)} ${i.group || ''}`.toLowerCase();
+    shown = all.filter((i) => { const hay = pHay(i); return q.every((w) => hay.includes(w)); });
+    if (!shown.length && q.length) shown = all.filter((i) => { const hay = pHay(i); return q.every((w) => nearIn(hay, w)); });
     if (sw.top) shown = [sw.top].concat(shown.filter((i) => i !== sw.top && i.title !== sw.top.title));
     else if (q.length) shown.sort((a, b) => (b.title.toLowerCase().startsWith(q[0]) ? 1 : 0) - (a.title.toLowerCase().startsWith(q[0]) ? 1 : 0));
     active = Math.min(active, Math.max(0, shown.length - 1));
@@ -561,6 +584,11 @@
       if (q.join('').length >= 2) {
         const asked = q.some((w) => 'lyrics'.startsWith(w) && w.length >= 3);
         hits = hits.concat(lyrics.filter((i) => { const own = i.own || (i.own = `${i.title} lyric lyrics words line lines`.toLowerCase()), all = i.hay || (i.hay = hayOf(i)); const hay = asked ? all : own; return q.every((w) => hay.includes(w)); }).slice(0, 25));
+      }
+      if (!hits.length && q.length) {   // (nothing as typed: allow one slip per word - see nearIn)
+        const asked = q.some((w) => 'lyrics'.startsWith(w) && w.length >= 3);
+        hits = items.filter((i) => q.every((w) => nearIn(hayOf(i), w)))
+          .concat(lyrics.filter((i) => { const hay = asked ? (i.hay || (i.hay = hayOf(i))) : (i.own || (i.own = `${i.title} lyric lyrics words line lines`.toLowerCase())); return q.every((w) => nearIn(hay, w)); }).slice(0, 25));
       }
       if (q.length) { const rank = (i) => ((i.tag === 'Lyric' || i.line) ? 0 : 2) + (i.title.toLowerCase().startsWith(q[0]) ? 1 : 0); hits.sort((a, b) => rank(b) - rank(a)); }
       if (sw.top) hits = [sw.top].concat(hits.filter((i) => i !== sw.top && !(i.tag === 'Song' && i.title === sw.top.title)));
