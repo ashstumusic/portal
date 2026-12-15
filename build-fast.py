@@ -407,7 +407,7 @@ KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the black an
 # The artist's facts, as the site states them (About section, contact line). One place to change them: the Fact Sheet
 # and the press kit card are both written from here.
 KIT_FACTS = {
-    "pitch": "Singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton Stubblefield.",   # (no genre word: owner, 2026-12-05, of the reviews - "do the rest")
+    "pitch": "Singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton\u00a0Stubblefield, now in Norman, recording one-take songs about loneliness on guitar and piano.",   # (no genre word: owner, 2026-12-05, of the reviews - "do the rest")   # (the longer one-liner, written with the owner: 2026-12-15)
     "from": "Guthrie, Oklahoma",
     "aka": "Ashton Stubblefield",
     "email": (re.search(r'mailto:([^"?]+)', open(os.path.join(ROOT, "index-src.html"), encoding="utf-8").read()) or [None, ""])[1],
