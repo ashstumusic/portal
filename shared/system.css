@@ -11360,3 +11360,8 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
    cards, instead of starting again at the edge as if it were the next line. Every line still starts where it did) */
 :root.psy #fs-player .fs-lyric.fs-lyric--plain:not(._):not(._) { padding-left: calc(16px + 1.2em) !important; text-indent: -1.2em !important; }
 :root.psy #fs-player .fs-lyric > button:not(._):not(._) { padding-left: calc(16px + 1.2em) !important; text-indent: -1.2em !important; }
+
+/* Song and video pages: each lyric line is its own block. A line too long for the width wraps at 1.3, tighter than the
+   1.7 rhythm between lines (1.3 + 0.4em gap = the same 1.7 as before), so "After many weeks, and / many prayers" reads as one line. */
+:root.psy .song-page-lyrics p > .lyr-ln:not(._):not(._) { display: block; line-height: 1.3; margin-bottom: 0.4em; text-wrap: balance; }
+:root.psy .song-page-lyrics p > .lyr-ln:last-child:not(._):not(._) { margin-bottom: 0; }
