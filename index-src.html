@@ -2326,7 +2326,7 @@ function fsRenderLyrics() {
  if (has && entry.synced === false) {
    // Words only (timing not verified): plain lines, no highlight or seeking.
    var pf = document.createDocumentFragment();
-   entry.lines.forEach(function(l) { var li = document.createElement('li'); li.className = 'fs-lyric fs-lyric--plain'; li.textContent = l[1]; pf.appendChild(li); });
+   entry.lines.forEach(function(l) { var li = document.createElement('li'); li.className = 'fs-lyric fs-lyric--plain'; li.textContent = curlyQ(l[1]); pf.appendChild(li); });
    fsLyrList.appendChild(pf);
    fsLyr.scrollTop = 0;
  } else if (has) {
@@ -2336,7 +2336,7 @@ function fsRenderLyrics() {
      li.className = 'fs-lyric';
      var b = document.createElement('button');
      b.type = 'button';
-     b.textContent = l[1] || '\u266A'; if (!l[1]) b.setAttribute('aria-label', 'Instrumental');
+     b.textContent = curlyQ(l[1]) || '\u266A'; if (!l[1]) b.setAttribute('aria-label', 'Instrumental');
      b.dataset.i = i;
      b.tabIndex = i === 0 ? 0 : -1; // roving tabindex: the list is one Tab stop
      li.appendChild(b);
@@ -3381,6 +3381,10 @@ if (typeof sizeCardForLyrics === 'function') sizeCardForLyrics(m.target);
 });
 }).observe(_relGrid, { attributes: true, subtree: true, attributeFilter: ['class'] });
 }
+/* Lyrics are shown with typographic quote marks, as the page's quotes and the Privacy Promise are: every ' in the words is an
+   apostrophe (y'know, I'll, '63, neath'), so ’; a " after a space or at a line's start opens (“), any other closes (”). The words
+   as written - lyrics.json, the downloads, search - are unchanged (polish, 2026-12-15) */
+function curlyQ(s) { return s ? String(s).replace(/(^|[\s(\[\u2014-])"/g, '$1\u201C').replace(/"/g, '\u201D').replace(/'/g, '\u2019') : ''; }
 // Card lyrics: one line per element, so the line being sung can be
 // highlighted while that song plays (synced lyrics only).
 function fillCardLyrics(inner, entry, file) {
@@ -3389,7 +3393,7 @@ inner.dataset.file = file;
 entry.lines.forEach(function(l) {
 var sp = document.createElement('span');
 sp.className = 'rel-lyric-line';
-sp.textContent = l[1] || '\u00a0';
+sp.textContent = curlyQ(l[1]) || '\u00a0';
 if (entry.synced !== false && typeof l[0] === 'number') sp.dataset.t = l[0];
 inner.appendChild(sp);
 });
