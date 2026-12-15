@@ -11365,3 +11365,10 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
    1.7 rhythm between lines (1.3 + 0.4em gap = the same 1.7 as before), so "After many weeks, and / many prayers" reads as one line. */
 :root.psy .song-page-lyrics p > .lyr-ln:not(._):not(._) { display: block; line-height: 1.3; margin-bottom: 0.4em; text-wrap: balance; }
 :root.psy .song-page-lyrics p > .lyr-ln:last-child:not(._):not(._) { margin-bottom: 0; }
+
+/* An album opening (index-src, "AN ALBUM OPENS THE WAY IT CLOSES"): the lengths its parts glide by, registered so they ease smoothly. */
+@property --unf-x { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --unf-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --unf-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --unf-s { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --unf-c { syntax: '<length>'; inherits: false; initial-value: 0px; }
