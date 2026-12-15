@@ -588,7 +588,7 @@ def main():
         listen.append('<li><a href="/#music">Play on ashstu.art</a></li>')
         if unrel:
             listen = ['<li>Not released yet</li>']
-        verses_html = '\n'.join('<p>' + '<br>\n'.join(esc(curly_q(l)) for l in v) + '</p>' for v in s['verses'])
+        verses_html = '\n'.join('<p>' + '\n'.join('<span class="lyr-ln">' + esc(curly_q(l)) + '</span>' for l in v) + '</p>' for v in s['verses'])   # (one element a line: a line too long for a phone wraps closer than the gap between lines, so it still reads as one line)
         others = [o for o in songs if o['release'] is rel and o is not s]
         more = ''
         if others:
@@ -868,7 +868,7 @@ def main():
                    f'<p class="song-page-by">Video by <a href="/">{ARTIST}</a>{mins}'
                    f'{" · " + " · ".join(links) if links else ""}</p>\n</header>\n'
                    + (f'<div class="song-page-lyrics" id="video-words">\n<h2 class="sr-only">{esc(v["title"])}: words</h2>\n<p>'
-                      + '<br>\n'.join(esc(w) for w in words) + '</p>\n</div>\n' if words else '')
+                      + '\n'.join('<span class="lyr-ln">' + esc(curly_q(w)) + '</span>' for w in words) + '</p>\n</div>\n' if words else '')
                    + more + '</article>')
         article = article.replace('<a href=', '<a tabindex="-1" href=')   # (out of sight, so out of the Tab order: see the album pages)
         vid_id = url + '#video'
