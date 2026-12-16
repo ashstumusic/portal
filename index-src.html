@@ -7915,7 +7915,8 @@ function plates(){var ph=innerWidth<=600,I=function(e,k,v){if(e)e.style.setPrope
        the buttons.) */
     if(box.classList.contains('rel-listen--off')){var tg=box.querySelector('.rel-tag--in');if(tg&&lab){box.classList.remove('tag-below');var rg=document.createRange();rg.selectNodeContents(lab);if(rg.getBoundingClientRect().right+10>tg.getBoundingClientRect().left)box.classList.add('tag-below');}}});}
 function oneWatch(){var box=document.querySelector('#videos .sec-listen--one');if(!box)return;var a=box.querySelector('a.sec-store'),lab=box.querySelector('.sec-listen-label'),I=function(e,k,v){if(e)e.style.setProperty(k,v,'important');};
-  ['background','backdrop-filter','-webkit-backdrop-filter','box-shadow'].forEach(function(k){I(box,k,'none');});I(box,'padding','0');I(box,'border-color','transparent');I(box,'width','max-content');
+  ['background','backdrop-filter','-webkit-backdrop-filter','box-shadow'].forEach(function(k){I(box,k,'none');});I(box,'padding','0');I(box,'border-color','transparent');I(box,'width','max-content');I(box,'max-width','100%');   /* (never wider than its section: on a phone its row is four tile-columns, one used, and at 320px it ran 137px past the screen's edge, so the page could be panned sideways - 2026-12-15 polish) */
+ 
   if(lab){var P={'position':'absolute','width':'1px','height':'1px','overflow':'hidden','clip':'rect(0 0 0 0)','clip-path':'inset(50%)','white-space':'nowrap','margin':'0','padding':'0'};for(var k in P)I(lab,k,P[k]);}
   if(a){a.classList.add('yt-watch');I(a,'padding','10px 16px 10px');I(a,'min-width','96px');I(a,'width','auto');I(a,'gap','4px');}}
 /* (owner, 2026-12-06: "instead of a gradient for my name do one letter gets one color of the pallet. and alternate every so often in
