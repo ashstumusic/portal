@@ -4867,14 +4867,14 @@ function kitDocx(txt, sig) {
     if (b.t === 'meta') body.push(par(run(b.s, { sz: K.meta, c: GREY, sp: 4 }), { before: before, after: T(8), line: 13 }));
     else if (b.t === 'from') body.push(par(run(b.s, { i: 1, sz: K.from, c: GREY }), { before: before, after: T(8), line: 14 }));
     else if (b.t === 'p') {
-      body.push(par(rich(b.s, b.lead ? { sz: K.lead[0], c: SOFT } : { b: /:$/.test(b.s) }), { before: before, after: b.lead ? T(8) : 0, line: b.lead ? K.lead[1] : K.body[1], ind: ind ? '<w:ind w:left="' + ind + '"/>' : '', jc: SIGN.indexOf(b) >= 0 ? 'right' : '', keep: sig && b.s === 'Sincerely,' }));
+      body.push(par(rich(b.s, b.lead ? { sz: K.lead[0], c: SOFT } : { b: /:$/.test(b.s) }), { before: before, after: b.lead ? T(8) : 0, line: b.lead ? K.lead[1] : K.body[1], ind: ind ? '<w:ind w:left="' + ind + '"/>' : '', jc: SIGN.indexOf(b) >= 0 ? 'right' : '', keep: (sig && b.s === 'Sincerely,') || /:$/.test(b.s) }));   /* (a list's own heading - "Documents: 2 text files (TXT):" - and its rows go to the next page together, as the PDF keeps them: the fact sheet's Press Kit heading was left alone at a page's foot. 2026-12-15, "polish the fact sheet") */
       /* (a signed letter: the signature under "Sincerely," - the vector itself for Words that read one (2016 on), a picture of it for the rest; its empty foot cropped) */
       if (sig && sig.png && b.s === 'Sincerely,') { body.push(par(drawing(1, 'signature', "Ashton Stubblefield's signature", 'rId1', 'rId2', sig.pt, sig.pt * sig.h / sig.w * .85, '<a:srcRect b="15000"/>'), { keep: 1, before: T(4), auto: 1, line: 12, jc: 'right', ind: '<w:ind w:right="-' + Math.round(20 + sig.pt * SIG_TAIL * 20) + '"/>' })); signed = true; }
     }
     else if (b.t === 'h') { body.push(bar(T(K.sectionBefore))); body.push(par(run(b.s, { b: 1, sz: K.h2, caps: 1, sp: 26 }), { keep: 1, before: T(8), after: T(12), line: 10, bdr: '<w:pBdr><w:bottom w:val="single" w:sz="5" w:space="5" w:color="' + K.RULE + '"/></w:pBdr>' })); sp = -1; }
     else if (b.t === 'fact') { var tab = T(K.labelCol), isU = KIT_URL.test(b.v) && !/\s/.test(b.v);
       body.push(par(run(b.k, { b: 1, sz: K.label, caps: 1, c: GREY, sp: 16 }) + rich(b.v, { tab: 1 }, isU ? b.v : null), { before: before, tabs: '<w:tab w:val="left" w:pos="' + tab + '"/>', ind: '<w:ind w:left="' + tab + '" w:hanging="' + (tab - ind) + '"/>' })); }
-    else if (b.t === 'pair') body.push(par(rich(b.a, {}) + run(b.b, { tab: 1, sz: K.note, c: GREY }), { before: before, tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', ind: ind ? '<w:ind w:left="' + ind + '"/>' : '' }));
+    else if (b.t === 'pair') body.push(par(rich(b.a, {}) + run(b.b, { tab: 1, sz: K.note, c: GREY }), { keep: (D.blocks[bi + 1] || {}).t === 'pair', before: before, tabs: '<w:tab w:val="right" w:pos="' + CWT + '"/>', ind: ind ? '<w:ind w:left="' + ind + '"/>' : '' }));
     else if (b.t === 'rel') body.push(par(run(b.a, { b: 1, sz: K.rel[0] }) + run('  ' + b.b, { sz: K.rel[1], c: GREY }), { before: before, line: 17 }));
     else if (b.t === 'song') {
       body.push(bar(T(K.songBefore)));
@@ -7834,7 +7834,11 @@ function balance(){var cs=document.querySelectorAll('#releases-grid > article.re
   if(bt&&tl){var BW=136,G=8;I(bt,'grid-column',COL);I(tl,'grid-column',COL);I(bt,'display','flex');I(bt,'flex-direction','column');I(bt,'gap',G+'px');I(bt,'width',BW+'px');I(bt,'margin','0');I(tl,'width',BW+'px');I(tl,'min-width',BW+'px');I(tl,'max-width','none');I(tl,'box-sizing','border-box');I(tl,'margin','0');I(tl,'justify-self','end');I(bt,'justify-self','end');I(bt,'align-self','center');I(tl,'align-self','center');
     [].forEach.call(bt.querySelectorAll('button, a, .rel-btns > *'),function(x){x._st=1;I(x,'width','100%');I(x,'min-width','0');I(x,'max-width','none');I(x,'margin','0');I(x,'box-sizing','border-box');});
     var pc=bt.querySelector('.rel-play-circle');if(pc){pc._st=1;pc._pc=1;I(pc,'width','100%');I(pc,'height','100%');I(pc,'border','0');I(pc,'box-shadow','none');I(pc,'background','none');I(pc,'margin','0');I(pc,'box-sizing','border-box');}
-    var hb=bt.offsetHeight,ht=tl.offsetHeight;var cs2=getComputedStyle(c);if(!open)I(c,'min-height',(hb+G+ht+parseFloat(cs2.paddingTop)+parseFloat(cs2.paddingBottom)+(parseFloat(cs2.borderTopWidth)||0)*2)+'px');I(bt,'translate','0 '+(-(ht+G)/2)+'px');I(tl,'translate','0 '+((hb+G)/2)+'px');}}}
+    var hb=bt.offsetHeight,ht=tl.offsetHeight;var cs2=getComputedStyle(c);if(!open)I(c,'min-height',(hb+G+ht+parseFloat(cs2.paddingTop)+parseFloat(cs2.paddingBottom)+(parseFloat(cs2.borderTopWidth)||0)*2)+'px');I(bt,'translate','0 '+(-(ht+G)/2)+'px');I(tl,'translate','0 '+((hb+G)/2)+'px');}}
+  /* (and their right edge, which the lines above clear with their margin, set again in the same instant: left to its own step, it came back a moment
+     after a fold had aimed the buttons 6px short, so after closing an album they slid in, then hopped 6px left and back - owner, 2026-12-15:
+     "after closing a music card the three buttons will jitter left and right sometimes") */
+  if(typeof btnEdge==='function')btnEdge();}
 /* (owner, same hour: "make the Listen On , Watch On, headings all be formatted the same, cased the same" - there were two: small capitals
    with wide spacing in the hero and at the head of Music and Videos, and plain "Listen on" on a release's card. Every one
    is now the first kind: capitals, 12px, bold, widely spaced, on its own line above its buttons, starting at the left.) */
