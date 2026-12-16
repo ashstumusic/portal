@@ -2975,7 +2975,7 @@ html { overscroll-behavior-y: auto; }   /* (was none: with it Safari would not s
      carries on underneath, so the wave cuts through picture, never through an empty strip */
   :root.psy .hero-split > .hero-split-left > .hero-photo-track:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { height: var(--pane-h) !important; bottom: auto !important; }
   :root.psy .hero-split > .hero-split-left > .hero-split-overlay:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { bottom: var(--wz) !important; }
-  :root.psy .hero-split > .hero-split-left:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\#)::after { content: '' !important; position: absolute !important; left: 0; top: calc(var(--pane-h) - 1px); width: 100%; height: var(--pane-h); background: url("Images/embedded/hero-ash-stu-guitar.webp") 92.9% 64.4% / cover no-repeat; transform: scaleY(-1); pointer-events: none; }
+  :root.psy .hero-split > .hero-split-left:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\#)::after { content: '' !important; position: absolute !important; left: 0; top: calc(var(--pane-h) - 1px); width: 100%; height: var(--pane-h); background: var(--hero-photo, none) 92.9% 64.4% / cover no-repeat; transform: scaleY(-1); pointer-events: none; }
   :root.psy .hero-split > .hero-split-right:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { height: auto !important; max-height: none !important; min-height: 0 !important; padding-top: 24px !important; padding-bottom: calc(var(--wz) + 24px) !important; }
   /* the cover gives way before the column would grow taller than the screen and push the wave out of view */
   :root.psy #party .featured-art-wrap:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { max-width: max(96px, calc(var(--vh100) - var(--hp) - var(--wz) - 370px)) !important; }
