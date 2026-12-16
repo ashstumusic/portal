@@ -260,7 +260,7 @@ img.k-blurup { background-size: cover; background-position: center; }
 }
 .k-palette-input:focus-visible { outline: none; }
 .k-palette-box:focus-within { outline: 2px solid var(--k-accent); outline-offset: -2px; }
-.k-palette-list { max-height: min(60vh, 26rem); overflow-y: auto; margin: 0; padding: .4rem; list-style: none; }
+.k-palette-list { max-height: min(60vh, 26rem, calc(100vh - 160px)); max-height: min(60vh, 26rem, calc(100dvh - 160px)); overflow-y: auto;   /* (the third: in a window under ~400px tall the box - field, list, key hints - ran 2px past the bottom edge, 2026-12-16) */ margin: 0; padding: .4rem; list-style: none; }
 .k-palette-group { padding: .6rem .8rem .25rem;; font: 700 .72rem/1 system-ui, sans-serif;; letter-spacing: .1em;; text-transform: uppercase;; }
 .k-opt { display: flex; align-items: baseline; gap: .75rem; padding: .62rem .8rem; border-radius: 10px; cursor: pointer; }
 .k-opt-sub { margin-left: auto; font-size: .85rem; opacity: .72; white-space: nowrap; }
