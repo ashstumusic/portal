@@ -1200,7 +1200,7 @@ def main():
                'publisher': {'@type': 'Person', 'name': ARTIST, 'url': SITE + '/'}}
     os.makedirs(os.path.join(ROOT, 'privacy'), exist_ok=True)
     with open(os.path.join(ROOT, 'privacy', 'index.html'), 'w', encoding='utf-8') as fp:
-        fp.write(page('Privacy & Safety Promise | ' + ARTIST, 'My promise about your information and your downloads on ashstu.art: no ads, no analytics, no tracking cookies, nothing sold or shared - only the messages you choose to send me.',
+        fp.write(page('Privacy & Safety Promise | ' + ARTIST, 'My promise about your information on ashstu.art: no ads, no analytics, no tracking cookies, nothing sold or shared - only the messages you send me.',
                       SITE + '/privacy/', 'website', SITE + '/Images/social-card.jpg', ARTIST, _priv_shown(priv_body), priv_ld)
                  .replace(f'<footer><p>Lyrics © {ARTIST} ({ARTIST_FULL}). Published by the artist at <a href="{SITE}/">ashstu.art</a>.</p></footer>\n', '')   # (no copyright line on the privacy promise: owner, 2026-11-29)
                  .replace('</head>', PRIVACY_STYLE, 1)
