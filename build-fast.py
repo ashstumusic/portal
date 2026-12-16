@@ -225,9 +225,11 @@ preloads = "\n".join(
 # photo, the largest thing on the first screen, took 3.3s; the stars are placed later still, when psyche.js runs, so they are no later)
 preloads += ('\n<script>(function(){var d=0;function go(){if(d)return;d=1;var l=document.createElement("link");l.rel="preload";l.as="image";'
              'l.href="Images/chalk-stars.webp?v=4";l.crossOrigin="anonymous";document.head.appendChild(l);}'   # (crossorigin: a mask is fetched that way, and a preload fetched otherwise is not reused)
-             'document.addEventListener("load",function(e){var t=e.target;if(t&&t.classList&&t.classList.contains("hero-split-photo"))go();},true);'
-             'document.addEventListener("error",function(e){var t=e.target;if(t&&t.classList&&t.classList.contains("hero-split-photo"))go();},true);'
-             'addEventListener("load",go);setTimeout(go,3000);})();</script>')
+             # (2026-12-16, mobile first: fetched once the main script is in - window.__late, run by the loader below, which runs the
+             # About pencil texture's fetch there too - not when
+             # the photo is: on a slow phone the sheet (190 KB) shared the line with the main script, and the buttons came to life
+             # ~1.2s later. On a phone the first screen is the home section, where no star is ever placed.)
+             '(window.__late=window.__late||[]).push(go);setTimeout(go,6000);})();</script>')
 html = html.replace("</head>", f'{preloads}\n<link rel="stylesheet" href="{css_out}"/>\n</head>')
 # the privacy promise's link carries a tag from its text, so a browser holding an older copy fetches the new one when the text
 # changes (GitHub Pages lets browsers keep a page for 10 minutes)
@@ -374,13 +376,17 @@ for u in _late:
 # are wired up (window.openSection), the page drops its "js" mark and shows every section open, as it does with scripts
 # switched off: the folded sections would otherwise stay shut with nothing able to open them. Chaos QA, 2026-11-29.)
 # (nojs: the main script failed, so every section and track list shows open - their fold buttons say so too, for screen readers: 2026-12-15 stress loop)
-_loader = ('<script>(function(s){var d=document,done=0;function nojs(){d.documentElement.classList.remove("js");d.querySelectorAll(".sec-toggle[aria-expanded],.rel-tl-toggle[aria-expanded]").forEach(function(b){b.setAttribute("aria-expanded","true")})}function go(){if(done)return;done=1;s.slice(1).forEach(function(u){var l=d.createElement("link");l.rel="preload";l.as="script";l.href=u;d.head.appendChild(l)});function rest(){s.slice(1).forEach(function(u){var x=d.createElement("script");x.src=u;x.async=false;d.body.appendChild(x)})}var e=d.createElement("script");e.src=s[0];e.onerror=function(){nojs();rest()};e.onload=function(){(window.__mainReady||Promise.resolve()).then(function(){if(!window.openSection)nojs();rest()})};d.body.appendChild(e)}'
+_loader = ('<script>(function(s){var d=document,done=0;function nojs(){d.documentElement.classList.remove("js");d.querySelectorAll(".sec-toggle[aria-expanded],.rel-tl-toggle[aria-expanded]").forEach(function(b){b.setAttribute("aria-expanded","true")})}function late(){var q=window.__late||[];window.__late={push:function(f){f()}};for(var i=0;i<q.length;i++)try{q[i]()}catch(x){}}function go(){if(done)return;done=1;s.slice(1).forEach(function(u){var l=d.createElement("link");l.rel="preload";l.as="script";l.href=u;d.head.appendChild(l)});function rest(){s.slice(1).forEach(function(u){var x=d.createElement("script");x.src=u;x.async=false;d.body.appendChild(x)})}var e=d.createElement("script");e.src=s[0];e.onerror=function(){late();nojs();rest()};e.onload=function(){late();(window.__mainReady||Promise.resolve()).then(function(){if(!window.openSection)nojs();rest()})};d.body.appendChild(e)}'
            # (the main script runs its parts as short tasks and says when the last is done - window.__mainReady; the other two
            # are fetched meanwhile (preload) and run after it, in order, as before)
            'function after(){if(d.hidden)return go();requestAnimationFrame(function(){setTimeout(go,0)});setTimeout(go,600)}'
            # (On the home page the full stylesheet loads without holding the first paint - scripts/critical_css.py; the scripts
            # wait for it (window.__css), so nothing measures a page that is only partly styled. Elsewhere there is no wait.)
-           'function start(){d.readyState==="loading"?d.addEventListener("DOMContentLoaded",after):after()}(window.__css||Promise.resolve()).then(start,start)})(' + __import__("json").dumps(_late) + ')</script>')
+           'function start(){d.readyState==="loading"?d.addEventListener("DOMContentLoaded",after):after()}'
+           # (2026-12-16, mobile first: the scripts are fetched as soon as the home photo is in - before, only once the full
+           # stylesheet had arrived, which on a slow phone was ~4.3s; they still run only after it)
+           '(function(){function p(){s.forEach(function(u){var l=d.createElement("link");l.rel="preload";l.as="script";l.href=u;d.head.appendChild(l)})}var i=d.querySelector(".hero-split-photo");if(i&&!i.complete){i.addEventListener("load",p);i.addEventListener("error",p)}else p()})();'
+           '(window.__css||Promise.resolve()).then(start,start)})(' + __import__("json").dumps(_late) + ')</script>')
 html = html.replace("</body>", _loader + "\n</body>", 1)
 print(f"Wrote {p_out}: {len(_p)//1024}KB")
 

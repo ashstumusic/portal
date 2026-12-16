@@ -146,12 +146,19 @@ def main():
     # nothing changes (checked: every element's computed style, with and without it), but while it stayed the browser
     # tried each of those ~2,000 rules twice every time it worked out styles. If the stylesheet fails, the copy stays.
     swap = (f'<style id="critical-css">{css}</style>'
-            f'<link rel="preload" href="{href}" as="style" id="full-css">'
-            '<script>window.__css=new Promise(function(done){var l=document.getElementById("full-css"),ok=0;'
+            # (2026-12-16, mobile first: the full stylesheet is asked for once the home photo is in, not alongside it - on a slow
+            # phone the two shared the line and the photo, the largest thing on the first screen, came ~0.5s later. The first
+            # screen is drawn from the copy above meanwhile. Straight away if the page opens at a #part, after 2.5s at most.)
+            '<script>window.__css=new Promise(function(done){var l=document.createElement("link"),ok=0,put=0;'
+            f'l.rel="preload";l.as="style";l.href="{href}";l.id="full-css";'
+            'function add(){if(put)return;put=1;document.head.appendChild(l)}'
+            'function hero(e){var t=e.target;if(t&&t.classList&&t.classList.contains("hero-split-photo"))add()}'
+            'if(location.hash)add();else{document.addEventListener("load",hero,true);document.addEventListener("error",hero,true);'
+            'document.addEventListener("DOMContentLoaded",function(){var i=document.querySelector(".hero-split-photo");if(!i||i.complete)add()});setTimeout(add,2500)}'
             'function fin(e){if(ok)return;ok=1;if(e&&e.type==="load"&&l.sheet){var c=document.getElementById("critical-css");if(c)c.remove();}done();}'
             'function apply(){l.removeEventListener("load",apply);l.addEventListener("load",fin);l.addEventListener("error",fin);l.rel="stylesheet";}'
             'l.addEventListener("load",apply);l.addEventListener("error",function(){l.rel="stylesheet";fin();});'
-            'setTimeout(function(){if(l.rel!=="stylesheet")l.rel="stylesheet";setTimeout(fin,50);},8000);});</script>'
+            'setTimeout(function(){add();if(l.rel!=="stylesheet")l.rel="stylesheet";setTimeout(fin,50);},8000);});</script>'
             f'<noscript><link rel="stylesheet" href="{href}"></noscript>')
     html = html[:m.start()] + swap + html[m.end():]
     open(path, 'w', encoding='utf-8').write(html)
