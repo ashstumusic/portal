@@ -6307,6 +6307,13 @@ if (ok) return pool[i];
 return pool[Math.floor(Math.random()*pool.length)];
 }
 var heroTrack = document.getElementById('hero-photo-track');
+(function() {   /* the second copies of the photo (the slide's frame, the mirror under the wave) are the file the photo itself loaded: no second download */
+  /* (set on the photo's column: the slide's frame and the mirror image under the wave both take it from there) */
+  var img = heroTrack && heroTrack.querySelector('.hero-split-photo'), col = heroTrack && heroTrack.parentNode;
+  if (!img || !col) return;
+  var give = function() { var u = img.currentSrc || img.src; if (u && img.complete && img.naturalWidth && !/^blob:/.test(u)) col.style.setProperty('--hero-photo', 'url("' + u.replace(/"/g, '%22') + '")'); };
+  img.addEventListener('load', give); give();
+})();
 if (!heroTrack) return;
 var swapped = false;
 function randHue(near) {
