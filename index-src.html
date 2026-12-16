@@ -3498,6 +3498,13 @@ cardLyricsKick();
 (function() {
   var pin = null, raf = 0, until = 0;
   var stop = function() { pin = null; cancelAnimationFrame(raf); raf = 0; };
+  /* (where a thing is laid out, not where its own motion draws it: its centre, less its own shift - a pressed button dips and eases back up,
+     a section's heading drifts a pixel or two with the page's motion - and holding those drawn places scrolled the page 2px as Videos opened.
+     The centre, so a press's slight shrink round its middle does not count either. 2026-12-16) */
+  var placeOf = function(el, r) { var cs = getComputedStyle(el), y = 0, t = cs.translate, m = cs.transform;
+    if (t && t !== 'none' && !/var\(--(unf|fold|slide)/.test(el.style.getPropertyValue('translate'))) y += parseFloat(t.split(' ')[1]) || 0;   /* (but an album's glide as it opens or folds is followed, as drawn: the page then scrolls with it a little each frame instead of all at once) */
+    if (m && m !== 'none') { var mm = /matrix(3d)?\(([^)]+)\)/.exec(m); if (mm) { var a = mm[2].split(','); y += parseFloat(mm[1] ? a[13] : a[5]) || 0; } }
+    return (r.top + r.bottom) / 2 - y; };
   /* (while this holds what was pressed, the browser's own scroll anchoring is off: both kept the page still in their own way, so on a phone opening
      Music the browser moved the page up 55px and this put it back a moment later - a visible jump. Owner, 2026-12-08: "i see content bouncing
      around and glitching". Anchoring comes back the moment the hold ends.) */
@@ -3509,8 +3516,9 @@ cardLyricsKick();
       /* (while a fold is drawing the view back to keep the footer at the page's end - see inkFlipRun - the pressed thing
          rides down with the view: holding it still there is what left bare page under the footer, and the browser moved
          it anyway the moment the page shortened. It is held again from wherever the fold leaves it.) */
-      if (window._foldPull) pin.top = r.top;
-      var shift = r.top - pin.top;
+      var at = placeOf(pin.el, r);
+      if (window._foldPull) pin.top = at;
+      var shift = at - pin.top;
       if (Math.abs(shift) > 1) { var sb = document.documentElement.style.scrollBehavior; document.documentElement.style.scrollBehavior = 'auto'; window.scrollBy(0, shift); document.documentElement.style.scrollBehavior = sb; }
     }
     raf = requestAnimationFrame(hold);
@@ -3537,7 +3545,7 @@ cardLyricsKick();
     var fold = e.target.closest('section.sec-fold, #epk');
     if (fold && !e.target.closest('.section-inner, .rel-tracklist, .epk-gallery, .epk-videos, .epk-sheet-row, .epk-bio')) el = fold.querySelector('.section-h, #epk-h') || el;
     var r = el.getBoundingClientRect(); if (!r.height && !r.width) return;
-    stop(); pin = { el: el, top: r.top }; until = performance.now() + 800; raf = requestAnimationFrame(hold);
+    stop(); pin = { el: el, top: placeOf(el, r) }; until = performance.now() + 800; raf = requestAnimationFrame(hold);
   }, true);
   window._pressPin = function() { return pin && performance.now() < until ? pin.el : null; };   /* (for setTracklist: it holds the same thing still) */
   ['wheel', 'touchmove'].forEach(function(ev) { addEventListener(ev, stop, { passive: true }); });
@@ -5358,10 +5366,12 @@ more.setAttribute('aria-controls', ['epk-bio', 'tracklist-kit', 'epk-live-videos
 more.innerHTML = '<svg class="rel-dl-ico epk-show-chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 var setMore = function(open) {
   if (open && card.classList.contains('kit-collapsed') && window.closeOtherCards) window.closeOtherCards(card.closest('#epk') || card);   /* (one card open at a time) */
+  var unf = open && card.classList.contains('kit-collapsed') && window.inkUnfold ? window.inkUnfold.prep(card.closest('#epk') || card, card) : null;   /* (it opens the way it folds shut) */
   card.classList.toggle('kit-collapsed', !open);
   more.setAttribute('aria-expanded', String(open));
   more.setAttribute('aria-label', (open ? 'Close' : 'Expand') + ' the bio, audio tracks, live videos, photographs, fact sheet and lyrics sheet');
   if (open) { openList(); queueMarquees(); }   /* (opening the card opens its tracklist too: owner's request) */
+  if (unf) window.inkUnfold.run(unf);
 };
 setMore(false); card._setMore = setMore;
 var _rb = card.querySelector('.rel-btns'); _rb.insertBefore(more, _rb.firstChild);   /* (Show first, then Download: owner's request; same order for the keyboard) */
@@ -6915,6 +6925,42 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     p.outer.forEach(function(e){if(!e.isConnected)return;put(e,'translate','0 var(--fold-y, 0px)');an.push(e.animate([{'--fold-y':(-d)+'px'},{'--fold-y':'0px'}],opt));});
     var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});undo();K._unfolding=false;};
     endNow=end;an[0].onfinish=end;T=setTimeout(end,dur+300);}
+  /* A SECTION OPENS THE WAY IT CLOSES (2026-12-16, owner: "polish opening and closing"). Contact, the press kit, Music and Videos folded
+     shut smoothly but opened in one frame - all there at once. Now they open as their fold in reverse, as an album does: the card takes its
+     open shape at once (nothing inside eases, .fold-now), its lower edge slides down from where the closed card ended, what has just
+     appeared - the form, the albums, the videos, the kit's rows - rides down with that edge out from under the card's buttons (its last
+     part on the edge), and everything after the card slides down with it. Only for a press on the card itself (its Expand, or its box);
+     any press while it moves ends it at once. Under reduced motion it simply opens.
+     prep(K, list) before the card opens (K: the box that grows; list: whose children appear), run(prep) once it has. */
+  window.inkUnfold={prep:function(K,list){var ev=window.event;
+      if(calm()||!K||!K.animate||K._folding||!ev||!ev.isTrusted||ev.type!=='click'||!ev.target||!ev.target.closest||!K.contains(ev.target))return null;
+      list=list||K;var seen=[];[].forEach.call(list.children,function(c){if(c.getClientRects().length)seen.push(c);});
+      return {K:K,list:list,seen:seen,H:K.getBoundingClientRect().height,outer:after(K,null),t:performance.now()};},
+    /* (measured a moment later, still before anything is drawn: once the page's tidy-up has fitted the cards just shown - measured untidied,
+       Music was 55px taller than it ends, and the section under it jumped up that far as the opening began) */
+    run:function(p){if(!p)return;var go=function(){window.inkUnfold.now(p);};if(window.queueMicrotask)queueMicrotask(go);else Promise.resolve().then(go);},
+    now:function(p){if(!p||performance.now()-p.t>800)return;var K=p.K;if(!K.isConnected||K._folding)return;if(endNow)endNow();
+      try{if(typeof metaList==='function')metaList();if(typeof balance==='function')balance();if(typeof centreBtns==='function')centreBtns();}catch(e){}   /* (laid out in their open shape before it is measured, as an album is) */
+      var an=[],kept=[];function put(e,k,v){kept.push([e,k,e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,v,'important');}
+      function undo(){kept.reverse().forEach(function(x){if(x[2])x[0].style.setProperty(x[1],x[2],x[3]);else x[0].style.removeProperty(x[1]);});kept=[];K.classList.remove('fold-now');}
+      K.classList.add('fold-now');
+      var kr=K.getBoundingClientRect(),d=kr.height-p.H;if(!(d>6)){undo();return;}
+      var riders=[].filter.call(p.list.children,function(c){return c.getClientRects().length&&p.seen.indexOf(c)<0&&!c.classList.contains('fold-ghost');});
+      if(!riders.length){undo();return;}
+      K._unfolding=true;
+      var dur=Math.round(Math.min(560,260+d*.16)),ease='cubic-bezier(.32,.72,0,1)',opt={duration:dur,easing:ease,fill:'forwards'};
+      put(K,'clip-path','inset(0 0 var(--slide-h, 0px) 0 round '+(getComputedStyle(K).borderTopLeftRadius||'0px')+')');
+      an.push(K.animate([{'--slide-h':d+'px'},{'--slide-h':'0px'}],opt));
+      /* what appeared: down with the edge, out from under the line where the first of it begins */
+      var r0=Infinity;riders.forEach(function(e){r0=Math.min(r0,e.getBoundingClientRect().top);});
+      riders.forEach(function(e){var y=Math.round(e.getBoundingClientRect().top-r0),b0=xy(e);
+        put(e,'translate',b0[0]+' calc('+b0[1]+' - var(--slide-h, 0px))');
+        put(e,'clip-path','inset(max(0px, calc(var(--slide-h, 0px) - '+y+'px)) -40px 0 -40px)');
+        an.push(e.animate([{'--slide-h':d+'px'},{'--slide-h':'0px'}],opt));});
+      /* everything after the card: down with the edge */
+      p.outer.forEach(function(e){if(!e.isConnected)return;put(e,'translate','0 var(--fold-y, 0px)');an.push(e.animate([{'--fold-y':(-d)+'px'},{'--fold-y':'0px'}],opt));});
+      var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});undo();K._unfolding=false;};
+      endNow=end;an[0].onfinish=end;T=setTimeout(end,dur+300);}};
 })();
 /* a press on anything open: note where everything is, before the page acts on it */
 window.addEventListener('click',function(e){
@@ -8265,15 +8311,17 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
        anchoring had held on to the Show button, which rises as the picture strip goes, and scrolled the page by the
        strip's height - owner, 2026-11-28, "make all of the cards expand as smoothly as the epk, without shifting or
        moving the page or anything") */
-    var head = sec.querySelector('.section-h') || sec, before = head.getBoundingClientRect().top, root = document.documentElement;
+    var head = sec.querySelector('.sec-btns') || sec.querySelector('.section-h') || sec, before = head.getBoundingClientRect().top, root = document.documentElement;   /* (held by its row of buttons, just under the heading: the heading itself drifts a pixel or two with the page's motion, and holding that nudged the page 2px as Videos opened - 2026-12-16) */
     var b = sec.querySelector('.sec-toggle'), name = (sec.querySelector('.section-h') || {}).textContent || '';
     /* (every change in one go - the card, its button's state and words - then one measurement: the button's state used to
        change after the measurement, so the next thing to measure, the ink pop, made the browser restyle the page again) */
+    var unf = open && !quiet && window.inkUnfold ? window.inkUnfold.prep(sec) : null;   /* (it opens the way it folds shut: see "A SECTION OPENS THE WAY IT CLOSES") */
     root.classList.add('no-anc');
     sec.classList.toggle('sec-open', open);
     if (b) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', (open ? 'Close ' : 'Expand ') + name.trim()); var w = b.querySelector('.btn-word'); if (w) w.textContent = open ? 'Close' : 'Expand';   /* (owner, 2026-12-04: "make all the show and hide buttons expand and close buttons") */ }
     if (fold) window.inkFlipRun(fold);
     var moved = head.getBoundingClientRect().top - before; if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
+    if (unf) window.inkUnfold.run(unf);
     requestAnimationFrame(function() { requestAnimationFrame(function() { if (window._anchorRelease) window._anchorRelease(); else { root.classList.remove('no-anc'); } }); });
     /* (what measures itself - tracklists, marquees - measures again now it shows; once the opened card has been drawn, so the
        tap is answered first) */
