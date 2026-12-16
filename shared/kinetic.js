@@ -958,6 +958,32 @@
     if (!t || !t.closest || t.closest('input[type="text"], input[type="email"], input[type="search"], textarea, [contenteditable]')) return;
     const b = pressed(t); if (b) { placeOf(b); soundFor(b); }
   }, true);
+  // A CARD'S FACE SOUNDS AS ITS BUTTON DOES (owner, 2026-12-15: "when i press the rest of the card besides the actual button on
+  // section cards or music cards, a sound effect does not play like it would if i had pressed the button"): a press on the open
+  // space of an album, the press kit, a video or a section - the presses those cards answer by pressing their own button - plays
+  // that button's sound. Read from the click, not the finger going down, so scrolling a phone over the cards stays silent; the
+  // same parts each card leaves alone (its songs, links, fields) are left alone here. Runs after the double-press guard (window).
+  function standIn(t) {
+    const sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return null;
+    const own = 'a, button, input, textarea, select, summary, details, label';
+    if (t.closest(own)) return null;
+    const vid = t.closest('.vid-card-wrap'); if (vid) return vid.querySelector('.vid-play');
+    const rel = t.closest('#releases-grid .rel-card');
+    if (rel) return t.closest('.rel-tracklist, .rel-single-lyrics') ? null : rel.querySelector('.rel-tl-toggle');
+    const kit = t.closest('.epk-card');
+    if (kit) return t.closest('.rel-track-wrap, .epk-shot, .epk-video, .epk-sheet-row, .epk-kinds, .epk-vlyr-panel, .rel-lyrics') ? null : kit.querySelector('.epk-show');
+    const epk = t.closest('#epk.kit-clickable'); if (epk) return epk.querySelector('.epk-show');
+    const sec = t.closest('section.sec-fold'); if (!sec) return null;
+    if (sec.classList.contains('sec-open') && t.closest('.rel-card, .vid-card-wrap, .disc-quote, .sec-listen, .sec-peek, .cf-field, .cf-foot')) return null;
+    return sec.querySelector('.sec-toggle');
+  }
+  doc.addEventListener('click', (e) => {
+    if (!e.isTrusted || !soundsOn) return;
+    const t = e.composedPath ? e.composedPath()[0] : e.target;
+    if (!t || !t.closest || pressed(t)) return;   // (a real button already sounded on the way down)
+    const b = standIn(t); if (!b) return;
+    placeOf(b); soundFor(b);
+  }, true);
   doc.addEventListener('pointerdown', (e) => {
     const b = pressed(e.composedPath ? e.composedPath()[0] : e.target);   // (pictures, panels and headings that act when pressed sound as buttons do)
     if (!b) return;

@@ -407,7 +407,7 @@ KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the black an
 # The artist's facts, as the site states them (About section, contact line). One place to change them: the Fact Sheet
 # and the press kit card are both written from here.
 KIT_FACTS = {
-    "pitch": "Singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton\u00a0Stubblefield, now in Norman, making songs about loneliness on guitar and piano with one mic in one take.",   # (no genre word: owner, 2026-12-05, of the reviews - "do the rest")   # (the longer one-liner, written with the owner: 2026-12-15)
+    "pitch": "Singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton\u00a0Stubblefield.",   # (owner, 2026-12-15: "reduce the bio back to just" this)   # (no genre word: owner, 2026-12-05, of the reviews - "do the rest")   # (the longer one-liner, written with the owner: 2026-12-15)
     "from": "Guthrie, Oklahoma",
     "aka": "Ashton Stubblefield",
     "email": (re.search(r'mailto:([^"?]+)', open(os.path.join(ROOT, "index-src.html"), encoding="utf-8").read()) or [None, ""])[1],
@@ -497,7 +497,7 @@ def _press_kit():
             lines += [""]
     lines += ["", "-" * 40, "Ash Stu  -  " + KIT_FACTS["site"], ""]
     F = KIT_FACTS
-    fs = ["ASH STU - FACT SHEET", "", F["pitch"], "",
+    fs = ["ASH STU - FACT SHEET", "", "ash stu is a " + F["pitch"][0].lower() + F["pitch"][1:], "",   # (a whole sentence, as the site's bio says it: owner, 2026-12-15, "polish the fact sheet")
           "Artist:              ash stu", "Formerly known as:   " + F["aka"], "From:                " + F["from"], "",
           "Booking and press:   " + F["email"], "Website:             " + F["site"], ""]
     # the artist's own pages (what a booker or writer looks up first), read from the site's "sameAs" list in
@@ -560,7 +560,7 @@ def _press_kit():
         for v in vids:   # (in the ZIP too: owner's request)
             files.append({"path": KIT_TOP + "Videos/" + v["title"] + " - Ash Stu (Live).mp4", "src": v["file"], "type": "video"})
     fs += _photo_lines   # (the photos last, as in the kit)
-    fs += ["Free to use for booking, press and promotion of Ash Stu.", ""]
+    fs += ["Free to use for booking, press and promotion of ash stu.", ""]   # (the artist's name as written everywhere else in the sheet)
     texts = {"Ash Stu - Fact Sheet.txt": fs, "Ash Stu - Lyrics.txt": lines}
     for name, body in texts.items():
         data = "\r\n".join(body).encode("utf-8-sig")   # (the mark at the start tells every browser and editor it is UTF-8)
