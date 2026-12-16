@@ -1592,18 +1592,41 @@ document.addEventListener('click', function(e) {
   var card = document.querySelector('#releases-grid .rel-card[data-release="' + npRelIdx() + '"]');
   if (!card) { if (b.dataset.href) location.href = b.dataset.href; return; }   /* (no card on this page: the album's own page) */
   var x = document.getElementById('fs-collapse'); if (x) x.click();   /* (the page behind cannot be seen or scrolled while this player is up) */
-  if (window.openSection) openSection('music');
+  goAlbum(npRelIdx(), 450);
   /* (owner, 2026-12-04: "if pressed 'album' button. go to the album like opening the release from link. highlight it, open
      the tracklist" - as an album's own link does: its songs open, the album is ringed for a few seconds, and the page
      lands on it. The song that is playing goes on playing.) */
-  var ri = npRelIdx();
+}, true);
+/* Going to an album on this page: its section opens, its songs open, it is ringed for a few seconds and the page lands on it.
+   (owner, 2026-12-16: "pressing a link to a tracks album from the epk opens a new link and it takes forever to load the new page
+   over the old one. make a lighting fast alternative" - the press kit's and the videos' album names now come here instead of
+   loading the album's own page; that page stays for shared links and searches, and a Ctrl/Cmd/middle click still opens it.)
+   wait: when to land first (the full-screen player needs its closing time); the landing repeats as sections above settle,
+   until the visitor scrolls. Returns false when the album has no card here. */
+function goAlbum(ri, wait) {
+  var card = document.querySelector('#releases-grid .rel-card[data-release="' + ri + '"]');
+  if (!card) return false;
+  if (window.openSection) openSection('music');
   if (!card.classList.contains('tracks-open') && typeof setTracklist === 'function') setTracklist(ri, false);
   [].forEach.call(document.querySelectorAll('.rel-card.album-arrived'), function(c) { c.classList.remove('album-arrived'); });
   card.classList.add('album-arrived');
   clearTimeout(window._npAlbumRing); window._npAlbumRing = setTimeout(function() { card.classList.remove('album-arrived'); }, 4200);
-  var land = function() { if (typeof arriveTop === 'function') scrollTo({ top: arriveTop(card), behavior: 'instant' }); else card.scrollIntoView({ block: 'start', behavior: 'instant' }); };   /* (straight there: smooth scrolling could be cut short part way) */
-  setTimeout(land, 450); setTimeout(land, 1100);
-}, true);
+  var moved = false, stop = function() { moved = true; };
+  setTimeout(function() { ['wheel', 'touchstart', 'keydown'].forEach(function(ev) { addEventListener(ev, stop, { once: true, passive: true }); }); }, 50);
+  var land = function() { if (moved) return; var t = typeof arriveTop === 'function' ? arriveTop(card) : card.getBoundingClientRect().top + scrollY - 70; if (Math.abs(scrollY - t) > 2) scrollTo({ top: t, behavior: 'instant' }); };   /* (straight there: smooth scrolling could be cut short part way) */
+  (wait ? [wait, wait + 650] : [0, 120, 300, 600, 1000, 1600]).forEach(function(ms) { setTimeout(land, ms); });
+  setTimeout(function() { ['wheel', 'touchstart', 'keydown'].forEach(function(ev) { removeEventListener(ev, stop); }); }, 2000);
+  try { card.focus({ preventScroll: true }); } catch (e) {}
+  return true;
+}
+function albumIdxOf(href) { var r = -1; RELEASE_LIST.forEach(function(rel, ri) { if (href && href.replace(/^\//, '') === albumHref(rel)) r = ri; }); return r; }
+/* (the videos' "From <album>" links, and any other album link on this page) */
+document.addEventListener('click', function(e) {
+  if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.target.closest) return;
+  var a = e.target.closest('a[href*="albums/"]'); if (!a || a.target === '_blank' || a.hasAttribute('download') || a.classList.contains('rel-dl')) return;
+  var ri = albumIdxOf(a.getAttribute('href')); if (ri < 0) return;
+  if (goAlbum(ri)) e.preventDefault();
+});
 function npTrackLabel() {
 if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx] && RELEASE_LIST[pState.releaseIdx].type === 'Single') return '';
 return (pState.plIdx >= 0 ? (pState.plIdx + 1) + '. ' : '') ;
@@ -5521,7 +5544,7 @@ KIT.files.forEach(function(f, k) {
       /* (the album's name is a link inside the row's button: a click on it goes to the album and does not play the song.
          Some browsers hand a click inside a button to the button itself, so the place clicked is checked too.) */
       var al = row.querySelector('.epk-album-link');
-      if (al && e && e.clientX) { var ar = al.getBoundingClientRect(); if (e.target === al || (e.clientX >= ar.left - 3 && e.clientX <= ar.right + 3 && e.clientY >= ar.top - 4 && e.clientY <= ar.bottom + 4)) { e.preventDefault(); location.assign(al.getAttribute('data-href') || al.getAttribute('href')); return; } }
+      if (al && e && e.clientX) { var ar = al.getBoundingClientRect(); if (e.target === al || (e.clientX >= ar.left - 3 && e.clientX <= ar.right + 3 && e.clientY >= ar.top - 4 && e.clientY <= ar.bottom + 4)) { e.preventDefault(); var href = al.getAttribute('data-href') || al.getAttribute('href'); if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) { window.open(href, '_blank', 'noopener'); return; } if (!goAlbum(albumIdxOf(href))) location.assign(href); return; } }
       if (row.classList.contains('active')) { npToggle(); return; } if (idx >= 0) playKit(idx); else playTrack(f.ri, f.ti); });
     wrap.appendChild(row);
     // (the song's own Download, in the format the visitor picks: owner's request)
