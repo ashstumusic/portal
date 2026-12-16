@@ -64,7 +64,14 @@ def human_date(iso):
 
 def release_date(release_name):
     """The `date:` line in Audio/<release>/links.txt, if any."""
-    path = os.path.join(ROOT, 'Audio', release_name, 'links.txt')
+    # The folder's capitals need not match the release name ("Ash Stu, Vol. II" holds "ash stu, Vol. II"):
+    # match without case, or no song or album page gets its release date on a case-sensitive disk.
+    folder = release_name
+    try:
+        folder = next((d for d in os.listdir(os.path.join(ROOT, 'Audio')) if d.lower() == release_name.lower()), release_name)
+    except OSError:
+        pass
+    path = os.path.join(ROOT, 'Audio', folder, 'links.txt')
     try:
         with open(path, encoding='utf-8') as f:
             for line in f:
