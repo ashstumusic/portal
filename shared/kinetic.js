@@ -398,7 +398,7 @@
   dlg.setAttribute('aria-label', 'Tools and search');
   dlg.innerHTML = `<div class="k-palette-box">
       <input class="k-palette-input" type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="k-palette-list"
-             aria-label="Search songs, videos, sections and actions" placeholder="Search songs, videos, sections…" autocomplete="off" spellcheck="false">
+             aria-label="Search songs, lyrics, videos, sections and actions" placeholder="Search songs, lyrics, videos…" autocomplete="off" spellcheck="false">
       <div class="k-menu" id="k-menu"></div>
       <ul class="k-palette-list" id="k-palette-list" role="listbox" aria-label="Results"></ul>
       <button type="button" class="k-palette-close" aria-label="Close" title="Close"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="btn-word" aria-hidden="true">Close</span></button>
@@ -406,7 +406,7 @@
     </div>`;
   doc.body.append(dlg);
   const input = $('.k-palette-input', dlg), list = $('.k-palette-list', dlg);
-  let all = [], shown = [], active = 0, opener = null, countT;
+  let all = [], shown = [], active = 0, opener = null, countT, plyr = null;
   function render() {
     const typed = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const sw = songWord(typed, all), q = sw.words;
@@ -416,6 +416,16 @@
     if (!shown.length && q.length) shown = all.filter((i) => { const hay = pHay(i); return q.every((w) => nearIn(hay, w)); });
     if (sw.top) shown = [sw.top].concat(shown.filter((i) => i !== sw.top && i.title !== sw.top.title));
     else if (q.length) shown.sort((a, b) => (b.title.toLowerCase().startsWith(q[0]) ? 1 : 0) - (a.title.toLowerCase().startsWith(q[0]) ? 1 : 0));
+    // Lines of lyrics and of the videos' captions too, found as the menu's search field finds them (2026-12-16, polish: the toolbar's
+    // Search found no lyric at all - "moonbeam" said "No matches." - while the menu's field found the line in Peacekeepers)
+    if (q.join('').length >= 2) {
+      if (!transcripts && !transcriptsBusy) { const prev = transcriptsReady; transcriptsReady = () => { if (prev) prev(); plyr = null; if (dlg.open && dlg.dataset.mode !== 'menu') render(); }; loadTranscripts(); }
+      if (!plyr) plyr = lyricItems().concat(transcriptItems());
+      const asked = q.some((w) => 'lyrics'.startsWith(w) && w.length >= 3);
+      const lh = (exact) => plyr.filter((i) => { const hay = asked ? (i.hay || (i.hay = hayOf(i))) : (i.own || (i.own = `${i.title} lyric lyrics words line lines`.toLowerCase())); return q.every((w) => (exact ? hay.includes(w) : nearIn(hay, w))); });
+      let lx = lh(true); if (!lx.length && !shown.length) lx = lh(false);
+      shown = shown.concat(lx.slice(0, 25));
+    }
     active = Math.min(active, Math.max(0, shown.length - 1));
     const frag = doc.createDocumentFragment();
     let group = null;
@@ -436,7 +446,7 @@
       li.addEventListener('click', () => choose(i));
       frag.append(li);
     });
-    if (!shown.length) { const e = doc.createElement('li'); e.className = 'k-empty'; e.setAttribute('role', 'presentation'); e.textContent = 'No matches.'; frag.append(e); }
+    if (!shown.length) { const e = doc.createElement('li'); e.className = 'k-empty'; e.setAttribute('role', 'presentation'); e.textContent = 'No matches. Try a song title or a few words of a lyric.'; frag.append(e); }
     list.replaceChildren(frag);
     input.setAttribute('aria-activedescendant', shown.length ? `k-opt-${active}` : '');
     clearTimeout(countT);
@@ -527,7 +537,7 @@
     if (dlg.dataset.mode === m) return;
     dlg.dataset.mode = m;
     input.setAttribute('aria-expanded', String(m === 'search'));
-    if (m === 'search') { all = gatherItems(); active = 0; render(); }
+    if (m === 'search') { all = gatherItems(); plyr = null; active = 0; render(); }
     else { list.replaceChildren(); input.removeAttribute('aria-activedescendant'); renderMenu(null); }
     if (typeof placePin === 'function' && dlg.open) placePin();
   }
