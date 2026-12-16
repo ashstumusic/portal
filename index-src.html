@@ -8251,7 +8251,7 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
       var top0 = keep.getBoundingClientRect().top, kit = document.querySelector('#epk .epk-card');
       secs.forEach(function(sec) { if (sec.classList.contains('sec-open') && !sec.contains(keep) && !keep.contains(sec)) set(sec, false, false, true); });
       if (kit && kit._setMore && !kit.classList.contains('kit-collapsed') && !kit.contains(keep) && !keep.contains(kit)) kit._setMore(false);
-      var shut = 0; document.querySelectorAll('#releases-grid .rel-card.tracks-open').forEach(function(c) { if (c !== keep && !c.contains(keep)) { c.classList.remove('tracks-open'); var tl = c.querySelector('.rel-tracklist'); if (tl) tl.style.maxHeight = '0'; shut = 1; } });   /* (an album left open inside a closed Music would greet you open when Music next opens) */
+      var shut = 0; document.querySelectorAll('#releases-grid .rel-card.tracks-open').forEach(function(c) { if (c !== keep && !c.contains(keep) && !keep.contains(c)) { c.classList.remove('tracks-open'); var tl = c.querySelector('.rel-tracklist'); if (tl) tl.style.maxHeight = '0'; shut = 1; } });   /* (an album left open inside a closed Music would greet you open when Music next opens) */   /* (but never the albums inside the card being opened: an album page opens its album, then Music round it, and that shut the album again a moment after it opened - 2026-12-15 polish) */
       if (shut && typeof syncTracklistExpanded === 'function') syncTracklistExpanded();
       var d = keep.getBoundingClientRect().top - top0;
       if (Math.abs(d) >= 1) { var r = document.documentElement, sb = r.style.scrollBehavior; r.style.scrollBehavior = 'auto'; window.scrollBy(0, d); r.style.scrollBehavior = sb; }
