@@ -3387,6 +3387,17 @@ sp.innerHTML = o.el._fullHtml; sp.setAttribute('data-loop', '   \u2022   ' + o.t
 o.el.textContent = ''; o.el.appendChild(sp);
 });
 }
+// With motion off, a name too long for its row can only be swiped along - a keyboard can't swipe. When its row is reached
+// by keyboard (Tab), the name shows its end at once (no movement), and goes back to its start when the row is left.
+document.addEventListener('focusin', function(e) {
+var t = e.target; if (!t || !t.querySelectorAll) return;
+var kb = false; try { kb = t.matches(':focus-visible'); } catch (x) {} if (!kb) return;
+[].forEach.call(t.querySelectorAll('.title-swipe'), function(s) { s.scrollLeft = s.scrollWidth; });
+});
+document.addEventListener('focusout', function(e) {
+var t = e.target; if (!t || !t.querySelectorAll) return;
+[].forEach.call(t.querySelectorAll('.title-swipe'), function(s) { s.scrollLeft = 0; });
+});
 // Titles are measured once a card has settled at its new size. Measuring
 // while a card was still growing open judged them against the small card,
 // so titles that fit the open card ("Summertime Even on the Moon") scrolled
@@ -5340,7 +5351,7 @@ slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-labe
       '<button type="button" class="epk-video-thumb" tabindex="-1" aria-hidden="true"><img src="' + escHtml(encodeURI(v.thumb)) + '" alt="" width="576" height="324" loading="lazy" decoding="async"/></button>' +
       // (Play sits on the thumbnail, as each sampler song's Play sits at the start of its row: both rows read Play, title, length, Lyrics, Download)
       '<button type="button" class="rel-lyrics-toggle epk-vplay" aria-label="Play ' + escHtml(v.title) + (meta ? ', ' + escHtml(meta.toLowerCase()) : '') + '"><svg class="lyr-ico" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg></button>' +
-      '<p class="epk-shot-name">' + (v.from ? '<span class="mq-name">' + escHtml(v.title) + '</span>' : escHtml(v.title)) + (v.from ? '<span class="epk-album"><span class="epk-dash"> \u2013 </span>from ' + albumLink(v.from) + (v.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(v.length) + '</span>' : '') + '</span>' : '') + '</p>' + (v.note ? '<p class="epk-shot-meta">' + escHtml(v.note) + '</p>' : '') + (v.length ? '<span class="epk-from epk-vlen">' + escHtml(v.length) + '</span>' : '') +   /* (its length in the column the sampler songs' lengths are in) */   /* ("Song - from Album", as on the sampler) */
+      '<p class="epk-shot-name">' + (v.from ? '<span class="mq-name">' + escHtml(v.title) + '</span>' : escHtml(v.title)) + (v.from ? '<span class="epk-album"><span class="epk-dash"> \u2013</span> from ' + albumLink(v.from) + (v.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(v.length) + '</span>' : '') + '</span>' : '') + '</p>' + (v.note ? '<p class="epk-shot-meta">' + escHtml(v.note) + '</p>' : '') + (v.length ? '<span class="epk-from epk-vlen">' + escHtml(v.length) + '</span>' : '') +   /* (its length in the column the sampler songs' lengths are in) */   /* ("Song - from Album", as on the sampler) */
       '<div class="epk-video-btns">' + (false /* (no Lyrics button on a kit video: owner, 2026-12-04) */ ? '<button type="button" class="rel-lyrics-toggle epk-vlyr" aria-expanded="false" aria-controls="epk-vlyr-' + i + '" aria-label="Show lyrics for ' + escHtml(v.title) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="11" y2="18"/></svg><svg class="lyr-chev" aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>' : '') +
       (v.file ? '<a class="rel-lyrics-toggle epk-file-dl" href="' + escHtml(kitUrl(v.file)) + '" download="' + escHtml(v.title) + ' - ash stu (Live).mp4" aria-label="Download the video of ' + escHtml(v.title) + '" title="Download the video of ' + escHtml(v.title) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>' : '') + '</div>' + (false ? '<div class="epk-vlyr-panel" id="epk-vlyr-' + i + '" role="region" tabindex="0" aria-label="Lyrics for ' + escHtml(v.title) + '" hidden><p class="epk-vlyr-from">' + (v.from ? 'From ' + escHtml(v.from) : '') + '</p>' + ((LYRICS[v.lyricsKey].lines || []).map(function(l) { return String(l[1] || '').trim(); }).filter(Boolean).map(function(l) { return '<span class="rel-lyric-line">' + escHtml(l) + '</span>'; }).join('')) + '</div>' : '') + '</div>';   /* (owner's request: a Download for the video file in place of the YouTube link) */
   }).join('') + '</div></div>' : '') +
@@ -5553,7 +5564,7 @@ KIT.files.forEach(function(f, k) {
       '<svg class="rel-track-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12z" fill="currentColor"/></svg>' +
       '<svg class="rel-track-eq" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="10" width="3" height="10" rx="1"/><rect x="10.5" y="4" width="3" height="16" rx="1"/><rect x="17" y="7" width="3" height="13" rx="1"/></svg>' +
       '<span class="rel-track-word" aria-hidden="true"><span class="rtw-play">Play</span><span class="rtw-on">Pause</span><span class="rtw-off">Play</span></span>' +   /* (a word with the picture: owner's rule; it follows the song's state) */
-      '<span class="rel-track-title"><span class="mq-name">' + escHtml(t.title) + '</span><span class="epk-album"><span class="epk-dash"> \u2013 </span>from ' + albumLink(RELEASE_LIST[f.ri].name, true) + (f.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(f.length) + '</span>' : '') + '</span></span>' +   /* (the album part a shade dimmer, so the song's name leads) */
+      '<span class="rel-track-title"><span class="mq-name">' + escHtml(t.title) + '</span><span class="epk-album"><span class="epk-dash"> \u2013</span> from ' + albumLink(RELEASE_LIST[f.ri].name, true) + (f.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(f.length) + '</span>' : '') + '</span></span>' +   /* (the album part a shade dimmer, so the song's name leads) */
       (f.length ? '<span class="epk-from">' + escHtml(f.length) + '</span>' : '');   /* (how long: a booker with three minutes picks fast) */
     // (a kit song plays the kit's songs in turn; a song of the latest release plays that release, as on its own card)
     row.addEventListener('click', function(e) {
