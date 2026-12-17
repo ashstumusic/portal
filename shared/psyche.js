@@ -159,7 +159,12 @@
       // 20 fps is plenty for a slow, blurred liquid (and none at all while the player covers it). When nothing is
       // stirring it (no scrolling or pointer for four seconds, no music) it only creeps, and 12 fps shows the same
       // thing: each repaint of the haze makes the graphics card redo every frosted panel in front of it.
-      if (now - last >= (now > idleUntil && !musicLive && !pulling() ? 90 : 50) && !veiled()) {
+      // (and not while a card glides open or shut: each new picture of the haze made the graphics card redo every frosted panel in
+      // front of it, in the middle of the glide - and a press wakes the haze to its quicker pace just as one starts. It holds still
+      // for that half second and goes on from where it was. Owner, 2026-12-17: "attack this problem more aggressively".)
+      const gliding = window._glidesOn > 0 && performance.now() - (window._glideT || 0) < 1500;
+      if (gliding) last = now - 10;
+      if (!gliding && now - last >= (now > idleUntil && !musicLive && !pulling() ? 90 : 50) && !veiled()) {
         const dt = Math.min(0.1, (now - (last || now)) / 1000);
         last = now;
         const v = Math.min(3, Math.abs(scrollVel));
@@ -695,7 +700,10 @@
       if (h > lastH) grew = true;
       lastH = h; follow(true); scheduleRepair();
     };
-    const relayout = () => { clearTimeout(lt); lt = setTimeout(settle, 120); };
+    // (not in the middle of a card's glide: measuring the page's height lays the whole page out, 10-30ms in the glide's first frames on a
+    // phone. It waits for the glide to end; the stars stay where they are meanwhile. Owner, 2026-12-17: "attack this problem more aggressively")
+    const settleWhenStill = () => { if (window._glidesOn > 0 && performance.now() - (window._glideT || 0) < 1500) { lt = setTimeout(settleWhenStill, 120); return; } settle(); };
+    const relayout = () => { clearTimeout(lt); lt = setTimeout(settleWhenStill, 120); };
     // The first sky is placed right now, as the script starts (owner, 2026-12-02: "i want the stars to pop up just as
     // instantly as the falling confetti"): it used to wait for the browser's first report of the page's size and 120 ms
     // more. Later changes of the page still go through relayout, which waits for them to stop.

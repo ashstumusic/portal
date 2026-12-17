@@ -6901,23 +6901,64 @@ window._wcOn=function(e){if(!e||!e.getBoundingClientRect)return false;var r=e.ge
    animating translate (and scale, clip-path) itself: the graphics card moves the drawn layer, nothing is repainted, and frames come every
    16ms. The keyframes carry the part's own resting offset; an inline !important offset is lifted while it moves, and a card leaves the
    "no hover movement" rule (psyche.css) while it glides (.glide). If anything still holds the part still, it falls back to the old way. */
+/* ONE HAND MOVES EVERYTHING (owner, 2026-12-17, after the second iPhone test: "the same problems persist. attack this problem more
+   aggressively"). The glides were animations the graphics card ran by itself - smooth alone, but the cut edges (clip-path) cannot be run
+   there, so they were worked out on the page's own thread, and on a busy phone that thread falls behind: a closing album's songs slid over
+   its buttons, the opening album showed blank bands, edges and the things they cut drifted apart by a frame or more. Now every glide is
+   only a clock (an animation with no styles, so starting, pausing and finishing work as before) and one hand writes every moving part's
+   place and cut in the same frame, from the same moment: they cannot drift apart, however busy the phone. Moving parts keep their own
+   layer while they move (will-change), so a new place costs the graphics card a move, not a repaint. The page's glide (THE PAGE GLIDES
+   WITH THE CARDS) is more of the same: a part both gliding and carried by the page adds the two. */
+(function(){
+  var recs=[],raf=0,BZ={linear:null,ease:[.25,.1,.25,1],'ease-in':[.42,0,1,1],'ease-out':[0,0,.58,1],'ease-in-out':[.42,0,.58,1]};
+  var bez=function(c){if(!c)return function(x){return x;};var x1=c[0],y1=c[1],x2=c[2],y2=c[3];
+    var X=function(t){return ((1-3*x2+3*x1)*t+(3*x2-6*x1))*t*t+3*x1*t;},Y=function(t){return ((1-3*y2+3*y1)*t+(3*y2-6*y1))*t*t+3*y1*t;},dX=function(t){return 3*(1-3*x2+3*x1)*t*t+2*(3*x2-6*x1)*t+3*x1;};
+    return function(x){if(x<=0)return 0;if(x>=1)return 1;var t=x;for(var i=0;i<8;i++){var e=X(t)-x,d=dX(t);if(Math.abs(e)<1e-6)break;if(Math.abs(d)<1e-6)break;t-=e/d;}
+      if(t<0||t>1){var lo=0,hi=1;t=x;for(var j=0;j<30;j++){var v=X(t);if(Math.abs(v-x)<1e-6)break;if(v<x)lo=t;else hi=t;t=(lo+hi)/2;}}return Y(t);};};
+  var easeOf=function(s){s=String(s||'linear').trim();if(s in BZ)return bez(BZ[s]);var m=/cubic-bezier\(([^)]+)\)/.exec(s);return bez(m?m[1].split(',').map(parseFloat):null);};
+  var nums=/-?\d*\.?\d+(?:e[-+]?\d+)?/gi;
+  var mixClip=function(a,b,t){if(a===b)return a;var na=a.match(nums)||[],nb=b.match(nums)||[];if(na.length!==nb.length)return t<.5?a:b;var i=0;return a.replace(nums,function(){var v=+na[i]+(+nb[i]-+na[i])*t;i++;return (Math.round(v*100)/100)+'';});};
+  /* (how far along a glide's clock is, eased as the glide is) */
+  var prog=function(G){var a=G.a,ct=a.currentTime;if(a.playState==='finished'||ct==null)return 1;var x=(ct-G.delay)/G.dur;x=x<0?0:x>1?1:x;return G.ease(x);};
+  window._geProgress=function(a){for(var i=0;i<recs.length;i++)if(recs[i].a===a)return prog(recs[i]);var t=a&&a.effect&&a.effect.getComputedTiming?a.effect.getComputedTiming().progress:1;return t==null?1:t;};
+  var at=function(G){var y=prog(G),F=G.f,i=0;while(i<F.length-2&&y>F[i+1].o)i++;var A=F[i],B=F[i+1]||A,t=B.o>A.o?(y-A.o)/(B.o-A.o):1;t=t<0?0:t>1?1:t;
+    var o={x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t};if(A.s!=null)o.s=A.s+(B.s-A.s)*t;if(A.clip!=null)o.clip=mixClip(A.clip,B.clip,t);return o;};
+  /* (one element's state: its own resting offset and inline styles, kept to be given back when the last glide on it ends) */
+  var stOf=function(e){if(e._ge)return e._ge;var st=e.style,cs=getComputedStyle(e),t=cs.translate,b=(!t||t==='none')?[0,0]:t.split(' ').map(function(v){return parseFloat(v)||0;});if(b.length<2)b.push(0);
+    var tf0=cs.transform,tv=/matrix(3d)?\(([^)]+)\)/.exec(tf0),tn=tv?tv[2].split(',').map(parseFloat):null,
+        flat=tf0==='none'||(tn&&(tv[1]?(tn[0]===1&&tn[1]===0&&tn[4]===0&&tn[5]===1&&tn[12]===0&&tn[13]===0):(tn[0]===1&&tn[1]===0&&tn[2]===0&&tn[3]===1&&tn[4]===0&&tn[5]===0)));
+    var keep={};['transform','translate','scale','clip-path','transition'].forEach(function(k){keep[k]=[st.getPropertyValue(k),st.getPropertyPriority(k)];});
+    st.setProperty('transition','none','important');   /* (written places are not to be eased again by the part's own transitions - they lagged the glide by 10px) */
+    e._ge={b:b,useTf:flat,keep:keep,n:0,w:{},r:{}};return e._ge;};
+  var put=function(e,k,v){var st=e.style,S=e._ge;if(S.r[k]===v&&st.getPropertyValue(k)===S.w[k]&&st.getPropertyPriority(k)==='important')return;st.setProperty(k,v,'important');S.r[k]=v;S.w[k]=st.getPropertyValue(k);};   /* (kept as the browser writes it back: 0.00px reads 0px) */
+  /* (the albums' tidy-ups write some parts' places and transitions while they glide: what another hand wrote last is what the part goes
+     back to at the end, and a new resting offset is glided to - giving back the old one made the bar jump 52px and ease back) */
+  var adopt=function(e,S){var st=e.style;for(var k in S.w){var cur=st.getPropertyValue(k),pr=st.getPropertyPriority(k);if(cur===S.w[k]&&pr==='important')continue;
+      S.keep[k]=[cur,pr];delete S.w[k];delete S.r[k];
+      if(k==='translate'){var t=cur&&cur!=='none'?cur:(st.removeProperty('translate'),getComputedStyle(e).translate),b=(!t||t==='none')?[0,0]:t.split(' ').map(function(v){return parseFloat(v)||0;});if(b.length<2)b.push(0);S.b=b;}}
+    if(st.getPropertyValue('transition')!=='none'||st.getPropertyPriority('transition')!=='important'){S.keep.transition=[st.getPropertyValue('transition'),st.getPropertyPriority('transition')];st.setProperty('transition','none','important');}};
+  var apply=function(){var by=new Map();recs.forEach(function(G){var l=by.get(G.e);if(!l){l=[];by.set(G.e,l);}l.push(G);});
+    by.forEach(function(l,e){var S=e._ge;if(!S)return;adopt(e,S);var dx=0,dy=0,sc=null,clip=null,mv=false;
+      l.forEach(function(G){var o=at(G);if(G.mv){dx+=o.x;dy+=o.y;mv=true;}if(o.s!=null)sc=o.s;if(o.clip!=null)clip=o.clip;});
+      if(mv||sc!=null){var X=S.b[0]+dx,Y=S.b[1]+dy;
+        if(S.useTf){put(e,'translate','none');put(e,'scale','none');put(e,'transform','translate('+X.toFixed(2)+'px, '+Y.toFixed(2)+'px)'+(sc!=null?' scale('+sc.toFixed(4)+')':''));}
+        else{put(e,'translate',X.toFixed(2)+'px '+Y.toFixed(2)+'px');if(sc!=null)put(e,'scale',sc.toFixed(4));}}
+      if(clip!=null)put(e,'clip-path',clip);});};
+  window._geApply=apply;window._geRec=function(a){for(var i=0;i<recs.length;i++)if(recs[i].a===a)return recs[i];return null;};
+  var tick=function(){raf=0;var gone=recs.filter(function(G){return G.auto&&G.a.playState==='finished';});apply();gone.forEach(function(G){G.done();});if(recs.length)raf=requestAnimationFrame(tick);};
+  /* add a glide: frames [{o: eased progress 0..1, x, y, s, clip}], a clock with the glide's timing */
+  window._geAdd=function(e,F,opt,auto){var S=stOf(e);S.n++;var mv=F.some(function(f){return f.x||f.y;})||F[0].x!=null;
+    var a=e.animate([{},{}],{duration:opt.duration,delay:opt.delay||0,easing:'linear',fill:opt.fill||'forwards'});
+    var G={a:a,e:e,f:F,mv:mv,dur:opt.duration||1,delay:opt.delay||0,ease:easeOf(opt.easing),easing:String(opt.easing||'linear'),auto:!!auto,done:function(){var i=recs.indexOf(G);if(i<0)return;recs.splice(i,1);try{a.cancel();}catch(x){}
+      if(--S.n<=0){var st=e.style;adopt(e,S);for(var k in S.keep){if(k==='transition')continue;var v=S.keep[k];if(v[0])st.setProperty(k,v[0],v[1]);else st.removeProperty(k);}
+        getComputedStyle(e).transform;var tv=S.keep.transition;if(tv[0])st.setProperty('transition',tv[0],tv[1]);else st.removeProperty('transition');e._ge=null;}else apply();}};   /* (its transitions back only once it rests: given back together, they eased it from the glide's last place - a 52px drop) */
+    recs.push(G);apply();if(!raf)raf=requestAnimationFrame(tick);return G;};
+})();
 window._glideEl=function(e,f0,f1,opt,mids){
   var st=e.style,und=[],sv=function(k){und.push([k,st.getPropertyValue(k),st.getPropertyPriority(k)]);},mv=f0.x!=null||f0.y!=null;
   var card=mv&&e.classList.contains('rel-card')&&!e.classList.contains('glide');if(card)e.classList.add('glide');   /* (only a card that moves: one whose edge is only cut keeps the no-hover-movement rule - out of it, the album under the mouse lifted 3px for as long as its lyrics glided, and the page followed it) */
-  if(f0.clip!=null&&st.getPropertyPriority('clip-path')==='important'){sv('clip-path');st.removeProperty('clip-path');}
-  var t=getComputedStyle(e).translate,b=(!t||t==='none')?[0,0]:t.split(' ').map(function(v){return parseFloat(v)||0;});if(b.length<2)b.push(0);
-  /* (measured with its own offset first, then any inline !important offset lifted - the keyframes carry it) */
-  if(mv&&st.getPropertyPriority('translate')==='important'){sv('translate');st.removeProperty('translate');}
   if(mv&&window._wcOn(e)&&st.getPropertyValue('will-change')!=='transform'){sv('will-change');st.setProperty('will-change','transform','important');}
   if(f0.s!=null){sv('transform-origin');st.setProperty('transform-origin','0 0','important');}
-  /* (by transform where the part has none of its own - the graphics card can run that by itself; an album card's own translate could not be,
-     "a trivial 3d transform" - its resting offset carried inside and its translate set aside meanwhile; else by translate) */
-  var tf0=getComputedStyle(e).transform,tv=/matrix(3d)?\(([^)]+)\)/.exec(tf0),tn=tv?tv[2].split(',').map(parseFloat):null,
-      flat=tf0==='none'||(tn&&(tv[1]?(tn[0]===1&&tn[1]===0&&tn[4]===0&&tn[5]===1&&tn[12]===0&&tn[13]===0):(tn[0]===1&&tn[1]===0&&tn[2]===0&&tn[3]===1&&tn[4]===0&&tn[5]===0))),useTf=mv&&flat;
-  /* (a transform that moves nothing on screen counts as none: with .glide, a card takes another rule's perspective(1100px), which shows nothing
-     without a turn; the glide's own transform stands in for it while it moves) */
-  var kf=function(f){var o={};if(mv){var X=b[0]+(f.x||0),Y=b[1]+(f.y||0);if(useTf)o.transform='translate('+X+'px, '+Y+'px)'+(f.s!=null?' scale('+f.s+')':'');else o.translate=X+'px '+Y+'px';}
-    if(f.s!=null&&!useTf)o.scale=String(f.s);if(f.clip!=null)o.clipPath=f.clip;return o;};
   e._glide=(e._glide||0)+1;window._glidesOn=(window._glidesOn||0)+1;window._glideT=performance.now();   /* (the stars hold their drawing while anything glides - see psyche.js) */
   /* (and the frosted buttons and plates inside it lose their blur while they move: a blur that moves has to be worked out again on every
      frame - 57 song buttons, Play, Download and the Listen-on plates kept the graphics process at 96% and every other frame was missed.
@@ -6926,21 +6967,11 @@ window._glideEl=function(e,f0,f1,opt,mids){
   var bfl=[];if(mv){var BF='.rel-btn, .party-eq, .rel-lyrics-toggle, .sec-listen, .rel-listen, .rel-play-circle, .vid-yt, .contact-copy, .contact-email-link';
     (e.matches(BF)?[e]:[]).concat([].slice.call(e.querySelectorAll(BF))).forEach(function(x){if(x._bfOff)return;x._bfOff=1;var xs=x.style;bfl.push([x,xs.getPropertyValue('backdrop-filter'),xs.getPropertyPriority('backdrop-filter'),xs.getPropertyValue('-webkit-backdrop-filter'),xs.getPropertyPriority('-webkit-backdrop-filter')]);
       xs.setProperty('backdrop-filter','none','important');xs.setProperty('-webkit-backdrop-filter','none','important');});}
-  var frames=function(){var fr=[kf(f0)];(mids||[]).forEach(function(m){var o=kf(m[1]);o.offset=m[0];fr.push(o);});fr.push(kf(f1));return fr;};   /* (a bend in the middle: offsets are in eased progress) */
-  if(useTf){sv('translate');st.setProperty('translate','none','important');if(f0.s!=null){sv('scale');st.setProperty('scale','none','important');}}
-  var a=e.animate(frames(),opt);
-  if(useTf){var m=/matrix\(([^)]+)\)/.exec(getComputedStyle(e).transform),mm=m?m[1].split(',').map(parseFloat):null;
-    if(!mm||Math.abs(mm[4]-b[0]-(f0.x||0))>.6||Math.abs(mm[5]-b[1]-(f0.y||0))>.6){a.cancel();useTf=false;
-      for(var i=und.length-1;i>=0;i--){var u=und[i];if(u[0]==='translate'||u[0]==='scale'){if(u[1])st.setProperty(u[0],u[1],u[2]);else st.removeProperty(u[0]);und.splice(i,1);}}
-      if(st.getPropertyPriority('translate')==='important'){sv('translate');st.removeProperty('translate');}a=e.animate(frames(),opt);}}
-  if(mv&&!useTf){var c=getComputedStyle(e).translate,cv=(!c||c==='none')?[0,0]:c.split(' ').map(function(v){return parseFloat(v)||0;});if(cv.length<2)cv.push(0);
-    if(Math.abs(cv[0]-b[0]-(f0.x||0))>.6||Math.abs(cv[1]-b[1]-(f0.y||0))>.6){a.cancel();sv('translate');sv('scale');
-      st.setProperty('translate','calc('+b[0]+'px + var(--unf-x, 0px)) calc('+b[1]+'px + var(--unf-y, 0px))','important');
-      var g0={'--unf-x':(f0.x||0)+'px','--unf-y':(f0.y||0)+'px'},g1={'--unf-x':(f1.x||0)+'px','--unf-y':(f1.y||0)+'px'};
-      if(f0.s!=null){st.setProperty('scale','var(--unf-s, 1)','important');g0['--unf-s']=f0.s;g1['--unf-s']=f1.s;}
-      if(f0.clip!=null){g0.clipPath=f0.clip;g1.clipPath=f1.clip;}
-      a=e.animate([g0,g1],opt);}}
-  var G={a:a,e:e,done:function(){var gi=window._glideList.indexOf(G);if(gi>=0)window._glideList.splice(gi,1);try{a.cancel();}catch(x){}for(var i=und.length-1;i>=0;i--){var u=und[i];if(u[1])st.setProperty(u[0],u[1],u[2]);else st.removeProperty(u[0]);}und=[];
+  var fr=function(f,o){return {o:o,x:mv?(f.x||0):0,y:mv?(f.y||0):0,s:f.s!=null?f.s:null,clip:f.clip!=null?f.clip:null};};
+  var F=[fr(f0,0)];(mids||[]).forEach(function(m){F.push(fr(m[1],m[0]));});F.push(fr(f1,1));   /* (a bend in the middle: offsets are in eased progress) */
+  if(!mv)F.forEach(function(f){f.x=0;f.y=0;});
+  var R=window._geAdd(e,F,opt);R.mv=mv;
+  var G={a:R.a,e:e,done:function(){var gi=window._glideList.indexOf(G);if(gi>=0)window._glideList.splice(gi,1);R.done();for(var i=und.length-1;i>=0;i--){var u=und[i];if(u[1])st.setProperty(u[0],u[1],u[2]);else st.removeProperty(u[0]);}und=[];
     bfl.forEach(function(b){var xs=b[0].style;b[0]._bfOff=0;if(b[1])xs.setProperty('backdrop-filter',b[1],b[2]);else xs.removeProperty('backdrop-filter');if(b[3])xs.setProperty('-webkit-backdrop-filter',b[3],b[4]);else xs.removeProperty('-webkit-backdrop-filter');});bfl=[];
     if(card)e.classList.remove('glide');e._glide=Math.max(0,(e._glide||1)-1);window._glidesOn=Math.max(0,(window._glidesOn||1)-1);}};
   window._glideList.push(G);if(!window._vsQ){window._vsQ=1;requestAnimationFrame(window._viewSync);}   /* (see THE PAGE GLIDES WITH THE CARDS) */
@@ -6964,38 +6995,28 @@ window._viewSync=function(){window._vsQ=0;
   var pin=window._pressPinInfo&&window._pressPinInfo(),T=0;L.forEach(function(g){var e=g.a.effect;if(e&&e.getComputedTiming){var x=e.getComputedTiming().endTime;if(x>T)T=x;}});
   if(!(T>0)||!pin&&!curves.length)return;
   var at=function(){if(curves.length)return curves.reduce(function(s,c){return s+(c.f()||0);},0);if(!pin.el.isConnected)return 0;return pin.place(pin.el,pin.el.getBoundingClientRect())-pin.top;};
-  /* (what moves: the page's sections, its footer and the star layer - not the toolbar, the player or anything else fixed to the screen.
-     One already gliding by transform takes the page's glide inside its own - its keyframes are written again, point by point, with both
-     in them: its glide sets translate aside, so a second animation could not add to it) */
-  var H=innerHeight,layers=[].slice.call(document.querySelectorAll('main > *, body > footer')),st=document.querySelector('.cut-stars');
-  if(st&&getComputedStyle(st).position!=='fixed')layers.push(st);
-  var plan=[];layers.forEach(function(e){if(!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(e!==st&&(r.bottom<-2*H||r.top>3*H))return;
-    var own=L.filter(function(g){return g.e===e;}),uses=function(p){return own.some(function(g){return g.a.effect.getKeyframes().some(function(f){return f[p]!=null&&f[p]!=='';});});};
-    var cs=getComputedStyle(e);
-    if(uses('transform')){var g=own.filter(function(g){return g.a.effect.getKeyframes().some(function(f){return f.transform;});})[0];
-      if(g.a.effect.getKeyframes().some(function(f){return Object.keys(f).some(function(k){return ['offset','easing','composite','computedOffset','transform'].indexOf(k)<0&&f[k]!=null&&f[k]!=='';});}))return;
-      plan.push({e:e,merge:g.a,tf:[]});return;}
-    if(cs.transform==='none'&&!uses('transform'))plan.push({e:e,prop:'transform'});
-    else if(!uses('translate')&&e.style.getPropertyPriority('translate')!=='important'){var b=(cs.translate&&cs.translate!=='none')?cs.translate.split(' ').map(parseFloat):[0,0];if(b.length<2)b.push(0);plan.push({e:e,prop:'translate',b:b});}});
-  var N=12,V=[],keep=L.map(function(g){return g.a.currentTime;});
-  try{for(var i=0;i<=N;i++){var t=T*i/N;if(i===N)t=T-.01;L.forEach(function(g){g.a.currentTime=t;});V.push(at());
-    plan.forEach(function(m){if(m.merge){var x=getComputedStyle(m.e).transform;m.tf.push(x==='none'?'':' '+x);}});}}
-  finally{L.forEach(function(g,k){g.a.currentTime=keep[k];});}
+  /* (when every glide of the press keeps the same time and easing - nearly always - the page's path follows that same curve, and three
+     measurements make it: the start, the end, and the middle to check. Otherwise a dozen points along it. Each costs the browser a restyle,
+     and they all come between the press and the first frame.) */
+  var R0=window._geRec(L[0].a),same=R0&&L.every(function(g){var r=window._geRec(g.a);return r&&r.easing===R0.easing&&Math.abs(r.dur-R0.dur)<1&&Math.abs(r.delay-R0.delay)<1;});
+  var keep=L.map(function(g){return g.a.currentTime;}),sample=function(t){L.forEach(function(g){g.a.currentTime=t;});window._geApply();return at();};
+  var N=12,V=[],eased=false;
+  try{if(same){var v0=sample(0),vm=sample(R0.delay+R0.dur/2),v1=sample(T-.01),pm=v0+(v1-v0)*R0.ease(.5);if(Math.abs(vm-pm)<1.5){eased=true;N=1;V=[v0,v1];}}
+    if(!eased)for(var i=0;i<=N;i++){var t=T*i/N;if(i===N)t=T-.01;V.push(sample(t));}}
+  finally{L.forEach(function(g,k){g.a.currentTime=keep[k];});window._geApply();}
   var Ve=V[N];if(V.every(function(v){return Math.abs(v)<1;}))return;
   var y0=scrollY,root=document.documentElement,sb=root.style.scrollBehavior;root.style.scrollBehavior='auto';window.scrollBy(0,Ve);root.style.scrollBehavior=sb;
   var got=scrollY-y0,k=Math.abs(Ve)>=1?got/Ve:1,C=V.map(function(v,i){return i===N?0:got-v*k;});
   curves.forEach(function(c){if(c.took)c.took(got);});
-  var comp=[],ref=L[0].a;
-  plan.forEach(function(m){
-    if(m.merge){var dur=m.merge.effect.getComputedTiming(),tt=dur.endTime||T;
-      /* (its own glide may end sooner than the page's: the page's part then runs on by itself) */
-      if(Math.abs(tt-T)>1){if(m.e.style.getPropertyPriority('translate')==='important')return;m={e:m.e,prop:'transform-extra'};}
-      else{m.merge.effect.setKeyframes(C.map(function(c,i){return {offset:i/N,transform:'translateY('+c+'px)'+m.tf[i]};}));m.merge.effect.updateTiming({easing:'linear'});comp.push(m.merge);return;}}
-    if(m.prop==='transform-extra')return;
-    var fr=C.map(function(c,i){var o={offset:i/N};if(m.prop==='translate')o.translate=(m.b[0]||0)+'px '+((m.b[1]||0)+c)+'px';else o.transform='translateY('+c+'px)';return o;});
-    var a=m.e.animate(fr,{duration:T,easing:'linear'});comp.push(a);
-    if(ref.playState==='paused'){a.pause();window._freshMore.push(a);}else{try{a.startTime=ref.startTime;}catch(x){}}});
-  window._vsOn=comp;window._vsUntil=performance.now()+T+200;
+  /* (what moves: the page's sections, its footer and the star layer - not the toolbar, the player or anything else fixed to the screen) */
+  var H=innerHeight,layers=[].slice.call(document.querySelectorAll('main > *, body > footer')),st=document.querySelector('.cut-stars');
+  if(st&&getComputedStyle(st).position!=='fixed')layers.push(st);
+  var comp=[],ref=L[0].a,F=C.map(function(c,i){return {o:i/N,x:0,y:c,s:null,clip:null};});
+  layers.forEach(function(e){if(!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(e!==st&&(r.bottom<-2*H||r.top>3*H))return;
+    var wc=e.style.getPropertyValue('will-change')!=='transform'&&e!==st&&window._wcOn(e);if(wc)e.style.setProperty('will-change','transform','important');
+    var G=window._geAdd(e,F,eased?{duration:R0.dur,delay:R0.delay,easing:R0.easing,fill:'none'}:{duration:T,easing:'linear',fill:'none'},true),od=G.done;G.done=function(){od();if(wc)e.style.removeProperty('will-change');};comp.push(G.a);
+    if(ref.playState==='paused'){G.a.pause();window._freshMore.push(G.a);}else{try{G.a.startTime=ref.startTime;}catch(x){}}});
+  window._geApply();window._vsOn=comp;window._vsUntil=performance.now()+T+200;
 };
 window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t>800)return;p.done=true;if(flipPrep===p)flipPrep=null;
   var K=p.K;if(typeof balance==='function'&&K.matches&&K.matches('.rel-card'))try{if(typeof metaList==='function')metaList();balance();}catch(e){}   /* (its details back on one line too, before it is measured: still stacked as when open, they made the closed album 38px taller than it ends, and the fold snapped shut at the end - 2026-12-15) */   /* (an album card takes its closed shape - its smaller cover - before it is measured: measured first, its fold aimed 91px too low on a phone, left a blank band under the card and jumped at the end - 2026-12-11) */
@@ -7053,8 +7074,8 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
      the footer never leaves the bottom of the page, and nothing drops at the end. Further up the page nothing changes.) */
   var pull=Math.min(d,Math.max(0,Math.round(scrollY+innerHeight-(root.scrollHeight-d)))),pulled=0,pullRaf=0;
   /* (drawn back by the page's own glide when one is coming - see THE PAGE GLIDES WITH THE CARDS: the view is moved once, at the start) */
-  if(pull>0&&window._vsQ){window._foldPull=(window._foldPull||0)+1;window._viewCurves.push({f:function(){var t=an[0]&&an[0].effect&&an[0].effect.getComputedTiming?an[0].effect.getComputedTiming().progress:1;return -pull*(t==null?1:t);},took:function(){pulled=pull;}});}
-  else if(pull>0){window._foldPull=(window._foldPull||0)+1;(function step(){var t=an[0]&&an[0].effect&&an[0].effect.getComputedTiming?an[0].effect.getComputedTiming().progress:1;
+  if(pull>0&&window._vsQ){window._foldPull=(window._foldPull||0)+1;window._viewCurves.push({f:function(){var t=an[0]?window._geProgress(an[0]):1;return -pull*(t==null?1:t);},took:function(){pulled=pull;}});}
+  else if(pull>0){window._foldPull=(window._foldPull||0)+1;(function step(){var t=an[0]?window._geProgress(an[0]):1;
     if(t==null)t=1;var want=Math.round(pull*t);if(want!==pulled){scrollBy({top:pulled-want,behavior:'instant'});pulled=want;}
     if(K._folding&&t<1)pullRaf=requestAnimationFrame(step);})();}
   var end=function(){if(!K._folding)return;K._folding=false;clearTimeout(K._foldT);cancelAnimationFrame(pullRaf);
