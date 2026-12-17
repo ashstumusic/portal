@@ -3352,33 +3352,38 @@ function _titlesStill() { return (window.matchMedia && matchMedia('(prefers-redu
 // any time: every title is measured afresh at its current width, so one that
 // fits again (wider card, wider window) goes back to plain text.
 function initMarquees() {
-var els = document.querySelectorAll('.rel-track-title');
+[].forEach.call(document.querySelectorAll('.epk-album'), function(l) { l.classList.remove('no-len'); if (l.clientWidth && l.scrollWidth > l.clientWidth + .5 && l.querySelector('.epk-len')) l.classList.add('no-len'); });   /* (a Press Kit "from <album> · 2:23" line too long for its place drops its length - the player shows it - rather than end in "2:...") */
+var els = document.querySelectorAll('.rel-track-title, .epk-shot-name');
 var seen = [];
 els.forEach(function(el) {
-if (!el.clientWidth) return;   // closed tracklist: nothing to measure yet
+if (!el.clientWidth) return;
+if (el.classList.contains('marquee') && el._fullHtml != null) { el.classList.remove('marquee'); el.innerHTML = el._fullHtml; }   /* (put back as written first: a whole line that scrolled holds its name inside the scrolling copy) */
+el.classList.remove('title-swipe'); el.scrollLeft = 0;
+var nm = el.querySelector(':scope > .mq-name'), al = nm && nm.nextElementSibling;
+if (nm) { if (nm.classList.contains('marquee') && nm._fullHtml != null) { nm.classList.remove('marquee'); nm.innerHTML = nm._fullHtml; } nm.classList.remove('title-swipe'); nm.scrollLeft = 0; }   /* (and its name alone, which scrolled on a phone: plain again before the line is measured at its new width) */
+if (nm && al && getComputedStyle(al).display === 'block') el = nm; else if (!nm && el.classList.contains('epk-shot-name')) return;   /* (a Press Kit name with its album on the line under it - phones: only the name scrolls, the "from ..." line stays still; with the album beside it - wider - the whole line scrolls, its album link kept) */   // closed tracklist: nothing to measure yet
 var text = el.dataset.full || el.innerText || el.textContent;   /* (the words as shown: a kit title's length is hidden where the row has its own length column, and the rolling copy said it twice - "2:23 ... 2:23") */
 el.dataset.full = text;
 if (el._fullHtml == null) el._fullHtml = el.innerHTML;   /* (a kit title has its album part in a dimmer span: put back as it was, not as bare text) */
 var was = el.classList.contains('marquee');
 // measured on the plain text, with the scrolling copy taken out
 if (was) { el.classList.remove('marquee'); el.innerHTML = el._fullHtml; }
-el.classList.remove('title-wrap');
+el.classList.remove('title-wrap', 'title-swipe'); el.scrollLeft = 0;
 seen.push({ el: el, text: text, was: was });
 });
 // (any overflow at all counts: even 1px over, the browser cuts the title off with "..." - "Pretty, May You Plea...")
 seen.forEach(function(o) { o.over = o.el.scrollWidth > o.el.clientWidth; });
-// With motion off (reduced motion, or Effects off) the title cannot scroll, and it used to be simply cut off at the
-// edge of its row ("There Used To Be a Bright"). There it wraps onto a second line instead, so all of it can be read.
-// On phones too (owner's request, via the improvement loop): a title scrolling sideways in a narrow row is hard to read
-// on a small screen and most of the titles did; there they wrap onto a second line instead.
-var still = _titlesStill() || (window.matchMedia && matchMedia('(max-width: 767px)').matches);
+// A title never wraps onto a second line, in any row (owner's request, 2026-12-16: "dont wrap a title in any row. just do the
+// scroll thing" - this replaces the phones' and the Press Kit's wrapping). Too long, it scrolls sideways. With motion off
+// (reduced motion, or Effects off) it does not move by itself: it stays on its one line and can be swiped (or scrolled) along.
+var still = _titlesStill();
 seen.forEach(function(o) {
 if (!o.over) return;
-if (still || o.el.closest('#epk')) { o.el.classList.add('title-wrap'); return; }   /* (Press Kit too: its titles carry the album's name and link, which the scrolling copy loses, and its video names beside them wrap) */
+if (still) { o.el.classList.add('title-swipe'); return; }
 o.el.classList.add('marquee');
 o.el.style.setProperty('--marquee-duration', Math.max(4, o.text.length * 0.3) + 's');
 var sp = document.createElement('span');
-sp.textContent = o.text; sp.setAttribute('data-loop', '   \u2022   ' + o.text);   /* (the loop's second copy, drawn by CSS: for the eye only) */
+sp.innerHTML = o.el._fullHtml; sp.setAttribute('data-loop', '   \u2022   ' + o.text);   /* (the loop's second copy, drawn by CSS: for the eye only; the words as they were - a Press Kit title keeps its album link) */
 o.el.textContent = ''; o.el.appendChild(sp);
 });
 }
@@ -5335,7 +5340,7 @@ slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-labe
       '<button type="button" class="epk-video-thumb" tabindex="-1" aria-hidden="true"><img src="' + escHtml(encodeURI(v.thumb)) + '" alt="" width="576" height="324" loading="lazy" decoding="async"/></button>' +
       // (Play sits on the thumbnail, as each sampler song's Play sits at the start of its row: both rows read Play, title, length, Lyrics, Download)
       '<button type="button" class="rel-lyrics-toggle epk-vplay" aria-label="Play ' + escHtml(v.title) + (meta ? ', ' + escHtml(meta.toLowerCase()) : '') + '"><svg class="lyr-ico" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg></button>' +
-      '<p class="epk-shot-name">' + escHtml(v.title) + (v.from ? '<span class="epk-album"><span class="epk-dash"> \u2013 </span>from ' + albumLink(v.from) + (v.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(v.length) + '</span>' : '') + '</span>' : '') + '</p>' + (v.note ? '<p class="epk-shot-meta">' + escHtml(v.note) + '</p>' : '') + (v.length ? '<span class="epk-from epk-vlen">' + escHtml(v.length) + '</span>' : '') +   /* (its length in the column the sampler songs' lengths are in) */   /* ("Song - from Album", as on the sampler) */
+      '<p class="epk-shot-name">' + (v.from ? '<span class="mq-name">' + escHtml(v.title) + '</span>' : escHtml(v.title)) + (v.from ? '<span class="epk-album"><span class="epk-dash"> \u2013 </span>from ' + albumLink(v.from) + (v.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(v.length) + '</span>' : '') + '</span>' : '') + '</p>' + (v.note ? '<p class="epk-shot-meta">' + escHtml(v.note) + '</p>' : '') + (v.length ? '<span class="epk-from epk-vlen">' + escHtml(v.length) + '</span>' : '') +   /* (its length in the column the sampler songs' lengths are in) */   /* ("Song - from Album", as on the sampler) */
       '<div class="epk-video-btns">' + (false /* (no Lyrics button on a kit video: owner, 2026-12-04) */ ? '<button type="button" class="rel-lyrics-toggle epk-vlyr" aria-expanded="false" aria-controls="epk-vlyr-' + i + '" aria-label="Show lyrics for ' + escHtml(v.title) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="11" y2="18"/></svg><svg class="lyr-chev" aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>' : '') +
       (v.file ? '<a class="rel-lyrics-toggle epk-file-dl" href="' + escHtml(kitUrl(v.file)) + '" download="' + escHtml(v.title) + ' - ash stu (Live).mp4" aria-label="Download the video of ' + escHtml(v.title) + '" title="Download the video of ' + escHtml(v.title) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>' : '') + '</div>' + (false ? '<div class="epk-vlyr-panel" id="epk-vlyr-' + i + '" role="region" tabindex="0" aria-label="Lyrics for ' + escHtml(v.title) + '" hidden><p class="epk-vlyr-from">' + (v.from ? 'From ' + escHtml(v.from) : '') + '</p>' + ((LYRICS[v.lyricsKey].lines || []).map(function(l) { return String(l[1] || '').trim(); }).filter(Boolean).map(function(l) { return '<span class="rel-lyric-line">' + escHtml(l) + '</span>'; }).join('')) + '</div>' : '') + '</div>';   /* (owner's request: a Download for the video file in place of the YouTube link) */
   }).join('') + '</div></div>' : '') +
@@ -5548,7 +5553,7 @@ KIT.files.forEach(function(f, k) {
       '<svg class="rel-track-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12z" fill="currentColor"/></svg>' +
       '<svg class="rel-track-eq" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="10" width="3" height="10" rx="1"/><rect x="10.5" y="4" width="3" height="16" rx="1"/><rect x="17" y="7" width="3" height="13" rx="1"/></svg>' +
       '<span class="rel-track-word" aria-hidden="true"><span class="rtw-play">Play</span><span class="rtw-on">Pause</span><span class="rtw-off">Play</span></span>' +   /* (a word with the picture: owner's rule; it follows the song's state) */
-      '<span class="rel-track-title">' + escHtml(t.title) + '<span class="epk-album"><span class="epk-dash"> \u2013 </span>from ' + albumLink(RELEASE_LIST[f.ri].name, true) + (f.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(f.length) + '</span>' : '') + '</span></span>' +   /* (the album part a shade dimmer, so the song's name leads) */
+      '<span class="rel-track-title"><span class="mq-name">' + escHtml(t.title) + '</span><span class="epk-album"><span class="epk-dash"> \u2013 </span>from ' + albumLink(RELEASE_LIST[f.ri].name, true) + (f.length ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(f.length) + '</span>' : '') + '</span></span>' +   /* (the album part a shade dimmer, so the song's name leads) */
       (f.length ? '<span class="epk-from">' + escHtml(f.length) + '</span>' : '');   /* (how long: a booker with three minutes picks fast) */
     // (a kit song plays the kit's songs in turn; a song of the latest release plays that release, as on its own card)
     row.addEventListener('click', function(e) {
@@ -8042,14 +8047,6 @@ function navMarkInline(){var ims=document.querySelectorAll('.nav img.nav-mark'),
 /* (reviews, 2026-12-06, WCAG 2.4.6 - the owner's "polish the whole site": on a wide screen the three albums' buttons were all read out as just
    "Expand" - the words naming the album sat in the part of the button a wide screen hides. They are now beside the visible word too, for
    screen readers only: "Expand the tracklist for My Anima", as a phone already says.) */
-/* (mobile first, 2026-12-16: on a phone a song's name sits between Play and Lyrics, about 80-100px wide; a long word - "Comprehend",
-   "Peacekeepers", "Unanswerable" - did not fit and ran under Lyrics. Only such a song's row takes the narrowest
-   phones' layout: its name across the row beside Play, Lyrics and Download on a line under it. The rest keep their one line. Measured in the
-   tidy-up, before an album's opening is measured, and again only when the window's width changes.) */
-function tightNames(){var W=window.innerWidth;[].forEach.call(document.querySelectorAll('#releases-grid .rel-card.tracks-open .rel-track-wrap'),function(row){
-  if(row._tw===W)return;var t=row.querySelector('.rel-track > .rel-track-title'),b=row.querySelector(':scope > .rel-lyrics-toggle');if(!t||!b||!t.getClientRects().length||!b.getClientRects().length)return;row._tw=W;
-  row.classList.remove('tl-tight');if(W>600)return;
-  var tr=t.getBoundingClientRect(),br=b.getBoundingClientRect();if(br.top<tr.bottom&&br.bottom>tr.top&&tr.right>br.left+.5)row.classList.add('tl-tight');});}   /* (too long: the name, never narrower than its longest word, reaches under Lyrics) */
 function tlNames(){[].forEach.call(document.querySelectorAll('#releases-grid .rel-tl-toggle'),function(b){var l=b.querySelector('.rel-tl-label'),src=b.querySelector('.rel-tl-more .sr-only');if(!l||!src||l.querySelector('.sr-only'))return;var x=document.createElement('span');x.className='sr-only';x.textContent=' '+src.textContent.trim();l.appendChild(x);});}
 /* (reviews, 2026-12-06 - the owner's "polish the whole site": a closed album card is set in three columns but laid out in four, so an empty fourth
    column and its 6px gap followed Play, Download and Expand, and they jumped 6px right when the album opened. Closed, on screens wider than a
@@ -8085,7 +8082,7 @@ function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.qu
     if((!before&&p.scrollHeight>p.clientHeight+1)||(fa.getBoundingClientRect().bottom+scrollY>(typeof heroVh==='function'?heroVh():innerHeight))){aw.style.setProperty('width',ow,'important');aw.style.setProperty('height',oh,'important');}aw._grewCol=gk;}   /* ("fits on the first screen" is judged by the page position, the same at any scroll: it was only checked at the very top, so once scrolled the cover grew - 191 to 400px on an iPad - and shrank back at the top; owner, 2026-12-08) */   /* (the cover grows only if Play and Download still fit on the first screen. It tries again whenever the column's width or the panel's height changes - it had tried once only, early, while the Listen-on card still stood round the streaming buttons and took the room: owner, 2026-12-08, "keep polishing the featured section") */
 }
 addEventListener('resize',function(){if(window.__heroSame)return;var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap');if(aw){aw._grew=0;aw._grewCol=0;}[p.querySelector('.featured-btns'),p.querySelector('.f-actions')].forEach(function(e){if(e)e.style.removeProperty('translate');});});
-var MARK_STEPS=[tlNames,btnEdge,glass,listenLeft,kitTidy,toonTitles,centreBtns,oneWatch,plates,nameLetters,confettiClear,uiTitles,toggles,metaList,heroTidy,featTidy,heroFit,heroEq,colEq,titleFit,mpYt,apart,balance,tightNames,labels,tileAlign];   /* (the tidy-up's steps, in order: see mark, and markFirst below) */
+var MARK_STEPS=[tlNames,btnEdge,glass,listenLeft,kitTidy,toonTitles,centreBtns,oneWatch,plates,nameLetters,confettiClear,uiTitles,toggles,metaList,heroTidy,featTidy,heroFit,heroEq,colEq,titleFit,mpYt,apart,balance,labels,tileAlign];   /* (the tidy-up's steps, in order: see mark, and markFirst below) */
 function mark(){q=0;for(var si=0;si<MARK_STEPS.length;si++)MARK_STEPS[si]();markRest();}
 /* THE CLOSED SECTIONS' BUTTONS ARE PAINTED WHEN THE PAGE HAS A MOMENT (2026-12-11, performance). About 100 of the page's ~210 buttons are inside Music
    while it is folded shut - unseen - yet the first tidy-up dealt each its kind and wash during the page's start, a phone's busiest time.
