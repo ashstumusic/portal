@@ -3534,6 +3534,10 @@ cardLyricsKick();
   var hold = function() {
     raf = 0;
     if (!pin || performance.now() > until || !pin.el.isConnected) return stop();
+    /* (while the page glides with the cards - see THE PAGE GLIDES WITH THE CARDS - this stands aside: that glide already keeps what was pressed
+       still, drawn by the graphics card, and a scroll here on top would bring the shaking back. It holds again from wherever that leaves it.) */
+    if (window._vsQ) { raf = requestAnimationFrame(hold); return; }
+    if (window._vsUntil && performance.now() < window._vsUntil && window._vsOn && window._vsOn.some(function(a) { return a.playState === 'running' || a.playState === 'paused'; })) { pin.top = placeOf(pin.el, pin.el.getBoundingClientRect()); raf = requestAnimationFrame(hold); return; }
     var r = pin.el.getBoundingClientRect();
     if (r.height || r.width) {
       /* (while a fold is drawing the view back to keep the footer at the page's end - see inkFlipRun - the pressed thing
@@ -3570,7 +3574,8 @@ cardLyricsKick();
     var r = el.getBoundingClientRect(); if (!r.height && !r.width) return;
     stop(); pin = { el: el, top: placeOf(el, r) }; until = performance.now() + 800; raf = requestAnimationFrame(hold);
   }, true);
-  window._pressPin = function() { return pin && performance.now() < until ? pin.el : null; };   /* (for setTracklist: it holds the same thing still) */
+  window._pressPin = function() { return pin && performance.now() < until ? pin.el : null; };
+  window._pressPinInfo = function() { return pin && performance.now() < until && pin.el.isConnected ? { el: pin.el, top: pin.top, place: placeOf } : null; };   /* (for setTracklist: it holds the same thing still) */
   ['wheel', 'touchmove'].forEach(function(ev) { addEventListener(ev, stop, { passive: true }); });
   addEventListener('keydown', function(e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key) && !(e.target && e.target.closest && e.target.closest('button, input, textarea, select'))) stop(); });
 })();
@@ -6898,7 +6903,7 @@ window._wcOn=function(e){if(!e||!e.getBoundingClientRect)return false;var r=e.ge
    "no hover movement" rule (psyche.css) while it glides (.glide). If anything still holds the part still, it falls back to the old way. */
 window._glideEl=function(e,f0,f1,opt,mids){
   var st=e.style,und=[],sv=function(k){und.push([k,st.getPropertyValue(k),st.getPropertyPriority(k)]);},mv=f0.x!=null||f0.y!=null;
-  var card=e.classList.contains('rel-card')&&!e.classList.contains('glide');if(card)e.classList.add('glide');
+  var card=mv&&e.classList.contains('rel-card')&&!e.classList.contains('glide');if(card)e.classList.add('glide');   /* (only a card that moves: one whose edge is only cut keeps the no-hover-movement rule - out of it, the album under the mouse lifted 3px for as long as its lyrics glided, and the page followed it) */
   if(f0.clip!=null&&st.getPropertyPriority('clip-path')==='important'){sv('clip-path');st.removeProperty('clip-path');}
   var t=getComputedStyle(e).translate,b=(!t||t==='none')?[0,0]:t.split(' ').map(function(v){return parseFloat(v)||0;});if(b.length<2)b.push(0);
   /* (measured with its own offset first, then any inline !important offset lifted - the keyframes carry it) */
@@ -6913,7 +6918,7 @@ window._glideEl=function(e,f0,f1,opt,mids){
      without a turn; the glide's own transform stands in for it while it moves) */
   var kf=function(f){var o={};if(mv){var X=b[0]+(f.x||0),Y=b[1]+(f.y||0);if(useTf)o.transform='translate('+X+'px, '+Y+'px)'+(f.s!=null?' scale('+f.s+')':'');else o.translate=X+'px '+Y+'px';}
     if(f.s!=null&&!useTf)o.scale=String(f.s);if(f.clip!=null)o.clipPath=f.clip;return o;};
-  e._glide=(e._glide||0)+1;
+  e._glide=(e._glide||0)+1;window._glidesOn=(window._glidesOn||0)+1;window._glideT=performance.now();   /* (the stars hold their drawing while anything glides - see psyche.js) */
   /* (and the frosted buttons and plates inside it lose their blur while they move: a blur that moves has to be worked out again on every
      frame - 57 song buttons, Play, Download and the Listen-on plates kept the graphics process at 96% and every other frame was missed.
      They sit on the card's own plain colour, so the blur shows nothing there: 1-2 levels of 255 apart, unseen. The sections' own frosted
@@ -6935,11 +6940,63 @@ window._glideEl=function(e,f0,f1,opt,mids){
       if(f0.s!=null){st.setProperty('scale','var(--unf-s, 1)','important');g0['--unf-s']=f0.s;g1['--unf-s']=f1.s;}
       if(f0.clip!=null){g0.clipPath=f0.clip;g1.clipPath=f1.clip;}
       a=e.animate([g0,g1],opt);}}
-  return {a:a,e:e,done:function(){try{a.cancel();}catch(x){}for(var i=und.length-1;i>=0;i--){var u=und[i];if(u[1])st.setProperty(u[0],u[1],u[2]);else st.removeProperty(u[0]);}und=[];
+  var G={a:a,e:e,done:function(){var gi=window._glideList.indexOf(G);if(gi>=0)window._glideList.splice(gi,1);try{a.cancel();}catch(x){}for(var i=und.length-1;i>=0;i--){var u=und[i];if(u[1])st.setProperty(u[0],u[1],u[2]);else st.removeProperty(u[0]);}und=[];
     bfl.forEach(function(b){var xs=b[0].style;b[0]._bfOff=0;if(b[1])xs.setProperty('backdrop-filter',b[1],b[2]);else xs.removeProperty('backdrop-filter');if(b[3])xs.setProperty('-webkit-backdrop-filter',b[3],b[4]);else xs.removeProperty('-webkit-backdrop-filter');});bfl=[];
-    if(card)e.classList.remove('glide');e._glide=Math.max(0,(e._glide||1)-1);}};
+    if(card)e.classList.remove('glide');e._glide=Math.max(0,(e._glide||1)-1);window._glidesOn=Math.max(0,(window._glidesOn||1)-1);}};
+  window._glideList.push(G);if(!window._vsQ){window._vsQ=1;requestAnimationFrame(window._viewSync);}   /* (see THE PAGE GLIDES WITH THE CARDS) */
+  return G;
 };
-window._freshStart=function(an){an.forEach(function(a){try{a.pause();}catch(e){}});requestAnimationFrame(function(){requestAnimationFrame(function(){an.forEach(function(a){try{if(a.playState==='paused')a.play();}catch(e){}});});});};
+window._freshStart=function(an){an.forEach(function(a){try{a.pause();}catch(e){}});requestAnimationFrame(function(){requestAnimationFrame(function(){an.forEach(function(a){try{if(a.playState==='paused')a.play();}catch(e){}});
+  (window._freshMore||[]).splice(0).forEach(function(a){try{if(a.playState==='paused')a.play();}catch(e){}});});});};   /* (and the page's own glide - see THE PAGE GLIDES WITH THE CARDS - set going in the same moment) */
+window._glideList=[];window._viewCurves=[];window._freshMore=[];
+/* THE PAGE GLIDES WITH THE CARDS (owner, 2026-12-17, a screen recording from an iPhone 13: "the jitter problems still persist. i want all of
+   the motions on the site to be buttery smooth, ultra-proffesional"). While a card glides, what was pressed is kept still on screen (the
+   press hold) and, near the foot of the page, the view is drawn back as a card shuts (the fold's pull): both scrolled the page a little on
+   every frame. A phone's browser draws the page's scrolling a frame or two after the glide itself, so each nudge landed late and the next
+   one overshot: on the recording the whole page shook up and down by up to 100px as an album opened, three times over, while the album's
+   own glide underneath was smooth. Now the page is scrolled once, before the first frame is drawn, to where it will rest; and the page's
+   sections, its footer and the stars glide from where they were on screen to there, by an animation run alongside the cards' own - the
+   graphics card draws both, in step, and nothing scrolls while anything moves. Where the page must go is found by playing the glide
+   through beforehand, a dozen points along it, and measuring what is held at each. */
+window._viewSync=function(){window._vsQ=0;
+  var L=window._glideList.filter(function(g){return g.a&&g.a.playState!=='finished'&&g.a.playState!=='idle';}),curves=window._viewCurves.splice(0);
+  if(!L.length||window._vsOn&&window._vsOn.some(function(c){return c.playState==='running'||c.playState==='paused';}))return;   /* (one page glide at a time) */
+  var pin=window._pressPinInfo&&window._pressPinInfo(),T=0;L.forEach(function(g){var e=g.a.effect;if(e&&e.getComputedTiming){var x=e.getComputedTiming().endTime;if(x>T)T=x;}});
+  if(!(T>0)||!pin&&!curves.length)return;
+  var at=function(){if(curves.length)return curves.reduce(function(s,c){return s+(c.f()||0);},0);if(!pin.el.isConnected)return 0;return pin.place(pin.el,pin.el.getBoundingClientRect())-pin.top;};
+  /* (what moves: the page's sections, its footer and the star layer - not the toolbar, the player or anything else fixed to the screen.
+     One already gliding by transform takes the page's glide inside its own - its keyframes are written again, point by point, with both
+     in them: its glide sets translate aside, so a second animation could not add to it) */
+  var H=innerHeight,layers=[].slice.call(document.querySelectorAll('main > *, body > footer')),st=document.querySelector('.cut-stars');
+  if(st&&getComputedStyle(st).position!=='fixed')layers.push(st);
+  var plan=[];layers.forEach(function(e){if(!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(e!==st&&(r.bottom<-2*H||r.top>3*H))return;
+    var own=L.filter(function(g){return g.e===e;}),uses=function(p){return own.some(function(g){return g.a.effect.getKeyframes().some(function(f){return f[p]!=null&&f[p]!=='';});});};
+    var cs=getComputedStyle(e);
+    if(uses('transform')){var g=own.filter(function(g){return g.a.effect.getKeyframes().some(function(f){return f.transform;});})[0];
+      if(g.a.effect.getKeyframes().some(function(f){return Object.keys(f).some(function(k){return ['offset','easing','composite','computedOffset','transform'].indexOf(k)<0&&f[k]!=null&&f[k]!=='';});}))return;
+      plan.push({e:e,merge:g.a,tf:[]});return;}
+    if(cs.transform==='none'&&!uses('transform'))plan.push({e:e,prop:'transform'});
+    else if(!uses('translate')&&e.style.getPropertyPriority('translate')!=='important'){var b=(cs.translate&&cs.translate!=='none')?cs.translate.split(' ').map(parseFloat):[0,0];if(b.length<2)b.push(0);plan.push({e:e,prop:'translate',b:b});}});
+  var N=12,V=[],keep=L.map(function(g){return g.a.currentTime;});
+  try{for(var i=0;i<=N;i++){var t=T*i/N;if(i===N)t=T-.01;L.forEach(function(g){g.a.currentTime=t;});V.push(at());
+    plan.forEach(function(m){if(m.merge){var x=getComputedStyle(m.e).transform;m.tf.push(x==='none'?'':' '+x);}});}}
+  finally{L.forEach(function(g,k){g.a.currentTime=keep[k];});}
+  var Ve=V[N];if(V.every(function(v){return Math.abs(v)<1;}))return;
+  var y0=scrollY,root=document.documentElement,sb=root.style.scrollBehavior;root.style.scrollBehavior='auto';window.scrollBy(0,Ve);root.style.scrollBehavior=sb;
+  var got=scrollY-y0,k=Math.abs(Ve)>=1?got/Ve:1,C=V.map(function(v,i){return i===N?0:got-v*k;});
+  curves.forEach(function(c){if(c.took)c.took(got);});
+  var comp=[],ref=L[0].a;
+  plan.forEach(function(m){
+    if(m.merge){var dur=m.merge.effect.getComputedTiming(),tt=dur.endTime||T;
+      /* (its own glide may end sooner than the page's: the page's part then runs on by itself) */
+      if(Math.abs(tt-T)>1){if(m.e.style.getPropertyPriority('translate')==='important')return;m={e:m.e,prop:'transform-extra'};}
+      else{m.merge.effect.setKeyframes(C.map(function(c,i){return {offset:i/N,transform:'translateY('+c+'px)'+m.tf[i]};}));m.merge.effect.updateTiming({easing:'linear'});comp.push(m.merge);return;}}
+    if(m.prop==='transform-extra')return;
+    var fr=C.map(function(c,i){var o={offset:i/N};if(m.prop==='translate')o.translate=(m.b[0]||0)+'px '+((m.b[1]||0)+c)+'px';else o.transform='translateY('+c+'px)';return o;});
+    var a=m.e.animate(fr,{duration:T,easing:'linear'});comp.push(a);
+    if(ref.playState==='paused'){a.pause();window._freshMore.push(a);}else{try{a.startTime=ref.startTime;}catch(x){}}});
+  window._vsOn=comp;window._vsUntil=performance.now()+T+200;
+};
 window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t>800)return;p.done=true;if(flipPrep===p)flipPrep=null;
   var K=p.K;if(typeof balance==='function'&&K.matches&&K.matches('.rel-card'))try{if(typeof metaList==='function')metaList();balance();}catch(e){}   /* (its details back on one line too, before it is measured: still stacked as when open, they made the closed album 38px taller than it ends, and the fold snapped shut at the end - 2026-12-15) */   /* (an album card takes its closed shape - its smaller cover - before it is measured: measured first, its fold aimed 91px too low on a phone, left a blank band under the card and jumped at the end - 2026-12-11) */
   K.classList.add('fold-now');K._noTr=[];var tw=document.createTreeWalker(K,1,{acceptNode:function(e){if(e.classList.contains('fold-ghost'))return 2;if(!e.getClientRects().length)return getComputedStyle(e).display==='contents'?3:2;return 1;}}),tl=[K];while(tw.nextNode())tl.push(tw.currentNode);tl.forEach(function(e){var cs=getComputedStyle(e);if(cs.transitionDuration&&cs.transitionDuration.split(',').some(function(v){return parseFloat(v)>0;})){K._noTr.push([e,e.style.getPropertyValue('transition'),e.style.getPropertyPriority('transition')]);e.style.setProperty('transition','none','important');}});   /* (and on each part that eases, directly: a stylesheet rule could not outrank the cover's own) */   /* (only the parts that are drawn: a part not drawn has nothing to ease, and asking for its style made the browser work it out from scratch - 2,065 parts in an open Music, 0.5s of a slow phone's tap: mobile first, 2026-12-16) */   /* (nothing inside eases into its closed shape while it folds - the cover shrank over a moment, so the card was measured mid-change and its fold aimed 91px too low on a phone, leaving a blank band under the card and a jump at the end; see .fold-now in system.css) */
@@ -6970,7 +7027,11 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
        (contain: layout) places the copy from itself - on a phone the copy sat 60px low and left a blank band under the closed card) */
     var KR=K.getBoundingClientRect(),GR=gh.getBoundingClientRect();if(Math.abs(KR.top-GR.top)>.5||Math.abs(KR.left-GR.left)>.5){gh.style.setProperty('top',(p.oT+KR.top-GR.top)+'px','important');gh.style.setProperty('left',(p.oL+KR.left-GR.left)+'px','important');}
     if(Math.abs(K.getBoundingClientRect().top-k0)>.5||(nx&&Math.abs(nx.getBoundingClientRect().top-n0)>.5)){gh.remove();gh=null;}
-    else{var gg=window._glideEl(gh,{x:0,y:0,clip:'inset('+h+'px 0px 0px 0px)'},{x:0,y:-d,clip:'inset('+(h+d)+'px 0px 0px 0px)'},opt);an.push(gg.a);gls.push(gg);K._ghost=gh;}}
+    /* (cut where the closed album's own last part is drawn, not where it will rest: its Play, Download and bar glide up from their open places -
+       92px lower on a phone - and the songs riding up showed through them, cut at the album's final edge, for the first half of the fold.
+       Owner, 2026-12-17, a recording from an iPhone 13) */
+    else{var dyB=0;if(p.kids){var kr0=K.getBoundingClientRect(),best=-1e9;p.kids.forEach(function(k){var e=k[0];if(!e.isConnected||!e.getClientRects().length)return;var r=e.getBoundingClientRect(),bt=r.bottom-kr0.top;if(bt>best){best=bt;dyB=k[2]-(r.top-kr0.top);}});if(!(dyB>0))dyB=0;}
+    var gg=window._glideEl(gh,{x:0,y:0,clip:'inset('+(h+dyB)+'px 0px 0px 0px)'},{x:0,y:-d,clip:'inset('+(h+d)+'px 0px 0px 0px)'},opt);an.push(gg.a);gls.push(gg);K._ghost=gh;}}
   /* AN ALBUM'S PARTS GLIDE SHUT (2026-12-15, owner: "deep polish the music cards closing"). An album took its closed shape in one frame - the
      cover 172 -> 80px on a phone, the details back on one line, Play, Download and the bar 92px higher - and the page, holding the pressed bar
      under the finger, scrolled 92px at once: everything above the album jumped. Now each part glides from where it was to where it is (the cover
@@ -6991,7 +7052,9 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
      view itself is drawn back, in step with the fold, by exactly as much as the page is about to lose from under it - so
      the footer never leaves the bottom of the page, and nothing drops at the end. Further up the page nothing changes.) */
   var pull=Math.min(d,Math.max(0,Math.round(scrollY+innerHeight-(root.scrollHeight-d)))),pulled=0,pullRaf=0;
-  if(pull>0){window._foldPull=(window._foldPull||0)+1;(function step(){var t=an[0]&&an[0].effect&&an[0].effect.getComputedTiming?an[0].effect.getComputedTiming().progress:1;
+  /* (drawn back by the page's own glide when one is coming - see THE PAGE GLIDES WITH THE CARDS: the view is moved once, at the start) */
+  if(pull>0&&window._vsQ){window._foldPull=(window._foldPull||0)+1;window._viewCurves.push({f:function(){var t=an[0]&&an[0].effect&&an[0].effect.getComputedTiming?an[0].effect.getComputedTiming().progress:1;return -pull*(t==null?1:t);},took:function(){pulled=pull;}});}
+  else if(pull>0){window._foldPull=(window._foldPull||0)+1;(function step(){var t=an[0]&&an[0].effect&&an[0].effect.getComputedTiming?an[0].effect.getComputedTiming().progress:1;
     if(t==null)t=1;var want=Math.round(pull*t);if(want!==pulled){scrollBy({top:pulled-want,behavior:'instant'});pulled=want;}
     if(K._folding&&t<1)pullRaf=requestAnimationFrame(step);})();}
   var end=function(){if(!K._folding)return;K._folding=false;clearTimeout(K._foldT);cancelAnimationFrame(pullRaf);
