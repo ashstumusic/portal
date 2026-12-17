@@ -398,7 +398,7 @@
   dlg.setAttribute('aria-label', 'Tools and search');
   dlg.innerHTML = `<div class="k-palette-box">
       <input class="k-palette-input" type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="k-palette-list"
-             aria-label="Search songs, lyrics, videos, sections and actions" placeholder="Search songs, lyrics, videos…" autocomplete="off" spellcheck="false">
+             aria-label="Search songs, lyrics, videos, sections and actions" placeholder="Search songs, lyrics, videos…" autocomplete="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocapitalize="off" autocorrect="off">
       <div class="k-menu" id="k-menu"></div>
       <ul class="k-palette-list" id="k-palette-list" role="listbox" aria-label="Results"></ul>
       <button type="button" class="k-palette-close" aria-label="Close" title="Close"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="btn-word" aria-hidden="true">Close</span></button>
