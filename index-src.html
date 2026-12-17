@@ -8042,6 +8042,14 @@ function navMarkInline(){var ims=document.querySelectorAll('.nav img.nav-mark'),
 /* (reviews, 2026-12-06, WCAG 2.4.6 - the owner's "polish the whole site": on a wide screen the three albums' buttons were all read out as just
    "Expand" - the words naming the album sat in the part of the button a wide screen hides. They are now beside the visible word too, for
    screen readers only: "Expand the tracklist for My Anima", as a phone already says.) */
+/* (mobile first, 2026-12-16: on a phone a song's name sits between Play and Lyrics, about 80-100px wide; a long word - "Comprehend",
+   "Peacekeepers", "Unanswerable" - did not fit and ran under Lyrics. Only such a song's row takes the narrowest
+   phones' layout: its name across the row beside Play, Lyrics and Download on a line under it. The rest keep their one line. Measured in the
+   tidy-up, before an album's opening is measured, and again only when the window's width changes.) */
+function tightNames(){var W=window.innerWidth;[].forEach.call(document.querySelectorAll('#releases-grid .rel-card.tracks-open .rel-track-wrap'),function(row){
+  if(row._tw===W)return;var t=row.querySelector('.rel-track > .rel-track-title'),b=row.querySelector(':scope > .rel-lyrics-toggle');if(!t||!b||!t.getClientRects().length||!b.getClientRects().length)return;row._tw=W;
+  row.classList.remove('tl-tight');if(W>600)return;
+  var tr=t.getBoundingClientRect(),br=b.getBoundingClientRect();if(br.top<tr.bottom&&br.bottom>tr.top&&tr.right>br.left+.5)row.classList.add('tl-tight');});}   /* (too long: the name, never narrower than its longest word, reaches under Lyrics) */
 function tlNames(){[].forEach.call(document.querySelectorAll('#releases-grid .rel-tl-toggle'),function(b){var l=b.querySelector('.rel-tl-label'),src=b.querySelector('.rel-tl-more .sr-only');if(!l||!src||l.querySelector('.sr-only'))return;var x=document.createElement('span');x.className='sr-only';x.textContent=' '+src.textContent.trim();l.appendChild(x);});}
 /* (reviews, 2026-12-06 - the owner's "polish the whole site": a closed album card is set in three columns but laid out in four, so an empty fourth
    column and its 6px gap followed Play, Download and Expand, and they jumped 6px right when the album opened. Closed, on screens wider than a
@@ -8077,7 +8085,7 @@ function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.qu
     if((!before&&p.scrollHeight>p.clientHeight+1)||(fa.getBoundingClientRect().bottom+scrollY>(typeof heroVh==='function'?heroVh():innerHeight))){aw.style.setProperty('width',ow,'important');aw.style.setProperty('height',oh,'important');}aw._grewCol=gk;}   /* ("fits on the first screen" is judged by the page position, the same at any scroll: it was only checked at the very top, so once scrolled the cover grew - 191 to 400px on an iPad - and shrank back at the top; owner, 2026-12-08) */   /* (the cover grows only if Play and Download still fit on the first screen. It tries again whenever the column's width or the panel's height changes - it had tried once only, early, while the Listen-on card still stood round the streaming buttons and took the room: owner, 2026-12-08, "keep polishing the featured section") */
 }
 addEventListener('resize',function(){if(window.__heroSame)return;var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap');if(aw){aw._grew=0;aw._grewCol=0;}[p.querySelector('.featured-btns'),p.querySelector('.f-actions')].forEach(function(e){if(e)e.style.removeProperty('translate');});});
-var MARK_STEPS=[tlNames,btnEdge,glass,listenLeft,kitTidy,toonTitles,centreBtns,oneWatch,plates,nameLetters,confettiClear,uiTitles,toggles,metaList,heroTidy,featTidy,heroFit,heroEq,colEq,titleFit,mpYt,apart,balance,labels,tileAlign];   /* (the tidy-up's steps, in order: see mark, and markFirst below) */
+var MARK_STEPS=[tlNames,btnEdge,glass,listenLeft,kitTidy,toonTitles,centreBtns,oneWatch,plates,nameLetters,confettiClear,uiTitles,toggles,metaList,heroTidy,featTidy,heroFit,heroEq,colEq,titleFit,mpYt,apart,balance,tightNames,labels,tileAlign];   /* (the tidy-up's steps, in order: see mark, and markFirst below) */
 function mark(){q=0;for(var si=0;si<MARK_STEPS.length;si++)MARK_STEPS[si]();markRest();}
 /* THE CLOSED SECTIONS' BUTTONS ARE PAINTED WHEN THE PAGE HAS A MOMENT (2026-12-11, performance). About 100 of the page's ~210 buttons are inside Music
    while it is folded shut - unseen - yet the first tidy-up dealt each its kind and wash during the page's start, a phone's busiest time.
