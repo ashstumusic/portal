@@ -11383,3 +11383,9 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
    Its tap area reaches 5px above and below it, inside the footer, unseen - nothing moves and the footer keeps its height. */
 :root.psy .site-foot .foot-privacy a:not(._):not(._) { position: relative; }
 :root.psy .site-foot .foot-privacy a:not(._):not(._)::after { content: ""; position: absolute; inset: -5px 0; }
+/* HOME SPANS THE MENU ON A PHONE ON ITS SIDE (mobile first, 2026-12-16): Home was set beside "Listen on" there to save height, but
+   "Listen on" has left the menu (the Listen button holds it), so Home sat alone in the right half of its row. Without it, Home
+   takes the whole row, as it does upright (the menu scrolls, so Settings stays in reach). */
+@media (min-width: 560px) and (max-width: 767px) and (max-height: 480px) {
+  .k-menu:has(> .k-menu-home):not(:has(> .k-menu-listen)) > .k-menu-home:not(#\##\##\##\#) { grid-column: 1 / -1; }
+}
