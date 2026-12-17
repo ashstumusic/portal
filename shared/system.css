@@ -11440,3 +11440,8 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
 /* (the header tray's height is read only by the section's own background: not passed down, so when the page writes it - each time a card
    inside opens or shuts - only the section is restyled, not its 2,400 parts, 60-75ms a press on a phone. 2026-12-17) */
 @property --head-h { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+/* NO TAP WASH OVER WHOLE CARDS (owner, 2026-12-17: "buttery smooth, ultra-proffesional"). A phone's browser washes whatever it takes for
+   the pressed thing in a see-through colour for as long as the press is being answered - here the whole album or section, since the card
+   is what listens - grey on an iPhone, blue elsewhere, over the very card that is about to glide. The buttons give their own press. */
+.rel-card, .rel-card *, main > section, main > section *, .vid-card-wrap, .vid-card-wrap * { -webkit-tap-highlight-color: transparent; }
