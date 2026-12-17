@@ -671,7 +671,10 @@
       const nap = (ms) => { raf = -1; setTimeout(() => { raf = requestAnimationFrame(loop); }, ms); };   // sleep, then one frame (see the haze's loop for why)
       if (veiled()) { drawT = t; nap(200); return; }   // covered by the player: hold still (drawT kept current so nothing jumps on return)
       if (music.on || music.amp || flock.turn) { draw(t); raf = requestAnimationFrame(loop); return; }   // dancing: every frame
-      if (t - lastT >= 60) { lastT = t; draw(t); }                                                    // at rest: on threes (about 8 a second)
+      if (t - lastT >= 60 && !(window._glidesOn > 0 && performance.now() - (window._glideT || 0) < 1500)) { lastT = t; draw(t); }                                                    // at rest: on threes (about 8 a second)
+      // (not while a card glides open or shut on the page: each new drawing of the line re-rasterised the whole star layer on the graphics
+      // card, about half of its work while an album, its lyrics or a section moved, and the glide dropped frames on a 1920px window. The
+      // stars stay exactly where they are; only their wobble waits, half a second at most. Owner, 2026-12-17: "polish" the music cards.)
       nap(toBeat());
     }
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
