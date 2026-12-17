@@ -3518,6 +3518,14 @@ cardLyricsKick();
    whatever was pressed stays exactly where it was on screen while the page settles (watched for 0.8 s, so a change made
    a moment later is caught too). Links are left alone (a link to a section is meant to scroll), and so is anything in a
    pop-up or the toolbar; the moment the visitor scrolls themselves, it lets go. */
+/* A PRESS ON AN ALBUM'S FACE IS A PRESS OF ITS BAR (owner, 2026-12-17: "When I don't press the actual open and close button, just the empty
+   space of the card, it still jitters"). A click anywhere on an album card that is not one of its own buttons, links or songs opens or shuts
+   it (the card's own click, in setTracklist's script) - but the glides and the press hold only knew the bar: from the face, the album opened
+   and shut in one frame, and the page was held by the middle of the whole card, which moved by half of all it grew. Now such a press counts
+   as its bar's, everywhere that asks. (The same test as the card's own click.) */
+window._faceBar=function(e){var t=e&&e.target;if(!t||!t.closest)return null;var K=t.closest('#releases-grid > .rel-card');if(!K||K.classList.contains('fold-ghost'))return null;
+  if(t.closest('a, button, input, select, textarea, summary, details, .rel-tracklist, .rel-single-lyrics'))return null;
+  var sel=window.getSelection&&window.getSelection();if(sel&&String(sel).length)return null;return K.querySelector(':scope > .rel-tl-toggle');};
 (function() {
   var pin = null, raf = 0, until = 0;
   var stop = function() { pin = null; cancelAnimationFrame(raf); raf = 0; };
@@ -3564,7 +3572,7 @@ cardLyricsKick();
        buttons that return early: it moved the page 55px on a phone opening Music, and this script or the fold moved it back) */
     window._anchorUntil = performance.now() + 1800; document.documentElement.classList.add('no-anc'); clearTimeout(anchorOff);
     anchorOff = setTimeout(window._anchorRelease, 1850);   /* (back on once the fold has finished moving: switched back on mid-fold, at the end of the hold below, it moved the page itself) */
-    el = el.closest('button, [role="button"], .rel-card, .vid-card-wrap, .rel-track-wrap') || el;
+    el = (window._faceBar && window._faceBar(e)) || el.closest('button, [role="button"], .rel-card, .vid-card-wrap, .rel-track-wrap') || el;
     /* (a section's own fold - its Show / Hide, or a click on its header - holds the section's heading still, not the button:
        the button rises as the picture strip above it goes, and holding it scrolled the whole page by the strip's height.
        Owner, 2026-11-28: "make all of the cards expand as smoothly as the epk, without shifting or moving the page") */
@@ -7095,7 +7103,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
    a press of an album's own Expand bar does this; any press while it moves ends it at once. Under reduced motion it simply opens. */
 (function(){var up=null,endNow=null;
   window.addEventListener('click',function(e){if(endNow)endNow();
-    var b=e.target.closest&&e.target.closest('#releases-grid .rel-card .rel-tl-toggle');up=null;if(!b||b.getAttribute('aria-expanded')!=='false')return;
+    var b=(e.target.closest&&e.target.closest('#releases-grid .rel-card .rel-tl-toggle'))||window._faceBar(e);up=null;if(!b||b.getAttribute('aria-expanded')!=='false')return;
     var K=b.closest('.rel-card');if(calm()||!K||K._folding||!K.animate)return;
     var kr=K.getBoundingClientRect(),kids=[];
     [].forEach.call(K.children,function(c){if(c.classList.contains('rel-tracklist')||!c.getClientRects().length)return;var r=c.getBoundingClientRect();kids.push([c,r.left-kr.left,r.top-kr.top,r.width,r.height]);});
@@ -7222,7 +7230,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
 })();
 /* a press on anything open: note where everything is, before the page acts on it */
 window.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[aria-expanded="true"]');if(!b||b.classList.contains('sec-toggle'))return;   /* (sections note their own, below) */
+  var fb=window._faceBar(e),b=(fb&&fb.getAttribute('aria-expanded')==='true'?fb:null)||(e.target.closest&&e.target.closest('[aria-expanded="true"]'));if(!b||b.classList.contains('sec-toggle'))return;   /* (sections note their own, below; an album's face is its bar - see A PRESS ON AN ALBUM'S FACE) */
   if(b.closest('.nav, #fs-player, #vid-lightbox, dialog')||b.classList.contains('rel-lyrics-toggle'))return;   /* (a song's lyrics keep their own close, which holds the row in place) */
   var K=cardOf(b);if(K&&K._folding){e.preventDefault();e.stopImmediatePropagation();return;}   /* (a tap while it folds: ignored) */
   window.inkFlipPrep(K,b);
