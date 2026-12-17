@@ -3468,7 +3468,7 @@ function recalcTracklistHeight(tl) {
 /* only an open tracklist is given its height: a closed one must stay shut (closing a song's lyrics inside a closed release used to re-open its space, leaving an empty block under the release) */
 if (!tl) return; var _c = tl.closest('.rel-card'); tl.style.maxHeight = (!_c || _c.classList.contains('tracks-open')) ? 'none' : '0';
 }
-function toggleTrackLyrics(btn) {
+function toggleTrackLyrics(btn, quiet) {
 var wrap = btn.closest('.rel-track-wrap');
 /* (a button with no song row is not a song's lyrics button: the Press Kit's video-lyrics buttons share this class and its
    "open" mark, and with one of them open, opening any song's lyrics stopped here with an error and nothing opened) */
@@ -3483,10 +3483,11 @@ var opening = !btn.classList.contains('open');
 // its lyrics simply open downward.
 if (opening) {
 var _topBefore = btn.getBoundingClientRect().top;
-document.querySelectorAll('.rel-lyrics-toggle.open').forEach(function(o) { if (o !== btn) toggleTrackLyrics(o); });
+document.querySelectorAll('.rel-lyrics-toggle.open:not(.fold-ghost .rel-lyrics-toggle)').forEach(function(o) { if (o !== btn) toggleTrackLyrics(o, true); });
 var _shift = btn.getBoundingClientRect().top - _topBefore;
 if (_shift) { var _sb = document.documentElement.style.scrollBehavior; document.documentElement.style.scrollBehavior = 'auto'; window.scrollBy(0, _shift); document.documentElement.style.scrollBehavior = _sb; }
 }
+var change = function() {
 btn.classList.toggle('open');
 var songTitle = (btn.getAttribute('aria-label') || '').replace(/^(Show|Hide) lyrics for /, '');
 btn.setAttribute('aria-label', (opening ? 'Hide lyrics for ' : 'Show lyrics for ') + songTitle);
@@ -3495,6 +3496,9 @@ lyrics.style.maxHeight = opening ? 'none' : '0';
 if (opening) lyrics.scrollTop = 0;
 if (opening) fitLyricsSoon(lyrics.querySelector('.rel-lyrics-inner')); else sizeCardForLyrics(btn.closest('.rel-card'));
 recalcTracklistHeight(tl);
+};
+/* (the song pressed glides open or shut - see "A SONG'S LYRICS GLIDE OPEN AND SHUT"; another song's lyrics closed by this one shut at once) */
+if (!quiet && wrap && window.lyrGlide) window.lyrGlide(btn, wrap, lyrics, change); else change();
 cardLyricsKick();
 }
 /* Each lyric stays on one line: if a song's longest line won't fit the
@@ -3588,9 +3592,9 @@ function lyrPaneMode() { return window.matchMedia('(min-width: 900px)').matches;
 function sizeCardForLyrics(card) {
 if (!card) return;
 /* (classes are only written when they really change: a watcher on the releases re-runs this whenever a release's class is touched) */
-if (lyrPaneMode()) { if (card.classList.contains('lyrics-open')) card.classList.remove('lyrics-open'); var ob = card.querySelector('.rel-lyrics-toggle.open'); if (card.classList.contains('lyrics-pane') !== !!ob) card.classList.toggle('lyrics-pane', !!ob); if (ob && ob._lyr) { var inr = ob._lyr.querySelector('.rel-lyrics-inner'); if (inr) { inr.classList.remove('lyr-wrap'); inr.style.removeProperty('--lyr-fs'); } } return; }
+if (lyrPaneMode()) { if (card.classList.contains('lyrics-open')) card.classList.remove('lyrics-open'); var ob = card.querySelector('.rel-lyrics-toggle.open:not(.fold-ghost .rel-lyrics-toggle)'); if (card.classList.contains('lyrics-pane') !== !!ob) card.classList.toggle('lyrics-pane', !!ob); if (ob && ob._lyr) { var inr = ob._lyr.querySelector('.rel-lyrics-inner'); if (inr) { inr.classList.remove('lyr-wrap'); inr.style.removeProperty('--lyr-fs'); } } return; }
 if (card.classList.contains('lyrics-pane')) card.classList.remove('lyrics-pane');
-var openBtn = card.querySelector('.rel-lyrics-toggle.open'), want = !!openBtn && !card.classList.contains('epk-card');   /* (the Press Kit card opens lyrics in place: its file tiles have no room beside a side-by-side list) */
+var openBtn = card.querySelector('.rel-lyrics-toggle.open:not(.fold-ghost .rel-lyrics-toggle)'), want = !!openBtn && !card.classList.contains('epk-card');   /* (the Press Kit card opens lyrics in place: its file tiles have no room beside a side-by-side list) */
 if (card.classList.contains('lyrics-open') !== want) {
   /* the row the visitor just used stays where it is on screen while the card changes shape */
   var anchor = openBtn || (card.contains(document.activeElement) ? document.activeElement : card);
@@ -6815,7 +6819,62 @@ function whenShown(el,btn){return;var last=-1,tries=0;
    shut from its heading or the space round it. Under reduced motion it simply closes. */
 var K_SEL='.rel-card, .epk-card, .vid-card-wrap, .bio-card, section.section';
 function cardOf(b){return b.closest('#epk')||b.closest(K_SEL)||b.parentElement;}   /* (the press kit's visible box is its section, not the card inside it) */
+/* (everything laid out before an element, up the page: its earlier siblings and its parents' - not the toolbar or anything pinned) */
+function before(el){var out=[],x=el,H=innerHeight;while(x&&x!==document.body){var s=x.previousElementSibling;while(s){var cs=getComputedStyle(s);if(cs.position!=='absolute'&&cs.position!=='fixed'&&cs.position!=='sticky'&&s.getClientRects().length){var r=s.getBoundingClientRect();if(r.bottom>-2*H&&r.top<3*H)out.push(s);}s=s.previousElementSibling;}x=x.parentElement;}return out;}
 function after(el,stop){var out=[],x=el;while(x&&x!==stop&&x!==document.body){var s=x.nextElementSibling;while(s){var cs=getComputedStyle(s);if(cs.position!=='absolute'&&cs.position!=='fixed'&&s.getClientRects().length)out.push(s);s=s.nextElementSibling;}x=x.parentElement;}return out;}
+/* A SONG'S LYRICS GLIDE OPEN AND SHUT (owner, 2026-12-17: "better but still not perf. keep polishing"). They opened and closed in one
+   frame - on a phone the rows under them jumped 1272px - the one change in Music with no motion at all. Now they move as an album does:
+   opening, the song's lyrics come down out from under its row with the edge, and everything under them glides down; shutting, the card
+   keeps its height while a copy of the lyrics rides up under the row with the edge and everything under them glides up, and only then
+   does the card take its new height (everything already where it lands). The row pressed never moves. A press while it moves ends it at
+   once; under reduced motion they simply open and shut. */
+var lyrEnd=null;
+window.addEventListener('click',function(){if(lyrEnd)lyrEnd();},true);
+window.lyrGlide=function(btn,wrap,lyr,change){if(lyrEnd)lyrEnd();
+  var K=wrap&&wrap.closest('.rel-card, .epk-card');
+  if(!K||!lyr||calm()||!K.animate||K._folding||K._unfolding){change();return;}
+  var closing=btn.classList.contains('open'),Y0=scrollY,h0=wrap.getBoundingClientRect().height,KH=K.getBoundingClientRect().height;
+  var mv=after(wrap,null),tops=mv.map(function(e){return e.getBoundingClientRect().top+Y0;});
+  /* (the copy keeps its open look - the stylesheet dresses an open row by its open button - but the scripts that look for an open song skip
+     anything inside a .fold-ghost: finding the copy, the side-sheet script put the card back into its lyrics shape mid-close and the row
+     dropped 1008px) */
+  var gh=null;if(closing){try{gh=wrap.cloneNode(true);var gb=gh.querySelector('.rel-lyrics-toggle');if(gb)gb.style.setProperty('visibility','hidden','important');[].forEach.call(gh.querySelectorAll('[id]'),function(x){x.removeAttribute('id');});gh.removeAttribute('id');gh.classList.add('fold-ghost');}catch(e){gh=null;}}
+  change();
+  /* (laid out in its new shape now, as the folds do: the tidy-ups that run on a card's class change are kept off it while it moves - holding
+     the card at its old height, they gave its first row back its stretch (1fr) and the songs dropped 1008px) */
+  K._bl=null;try{if(typeof metaList==='function')metaList();if(typeof balance==='function')balance();if(typeof centreBtns==='function')centreBtns();}catch(e){}
+  var Y1=scrollY,h1=wrap.getBoundingClientRect().height,d=h1-h0;
+  if(Math.abs(d)<6||!K.isConnected){return;}
+  var an=[],kept=[],dur=Math.round(Math.min(620,300+Math.abs(d)*.22)),opt={duration:dur,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'};
+  function put(e,k,v){kept.push([e,k,e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,v,'important');}
+  function xy(e){var t=getComputedStyle(e).translate;if(!t||t==='none')return['0px','0px'];var v=t.split(' ');return[v[0],v[1]||'0px'];}
+  var R=getComputedStyle(K).borderTopLeftRadius||'0px';K.classList.add('fold-now');K._lyrGlide=true;
+  if(!closing){
+    /* opening: the lyrics out from under the row, the card's edge and everything under it from where they were */
+    var b=xy(lyr);put(lyr,'translate',b[0]+' calc('+b[1]+' - var(--slide-h, 0px))');put(lyr,'clip-path','inset(var(--slide-h, 0px) -40px 0 -40px)');
+    put(K,'clip-path','inset(0 0 var(--slide-h, 0px) 0 round '+R+')');
+    an.push(lyr.animate([{'--slide-h':d+'px'},{'--slide-h':'0px'}],opt),K.animate([{'--slide-h':d+'px'},{'--slide-h':'0px'}],opt));
+    mv.forEach(function(e,i){if(!e.isConnected)return;var dy=tops[i]-(e.getBoundingClientRect().top+Y1);if(Math.abs(dy)<.5)return;var c=xy(e);
+      put(e,'translate',c[0]+' calc('+c[1]+' + var(--fold-y, 0px))');an.push(e.animate([{'--fold-y':dy+'px'},{'--fold-y':'0px'}],opt));});
+  }else{
+    var dd=-d;
+    /* shutting: the card held at its old height (its first row must not stretch into the room), its edge rising */
+    put(K,'height',KH+'px');put(K,'max-height','none');if(/grid/.test(getComputedStyle(K).display)){var g=K.style.getPropertyValue('grid-template-rows');if(/fr\b/.test(g))put(K,'grid-template-rows',g.replace(/[\d.]+fr\b/g,'auto'));put(K,'align-content','start');}
+    put(K,'clip-path','inset(0 0 var(--slide-h, 0px) 0 round '+R+')');an.push(K.animate([{'--slide-h':'0px'},{'--slide-h':dd+'px'}],opt));
+    mv.forEach(function(e,i){if(!e.isConnected)return;var c=xy(e),inK=K.contains(e),dy=tops[i]-(e.getBoundingClientRect().top+Y1);
+      /* (inside the card - the songs under this one - they are already up in their new places: from where they were, up with the edge;
+         after the card - held for now - they rise with the edge and the card lets go of its height at the end) */
+      put(e,'translate',c[0]+' calc('+c[1]+' + '+(inK?dy:0)+'px - var(--slide-h, 0px))');an.push(e.animate([{'--slide-h':'0px'},{'--slide-h':(inK?dy:dd)+'px'}],opt));});
+    if(gh){var wr=wrap.getBoundingClientRect(),GS={position:'absolute',top:'0px',left:'0px',width:wr.width+'px',height:h0+'px',margin:'0','z-index':'3','pointer-events':'none',transform:'none',
+        translate:'0 calc(-1 * var(--slide-h, 0px))','clip-path':'inset(calc('+h1+'px + var(--slide-h, 0px)) -40px 0 -40px)',animation:'none',transition:'none','list-style':'none'};
+      gh.setAttribute('aria-hidden','true');gh.setAttribute('inert','');gh.classList.add('fold-ghost');for(var k in GS)gh.style.setProperty(k,GS[k],'important');
+      var lg=gh.querySelector('.rel-lyrics');if(lg){lg.style.setProperty('max-height','none','important');lg.style.setProperty('overflow','hidden','important');}
+      wrap.parentNode.insertBefore(gh,wrap.nextSibling);var r2=gh.getBoundingClientRect();gh.style.setProperty('top',(wr.top-r2.top)+'px','important');gh.style.setProperty('left',(wr.left-r2.left)+'px','important');
+      an.push(gh.animate([{'--slide-h':'0px'},{'--slide-h':dd+'px'}],opt));}
+  }
+  var T=0,end=function(){if(lyrEnd!==end)return;lyrEnd=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});if(gh)gh.remove();
+    kept.reverse().forEach(function(x){if(x[2])x[0].style.setProperty(x[1],x[2],x[3]);else x[0].style.removeProperty(x[1]);});kept=[];K.classList.remove('fold-now');K._lyrGlide=false;};
+  lyrEnd=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur+400);};
 var flipPrep=null;
 window.inkFlipPrep=function(K,b){if(calm()||!K||K._folding)return null;
   var inner=b&&K.contains(b)&&b!==K?after(b,K).map(function(e){return [e,e.getBoundingClientRect().top];}):[];
@@ -6910,7 +6969,20 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     var K=b.closest('.rel-card');if(calm()||!K||K._folding||!K.animate)return;
     var kr=K.getBoundingClientRect(),kids=[];
     [].forEach.call(K.children,function(c){if(c.classList.contains('rel-tracklist')||!c.getClientRects().length)return;var r=c.getBoundingClientRect();kids.push([c,r.left-kr.left,r.top-kr.top,r.width,r.height]);});
-    up={K:K,b:b,H:kr.height,kids:kids,outer:after(K,null),t:performance.now()};},true);
+    /* (where everything on the page is now, and a copy of any other album that is open: opening this one shuts it at once, so they are
+       drawn from these places to their new ones - see run) */
+    var blocks=before(K).concat(after(K,null)).map(function(e){return [e,e.getBoundingClientRect().top];}),others=[];
+    var frz=[];
+    document.querySelectorAll('#releases-grid > .rel-card.tracks-open').forEach(function(c){if(c===K||c.classList.contains('fold-ghost'))return;var g=null;try{g=c.cloneNode(true);}catch(x){}
+      /* (its easings stopped now, before the page shuts it: its cover shrank by a transition, so it was still big when this album was measured and the
+         page kept the bar still - then it shrank and everything moved 91px) */
+      if(!c.classList.contains('fold-now')){c.classList.add('fold-now');frz.push([c]);}[].forEach.call(c.querySelectorAll(':scope > .rel-art-wrap, :scope > .rel-art-wrap img'),function(e){frz.push([e,e.style.getPropertyValue('transition'),e.style.getPropertyPriority('transition')]);e.style.setProperty('transition','none','important');});
+      var cr=c.getBoundingClientRect(),ck=[];[].forEach.call(c.children,function(x,i){if(x.classList.contains('rel-tracklist')||x.classList.contains('fold-ghost')||!x.getClientRects().length)return;var r=x.getBoundingClientRect();ck.push([x,r.left-cr.left,r.top-cr.top,r.width,r.height]);
+        if(g&&g.children[i])g.children[i].style.setProperty('visibility','hidden','important');});   /* (in the copy only the songs show: the cover, name and buttons glide on the album itself) */
+      others.push({c:c,H:cr.height,g:g,kids:ck});});
+    var me=up={K:K,b:b,H:kr.height,kT:kr.top,kL:kr.left,kids:kids,blocks:blocks,others:others,frz:frz,t:performance.now()};
+    if(frz.length)setTimeout(function(){if(!me.frzRun)unfrz(me);},1500);},true);
+  function unfrz(p){(p.frz||[]).forEach(function(x){if(x.length===1)x[0].classList.remove('fold-now');else if(x[1])x[0].style.setProperty('transition',x[1],x[2]);else x[0].style.removeProperty('transition');});p.frz=[];}
   new MutationObserver(function(ms){var p=up;if(!p)return;ms.some(function(m){if(m.target===p.b&&m.oldValue==='false'&&p.b.getAttribute('aria-expanded')==='true'){up=null;   /* (once: the bar's state is written twice in one press) */
     /* (at once, before any frame: the press hold - which keeps the pressed bar under the finger - reads the bar where it is drawn, and a frame
        drawn before the glides began made it scroll the page 40px at once; run() lays the album out in its open shape itself first) */
@@ -6925,20 +6997,50 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
        cover's middle, as the album finished opening. Its key is cleared so the album is measured in its finished shape. 2026-12-17) */
     K._bl=null;
     try{if(typeof metaList==='function')metaList();if(typeof balance==='function')balance();if(typeof centreBtns==='function')centreBtns();}catch(e){}
+    p.frzRun=true;
     var an=[],kept=[];function put(e,k,v){kept.push([e,k,e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,v,'important');}
     function undo(){kept.reverse().forEach(function(x){if(x[2])x[0].style.setProperty(x[1],x[2],x[3]);else x[0].style.removeProperty(x[1]);});kept=[];K.classList.remove('fold-now');}
     /* (.fold-now stops the easings inside, but not the phone cover's 80 -> 172px growth - a stronger rule keeps it - so the cover's own is
        stopped here too: it went on growing for a fifth of a second after it was measured, and the album jumped 52px at the start) */
     K.classList.add('fold-now');[].forEach.call(K.querySelectorAll(':scope > .rel-art-wrap, :scope > .rel-art-wrap img'),function(e){put(e,'transition','none');});
-    var kr=K.getBoundingClientRect(),d=kr.height-p.H;if(!(d>6)){undo();return;}K._unfolding=true;
+    var kr=K.getBoundingClientRect(),d=kr.height-p.H,dt=Math.max(0,Math.min(d,(p.kT!=null?p.kT:kr.top)-kr.top));if(!(d>6)){undo();unfrz(p);return;}K._unfolding=true;
     var dur=Math.round(Math.min(620,300+d*.22)),ease='cubic-bezier(.4,0,.2,1)',opt={duration:dur,easing:ease,fill:'forwards'};
-    put(K,'clip-path','inset(0 0 var(--slide-h, 0px) 0 round '+(getComputedStyle(K).borderTopLeftRadius||'0px')+')');
-    an.push(K.animate([{'--slide-h':d+'px'},{'--slide-h':'0px'}],opt));
+    /* ANOTHER ALBUM SHUTS AS THIS ONE OPENS (owner, 2026-12-17: "keep polishing"). Only one album is open at a time, and the other one shut in a
+       single frame - its songs gone at once and, above this one, the page moving under the finger. Now a copy of it as it was, open, lies
+       where it is: its songs fold away under it as its edges come to their new places, as an album closing does, while everything on the
+       page glides from where it was to where it is now. */
+    var ghs=[];(p.others||[]).forEach(function(o){var c=o.c,g=o.g;if(!g||!c.isConnected||!c.parentElement||c.classList.contains('tracks-open'))return;
+      /* (its own easings stopped first - on a phone its cover shrank 172 -> 80px by a transition, so the album changed height every frame and the
+         whole page was laid out again each time, 80ms a frame) */
+      put(c,'transition','none');[].forEach.call(c.querySelectorAll(':scope > *, :scope > .rel-art-wrap img'),function(e){put(e,'transition','none');});
+      var cr=c.getBoundingClientRect(),nH=cr.height,sh=o.H-nH;if(sh<6)return;
+      c._unfolding=true;   /* (and the card tidy-ups kept off it until the glide ends: laying it out again a moment later, they moved its Close bar 91px at once) */
+      [].forEach.call(g.querySelectorAll('[id]'),function(x){x.removeAttribute('id');});g.removeAttribute('id');g.setAttribute('aria-hidden','true');g.setAttribute('inert','');g.classList.add('fold-ghost');
+      var GS={position:'absolute',top:c.offsetTop+'px',left:c.offsetLeft+'px',width:c.offsetWidth+'px',height:o.H+'px','max-height':'none','min-height':'0',margin:'0','z-index':'3','pointer-events':'none',transform:'none',
+        translate:'0 calc(var(--fold-y, 0px) - var(--slide-h, 0px))','clip-path':'inset(calc('+nH+'px + var(--slide-h, 0px)) 0 0 0)',animation:'none',transition:'none'};
+      for(var k in GS)g.style.setProperty(k,GS[k],'important');c.parentElement.appendChild(g);
+      var GR=g.getBoundingClientRect();if(Math.abs(cr.top-GR.top)>.5||Math.abs(cr.left-GR.left)>.5){g.style.setProperty('top',(c.offsetTop+cr.top-GR.top)+'px','important');g.style.setProperty('left',(c.offsetLeft+cr.left-GR.left)+'px','important');}
+      ghs.push({g:g,c:c,sh:sh});
+      /* its cover, name and buttons: from where they were, open, to their closed places (the cover from its open size) */
+      (o.kids||[]).forEach(function(k){var e=k[0];if(!e.isConnected||!e.getClientRects().length)return;var r=e.getBoundingClientRect(),x=r.left-cr.left,y=r.top-cr.top,sc=getComputedStyle(e).scale,
+        s1=e.classList.contains('rel-art-wrap')&&r.width>0&&(sc==='none'||sc==='1')?k[3]/r.width:1,dx=k[1]-x,dy=k[2]-y;
+        if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(s1-1)<.005)return;
+        var b0=xy(e);put(e,'translate','calc('+b0[0]+' + var(--unf-x, 0px)) calc('+b0[1]+' + var(--unf-y, 0px))');
+        var f0={'--unf-x':dx+'px','--unf-y':dy+'px'},f1={'--unf-x':'0px','--unf-y':'0px'};
+        if(s1!==1){put(e,'scale','var(--unf-s, 1)');put(e,'transform-origin','0 0');f0['--unf-s']=s1;f1['--unf-s']=1;}
+        an.push(e.animate([f0,f1],opt));});});
+    /* (the card shown from where its edges were on screen: on a phone its cover grows above the bar held under the finger, so its top edge moves up
+       too - clipped by its growth at the bottom alone, its last 91px - Play, Download and the bar - vanished for the first frames. The songs ride
+       that same lower edge.) */
+    put(K,'clip-path','inset(var(--unf-r, 0px) 0 var(--slide-h, 0px) 0 round '+(getComputedStyle(K).borderTopLeftRadius||'0px')+')');
+    an.push(K.animate([{'--slide-h':(d-dt)+'px','--unf-r':dt+'px'},{'--slide-h':'0px','--unf-r':'0px'}],opt));
     /* the cover, name and buttons: from where they were (the cover from its old size) to where they are */
     var low=null,lowB=-1;
     p.kids.forEach(function(k){var e=k[0];if(!e.isConnected||!e.getClientRects().length)return;var r=e.getBoundingClientRect(),x=r.left-kr.left,y=r.top-kr.top;
       if(y+r.height>lowB){lowB=y+r.height;low=k[2]+k[4]-lowB;}
-      var sc=getComputedStyle(e).scale,s=e.classList.contains('rel-art-wrap')&&r.width>0&&(sc==='none'||sc==='1')?k[3]/r.width:1,dx=k[1]-x,dy=k[2]-y;
+      /* (from where it was on screen, not in the card: when the card itself has moved - an album shut above it - the parts start exactly where they
+         were drawn, the bar under the finger included, and nothing moves at once) */
+      var sc=getComputedStyle(e).scale,s=e.classList.contains('rel-art-wrap')&&r.width>0&&(sc==='none'||sc==='1')?k[3]/r.width:1,dx=k[1]-x+((p.kL!=null?p.kL:kr.left)-kr.left),dy=k[2]-y+((p.kT!=null?p.kT:kr.top)-kr.top);
       if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(s-1)<.005)return;
       var b0=xy(e);put(e,'translate','calc('+b0[0]+' + var(--unf-x, 0px)) calc('+b0[1]+' + var(--unf-y, 0px))');
       var f0={'--unf-x':dx+'px','--unf-y':dy+'px'},f1={'--unf-x':'0px','--unf-y':'0px'};
@@ -6949,12 +7051,16 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
       an.push(e.animate([f0,f1],opt));});
     /* the songs: ride down with the edge, out from under the lowest thing above them (as it glides to its place) */
     var tl=K.querySelector(':scope > .rel-tracklist');
-    if(tl&&tl.getClientRects().length){var b1=xy(tl),r0=Math.min(0,low||0);
+    if(tl&&tl.getClientRects().length){var b1=xy(tl),r0=Math.min(0,(low||0)+((p.kT!=null?p.kT:kr.top)-kr.top));   /* (out from under where the lowest part is drawn: on screen, as the parts are) */
       put(tl,'translate',b1[0]+' calc('+b1[1]+' - var(--slide-h, 0px))');put(tl,'clip-path','inset(max(0px, calc(var(--slide-h, 0px) + var(--unf-r, 0px))) 0 0 0)');
-      an.push(tl.animate([{'--slide-h':d+'px','--unf-r':r0+'px'},{'--slide-h':'0px','--unf-r':'0px'}],opt));}
+      an.push(tl.animate([{'--slide-h':(d-dt)+'px','--unf-r':r0+'px'},{'--slide-h':'0px','--unf-r':'0px'}],opt));}
     /* everything after the album: down with the edge */
-    p.outer.forEach(function(e){if(!e.isConnected)return;put(e,'translate','0 var(--fold-y, 0px)');an.push(e.animate([{'--fold-y':(-d)+'px'},{'--fold-y':'0px'}],opt));});
-    var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});undo();K._unfolding=false;};
+    /* everything else on the page: from where it was drawn before the press to where it is now (after the album: down with the edge;
+       around an album that shut: with its edges) */
+    var dys=[];p.blocks.forEach(function(b){var e=b[0];if(!e.isConnected||K.contains(e)||e.classList.contains('fold-ghost'))return;var r=e.getBoundingClientRect();if(!r.width&&!r.height)return;dys.push([e,b[1]-r.top]);});
+    dys.forEach(function(x){var e=x[0],dy=x[1];if(Math.abs(dy)<.5)return;var c=xy(e);put(e,'translate',c[0]+' calc('+c[1]+' + var(--fold-y, 0px))');an.push(e.animate([{'--fold-y':dy+'px'},{'--fold-y':'0px'}],opt));});
+    ghs.forEach(function(o){var dy=0;dys.forEach(function(x){if(x[0]===o.c)dy=x[1];});an.push(o.g.animate([{'--fold-y':dy+'px','--slide-h':'0px'},{'--fold-y':'0px','--slide-h':o.sh+'px'}],opt));});
+    var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});ghs.forEach(function(o){o.g.remove();o.c._unfolding=false;});undo();unfrz(p);K._unfolding=false;};
     endNow=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur+400);}
   /* A SECTION OPENS THE WAY IT CLOSES (2026-12-16, owner: "polish opening and closing"). Contact, the press kit, Music and Videos folded
      shut smoothly but opened in one frame - all there at once. Now they open as their fold in reverse, as an album does: the card takes its
@@ -7616,7 +7722,7 @@ var q=0;
 /* (owner, 2026-12-04: "vertically center all the buttons in the row" - rule 83 in system.css tells the story; the values are
    set here because older rules outrank a new stylesheet rule) */
 var WIDE=window.matchMedia('(min-width: 601px)');
-function centreBtns(){var cs=document.querySelectorAll('#releases-grid > article.rel-card');for(var i=0;i<cs.length;i++){if(cs[i]._folding||cs[i]._unfolding)continue;   /* (a card that is folding keeps the rows the fold gave it, until it is done) */
+function centreBtns(){var cs=document.querySelectorAll('#releases-grid > article.rel-card');for(var i=0;i<cs.length;i++){if(cs[i]._folding||cs[i]._unfolding||cs[i]._lyrGlide)continue;   /* (a card that is folding keeps the rows the fold gave it, until it is done) */
 if(WIDE.matches)cs[i].style.setProperty('grid-template-rows','1fr auto auto','important');else cs[i].style.removeProperty('grid-template-rows');var ks=cs[i].querySelectorAll(':scope > .rel-btns, :scope > .rel-tl-toggle');
   for(var k=0;k<ks.length;k++){var e=ks[k];if(WIDE.matches){e.style.setProperty('align-self','center','important');e.style.setProperty('margin-top','0','important');}
     else{e.style.removeProperty('align-self');e.style.removeProperty('margin-top');}}}}
@@ -7921,7 +8027,7 @@ function kitTidy(){var k=document.getElementById('epk');if(!k)return;var ab=k.qu
    On a desktop, a release that has a streaming card now has a cover as tall as its name, details and streaming card
    together, so picture and text end on the same line; and Play, Download and Expand sit at the middle of the card's
    height. An open release is untouched.) */
-function balance(){var cs=document.querySelectorAll('#releases-grid > article.rel-card');for(var i=0;i<cs.length;i++){if(cs[i]._unfolding||cs[i]._folding)continue;var c=cs[i],av=c.querySelector('.rel-avail'),shut=WIDE.matches&&!c.classList.contains('tracks-open'),has=shut&&av&&av.getClientRects().length&&av.querySelector('.rel-listen'),open=WIDE.matches&&c.classList.contains('tracks-open'),has0=open&&av&&av.querySelector('.rel-listen'),sig=(has?'1':shut?'2':open?'3':'0')+c.clientWidth;if(c._bl===sig)continue;c._bl=sig;
+function balance(){var cs=document.querySelectorAll('#releases-grid > article.rel-card');for(var i=0;i<cs.length;i++){if(cs[i]._unfolding||cs[i]._folding||cs[i]._lyrGlide)continue;var c=cs[i],av=c.querySelector('.rel-avail'),shut=WIDE.matches&&!c.classList.contains('tracks-open'),has=shut&&av&&av.getClientRects().length&&av.querySelector('.rel-listen'),open=WIDE.matches&&c.classList.contains('tracks-open'),has0=open&&av&&av.querySelector('.rel-listen'),sig=(has?'1':shut?'2':open?'3':'0')+c.clientWidth;if(c._bl===sig)continue;c._bl=sig;
   var art=c.querySelector('.rel-art-wrap'),info=c.querySelector('.rel-info'),bt=c.querySelector('.rel-btns'),tl=c.querySelector('.rel-tl-toggle'),un=function(e,ps){if(e)ps.forEach(function(x){e.style.removeProperty(x);});};
   un(art,['width','height','max-width','max-height','grid-row']);un(c,['grid-template-columns']);un(av,['grid-column','grid-row']);un(bt,['grid-row','grid-column','display','flex-direction','gap','align-self','justify-self','translate','width','margin']);un(tl,['grid-row','grid-column','align-self','translate','width','margin','justify-self']);if(bt)[].forEach.call(bt.querySelectorAll('*'),function(x){if(x._st){x._st=0;un(x,['width','min-width','max-width','margin','box-sizing']);}if(x._pc){x._pc=0;un(x,['border','box-shadow','background','height']);}});un(c,['min-height']);var lp0=av&&av.querySelector('.rel-listen'),ls0=lp0&&lp0.querySelector('.rel-stores');if(ls0&&ls0._bw){ls0._bw=0;un(ls0,['flex','grid-template-columns']);}if(lp0&&lp0._bw){lp0._bw=0;lp0._ll=undefined;un(lp0,['min-width','margin-right']);listenLeft();}un(art,['align-self']);un(info,['align-self']);un(tl,['min-width','max-width','box-sizing']);var im=art&&art.querySelector('img');un(im,['width','height']);
   if(!(shut||open)||!art||!info)continue;var I=function(e,pp,v){if(e)e.style.setProperty(pp,v,'important');};
