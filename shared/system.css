@@ -11379,3 +11379,7 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
    bottom. Now it is hidden the moment the slide ends, and shown the moment it starts to open - the slides themselves are unchanged. */
 :root.psy #fs-player.fs-player:not(.open):not(._):not(._) { visibility: hidden !important; transition: transform .4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear .4s !important; }
 :root.psy #fs-player.fs-player.open:not(._):not(._) { visibility: visible !important; transition: transform .4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0s !important; }
+/* THE PRIVACY LINK IS EASY TO TAP (mobile first, 2026-12-16): the footer's only link was 34px tall, under the 44px a finger needs.
+   Its tap area reaches 5px above and below it, inside the footer, unseen - nothing moves and the footer keeps its height. */
+:root.psy .site-foot .foot-privacy a:not(._):not(._) { position: relative; }
+:root.psy .site-foot .foot-privacy a:not(._):not(._)::after { content: ""; position: absolute; inset: -5px 0; }
