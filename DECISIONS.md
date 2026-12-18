@@ -1,0 +1,43 @@
+# Owner decisions
+
+These are the owner's choices for ashstu.art, newest wins. Never reverse one without asking. When code carries out a decision, cite its line here, e.g. `(DECISIONS: one card open)`.
+
+## Look
+- **Brand principles** (2026-11-29): when the owner says this, it means standardise onto one grid (8px), with glass, squircle corners, quiet motion and accessible states. It is not a request to restyle.
+- **Buttons** (2026-11-11): every button comes from the Button system in `shared/system.css` and shows a picture and a word.
+- **Button kinds** (2026-12-04): stream, expand, close, download, play/view, settings and nav each have their own colour.
+- **Streaming buttons** (2026-12-05, deepened 2026-12-08): solid company colour, white logo and word, never greyed out, at least 4.5:1 contrast.
+- **Fonts** (2026-12-05): the interface is SF Pro and lyrics/body are SF Compact Text (the owner has permission). Decorative faces, the logo, headings and the quote stay as they are.
+- **Section panels**: every section keeps its solid panel. About has no header. Keep the dark-to-white sky fade before About.
+- **Artwork is square everywhere** (2026-12-13). Video thumbnails keep 10px corners.
+- **Toolbar** (2026-12-08/09): the six-block logo (all blocks straight) is centred. Desktop has Home and the pages on the left, Search · Settings · Listen on the right. Phones show Menu · logo · Listen. All toolbar CSS lives in one block, "THE TOOLBAR AS IT STANDS".
+- **Favicon** (2026-12-13): six colour blocks filling the square, no letters.
+- **No page-wide film grain** (2026-12-18). The hero's own grain stays.
+
+## Home
+- **Hero photo red box**: the marked area (8.56–99.35% across, 5.53–96.94% down) shows in full at every window size, and the photo never shrinks.
+- **Featured panel**: shows the upcoming release (My Anima) with a gold "Upcoming Release" tag. Its only action is "Expand", which opens the album in Music. **No Play button** (2026-12-18).
+- **Hero reel** (2026-12-12): a plain 2.7s fade with no slow-down at the end, then a 9s rest on the photo.
+- **Every window size** (2026-12-10): not just device sizes. No sideways scroll, the name never wraps or sits under the toolbar, and the cover is at least 96px.
+
+## Music and motion
+- **One card open** (2026-12-11): opening any card closes all others.
+- **Stars never move** (2026-12-02): a placed star is never moved or deleted.
+- **Cards** (2026-12-11/15): a card folds as it closes, its content rising with the bottom edge. Albums open as that fold in reverse.
+- **No jitter, judged on an iPhone**: no per-frame scrolling during motion.
+- **Titles never wrap** (2026-12-16): row names stay on one line and scroll sideways.
+- **The playing song** (2026-12-04/05): the highlight covers the whole row, number included. Pause is a plain pause symbol. No level bars beside the length.
+- **Songs not out yet** (2026-12-18): a quiet "Soon · Unreleased" note, not styled like a song.
+- **UI sounds** (2026-12-13/17): Mellotron flute. Sound plays only on a completed click, and slide-off presses are silent.
+- **One press, one change** (2026-12-10): no double-toggles, no ghost clicks.
+- **No sing-along captions** (2026-12-13). Plain captions stay.
+
+## Pages and documents
+- **Document standard** (2026-12-06): `KIT_DOC` in `index-src.html` sets the viewer, the PDF and the Word file together.
+- **Privacy** (2026-12-10): the formal title is "Privacy & Safety Promise"; the heading is "My Privacy & Safety Promise".
+- **ashstu.art/hi** is printed on QR codes: never delete or rename `hi/`.
+- **Nothing below the footer** (2026-12-06/07): pulling past the end shows only the footer colour.
+
+## Working
+- **Push every verified change live** without waiting to be asked (2026-12-06).
+- **Copy and creative direction are the owner's**: change them only on request.

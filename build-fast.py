@@ -320,6 +320,31 @@ if _plain:
         "if(i<q.length&&performance.now()-t>8){ch.port2.postMessage(0);return}}done()}"
         "ch.port1.onmessage=run;ch.port2.postMessage(0)});")
     _esb0 = os.path.join(ROOT, "node_modules", ".bin", "esbuild")
+    # LAZY KIT (audit, 2026-12-18): the documents, downloads and ZIP makers - about a third of this script - are only
+    # used when a visitor opens or saves a file. They are marked /*@lazy-kit*/ ... /*@end-lazy-kit*/ in index-src and
+    # go in a file of their own, fetched once the page is idle (or on first use, if that comes sooner). In their place,
+    # each name the rest of the page calls is a stand-in that loads the file and then calls the real one, which the
+    # loaded file puts in its place (a global function declaration replaces the stand-in).
+    _LAZY_NAMES = ['kitDoc', 'kitPhoto', 'kitPhotoShow', 'kitSaveOne', 'kitZip', 'songDownload', 'videoDownload', 'albumZip']
+    _lz = re.findall(r"/\*@lazy-kit\*/(.*?)/\*@end-lazy-kit\*/", js_src, flags=re.S)
+    if _lz:
+        import subprocess as _sp0
+        _kit_src = "\n".join(_lz)
+        for _n in _LAZY_NAMES: assert re.search(r"^function " + _n + r"\(", _kit_src, re.M), _n
+        _kit_min = _sp0.run([_esb0, "--minify-whitespace", "--minify-syntax", "--target=es2020", "--legal-comments=none"],
+                            input=_kit_src, capture_output=True, text=True, check=True).stdout
+        _kit_out = "kit.%s.js" % __import__('hashlib').sha256(_kit_min.encode()).hexdigest()[:8]
+        for _old in __import__('glob').glob("kit.*.js"):
+            if _old != _kit_out: os.remove(_old)
+        open(_kit_out, "w").write(_kit_min)
+        js_src = re.sub(r"/\*@lazy-kit\*/.*?/\*@end-lazy-kit\*/", "", js_src, flags=re.S)
+        js_src = ("var _kpdlg=null,__kitP=null;function __kitLoad(){return __kitP||(__kitP=new Promise(function(ok,no){"
+                  "var s=document.createElement('script');s.src='/" + _kit_out + "';s.onload=ok;"
+                  "s.onerror=function(){__kitP=null;s.remove();no(new Error('kit'))};document.head.appendChild(s)}))}"
+                  + "".join("function %s(){var a=arguments,t=this;return __kitLoad().then(function(){return window.%s.apply(t,a)})}" % (n, n) for n in _LAZY_NAMES)
+                  + "(function(){function f(){window.whenIdle(function(){__kitLoad().catch(function(){})},4000)}if(document.readyState==='complete')f();else addEventListener('load',f)})();\n"   # (the loader may start this script after the page's load event)
+                  + js_src)
+        print(f"Wrote {_kit_out}: {len(_kit_min)//1024}KB (documents and downloads, loaded when idle)")
     if os.path.exists(_esb0):
         import subprocess as _sp0
         js_min = _sp0.run([_esb0, "--minify", "--target=es2020", "--legal-comments=none"], input=js_src,

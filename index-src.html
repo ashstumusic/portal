@@ -3903,6 +3903,7 @@ function kitUrl(p) { return String(p).split('/').map(encodeURIComponent).join('/
 // capital labels beside the facts, file details set to the right, each song under its own bar, links in the PDF's blue,
 // the promise signed under "Sincerely,", and the PDF's foot line. One long sheet rather than cut into pages. It is drawn
 // in a closed-off part of the page (a shadow root), so none of the site's own styles reach it and it cannot disturb them.
+/*@lazy-kit*/   /* (from here to @end-lazy-kit: the documents, downloads and ZIPs - fetched by themselves once the page is idle, or on first use (build-fast.py "LAZY KIT"); nothing outside may call into it except through the names listed there) */
 /* THE ASH STU DOCUMENT STANDARD (owner, 2026-12-06: "polish all of the documents. their style and general rules for formatting.
    define it all and polish it all. make these look like they came from a fortune 500 company. but still in my brand direction").
    Every document - the fact sheet, the lyrics, the privacy promise, and any text file added to the press kit - is set by these
@@ -4090,6 +4091,7 @@ function kitDocPaper(txt, signed) {
   out.push('<p class="foot"><span>' + kitFootParts(np > 1 ? kitPageNo(1) + '–' + kitPageNo(np) : kitPageNo(1), kitPageNo(np), np > 1).map(function(q) { return '<span' + (q[1] ? ' class="now"' : '') + ' style="letter-spacing:' + q[2] + 'pt;margin-right:-' + q[2] + 'pt">' + q[0] + '</span>'; }).join(' ') + '</span></p>');   /* (as the PDF's and Word's footers: the promise is "Privacy & Safety" there) */
   return out.join('');
 }
+/*@end-lazy-kit*/
 /* THE MEDIA READER (owner, 2026-12-04: "i dont just mean the same layout. i mean the same reader ... make the mediaplayer a
    fully fleshed out coded independent interface that can read and play any filetype"; "every single file that is played
    or viewed on the site. ensure it"). ONE window for everything that is watched, looked at or read on the site. It owns
@@ -4186,6 +4188,7 @@ document.addEventListener('click', function(e) {
   var a = e.target.closest && e.target.closest('a[href^="/privacy/"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault(); kitDoc('#privacy', 'Privacy & Safety Promise', a);
 });
+/*@lazy-kit*/   /* (from here to @end-lazy-kit: the documents, downloads and ZIPs - fetched by themselves once the page is idle, or on first use (build-fast.py "LAZY KIT"); nothing outside may call into it except through the names listed there) */
 function kitDocMount() {
   MP.mount(_kdlg, { title: _kdlg.querySelector('.kd-bar-title'), actions: [_kdlg._dl], prev: _kdlg.querySelector('.kd-prev'), next: _kdlg.querySelector('.kd-next'),
     nav: function() { return !_kdlg.querySelector('.kd-prev').hidden; }, shut: function() { if (_kdlg.open) _kdlg.close(); } });
@@ -5287,6 +5290,7 @@ function albumZipGo(btn, rIdx, fmt) {
     btn.removeAttribute('aria-busy'); if (word) { word.textContent = 'Download'; word.dataset.auto = '1'; } btn.setAttribute('aria-label', label);
   });
 }
+/*@end-lazy-kit*/
 var KIT = null;
 function renderPressKit() {
 var slot = document.getElementById('epk-card');
@@ -7644,6 +7648,7 @@ function endStep(now){if(!ending)return;if((v.paused&&!v.ended)||off()){endStop(
 function endStart(){if(ending)return;ending=performance.now();box.classList.add('reel-ending');hide();wakeFilm();requestAnimationFrame(endStep);}
 function hide(){v.classList.remove('is-on');}
 function sync(){wakeFilm();if(off()||!seen||document.hidden){hide();if(ending)endStop();if(!v.paused)v.pause();return;}
+  if(!go)return;   /* (the watchers below call this the moment they are set up; the reel's 2.6 MB waits for start() - the page loaded and idle - so it never shares the line with the first screen: audit 2026-12-18) */
   if(!loaded){loaded=true;v.preload='auto';v.src='/Images/embedded/hero-live-reel.mp4?v=7';   /* (owner, 2026-12-06: "keep polishing the 60s video effect" - the reel is now 24 frames a second, the speed of film, not the phone's 30: every fifth frame dropped, none blended, as a projector shows it; quality as before, 2.6 MB) */v.load();return;}
   if(!ready||resting)return;
   t0=v.currentTime;var p=v.play();if(p&&p.catch)p.catch(function(){});}
@@ -7840,7 +7845,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=e
 document.addEventListener('visibilitychange',sync);
 new MutationObserver(function(rs){for(var i=0;i<rs.length;i++)if(rs[i].target===root){sync();return;}}).observe(root,{attributes:true,attributeFilter:['class']});
 if(rm.addEventListener)rm.addEventListener('change',sync);
-function start(){window.whenIdle(sync,2500);}
+var go=0;function start(){window.whenIdle(function(){go=1;sync();},2500);}
 if(document.readyState==='complete')start();else addEventListener('load',start);
 })();</script>
 <script>/* BUTTON KINDS (owner, 2026-12-04: "make the different types of buttons different colors. distinguish streaming buttons
