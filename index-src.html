@@ -6867,7 +6867,7 @@ window.lyrGlide=function(btn,wrap,lyr,change){if(lyrEnd)lyrEnd();
   var gls=[],R=getComputedStyle(K).borderTopLeftRadius||'0px';K.classList.add('fold-now');K._lyrGlide=true;
   if(!closing){
     /* opening: the lyrics out from under the row, the card's edge and everything under it from where they were */
-    var gk=window._glideEl(K,{clip:'inset(0px 0px '+d+'px 0px round '+R+')'},{clip:'inset(0px 0px 0px 0px round '+R+')'},opt),gy=window._glideEl(lyr,{x:0,y:-d,clip:'inset('+d+'px -40px 0px -40px)'},{x:0,y:0,clip:'inset(0px -40px 0px -40px)'},opt);
+    var gk=window._glideEl(K,{clip:'inset(0px 0px '+d+'px 0px round '+R+')'},{clip:'inset(0px 0px 0px 0px round '+R+')'},opt),gy=window._glideEl(lyr,{clip:'inset(0px -40px '+d+'px -40px)'},{clip:'inset(0px -40px 0px -40px)'},opt);   /* (the words stay where they will be read and the edge uncovers them, line by line: sliding the whole sheet out from under the row sent a thousand pixels of words racing past. Owner, 2026-12-17: "keep graphically polishing the music tracks") */
     an.push(gk.a,gy.a);gls.push(gk,gy);
     mv.forEach(function(e,i){if(!e.isConnected)return;var dy=tops[i]-(e.getBoundingClientRect().top+Y1);if(Math.abs(dy)<.5)return;
       var gl=window._glideEl(e,{x:0,y:dy},{x:0,y:0},opt);an.push(gl.a);gls.push(gl);});
@@ -6885,7 +6885,7 @@ window.lyrGlide=function(btn,wrap,lyr,change){if(lyrEnd)lyrEnd();
       gh.setAttribute('aria-hidden','true');gh.setAttribute('inert','');gh.classList.add('fold-ghost');for(var k in GS)gh.style.setProperty(k,GS[k],'important');
       var lg=gh.querySelector('.rel-lyrics');if(lg){lg.style.setProperty('max-height','none','important');lg.style.setProperty('overflow','hidden','important');}
       wrap.parentNode.insertBefore(gh,wrap.nextSibling);var r2=gh.getBoundingClientRect();gh.style.setProperty('top',(wr.top-r2.top)+'px','important');gh.style.setProperty('left',(wr.left-r2.left)+'px','important');
-      var gg=window._glideEl(gh,{x:0,y:0,clip:'inset('+h1+'px -40px 0px -40px)'},{x:0,y:-dd,clip:'inset('+(h1+dd)+'px -40px 0px -40px)'},opt);an.push(gg.a);gls.push(gg);}
+      var gg=window._glideEl(gh,{clip:'inset('+h1+'px -40px 0px -40px)'},{clip:'inset('+h1+'px -40px '+dd+'px -40px)'},opt);   /* (and shutting, the words stay still under the rising edge, as they were uncovered) */an.push(gg.a);gls.push(gg);}
   }
   var T=0,end=function(){if(lyrEnd!==end)return;lyrEnd=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});if(gh)gh.remove();
     kept.reverse().forEach(function(x){if(x[2])x[0].style.setProperty(x[1],x[2],x[3]);else x[0].style.removeProperty(x[1]);});kept=[];K.classList.remove('fold-now');K._lyrGlide=false;};
