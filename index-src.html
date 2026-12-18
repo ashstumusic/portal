@@ -5403,6 +5403,9 @@ more.innerHTML = '<svg class="rel-dl-ico epk-show-chev" aria-hidden="true" width
 var setMore = function(open) {
   if (open && card.classList.contains('kit-collapsed') && window.closeOtherCards) window.closeOtherCards(card.closest('#epk') || card);   /* (one card open at a time) */
   var unf = open && card.classList.contains('kit-collapsed') && window.inkUnfold ? window.inkUnfold.prep(card.closest('#epk') || card, card) : null;   /* (it opens the way it folds shut) */
+  /* (shut from anywhere - its heading, its backdrop, another card opening - it folds as from its button: only the button's press set the fold
+     up, so from the heading it shut in one frame. Owner, 2026-12-17: "Make all the section cards collapse and expand just the same") */
+  if (!open && !card.classList.contains('kit-collapsed') && window.inkFlipPrep && !(window.closeOtherCards && window.closeOtherCards._busy) && !(window._flipPrepOf && window._flipPrepOf() && window._flipPrepOf().b === more)) window.inkFlipPrep(card.closest('#epk') || card, more);
   card.classList.toggle('kit-collapsed', !open);
   more.setAttribute('aria-expanded', String(open));
   more.setAttribute('aria-label', (open ? 'Close' : 'Expand') + ' the bio, audio tracks, live videos, photographs, fact sheet and lyrics sheet');
@@ -6887,7 +6890,7 @@ window.lyrGlide=function(btn,wrap,lyr,change){if(lyrEnd)lyrEnd();
   var T=0,end=function(){if(lyrEnd!==end)return;lyrEnd=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});if(gh)gh.remove();
     kept.reverse().forEach(function(x){if(x[2])x[0].style.setProperty(x[1],x[2],x[3]);else x[0].style.removeProperty(x[1]);});kept=[];K.classList.remove('fold-now');K._lyrGlide=false;};
   lyrEnd=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur+400);};
-var flipPrep=null;
+var flipPrep=null;window._flipPrepOf=function(){return flipPrep;};
 window.inkFlipPrep=function(K,b){if(calm()||!K||K._folding)return null;
   var inner=b&&K.contains(b)&&b!==K?after(b,K).map(function(e){return [e,e.getBoundingClientRect().top];}):[];
   var ghost=null;try{ghost=K.cloneNode(true);if(b&&K.contains(b)&&b!==K){var path=[],x=b;while(x&&x!==K){path.unshift([].indexOf.call(x.parentNode.children,x));x=x.parentNode;}var gb=ghost;path.forEach(function(i){gb=gb&&gb.children[i];});if(gb)gb.style.setProperty('visibility','hidden','important');}}catch(e){}
