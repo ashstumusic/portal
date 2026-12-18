@@ -3555,7 +3555,7 @@ window._faceBar=function(e){var t=e&&e.target;if(!t||!t.closest)return null;var 
       var at = placeOf(pin.el, r);
       if (window._foldPull) pin.top = at;
       var shift = at - pin.top;
-      if (Math.abs(shift) > 1) { var sb = document.documentElement.style.scrollBehavior; document.documentElement.style.scrollBehavior = 'auto'; window.scrollBy(0, shift); document.documentElement.style.scrollBehavior = sb; }
+      if (Math.abs(shift) >= 1.5) { var sb = document.documentElement.style.scrollBehavior; document.documentElement.style.scrollBehavior = 'auto'; window.scrollBy(0, Math.round(shift)); document.documentElement.style.scrollBehavior = sb; }   /* (whole pixels: see THE PAGE GLIDES WITH THE CARDS) */
     }
     raf = requestAnimationFrame(hold);
   };
@@ -6897,7 +6897,7 @@ window.lyrGlide=function(btn,wrap,lyr,change){if(lyrEnd)lyrEnd();
   /* (the timers that end a glide whose clock never finishes are only a safety net now, long enough for a slow phone: the clock holds a glide
      through a stall, so in real time it can take several times its length, and at its length + 0.4s the timer cut it short mid-move - the
      album's Listen-on row and buttons jumped 7-88px at 6-10x slowdown. 2026-12-17) */
-  lyrEnd=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur*6+2000);};
+  lyrEnd=end;window._freshStart(an);an[0].onfinish=end;T=window._geWatch(an[0],end,dur);};
 var flipPrep=null;window._flipPrepOf=function(){return flipPrep;};
 window.inkFlipPrep=function(K,b){if(calm()||!K||K._folding)return null;
   var inner=b&&K.contains(b)&&b!==K?after(b,K).map(function(e){return [e,e.getBoundingClientRect().top];}):[];
@@ -7035,6 +7035,11 @@ window._xfade=function(el,snap,dur){if(!el||!snap||!el.parentElement||!window._g
   if(R&&R.w0!=null){A.w0=R.w0;B.w0=R.w0;}
   window._geApply();
   return {done:function(){A.done();B.done();if(c.parentNode)c.remove();}};};
+/* (a glide whose clock has stopped - not one that is merely slow - is ended by this: any fixed time was wrong for some phone; on the slowest
+   the glide was cut short three quarters of the way and the album's content jumped 16px. It ends a glide only when its clock has not moved
+   for two seconds. 2026-12-17) */
+window._geWatch=function(a,end,dur){var last=null,still=0;var check=function(){if(!a||a.playState==='finished'||a.playState==='idle')return;var ct=a.currentTime;
+  if(ct===last){if(++still>=2){end();return;}}else{still=0;last=ct;}setTimeout(check,1000);};return setTimeout(check,(dur||600)+1000);};
 window._freshStart=function(an){an=an.filter(function(a){return !(window._geRec&&window._geRec(a));});   /* (glides keep their own clock now - see ONE HAND MOVES EVERYTHING) */
   an.forEach(function(a){try{a.pause();}catch(e){}});requestAnimationFrame(function(){requestAnimationFrame(function(){an.forEach(function(a){try{if(a.playState==='paused')a.play();}catch(e){}});
   (window._freshMore||[]).splice(0).forEach(function(a){try{if(a.playState==='paused')a.play();}catch(e){}});});});};   /* (and the page's own glide - see THE PAGE GLIDES WITH THE CARDS - set going in the same moment) */
@@ -7064,8 +7069,11 @@ window._viewSync=function(){window._vsQ=0;
     if(!eased)for(var i=0;i<=N;i++){var t=T*i/N;if(i===N)t=T-.01;V.push(sample(t));}}
   finally{L.forEach(function(g,k){g.a.currentTime=keep[k];});window._geApply();}
   var Ve=V[N];if(V.every(function(v){return Math.abs(v)<1;}))return;
-  var y0=scrollY,root=document.documentElement,sb=root.style.scrollBehavior;root.style.scrollBehavior='auto';window.scrollBy(0,Ve);root.style.scrollBehavior=sb;
-  var got=scrollY-y0,k=Math.abs(Ve)>=1?got/Ve:1,C=V.map(function(v,i){return i===N?0:got-v*k;});
+  /* (by whole pixels, and how far the page really went is read off the page itself, not off scrollY: Safari, asked for 91.59px, reports 91
+     and moves the page 90.46 - the half pixel or so was put right when the glide ended, and the album's content hopped down and back up a
+     pixel on every press. Owner, 2026-12-17: "The content still jitters up and down a bit") */
+  var ref=document.querySelector('main')||document.body,r0=ref.getBoundingClientRect().top,root=document.documentElement,sb=root.style.scrollBehavior;root.style.scrollBehavior='auto';window.scrollBy(0,Math.round(Ve));root.style.scrollBehavior=sb;
+  var got=r0-ref.getBoundingClientRect().top,k=Math.abs(Ve)>=1?got/Ve:1,C=V.map(function(v,i){return i===N?0:got-v*k;});
   curves.forEach(function(c){if(c.took)c.took(got);});
   /* (what moves: the page's sections, its footer and the star layer - not the toolbar, the player or anything else fixed to the screen) */
   var H=innerHeight,layers=[].slice.call(document.querySelectorAll('main > *, body > footer')),st=document.querySelector('.cut-stars');
@@ -7145,7 +7153,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     K.style.removeProperty('height');K.style.removeProperty('max-height');if(K._gtr){if(K._gtr[0])K.style.setProperty('grid-template-rows',K._gtr[0],K._gtr[1]);K._gtr=null;K.style.removeProperty('align-content');}an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});
     /* (scroll anchoring stays off until the page has settled at its new height, or it scrolls the page to keep something below in place) */
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(window._anchorRelease)window._anchorRelease();else{root.classList.remove('no-anc');}});});};
-  window._freshStart(an);an[0].onfinish=end;K._foldT=setTimeout(end,dur*6+2000);};
+  window._freshStart(an);an[0].onfinish=end;K._foldT=window._geWatch(an[0],end,dur);};
 /* AN ALBUM OPENS THE WAY IT CLOSES (2026-12-15, owner: "polish the music cards opening and closing"). It used to open in one frame -
    the songs simply there - and on a phone its cover then grew 80 -> 172px by laying the page out again on every frame, pushing
    everything under it down in steps. Now, as the fold in reverse and drawn by the graphics card alone: the album takes its open
@@ -7250,7 +7258,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
       var gl=window._glideEl(o.g,{x:0,y:dy,clip:'inset('+o.B0+'px 0px 0px 0px)'},{x:0,y:-(o.B0-o.B1),clip:'inset('+o.B0+'px 0px '+Math.max(0,Hg-o.B0)+'px 0px)'},opt);an.push(gl.a);gls.push(gl);});
     var xf=window._xfade(K.querySelector(':scope > .rel-info'),p.info,dur);   /* (its name and details cross-fade: see TEXT THAT REWRAPS CROSS-FADES) */
     var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);if(xf)xf.done();an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});ghs.forEach(function(o){o.g.remove();o.c._unfolding=false;});undo();unfrz(p);K._unfolding=false;};
-    endNow=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur*6+2000);}
+    endNow=end;window._freshStart(an);an[0].onfinish=end;T=window._geWatch(an[0],end,dur);}
   /* A SECTION OPENS THE WAY IT CLOSES (2026-12-16, owner: "polish opening and closing"). Contact, the press kit, Music and Videos folded
      shut smoothly but opened in one frame - all there at once. Now they open as their fold in reverse, as an album does: the card takes its
      open shape at once (nothing inside eases, .fold-now), its lower edge slides down from where the closed card ended, what has just
@@ -7283,7 +7291,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
       /* everything after the card: down with the edge */
       p.outer.forEach(function(e){if(!e.isConnected)return;var gl=window._glideEl(e,{x:0,y:-d},{x:0,y:0},opt);an.push(gl.a);gls.push(gl);});
       var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});undo();K._unfolding=false;};
-      endNow=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur*6+2000);}};
+      endNow=end;window._freshStart(an);an[0].onfinish=end;T=window._geWatch(an[0],end,dur);}};
 })();
 /* a press on anything open: note where everything is, before the page acts on it */
 window.addEventListener('click',function(e){
