@@ -3546,7 +3546,10 @@ window._faceBar=function(e){var t=e&&e.target;if(!t||!t.closest)return null;var 
     /* (while the page glides with the cards - see THE PAGE GLIDES WITH THE CARDS - this stands aside: that glide already keeps what was pressed
        still, drawn by the graphics card, and a scroll here on top would bring the shaking back. It holds again from wherever that leaves it.) */
     if (window._vsQ) { raf = requestAnimationFrame(hold); return; }
-    if (window._vsUntil && performance.now() < window._vsUntil && window._vsOn && window._vsOn.some(function(a) { return a.playState === 'running' || a.playState === 'paused'; })) { pin.top = placeOf(pin.el, pin.el.getBoundingClientRect()); raf = requestAnimationFrame(hold); return; }
+    if (window._vsUntil && performance.now() < window._vsUntil && window._vsOn && window._vsOn.some(function(a) { return a.playState === 'running' || a.playState === 'paused'; })) { pin.rebase = true; raf = requestAnimationFrame(hold); return; }
+    /* (measured once, as the page glide ends, not on every frame of it: reading where the button was, each frame, made the browser lay the
+       page out again in the middle of every frame - a second restyle and layout per frame. 2026-12-18) */
+    if (pin.rebase) { pin.rebase = false; pin.top = placeOf(pin.el, pin.el.getBoundingClientRect()); raf = requestAnimationFrame(hold); return; }
     var r = pin.el.getBoundingClientRect();
     if (r.height || r.width) {
       /* (while a fold is drawing the view back to keep the footer at the page's end - see inkFlipRun - the pressed thing
@@ -6978,9 +6981,24 @@ window._wcOn=function(e){if(!e||!e.getBoundingClientRect)return false;var r=e.ge
     recs.forEach(function(G){var a=G.a;if(G.fin||a.playState!=='paused')return;if(G.w0==null)G.w0=now;var t=now-G.w0,end=G.delay+G.dur;
       if(t>=end){a.currentTime=end;G.fin=1;try{a.finish();}catch(x){}}else a.currentTime=t;});
     var gone=recs.filter(function(G){return G.auto&&G.a.playState==='finished';});apply();gone.forEach(function(G){G.done();});if(recs.length)raf=requestAnimationFrame(tick);else vlast=0;};
+  /* (a glide's clock is a plain one, not the browser's: a paused animation with no keyframes, its time set on every frame, made the browser
+     restyle every gliding part on every frame just to keep time - a third of each frame on an iPhone, and every third frame was missed.
+     Owner, 2026-12-18: "It still persists. Take an aggressive re approach". It answers as an animation does: currentTime, playState,
+     finish, cancel, onfinish, finished, effect.getComputedTiming) */
+  var GClock=function(dur,delay,el){var c=this,ok,no;c._ct=0;c.playState='paused';c.onfinish=null;c.oncancel=null;c.startTime=null;c.playbackRate=1;c._ls={};
+    c.finished=new Promise(function(r,j){ok=r;no=j;});c.finished.catch(function(){});c._ok=ok;c._no=no;
+    c.effect={target:el,getTiming:function(){return {duration:dur,delay:delay,easing:'linear',fill:'forwards'};},
+      getComputedTiming:function(){var ct=c._ct,x=ct==null?null:Math.max(0,Math.min(1,(ct-delay)/dur));return {endTime:delay+dur,activeDuration:dur,delay:delay,duration:dur,progress:c.playState==='finished'?1:x,localTime:ct};}};
+    c._end=delay+dur;};
+  Object.defineProperty(GClock.prototype,'currentTime',{get:function(){return this._ct;},set:function(v){this._ct=v;}});
+  GClock.prototype.pause=function(){};GClock.prototype.play=function(){};GClock.prototype.updatePlaybackRate=function(){};
+  GClock.prototype.addEventListener=function(t,f){(this._ls[t]=this._ls[t]||[]).push(f);};GClock.prototype.removeEventListener=function(t,f){var l=this._ls[t];if(l){var i=l.indexOf(f);if(i>=0)l.splice(i,1);}};
+  GClock.prototype._fire=function(t){var c=this,ev={type:t,target:c,currentTime:c._ct};var h=c['on'+t];if(typeof h==='function')try{h.call(c,ev);}catch(x){setTimeout(function(){throw x;});}(c._ls[t]||[]).slice().forEach(function(f){try{f.call(c,ev);}catch(x){setTimeout(function(){throw x;});}});};
+  GClock.prototype.finish=function(){var c=this;if(c.playState==='finished'||c.playState==='idle')return;c._ct=c._end;c.playState='finished';c._ok(c);Promise.resolve().then(function(){c._fire('finish');});};
+  GClock.prototype.cancel=function(){var c=this;if(c.playState==='idle')return;var was=c.playState;c.playState='idle';c._ct=null;if(was!=='finished')c._no(new DOMException('cancelled','AbortError'));Promise.resolve().then(function(){c._fire('cancel');});};
   /* add a glide: frames [{o: eased progress 0..1, x, y, s, clip}], a clock with the glide's timing */
   window._geAdd=function(e,F,opt,auto){var S=stOf(e);S.n++;var mv=F.some(function(f){return f.x||f.y;})||F[0].x!=null;
-    var a=e.animate([{},{}],{duration:opt.duration,delay:opt.delay||0,easing:'linear',fill:opt.fill||'forwards'});a.pause();a.currentTime=0;
+    var a=new GClock(opt.duration||1,opt.delay||0,e);
     var G={a:a,e:e,f:F,mv:mv,w0:null,fin:0,dur:opt.duration||1,delay:opt.delay||0,ease:easeOf(opt.easing),easing:String(opt.easing||'linear'),auto:!!auto,done:function(){var i=recs.indexOf(G);if(i<0)return;recs.splice(i,1);try{a.cancel();}catch(x){}
       if(--S.n<=0){var st=e.style;adopt(e,S);for(var k in S.keep){if(k==='transition')continue;var v=S.keep[k];if(v[0])st.setProperty(k,v[0],v[1]);else st.removeProperty(k);}
         getComputedStyle(e).transform;var tv=S.keep.transition;if(tv[0])st.setProperty('transition',tv[0],tv[1]);else st.removeProperty('transition');e._ge=null;}else apply();}};   /* (its transitions back only once it rests: given back together, they eased it from the glide's last place - a 52px drop) */
@@ -7076,7 +7094,10 @@ window._viewSync=function(){window._vsQ=0;
   var got=r0-ref.getBoundingClientRect().top,k=Math.abs(Ve)>=1?got/Ve:1,C=V.map(function(v,i){return i===N?0:got-v*k;});
   curves.forEach(function(c){if(c.took)c.took(got);});
   /* (what moves: the page's sections, its footer and the star layer - not the toolbar, the player or anything else fixed to the screen) */
-  var H=innerHeight,layers=[].slice.call(document.querySelectorAll('main > *, body > footer')),st=document.querySelector('.cut-stars');
+  /* (the page moves as ONE piece - <main> itself, on its own layer at all times (system.css 118) - not section by section: each section
+     without a layer of its own made the phone repaint the whole page on every frame of the glide, and on an iPhone every third frame was
+     missed - the motion went 12px, nothing, 12px. Owner, 2026-12-18: "It still persists. Take an aggressive re approach") */
+  var H=innerHeight,layers=[].slice.call(document.querySelectorAll('body > main, body > footer')),st=document.querySelector('.cut-stars');
   if(st&&getComputedStyle(st).position!=='fixed')layers.push(st);
   var comp=[],ref=L[0].a,F=C.map(function(c,i){return {o:i/N,x:0,y:c,s:null,clip:null};});
   layers.forEach(function(e){if(!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(e!==st&&(r.bottom<-2*H||r.top>3*H))return;
@@ -7241,7 +7262,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
       if(s!==1){f0.s=s;f1.s=1;}
       /* (a part that is taller open - the name and details take two more lines - is shown from its old height down, as the album is: at the
          start its new lines spilled over the Listen-on plate below it) */
-      else if(r.height-k[4]>1){f0.clip='inset(0px -40px '+(r.height-k[4])+'px -40px)';f1.clip='inset(0px -40px 0px -40px)';}
+      else if(r.height-k[4]>1&&!(p.info&&e.classList.contains('rel-info'))){f0.clip='inset(0px -40px '+(r.height-k[4])+'px -40px)';f1.clip='inset(0px -40px 0px -40px)';}
       var gl=window._glideEl(e,f0,f1,opt);an.push(gl.a);gls.push(gl);});
     /* the songs: ride down with the edge, out from under the lowest thing above them (as it glides to its place) */
     var tl=K.querySelector(':scope > .rel-tracklist');
@@ -8357,7 +8378,8 @@ function nameLetters(){[].forEach.call(document.querySelectorAll('.hero-name'),f
     for(var i=0;i<t.length;i++){var c=t[i];if(c===' '){host.appendChild(document.createTextNode(' '));continue;}var sp=document.createElement('span');sp.className='name-l';sp.textContent=c;sp._k=k++;host.appendChild(sp);_nameEls.push(sp);}});
   navMarkInline();nameTint();
   if(!nameLetters._t){nameLetters._t=setInterval(function(){if(document.hidden)return;   /* (reviews, 2026-12-06: the colours stop whenever Effects is off or reduced motion is asked for, also when that changes mid-visit; they rest on the first colours) */
-    if(document.documentElement.classList.contains('psy-calm')||matchMedia('(prefers-reduced-motion: reduce)').matches){if(_nameStep){_nameStep=0;nameTint();}return;}_nameStep=(_nameStep+1)%6;nameTint();},3000);}}
+    if(document.documentElement.classList.contains('psy-calm')||matchMedia('(prefers-reduced-motion: reduce)').matches){if(_nameStep){_nameStep=0;nameTint();}return;}if(window._glidesOn>0)return;var hn=_nameEls[0]&&_nameEls[0].closest('.hero-name'),hr=hn&&hn.getBoundingClientRect();if(hr&&(hr.bottom<0||hr.top>innerHeight))return;   /* (not while anything glides, nor while the name is off screen: each step is a 0.8s colour change on every letter, worked out on every frame - it ran under the albums' glides. 2026-12-18) */
+    _nameStep=(_nameStep+1)%6;nameTint();},3000);}}
 function nameTint(){for(var i=0;i<_nameEls.length;i++){var sp=_nameEls[i],c=NAME_PAL[(sp._k+_nameStep)%6];sp.style.setProperty('color',c,'important');sp.style.setProperty('-webkit-text-fill-color',c,'important');}
   /* (the toolbar logo's blocks keep their fixed colours - a green, s yellow, h orange over s blue, t purple, u red - as on the documents and the card: owner, 2026-12-09, "fixed colours"; they had cycled with the name) */}
 /* THE TOOLBAR'S LOGO TURNS ITS COLOURS WITH THE BIG NAME'S (owner, 2026-12-07: "make the colors in the corporate logo (on the site) rotate colors

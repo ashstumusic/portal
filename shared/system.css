@@ -11494,3 +11494,10 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
 :root.psy #releases-grid > article.rel-card,
 :root.psy #releases-grid > article.rel-card > :is(.rel-info, .rel-avail, .rel-btns, .rel-tl-toggle),
 :root.psy #releases-grid > article.rel-card.tracks-open > .rel-tracklist { will-change: transform; }
+
+/* 118. THE PAGE MOVES AS ONE PIECE (owner, 2026-12-18: "It still persists. Take an aggressive re approach"). While an album opens, the
+   page glides with it. Section by section, without layers of their own, that repainted the whole page on every frame - with the album's
+   card, its songs and the hero far above - and on an iPhone every third frame was missed: 12px, nothing, 12px. The page body and footer
+   now sit on layers of their own at all times (nothing in them is pinned to the screen), and the glide moves <main> whole, which costs the
+   phone nothing per frame. Kept at rest too, so nothing is redrawn as a glide begins or ends (see rule 117). */
+:root.psy body > main, :root.psy body > footer { will-change: transform; }
