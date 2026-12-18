@@ -11478,3 +11478,9 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
    browser actually paints them with) changed at once - for that moment a line of near-black words on the dark panel, and the line
    leaving the gold kept pale letters on fading gold. The fill now eases with the rest. */
 :root.psy .rel-lyric-line { transition: background-color .2s var(--ease, cubic-bezier(.4, 0, .2, 1)), color .2s var(--ease, cubic-bezier(.4, 0, .2, 1)), -webkit-text-fill-color .2s var(--ease, cubic-bezier(.4, 0, .2, 1)); }
+
+/* 116. AN ALBUM'S COVER SETTLES WITHOUT A FLICK (owner, 2026-12-17: "The photo shifts a bit still"). While an album opens or shuts its
+   cover grows or shrinks on a layer of its own, and the moment the glide ended that layer was given up and the photo drawn again into
+   the card - a fraction of a pixel off, and sharper, on a phone's 3x screen: the picture seemed to shift as it came to rest. The covers
+   keep their own layer all the time (three small pictures), so nothing is redrawn when a glide ends. */
+:root.psy #releases-grid > article.rel-card > .rel-art-wrap { will-change: transform; }
