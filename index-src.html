@@ -7289,6 +7289,19 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     put(K,'background-color','transparent');put(K,'box-shadow','none');   /* (the colour itself: a script writes the card's colour there, and the shorthand, read back, is empty - putting it back wiped that colour) */
     return {done:function(){an.forEach(function(a){try{a.cancel();}catch(x){}});F.remove();mine.reverse().forEach(function(x){if(x[2])x[0].style.setProperty(x[1],x[2],x[3]);else x[0].style.removeProperty(x[1]);});mine=[];}};}
   window._chipSkin=chipSkin;
+  /* (a closing album's lower part, under where its bar was, while the album opening beside it takes the page: a square-topped frame placed on the
+     copy g at its height y0, H tall, that moves as the copy's songs do, and in it one fill with the album's sides and rounded lower edge, sliding up
+     the whole way as the edge rises. -> {F, done} or null) */
+  function chipFill(g,y0,H,fill,hair,R,opt){if(!g.parentElement||!(H>2*R))return null;
+    var mk=function(par,css){var e=document.createElement('i');e.className='fold-ghost fold-skin';e.setAttribute('aria-hidden','true');var st=e.style,k;
+      var base={position:'absolute',margin:'0',padding:'0','box-sizing':'border-box',display:'block','pointer-events':'none',transform:'none',opacity:'1',animation:'none',transition:'none',
+        'clip-path':'none','box-shadow':'none',outline:'none','grid-area':'auto','min-height':'0','max-height':'none','min-width':'0','max-width':'none',visibility:'visible',
+        'content-visibility':'visible',contain:'none',border:'0 solid '+hair,background:'none','will-change':'transform',top:'0',left:'0'};
+      for(k in base)st.setProperty(k,base[k],'important');for(k in css)st.setProperty(k,css[k],'important');st.setProperty('translate','none');par.appendChild(e);return e;};
+    var W=g.offsetWidth,F=mk(g.parentElement,{top:(parseFloat(g.style.top)+y0)+'px',left:g.style.left,width:W+'px',height:H+'px',overflow:'hidden','z-index':'2'});
+    var S=mk(F,{width:W+'px',height:H+'px','background-color':fill,'border-width':'0 1px 1px 1px','border-radius':'0 0 '+R+'px '+R+'px'});
+    var a=null;try{a=S.animate([{translate:'0px 0px'},{translate:'0px '+(-H)+'px'}],{duration:opt.duration,easing:opt.easing,fill:'both'});}catch(x){F.remove();return null;}
+    return {F:F,done:function(){try{a.cancel();}catch(x){}F.remove();}};}
   function run(p){var K=p.K;if(!K.isConnected||!K.classList.contains('tracks-open')||K._folding)return;
     /* (the album laid out in its open shape first, as the fold does - balance() would otherwise lay it out again 80ms in, clearing the glides
        of its buttons; while it moves, balance() and centreBtns() leave it alone, as they do an album that is folding) */
@@ -7309,6 +7322,11 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
        single frame - its songs gone at once and, above this one, the page moving under the finger. Now a copy of it as it was, open, lies
        where it is: its songs fold away under it as its edges come to their new places, as an album closing does, while everything on the
        page glides from where it was to where it is now. */
+    /* (on the graphics chip - only with ?glide=chip, see THE GRAPHICS CHIP'S GLIDES - unless a part is shown from its old height, which needs a cut;
+       decided before anything starts, so every part of the press goes the same way) */
+    var KR=getComputedStyle(K).borderTopLeftRadius||'0px',Rn=parseFloat(KR)||0,tl=K.querySelector(':scope > .rel-tracklist');
+    var chip=!!(window._chip&&tl&&tl.getClientRects().length&&Rn>0&&kr.height-d>2*Rn&&!p.kids.some(function(k){var e=k[0];return e.isConnected&&e.getClientRects().length&&!e.classList.contains('rel-art-wrap')&&e.getBoundingClientRect().height-k[4]>1&&!(p.info&&e.classList.contains('rel-info'));}));
+    if(chip)opt.chip=true;
     var gls=[],ghs=[];(p.others||[]).forEach(function(o){var c=o.c,g=o.g;if(!g||!c.isConnected||!c.parentElement||c.classList.contains('tracks-open'))return;
       /* (its own easings stopped first - on a phone its cover shrank 172 -> 80px by a transition, so the album changed height every frame and the
          whole page was laid out again each time, 80ms a frame) */
@@ -7330,11 +7348,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     /* (the card shown from where its edges were on screen: on a phone its cover grows above the bar held under the finger, so its top edge moves up
        too - clipped by its growth at the bottom alone, its last 91px - Play, Download and the bar - vanished for the first frames. The songs ride
        that same lower edge.) */
-    var KR=getComputedStyle(K).borderTopLeftRadius||'0px',gk=null,sk=null,tl=K.querySelector(':scope > .rel-tracklist');
-    /* (on the graphics chip - only with ?glide=chip, see THE GRAPHICS CHIP'S GLIDES - when nothing else this press moves needs a cut: no other
-       album shutting, no part shown from its old height) */
-    if(window._chip&&!ghs.length&&tl&&tl.getClientRects().length&&!p.kids.some(function(k){var e=k[0];return e.isConnected&&e.getClientRects().length&&!e.classList.contains('rel-art-wrap')&&e.getBoundingClientRect().height-k[4]>1&&!(p.info&&e.classList.contains('rel-info'));}))sk=chipSkin(K,kr,d,dt,parseFloat(KR)||0,opt,put);
-    if(sk)opt.chip=true;
+    var gk=null,sk=null;if(chip)sk=chipSkin(K,kr,d,dt,Rn,opt,put);
     else{gk=window._glideEl(K,{clip:'inset('+dt+'px 0px '+(d-dt)+'px 0px round '+KR+')'},{clip:'inset(0px 0px 0px 0px round '+KR+')'},opt);an.unshift(gk.a);gls.push(gk);}
     /* the cover, name and buttons: from where they were (the cover from its old size) to where they are */
     var low=null,lowB=-1;
@@ -7368,9 +7382,20 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     var dys=[];p.blocks.forEach(function(b){var e=b[0];if(!e.isConnected||K.contains(e)||e.classList.contains('fold-ghost'))return;var r=e.getBoundingClientRect();if(!r.width&&!r.height)return;dys.push([e,b[1]-r.top]);});
     dys.forEach(function(x){var e=x[0],dy=x[1];if(Math.abs(dy)<.5)return;var gl=window._glideEl(e,{x:0,y:dy},{x:0,y:0},opt);an.push(gl.a);gls.push(gl);});
     ghs.forEach(function(o){var dy=0;dys.forEach(function(x){if(x[0]===o.c)dy=x[1];});var Hg=o.nH+o.sh;   /* (the other album's songs stay under its bar as it shuts, the edge rising over them) */
+      if(chip&&Hg-o.B0>Rn*2){var g=o.g,gcs=getComputedStyle(g),gtl=g.querySelector(':scope > .rel-tracklist'),T1=-(o.B0-o.B1),
+          hm=/(rgba?\([^)]*\))[^,]*\binset\b|\binset\b[^,]*(rgba?\([^)]*\))/.exec(gcs.boxShadow);
+        /* (on the graphics chip: the copy has no paint of its own and only its songs show, its cut still at its own lower edge as it rises with that
+           edge - its songs sliding back down inside it as far, so they go only as far as their bar - and the album's lower part is drawn by a frame
+           that moves with the copy, its one fill sliding up as the edge) */
+        o.fill=chipFill(g,o.B0,Hg-o.B0,gcs.backgroundColor,hm?(hm[1]||hm[2]):'transparent',Rn,opt);
+        g.style.setProperty('clip-path','inset(-9999px 0px 0px 0px round 0px 0px '+KR+' '+KR+')','important');g.style.setProperty('background-color','transparent','important');g.style.setProperty('box-shadow','none','important');
+        var gl=window._glideEl(g,{x:0,y:dy},{x:0,y:T1+o.B0-Hg},opt);an.push(gl.a);gls.push(gl);
+        if(gtl){var g2=window._glideEl(gtl,{x:0,y:0},{x:0,y:Hg-o.B0},opt);an.push(g2.a);gls.push(g2);}
+        if(o.fill){var g3=window._glideEl(o.fill.F,{x:0,y:dy},{x:0,y:T1},opt);an.push(g3.a);gls.push(g3);}
+        return;}
       var gl=window._glideEl(o.g,{x:0,y:dy,clip:'inset('+o.B0+'px 0px 0px 0px)'},{x:0,y:-(o.B0-o.B1),clip:'inset('+o.B0+'px 0px '+Math.max(0,Hg-o.B0)+'px 0px)'},opt);an.push(gl.a);gls.push(gl);});
     var xf=window._xfade(K.querySelector(':scope > .rel-info'),p.info,dur);   /* (its name and details cross-fade: see TEXT THAT REWRAPS CROSS-FADES) */
-    var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);if(xf)xf.done();an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});if(sk)sk.done();ghs.forEach(function(o){o.g.remove();o.c._unfolding=false;});undo();unfrz(p);K._unfolding=false;};
+    var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);if(xf)xf.done();an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});if(sk)sk.done();ghs.forEach(function(o){if(o.fill)o.fill.done();o.g.remove();o.c._unfolding=false;});undo();unfrz(p);K._unfolding=false;};
     endNow=end;window._freshStart(an);an[0].onfinish=end;T=window._geWatch(an[0],end,dur);}
   /* A SECTION OPENS THE WAY IT CLOSES (2026-12-16, owner: "polish opening and closing"). Contact, the press kit, Music and Videos folded
      shut smoothly but opened in one frame - all there at once. Now they open as their fold in reverse, as an album does: the card takes its
