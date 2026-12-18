@@ -400,7 +400,7 @@ print(f"Wrote {p_out}: {len(_p)//1024}KB")
 #   Photos/       the PNGs in Images/press-kit/
 KIT_DIR = os.path.join(ROOT, "Images", "press-kit")
 KIT_TOP = "Ash Stu - Press Kit/"
-KIT_SONGS = ["Dirge for Ducklings", "Still Sad", "Summertime Even on the Moon"]   # (three: owner, 2026-12-02, "remove the fourth and fifth track from the epk" - Worship Song and You Are What You Love were those two)
+KIT_SONGS = ["Drive Me Home", "Still Sad", "Summertime Even on the Moon"]   # (owner, 2026-12-17: "Swap dirge for ducklings with drive me home in the epk")   # (three: owner, 2026-12-02, "remove the fourth and fifth track from the epk" - Worship Song and You Are What You Love were those two)
 # (the kit's photos: just the three a booker needs - the headshot, the live shot, the one with the guitar. Owner,
 # 2026-12-02: "reduce the press kit photos to just the best and most essential 3". Only the photos named here are in
 # the kit; the other PNGs stay in the folder, out of the kit, should one be wanted back.)
