@@ -987,19 +987,37 @@
     if (sec.classList.contains('sec-open') && t.closest('.rel-card, .vid-card-wrap, .disc-quote, .sec-listen, .sec-peek, .cf-field, .cf-foot')) return null;
     return sec.querySelector('.sec-toggle');
   }
-  doc.addEventListener('click', (e) => {
-    if (!e.isTrusted || !soundsOn) return;
+  // A PRESS SLID OFF IS NO PRESS (owner, 2026-12-17: "Don't play a sound unless there is an actual press, not just a mouse over or half
+  // pressing it"). A mouse pressed on a button and let go somewhere else still makes the browser send a click - to whatever holds both
+  // places - and the cards answer a click anywhere on them: pressing Music's Expand and sliding off it opened Music, with its sound. As a
+  // native button does, a press that ends outside the button (or card) it began on is dropped before anything hears it. A press that ends
+  // on the same thing, a label's click on its field, a key, are untouched.
+  let downOn = null;
+  addEventListener('pointerdown', (e) => { if (e.isPrimary) downOn = e.composedPath ? e.composedPath()[0] : e.target; }, { capture: true, passive: true });
+  addEventListener('click', (e) => {
+    const d = downOn; downOn = null;
+    if (!e.isTrusted || e.detail === 0 || !d || !d.closest) return;
     const t = e.composedPath ? e.composedPath()[0] : e.target;
-    if (!t || !t.closest || pressed(t)) return;   // (a real button already sounded on the way down)
-    const b = standIn(t); if (!b) return;
+    if (!t || t === d || !t.contains || !t.contains(d)) return;   // (ended where it began, or not a slide at all: a label's click on its field)
+    const own = d.closest('button, a[href], [role="button"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"], summary, label, input, select, textarea, .rel-card, .vid-card-wrap, .epk-card, #epk, section.sec-fold, .sec-peek');
+    if (!own || own.contains(t)) return;   // (let go still on the same button or card)
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+  // ONLY A REAL PRESS SOUNDS (owner, 2026-12-17: "Don't play a sound unless there is an actual press, not just a mouse over or half
+  // pressing it"). The note used to play as the finger or mouse button went down - so a finger resting on a button to scroll, or a
+  // press slid off before letting go, sounded for nothing. Now it plays on the click: the browser sends one only when the press comes
+  // up on the same thing it went down on, which is exactly when the button acts. A keyboard's click (detail 0) has already sounded
+  // from its key. The phone's small buzz goes with it.
+  doc.addEventListener('click', (e) => {
+    if (!e.isTrusted || e.detail === 0) return;
+    const t = e.composedPath ? e.composedPath()[0] : e.target;
+    if (!t || !t.closest) return;
+    const b = pressed(t) || standIn(t);   // (pictures, panels and headings that act when pressed sound as buttons do; a card's face as its button)
+    if (!b) return;
+    if (lastTouch && navigator.vibrate && motionOK() && !b.matches('a[href]')) navigator.vibrate(6);
+    if (!soundsOn) return;
     placeOf(b); soundFor(b);
   }, true);
-  doc.addEventListener('pointerdown', (e) => {
-    const b = pressed(e.composedPath ? e.composedPath()[0] : e.target);   // (pictures, panels and headings that act when pressed sound as buttons do)
-    if (!b) return;
-    if (e.pointerType === 'touch' && navigator.vibrate && motionOK() && !b.matches('a[href]')) navigator.vibrate(6);
-    placeOf(b); soundFor(b);
-  }, { passive: true });
 
   // Settings live in their own panel (the gear in the page footer), not in the search palette: settingsList() is what
   // that panel shows. Each entry says what it is (label), whether it is on, and how to flip it (run).
