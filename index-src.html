@@ -3541,6 +3541,7 @@ window._faceBar=function(e){var t=e&&e.target;if(!t||!t.closest)return null;var 
      around and glitching". Anchoring comes back the moment the hold ends.) */
   var hold = function() {
     raf = 0;
+    if (pin && pin.fresh) { pin.fresh = false; until = Math.max(until, performance.now() + 800); }   /* (counted again from the first frame after the press's work) */
     if (!pin || performance.now() > until || !pin.el.isConnected) return stop();
     /* (while the page glides with the cards - see THE PAGE GLIDES WITH THE CARDS - this stands aside: that glide already keeps what was pressed
        still, drawn by the graphics card, and a scroll here on top would bring the shaking back. It holds again from wherever that leaves it.) */
@@ -3581,6 +3582,10 @@ window._faceBar=function(e){var t=e&&e.target;if(!t||!t.closest)return null;var 
     if (fold && !e.target.closest('.section-inner, .rel-tracklist, .epk-gallery, .epk-videos, .epk-sheet-row, .epk-bio')) el = fold.querySelector('.section-h, #epk-h') || el;
     var r = el.getBoundingClientRect(); if (!r.height && !r.width) return;
     stop(); pin = { el: el, top: placeOf(el, r) }; until = performance.now() + 800; raf = requestAnimationFrame(hold);
+    /* (the 800ms count from when the press's own work is done, not from the press: on a slow phone laying the album out took longer than
+       that, the hold had lapsed before the album began to glide, and its Listen-on row and buttons were pushed down 92px by the cover
+       growing above them. Owner, 2026-12-17: "The streaming row and the buttons shift upon expansion") */
+    pin.fresh = true;   /* (see the hold's first frame) */
   }, true);
   window._pressPin = function() { return pin && performance.now() < until ? pin.el : null; };
   window._pressPinInfo = function() { return pin && performance.now() < until && pin.el.isConnected ? { el: pin.el, top: pin.top, place: placeOf } : null; };   /* (for setTracklist: it holds the same thing still) */
@@ -6889,7 +6894,10 @@ window.lyrGlide=function(btn,wrap,lyr,change){if(lyrEnd)lyrEnd();
   }
   var T=0,end=function(){if(lyrEnd!==end)return;lyrEnd=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});if(gh)gh.remove();
     kept.reverse().forEach(function(x){if(x[2])x[0].style.setProperty(x[1],x[2],x[3]);else x[0].style.removeProperty(x[1]);});kept=[];K.classList.remove('fold-now');K._lyrGlide=false;};
-  lyrEnd=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur+400);};
+  /* (the timers that end a glide whose clock never finishes are only a safety net now, long enough for a slow phone: the clock holds a glide
+     through a stall, so in real time it can take several times its length, and at its length + 0.4s the timer cut it short mid-move - the
+     album's Listen-on row and buttons jumped 7-88px at 6-10x slowdown. 2026-12-17) */
+  lyrEnd=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur*6+2000);};
 var flipPrep=null;window._flipPrepOf=function(){return flipPrep;};
 window.inkFlipPrep=function(K,b){if(calm()||!K||K._folding)return null;
   var inner=b&&K.contains(b)&&b!==K?after(b,K).map(function(e){return [e,e.getBoundingClientRect().top];}):[];
@@ -7109,7 +7117,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     K.style.removeProperty('height');K.style.removeProperty('max-height');if(K._gtr){if(K._gtr[0])K.style.setProperty('grid-template-rows',K._gtr[0],K._gtr[1]);K._gtr=null;K.style.removeProperty('align-content');}an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});
     /* (scroll anchoring stays off until the page has settled at its new height, or it scrolls the page to keep something below in place) */
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(window._anchorRelease)window._anchorRelease();else{root.classList.remove('no-anc');}});});};
-  window._freshStart(an);an[0].onfinish=end;K._foldT=setTimeout(end,dur+400);};
+  window._freshStart(an);an[0].onfinish=end;K._foldT=setTimeout(end,dur*6+2000);};
 /* AN ALBUM OPENS THE WAY IT CLOSES (2026-12-15, owner: "polish the music cards opening and closing"). It used to open in one frame -
    the songs simply there - and on a phone its cover then grew 80 -> 172px by laying the page out again on every frame, pushing
    everything under it down in steps. Now, as the fold in reverse and drawn by the graphics card alone: the album takes its open
@@ -7213,7 +7221,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     ghs.forEach(function(o){var dy=0;dys.forEach(function(x){if(x[0]===o.c)dy=x[1];});var Hg=o.nH+o.sh;   /* (the other album's songs stay under its bar as it shuts, the edge rising over them) */
       var gl=window._glideEl(o.g,{x:0,y:dy,clip:'inset('+o.B0+'px 0px 0px 0px)'},{x:0,y:-(o.B0-o.B1),clip:'inset('+o.B0+'px 0px '+Math.max(0,Hg-o.B0)+'px 0px)'},opt);an.push(gl.a);gls.push(gl);});
     var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});ghs.forEach(function(o){o.g.remove();o.c._unfolding=false;});undo();unfrz(p);K._unfolding=false;};
-    endNow=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur+400);}
+    endNow=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur*6+2000);}
   /* A SECTION OPENS THE WAY IT CLOSES (2026-12-16, owner: "polish opening and closing"). Contact, the press kit, Music and Videos folded
      shut smoothly but opened in one frame - all there at once. Now they open as their fold in reverse, as an album does: the card takes its
      open shape at once (nothing inside eases, .fold-now), its lower edge slides down from where the closed card ended, what has just
@@ -7246,7 +7254,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
       /* everything after the card: down with the edge */
       p.outer.forEach(function(e){if(!e.isConnected)return;var gl=window._glideEl(e,{x:0,y:-d},{x:0,y:0},opt);an.push(gl.a);gls.push(gl);});
       var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});undo();K._unfolding=false;};
-      endNow=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur+400);}};
+      endNow=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur*6+2000);}};
 })();
 /* a press on anything open: note where everything is, before the page acts on it */
 window.addEventListener('click',function(e){
