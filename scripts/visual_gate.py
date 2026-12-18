@@ -11,6 +11,7 @@ the baseline and lists what changed, grouped by property.
   python3 scripts/visual_gate.py check  /tmp/gate        (after rebuilding; exit 1 if anything moved)
   python3 scripts/visual_gate.py rescore /tmp/gate       (score the last check again, without a browser)
   ONLY=desk:music,phone:album0 ...                       (a subset while working)
+  GLIDE=chip ...                                          (with the graphics-chip glides on trial)
 
 Output never goes in the repo (GitHub Pages publishes every tracked file).
 """
@@ -104,7 +105,7 @@ def run(base):
                 if only and key not in only: continue
                 ctx = br.new_context(**opts); ctx.add_init_script(INIT); pg = ctx.new_page()
                 errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-                pg.goto(base + url, wait_until='load', timeout=60000)
+                pg.goto(base + url + (('?glide=' + os.environ['GLIDE']) if os.environ.get('GLIDE') else ''), wait_until='load', timeout=60000)   # (GLIDE=chip: the trial glides must end exactly where the others do)
                 pg.wait_for_timeout(2500)
                 if steps: pg.wait_for_function('!!window.openSection', timeout=30000)
                 for st in steps:
