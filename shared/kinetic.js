@@ -992,11 +992,12 @@
   // places - and the cards answer a click anywhere on them: pressing Music's Expand and sliding off it opened Music, with its sound. As a
   // native button does, a press that ends outside the button (or card) it began on is dropped before anything hears it. A press that ends
   // on the same thing, a label's click on its field, a key, are untouched.
-  let downOn = null;
-  addEventListener('pointerdown', (e) => { if (e.isPrimary) downOn = e.composedPath ? e.composedPath()[0] : e.target; }, { capture: true, passive: true });
+  let downOn = null, downX = 0, downY = 0;
+  addEventListener('pointerdown', (e) => { if (e.isPrimary) { downOn = e.composedPath ? e.composedPath()[0] : e.target; downX = e.clientX; downY = e.clientY; } }, { capture: true, passive: true });
   addEventListener('click', (e) => {
     const d = downOn; downOn = null;
     if (!e.isTrusted || e.detail === 0 || !d || !d.closest) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 10) return;   // (the pointer stayed put: a press, even if a glide moved the page under it)
     const t = e.composedPath ? e.composedPath()[0] : e.target;
     if (!t || t === d || !t.contains || !t.contains(d)) return;   // (ended where it began, or not a slide at all: a label's click on its field)
     const own = d.closest('button, a[href], [role="button"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"], summary, label, input, select, textarea, .rel-card, .vid-card-wrap, .epk-card, #epk, section.sec-fold, .sec-peek');
