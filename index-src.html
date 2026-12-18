@@ -6903,7 +6903,7 @@ window.inkFlipPrep=function(K,b){if(calm()||!K||K._folding)return null;
   var inner=b&&K.contains(b)&&b!==K?after(b,K).map(function(e){return [e,e.getBoundingClientRect().top];}):[];
   var ghost=null;try{ghost=K.cloneNode(true);if(b&&K.contains(b)&&b!==K){var path=[],x=b;while(x&&x!==K){path.unshift([].indexOf.call(x.parentNode.children,x));x=x.parentNode;}var gb=ghost;path.forEach(function(i){gb=gb&&gb.children[i];});if(gb)gb.style.setProperty('visibility','hidden','important');}}catch(e){}
   var kids=null;if(K.matches&&K.matches('#releases-grid > .rel-card')){var kr=K.getBoundingClientRect();kids=[];[].forEach.call(K.children,function(c,i){if(c.classList.contains('rel-tracklist')||c.classList.contains('fold-ghost')||!c.getClientRects().length)return;var r=c.getBoundingClientRect();kids.push([c,r.left-kr.left,r.top-kr.top,r.width,r.height]);if(ghost&&ghost.children[i])ghost.children[i].style.setProperty('visibility','hidden','important');});}   /* (an album: its cover, name, buttons and bar glide to their closed places in the album itself - inkFlipRun - so the copy carries only the songs, or they were drawn twice) */   /* (the copy without the button just pressed - its Close, now an Expand on the card itself, showed twice for a moment) */   /* (the card as it looks this moment, open - see "the content rises with the edge" below) */
-  flipPrep={K:K,b:b,H:K.getBoundingClientRect().height,inner:inner,outer:after(K,null),t:performance.now(),ghost:ghost,oT:K.offsetTop,oL:K.offsetLeft,oW:K.offsetWidth,kids:kids};return flipPrep;};
+  flipPrep={K:K,b:b,H:K.getBoundingClientRect().height,inner:inner,outer:after(K,null),t:performance.now(),ghost:ghost,oT:K.offsetTop,oL:K.offsetLeft,oW:K.offsetWidth,kids:kids,info:kids?window._xfSnap(K.querySelector(':scope > .rel-info')):null};return flipPrep;};
 /* (a fold starts moving on the first frame that is drawn after the press, not before it: the press's own work - laying the album out -
    can hold the page for 50-250ms, and the animation's clock ran meanwhile, so its first drawn frame was already 60-90% of the way.
    Each animation waits at its first pose and is set going a frame later: the first frame after a long task still carries the time it was
@@ -6941,12 +6941,12 @@ window._wcOn=function(e){if(!e||!e.getBoundingClientRect)return false;var r=e.ge
   var prog=function(G){var a=G.a,ct=a.currentTime;if(a.playState==='finished'||ct==null)return 1;var x=(ct-G.delay)/G.dur;x=x<0?0:x>1?1:x;return G.ease(x);};
   window._geProgress=function(a){for(var i=0;i<recs.length;i++)if(recs[i].a===a)return prog(recs[i]);var t=a&&a.effect&&a.effect.getComputedTiming?a.effect.getComputedTiming().progress:1;return t==null?1:t;};
   var at=function(G){var y=prog(G),F=G.f,i=0;while(i<F.length-2&&y>F[i+1].o)i++;var A=F[i],B=F[i+1]||A,t=B.o>A.o?(y-A.o)/(B.o-A.o):1;t=t<0?0:t>1?1:t;
-    var o={x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t};if(A.s!=null)o.s=A.s+(B.s-A.s)*t;if(A.clip!=null)o.clip=mixClip(A.clip,B.clip,t);return o;};
+    var o={x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t};if(A.s!=null)o.s=A.s+(B.s-A.s)*t;if(A.clip!=null)o.clip=mixClip(A.clip,B.clip,t);if(A.op!=null)o.op=A.op+((B.op!=null?B.op:A.op)-A.op)*t;return o;};
   /* (one element's state: its own resting offset and inline styles, kept to be given back when the last glide on it ends) */
   var stOf=function(e){if(e._ge)return e._ge;var st=e.style,cs=getComputedStyle(e),t=cs.translate,b=(!t||t==='none')?[0,0]:t.split(' ').map(function(v){return parseFloat(v)||0;});if(b.length<2)b.push(0);
     var tf0=cs.transform,tv=/matrix(3d)?\(([^)]+)\)/.exec(tf0),tn=tv?tv[2].split(',').map(parseFloat):null,
         flat=tf0==='none'||(tn&&(tv[1]?(tn[0]===1&&tn[1]===0&&tn[4]===0&&tn[5]===1&&tn[12]===0&&tn[13]===0):(tn[0]===1&&tn[1]===0&&tn[2]===0&&tn[3]===1&&tn[4]===0&&tn[5]===0)));
-    var keep={};['transform','translate','scale','clip-path','transition'].forEach(function(k){keep[k]=[st.getPropertyValue(k),st.getPropertyPriority(k)];});
+    var keep={};['transform','translate','scale','clip-path','opacity','transition'].forEach(function(k){keep[k]=[st.getPropertyValue(k),st.getPropertyPriority(k)];});
     st.setProperty('transition','none','important');   /* (written places are not to be eased again by the part's own transitions - they lagged the glide by 10px) */
     e._ge={b:b,useTf:flat,keep:keep,n:0,w:{},r:{}};return e._ge;};
   var put=function(e,k,v){var st=e.style,S=e._ge;if(S.r[k]===v&&st.getPropertyValue(k)===S.w[k]&&st.getPropertyPriority(k)==='important')return;st.setProperty(k,v,'important');S.r[k]=v;S.w[k]=st.getPropertyValue(k);};   /* (kept as the browser writes it back: 0.00px reads 0px) */
@@ -6957,8 +6957,9 @@ window._wcOn=function(e){if(!e||!e.getBoundingClientRect)return false;var r=e.ge
       if(k==='translate'){var t=cur&&cur!=='none'?cur:(st.removeProperty('translate'),getComputedStyle(e).translate),b=(!t||t==='none')?[0,0]:t.split(' ').map(function(v){return parseFloat(v)||0;});if(b.length<2)b.push(0);S.b=b;}}
     if(st.getPropertyValue('transition')!=='none'||st.getPropertyPriority('transition')!=='important'){S.keep.transition=[st.getPropertyValue('transition'),st.getPropertyPriority('transition')];st.setProperty('transition','none','important');}};
   var apply=function(){var by=new Map();recs.forEach(function(G){var l=by.get(G.e);if(!l){l=[];by.set(G.e,l);}l.push(G);});
-    by.forEach(function(l,e){var S=e._ge;if(!S)return;adopt(e,S);var dx=0,dy=0,sc=null,clip=null,mv=false;
-      l.forEach(function(G){var o=at(G);if(G.mv){dx+=o.x;dy+=o.y;mv=true;}if(o.s!=null)sc=o.s;if(o.clip!=null)clip=o.clip;});
+    by.forEach(function(l,e){var S=e._ge;if(!S)return;adopt(e,S);var dx=0,dy=0,sc=null,clip=null,mv=false,op=null;
+      l.forEach(function(G){var o=at(G);if(G.mv){dx+=o.x;dy+=o.y;mv=true;}if(o.s!=null)sc=o.s;if(o.clip!=null)clip=o.clip;if(o.op!=null)op=(op==null?1:op)*o.op;});
+      if(op!=null)put(e,'opacity',String(Math.round(op*1000)/1000));
       if(mv||sc!=null){var X=S.b[0]+dx,Y=S.b[1]+dy;
         if(S.useTf){put(e,'translate','none');put(e,'scale','none');put(e,'transform','translate('+X.toFixed(2)+'px, '+Y.toFixed(2)+'px)'+(sc!=null?' scale('+sc.toFixed(4)+')':''));}
         else{put(e,'translate',X.toFixed(2)+'px '+Y.toFixed(2)+'px');if(sc!=null)put(e,'scale',sc.toFixed(4));}}
@@ -7008,6 +7009,32 @@ window._glideEl=function(e,f0,f1,opt,mids){
   window._glideList.push(G);if(!window._vsQ){window._vsQ=1;requestAnimationFrame(window._viewSync);}   /* (see THE PAGE GLIDES WITH THE CARDS) */
   return G;
 };
+/* TEXT THAT REWRAPS CROSS-FADES (owner, 2026-12-17, an iPhone recording). An album's name and details change shape as it opens and shuts -
+   "ash stu, Vol. II" on one line becomes two, the details one line becomes a list - and words that rewrap cannot glide: they changed in one
+   frame while everything round them moved. Now a copy of the details as they were, their look frozen as at the press, fades out where they
+   were while the new ones fade in as they glide to their place. Opacity only: the graphics card draws it, whatever the page is doing.
+   _xfSnap(el) at the press; _xfade(el, snap, dur) as the glide starts; .done() at its end. */
+window._xfSnap=function(el){if(!el||!el.getClientRects().length)return null;var P=['font-size','line-height','font-weight','font-family','letter-spacing','color','-webkit-text-fill-color','white-space','display','text-align','margin-top','margin-bottom','gap','row-gap','column-gap','flex-direction','flex-wrap','align-items','grid-template-columns','grid-template-rows','max-width','opacity','text-transform'];
+  var c=el.cloneNode(true),src=[el].concat([].slice.call(el.querySelectorAll('*'))),dst=[c].concat([].slice.call(c.querySelectorAll('*')));
+  src.forEach(function(e,i){var d=dst[i];if(!d||!d.style)return;var cs=getComputedStyle(e);P.forEach(function(k){d.style.setProperty(k,cs.getPropertyValue(k),'important');});if(d.removeAttribute)d.removeAttribute('id');});
+  /* (and where each of its parts sits, as well as how it looks: once the album has changed shape the page lays the details out differently,
+     and the copy's lines spread 33px lower, over the Listen-on plate) */
+  var er=el.getBoundingClientRect();[].forEach.call(el.children,function(ch,i){var d=c.children[i];if(!d||!ch.getClientRects().length)return;var q=ch.getBoundingClientRect();
+    ['position:absolute','margin:0','top:'+(q.top-er.top)+'px','left:'+(q.left-er.left)+'px','width:'+q.width+'px','height:'+q.height+'px','transform:none','translate:none'].forEach(function(x){var k=x.split(':');d.style.setProperty(k[0],k.slice(1).join(':'),'important');});});
+  c.setAttribute('aria-hidden','true');c.setAttribute('inert','');c.classList.add('xf-ghost');return {c:c,r:er};};
+window._xfade=function(el,snap,dur){if(!el||!snap||!el.parentElement||!window._geAdd)return null;var c=snap.c,K=el.parentElement;
+  /* (the copy moves exactly as the new details do - the same glide - and both fade by the glides' own clock, so neither shows early or
+     stays late, however the page stalls) */
+  var g=null;for(var i=0;i<window._glideList.length;i++)if(window._glideList[i].e===el){g=window._glideList[i];break;}
+  var R=g&&window._geRec(g.a),F=R?R.f:null,x0=F?F[0].x:0,y0=F?F[0].y:0,opt=R?{duration:R.dur,delay:R.delay,easing:R.easing,fill:'forwards'}:{duration:Math.max(240,dur||400),easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'};
+  var dr=el.getBoundingClientRect(),L={left:dr.left-x0,top:dr.top-y0};   /* (where the new details are laid out: drawn, less their glide's first offset) */
+  var S={position:'absolute',top:'0px',left:'0px',width:snap.r.width+'px',height:snap.r.height+'px',margin:'0',transform:'none',translate:'none','clip-path':'none','pointer-events':'none','z-index':'2',animation:'none',transition:'none','grid-area':'auto','box-sizing':'border-box',overflow:'visible'};
+  for(var k in S)c.style.setProperty(k,S[k],'important');K.appendChild(c);var cr=c.getBoundingClientRect();c.style.setProperty('top',(L.top-cr.top)+'px','important');c.style.setProperty('left',(L.left-cr.left)+'px','important');
+  var A=window._geAdd(c,[{o:0,x:x0,y:y0,s:null,clip:null,op:1},{o:.5,x:x0/2,y:y0/2,s:null,clip:null,op:0},{o:1,x:0,y:0,s:null,clip:null,op:0}],opt);A.mv=true;
+  var B=window._geAdd(el,[{o:0,x:0,y:0,s:null,clip:null,op:0},{o:.25,x:0,y:0,s:null,clip:null,op:0},{o:1,x:0,y:0,s:null,clip:null,op:1}],opt);B.mv=false;
+  if(R&&R.w0!=null){A.w0=R.w0;B.w0=R.w0;}
+  window._geApply();
+  return {done:function(){A.done();B.done();if(c.parentNode)c.remove();}};};
 window._freshStart=function(an){an=an.filter(function(a){return !(window._geRec&&window._geRec(a));});   /* (glides keep their own clock now - see ONE HAND MOVES EVERYTHING) */
   an.forEach(function(a){try{a.pause();}catch(e){}});requestAnimationFrame(function(){requestAnimationFrame(function(){an.forEach(function(a){try{if(a.playState==='paused')a.play();}catch(e){}});
   (window._freshMore||[]).splice(0).forEach(function(a){try{if(a.playState==='paused')a.play();}catch(e){}});});});};   /* (and the page's own glide - see THE PAGE GLIDES WITH THE CARDS - set going in the same moment) */
@@ -7095,6 +7122,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
         s=e.classList.contains('rel-art-wrap')&&r.width>0&&(sc==='none'||sc==='1')?k[3]/r.width:1;
       if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(s-1)<.005)return;
       var gl=window._glideEl(e,{x:dx,y:dy,s:s!==1?s:null},{x:0,y:0,s:s!==1?1:null},opt);an.push(gl.a);gls.push(gl);});}
+  if(p.info)K._xf=window._xfade(K.querySelector(':scope > .rel-info'),p.info,dur);   /* (its name and details cross-fade: see TEXT THAT REWRAPS CROSS-FADES) */
   p.inner.forEach(function(x){if(!x[0].isConnected||!x[0].getClientRects().length)return;var dy=x[1]-x[0].getBoundingClientRect().top;if(Math.abs(dy)<1)return;
     var gl=window._glideEl(x[0],{x:0,y:dy},{x:0,y:0},opt);an.push(gl.a);gls.push(gl);});
   /* (everything moves by one animated length read on the main thread - the clip too - so they stay exactly in step) */
@@ -7110,7 +7138,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
   else if(pull>0){window._foldPull=(window._foldPull||0)+1;(function step(){var t=an[0]?window._geProgress(an[0]):1;
     if(t==null)t=1;var want=Math.round(pull*t);if(want!==pulled){scrollBy({top:pulled-want,behavior:'instant'});pulled=want;}
     if(K._folding&&t<1)pullRaf=requestAnimationFrame(step);})();}
-  var end=function(){if(!K._folding)return;K._folding=false;clearTimeout(K._foldT);cancelAnimationFrame(pullRaf);
+  var end=function(){if(!K._folding)return;K._folding=false;clearTimeout(K._foldT);if(K._xf){K._xf.done();K._xf=null;}cancelAnimationFrame(pullRaf);
     if(pull>pulled){scrollBy({top:pulled-pull,behavior:'instant'});pulled=pull;}
     if(pull>0)requestAnimationFrame(function(){requestAnimationFrame(function(){window._foldPull=Math.max(0,(window._foldPull||1)-1);});});
     if(K._ghost){K._ghost.remove();K._ghost=null;}K.classList.remove('fold-now');if(K._noTr){K._noTr.forEach(function(x){if(x[1])x[0].style.setProperty('transition',x[1],x[2]);else x[0].style.removeProperty('transition');});K._noTr=null;}
@@ -7142,7 +7170,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
       var cr=c.getBoundingClientRect(),ck=[];[].forEach.call(c.children,function(x,i){if(x.classList.contains('rel-tracklist')||x.classList.contains('fold-ghost')||!x.getClientRects().length)return;var r=x.getBoundingClientRect();ck.push([x,r.left-cr.left,r.top-cr.top,r.width,r.height]);
         if(g&&g.children[i])g.children[i].style.setProperty('visibility','hidden','important');});   /* (in the copy only the songs show: the cover, name and buttons glide on the album itself) */
       others.push({c:c,H:cr.height,g:g,kids:ck});});
-    var me=up={K:K,b:b,H:kr.height,kT:kr.top,kL:kr.left,kids:kids,blocks:blocks,others:others,frz:frz,t:performance.now()};
+    var me=up={K:K,b:b,H:kr.height,kT:kr.top,kL:kr.left,kids:kids,blocks:blocks,others:others,frz:frz,t:performance.now(),info:window._xfSnap(K.querySelector(':scope > .rel-info'))};
     if(frz.length)setTimeout(function(){if(!me.frzRun)unfrz(me);},1500);},true);
   function unfrz(p){(p.frz||[]).forEach(function(x){if(x.length===1)x[0].classList.remove('fold-now');else if(x[1])x[0].style.setProperty('transition',x[1],x[2]);else x[0].style.removeProperty('transition');});p.frz=[];}
   new MutationObserver(function(ms){var p=up;if(!p)return;ms.some(function(m){if(m.target===p.b&&m.oldValue==='false'&&p.b.getAttribute('aria-expanded')==='true'){up=null;   /* (once: the bar's state is written twice in one press) */
@@ -7220,7 +7248,8 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     dys.forEach(function(x){var e=x[0],dy=x[1];if(Math.abs(dy)<.5)return;var gl=window._glideEl(e,{x:0,y:dy},{x:0,y:0},opt);an.push(gl.a);gls.push(gl);});
     ghs.forEach(function(o){var dy=0;dys.forEach(function(x){if(x[0]===o.c)dy=x[1];});var Hg=o.nH+o.sh;   /* (the other album's songs stay under its bar as it shuts, the edge rising over them) */
       var gl=window._glideEl(o.g,{x:0,y:dy,clip:'inset('+o.B0+'px 0px 0px 0px)'},{x:0,y:-(o.B0-o.B1),clip:'inset('+o.B0+'px 0px '+Math.max(0,Hg-o.B0)+'px 0px)'},opt);an.push(gl.a);gls.push(gl);});
-    var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});ghs.forEach(function(o){o.g.remove();o.c._unfolding=false;});undo();unfrz(p);K._unfolding=false;};
+    var xf=window._xfade(K.querySelector(':scope > .rel-info'),p.info,dur);   /* (its name and details cross-fade: see TEXT THAT REWRAPS CROSS-FADES) */
+    var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);if(xf)xf.done();an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});ghs.forEach(function(o){o.g.remove();o.c._unfolding=false;});undo();unfrz(p);K._unfolding=false;};
     endNow=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur*6+2000);}
   /* A SECTION OPENS THE WAY IT CLOSES (2026-12-16, owner: "polish opening and closing"). Contact, the press kit, Music and Videos folded
      shut smoothly but opened in one frame - all there at once. Now they open as their fold in reverse, as an album does: the card takes its
