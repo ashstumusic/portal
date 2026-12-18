@@ -6936,6 +6936,12 @@ window._wcOn=function(e){if(!e||!e.getBoundingClientRect)return false;var r=e.ge
    layer while they move (will-change), so a new place costs the graphics card a move, not a repaint. The page's glide (THE PAGE GLIDES
    WITH THE CARDS) is more of the same: a part both gliding and carried by the page adds the two. */
 (function(){
+  /* THE GRAPHICS CHIP'S GLIDES, ON TRIAL (owner, 2026-12-18: "keep going with the glides on the graphics chip"; chose "Restructure the card" -
+     the same look as today, with every edge a moving layer). Only where switched on: ashstu.art/?glide=chip on a device (remembered there),
+     ?glide=page back to this hand. A glide group asks for it (opt.chip) only when none of its parts is cut by a moving edge: each part then
+     runs as one animation of the browser's own, which the graphics chip plays by itself however busy the page is, and the clock here only
+     says when it ends. A part the stylesheet will not let move that way is left to this hand, as before. */
+  var CHIP=(function(){try{var q=/[?&]glide=(chip|page)\b/.exec(location.search);if(q)localStorage.setItem('glide',q[1]);return localStorage.getItem('glide')==='chip'&&!!Element.prototype.animate;}catch(e){return false;}})();window._chip=CHIP;
   var recs=[],raf=0,BZ={linear:null,ease:[.25,.1,.25,1],'ease-in':[.42,0,1,1],'ease-out':[0,0,.58,1],'ease-in-out':[.42,0,.58,1]};
   var bez=function(c){if(!c)return function(x){return x;};var x1=c[0],y1=c[1],x2=c[2],y2=c[3];
     var X=function(t){return ((1-3*x2+3*x1)*t+(3*x2-6*x1))*t*t+3*x1*t;},Y=function(t){return ((1-3*y2+3*y1)*t+(3*y2-6*y1))*t*t+3*y1*t;},dX=function(t){return 3*(1-3*x2+3*x1)*t*t+2*(3*x2-6*x1)*t+3*x1;};
@@ -6963,7 +6969,7 @@ window._wcOn=function(e){if(!e||!e.getBoundingClientRect)return false;var r=e.ge
       S.keep[k]=[cur,pr];delete S.w[k];delete S.r[k];
       if(k==='translate'){var t=cur&&cur!=='none'?cur:(st.removeProperty('translate'),getComputedStyle(e).translate),b=(!t||t==='none')?[0,0]:t.split(' ').map(function(v){return parseFloat(v)||0;});if(b.length<2)b.push(0);S.b=b;}}
     if(st.getPropertyValue('transition')!=='none'||st.getPropertyPriority('transition')!=='important'){S.keep.transition=[st.getPropertyValue('transition'),st.getPropertyPriority('transition')];st.setProperty('transition','none','important');}};
-  var apply=function(){var by=new Map();recs.forEach(function(G){var l=by.get(G.e);if(!l){l=[];by.set(G.e,l);}l.push(G);});
+  var apply=function(){var by=new Map();recs.forEach(function(G){if(G.nat)return;var l=by.get(G.e);if(!l){l=[];by.set(G.e,l);}l.push(G);});
     by.forEach(function(l,e){var S=e._ge;if(!S)return;adopt(e,S);var dx=0,dy=0,sc=null,clip=null,mv=false,op=null;
       l.forEach(function(G){var o=at(G);if(G.mv){dx+=o.x;dy+=o.y;mv=true;}if(o.s!=null)sc=o.s;if(o.clip!=null)clip=o.clip;if(o.op!=null)op=(op==null?1:op)*o.op;});
       if(op!=null)put(e,'opacity',String(Math.round(op*1000)/1000));
@@ -6971,6 +6977,28 @@ window._wcOn=function(e){if(!e||!e.getBoundingClientRect)return false;var r=e.ge
         if(S.useTf){put(e,'translate','none');put(e,'scale','none');put(e,'transform','translate('+X.toFixed(2)+'px, '+Y.toFixed(2)+'px)'+(sc!=null?' scale('+sc.toFixed(4)+')':''));}
         else{put(e,'translate',X.toFixed(2)+'px '+Y.toFixed(2)+'px');if(sc!=null)put(e,'scale',sc.toFixed(4));}}
       if(clip!=null)put(e,'clip-path',clip);});};
+  var natStart=function(G,e,S,F){var st=e.style,hasS=F.some(function(f){return f.s!=null;}),hasO=F.some(function(f){return f.op!=null;});
+    if(!G.mv&&!hasS&&!hasO)return;
+    /* (a part that already glides - the footer rides down with an album's edge and with the page at once - adds this one to it, as this hand
+       adds them; where the browser cannot add (or the two scale or fade) the part goes back to this hand altogether, the two glides together) */
+    var prev=recs.filter(function(r){return r.e===e&&r.nat;}),add=prev.length>0;
+    if(add&&(hasS||hasO||!G.mv||prev.some(function(r){return r.so;})||!('composite' in KeyframeEffect.prototype))){prev.forEach(function(r){try{r.wa.cancel();}catch(x){}r.wa=null;r.nat=0;});return;}
+    var bx=add?0:S.b[0],by=add?0:S.b[1];
+    var kf=F.map(function(f){var k={offset:f.o};if(G.mv||hasS)k.translate=(bx+(G.mv?f.x:0))+'px '+(by+(G.mv?f.y:0))+'px';if(hasS)k.scale=String(f.s!=null?f.s:1);if(hasO)k.opacity=String(f.op!=null?f.op:1);return k;});
+    var back=function(){['translate','scale','transform'].forEach(function(k){var v=S.keep[k];if(v&&v[0])st.setProperty(k,v[0],v[1]);else st.removeProperty(k);});};
+    if(!add){st.removeProperty('translate');st.removeProperty('scale');if(S.useTf)st.removeProperty('transform');
+      /* (as this hand does: while a part glides, nothing else scales or turns it - a pressed button's own dip showed for two frames, 0.9px) */
+      if(!hasS)st.setProperty('scale','none','important');if(S.useTf)st.setProperty('transform','none','important');}
+    var wa=null;try{wa=e.animate(kf,{duration:G.dur,delay:G.delay,easing:G.easing,fill:'both',composite:add?'add':'replace'});}catch(x){if(!add)back();return;}
+    /* (it took only if the part now stands where the first frame says: a stylesheet rule marked important outranks the browser's animations) */
+    var cs=getComputedStyle(e),ok=true,k0=kf[0];
+    var k0x=parseFloat(k0.translate)||0,k0y=k0.translate?parseFloat(k0.translate.split(' ')[1])||0:0;G.k0=[k0x,k0y];G.so=hasS||hasO;
+    if(k0.translate){var t=(cs.translate==='none'?'0px 0px':cs.translate).split(' ').map(parseFloat),w=[k0x,k0y];if(t.length<2)t.push(0);
+      prev.forEach(function(r){w[0]+=r.k0[0];w[1]+=r.k0[1];});ok=Math.abs(t[0]-w[0])<.6&&Math.abs(t[1]-w[1])<.6;}
+    if(ok&&k0.scale){var sc=cs.scale==='none'?1:parseFloat(cs.scale);ok=Math.abs(sc-+k0.scale)<.002;}
+    if(ok&&k0.opacity!=null)ok=Math.abs(parseFloat(cs.opacity)-+k0.opacity)<.01;
+    if(!ok){wa.cancel();if(add)prev.forEach(function(r){try{r.wa.cancel();}catch(x){}r.wa=null;r.nat=0;});else back();if(window.console)console.warn('glide=chip: left to the page for',e.className||e.tagName);return;}
+    G.nat=1;G.wa=wa;};
   window._geApply=apply;window._geRec=function(a){for(var i=0;i<recs.length;i++)if(recs[i].a===a)return recs[i];return null;};
   /* (the clocks are kept by this hand, not the page's animation timeline: a glide starts counting on the first frame drawn after the press,
      from the real time then - the first frame after a long press carries the time it was due at, before the work, and a timeline clock jumped
@@ -7006,6 +7034,8 @@ window._wcOn=function(e){if(!e||!e.getBoundingClientRect)return false;var r=e.ge
     var G={a:a,e:e,f:F,mv:mv,w0:null,fin:0,dur:opt.duration||1,delay:opt.delay||0,ease:easeOf(opt.easing),easing:String(opt.easing||'linear'),auto:!!auto,done:function(){var i=recs.indexOf(G);if(i<0)return;recs.splice(i,1);try{a.cancel();}catch(x){}
       if(--S.n<=0){var st=e.style;adopt(e,S);for(var k in S.keep){if(k==='transition')continue;var v=S.keep[k];if(v[0])st.setProperty(k,v[0],v[1]);else st.removeProperty(k);}
         getComputedStyle(e).transform;var tv=S.keep.transition;if(tv[0])st.setProperty('transition',tv[0],tv[1]);else st.removeProperty('transition');e._ge=null;}else apply();}};   /* (its transitions back only once it rests: given back together, they eased it from the glide's last place - a 52px drop) */
+    if(CHIP&&opt.chip&&!F.some(function(f){return f.clip!=null;}))natStart(G,e,S,F);
+    if(G.wa){var d0=G.done;G.done=function(){if(G.wa){try{G.wa.cancel();}catch(x){}G.wa=null;}d0();};}
     recs.push(G);apply();if(!raf)raf=requestAnimationFrame(tick);return G;};
 })();
 window._glideEl=function(e,f0,f1,opt,mids){
@@ -7085,11 +7115,12 @@ window._viewSync=function(){window._vsQ=0;
      measurements make it: the start, the end, and the middle to check. Otherwise a dozen points along it. Each costs the browser a restyle,
      and they all come between the press and the first frame.) */
   var R0=window._geRec(L[0].a),same=R0&&L.every(function(g){var r=window._geRec(g.a);return r&&r.easing===R0.easing&&Math.abs(r.dur-R0.dur)<1&&Math.abs(r.delay-R0.delay)<1;});
-  var keep=L.map(function(g){return g.a.currentTime;}),sample=function(t){L.forEach(function(g){g.a.currentTime=t;});window._geApply();return at();};
+  var nat=function(g){var r=window._geRec(g.a);return r&&r.wa;};   /* (a part the browser moves is stepped with its clock, so it is measured where it will be) */
+  var keep=L.map(function(g){return g.a.currentTime;}),sample=function(t){L.forEach(function(g){g.a.currentTime=t;var w=nat(g);if(w)w.currentTime=t;});window._geApply();return at();};
   var N=12,V=[],eased=false;
   try{if(same){var v0=sample(0),vm=sample(R0.delay+R0.dur/2),v1=sample(T-.01),pm=v0+(v1-v0)*R0.ease(.5);if(Math.abs(vm-pm)<1.5){eased=true;N=1;V=[v0,v1];}}
     if(!eased)for(var i=0;i<=N;i++){var t=T*i/N;if(i===N)t=T-.01;V.push(sample(t));}}
-  finally{L.forEach(function(g,k){g.a.currentTime=keep[k];});window._geApply();}
+  finally{L.forEach(function(g,k){g.a.currentTime=keep[k];var w=nat(g);if(w)w.currentTime=keep[k]||0;});window._geApply();}
   var Ve=V[N];if(V.every(function(v){return Math.abs(v)<1;}))return;
   /* (by whole pixels, and how far the page really went is read off the page itself, not off scrollY: Safari, asked for 91.59px, reports 91
      and moves the page 90.46 - the half pixel or so was put right when the glide ended, and the album's content hopped down and back up a
@@ -7106,8 +7137,9 @@ window._viewSync=function(){window._vsQ=0;
   var comp=[],ref=L[0].a,F=C.map(function(c,i){return {o:i/N,x:0,y:c,s:null,clip:null};});
   layers.forEach(function(e){if(!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(e!==st&&(r.bottom<-2*H||r.top>3*H))return;
     var wc=e.style.getPropertyValue('will-change')!=='transform'&&e!==st&&window._wcOn(e);if(wc)e.style.setProperty('will-change','transform','important');
-    var G=window._geAdd(e,F,eased?{duration:R0.dur,delay:R0.delay,easing:R0.easing,fill:'none'}:{duration:T,easing:'linear',fill:'none'},true),od=G.done;G.done=function(){od();if(wc)e.style.removeProperty('will-change');};comp.push(G.a);
-    var rr=window._geRec(ref);if(rr&&rr.w0!=null)G.w0=rr.w0;});   /* (counted from the same first frame as the glides) */
+    var G=window._geAdd(e,F,eased?{duration:R0.dur,delay:R0.delay,easing:R0.easing,fill:'none',chip:!!(R0&&R0.wa)}:{duration:T,easing:'linear',fill:'none',chip:!!(R0&&R0.wa)},true),od=G.done;G.done=function(){od();if(wc)e.style.removeProperty('will-change');};comp.push(G.a);
+    var rr=window._geRec(ref);if(rr&&rr.w0!=null)G.w0=rr.w0;
+    if(rr&&rr.wa&&G.wa){var a1=rr.wa,a2=G.wa;Promise.all([a1.ready,a2.ready]).then(function(){if(a1.startTime!=null&&a2.startTime!==a1.startTime&&a2.playState==='running')a2.startTime=a1.startTime;}).catch(function(){});}});   /* (counted from the same first frame as the glides - on the graphics chip too) */
   window._geApply();window._vsOn=comp;window._vsUntil=performance.now()+T+200;
 };
 window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t>800)return;p.done=true;if(flipPrep===p)flipPrep=null;
@@ -7212,6 +7244,34 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     if(performance.now()-p.t<800)run(p);return true;}});})
     .observe(document.getElementById('releases-grid')||document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-expanded']});
   function xy(e){var t=getComputedStyle(e).translate;if(!t||t==='none')return['0px','0px'];var v=t.split(' ');return[v[0],v[1]||'0px'];}
+  /* THE ALBUM'S EDGES AS LAYERS (glide=chip only; owner, 2026-12-18: "Restructure the card"). The album's own paint - its see-through fill,
+     its hairline, its rounded corners - is set aside while it opens, and layers stand in for it behind its contents: a frame that does not
+     change shape (its upper corners rounded, cutting what lies outside it; it moves only with the album's top edge), and in it one copy of the
+     album's fill, sides and rounded lower edge, sliding down with the album's lower edge, plus the top hairline. So the album grows exactly as
+     the cut used to show it, but as plain movement the graphics chip makes alone, and with one fill: no joins to show as lines (a band that
+     stretched, tried first, showed a faint line where it met the bottom). Its shadow was hidden by the cut while it moved, and is here too.
+     The layers are .fold-ghost, so the page's tidy-ups pass them by. -> {done} or null */
+  function chipSkin(K,kr,d,dt,R,opt,put){var H=kr.height;if(!(R>0)||H-d<=2*R||!K.parentElement)return null;
+    var cs=getComputedStyle(K),fill=cs.backgroundColor,m=/(rgba?\([^)]*\))[^,]*\binset\b|\binset\b[^,]*(rgba?\([^)]*\))/.exec(cs.boxShadow),hair=m?(m[1]||m[2]):'transparent';
+    var host=K.parentElement,an=[],base={position:'absolute',margin:'0',padding:'0','box-sizing':'border-box',display:'block','pointer-events':'none',
+      transform:'none',opacity:'1',animation:'none',transition:'none','clip-path':'none','box-shadow':'none',outline:'none','grid-area':'auto','min-height':'0',
+      'max-height':'none','min-width':'0','max-width':'none',visibility:'visible','content-visibility':'visible',contain:'none',border:'0 solid '+hair,background:'none',
+      'will-change':'transform',top:'0',left:'0'};
+    var mk=function(par,css){var e=document.createElement('i');e.className='fold-ghost fold-skin';e.setAttribute('aria-hidden','true');var st=e.style,k;
+      for(k in base)st.setProperty(k,base[k],'important');for(k in css)st.setProperty(k,css[k],'important');
+      st.setProperty('translate','none');   /* (not important: an important one would outrank the layer's own animation) */
+      par.appendChild(e);return e;};
+    var W=K.offsetWidth,F=mk(host,{top:K.offsetTop+'px',left:K.offsetLeft+'px',width:W+'px',height:(H+dt)+'px',overflow:'hidden','border-radius':R+'px '+R+'px 0 0','z-index':'-1'});
+    var S=mk(F,{width:W+'px',height:H+'px',background:fill,'border-width':'0 1px 1px 1px','border-radius':'0 0 '+R+'px '+R+'px'}),
+      T=mk(F,{width:W+'px',height:R+'px','border-width':'1px 1px 0 1px','border-radius':R+'px '+R+'px 0 0','will-change':'auto'});
+    /* (placed where the album is drawn, to the pixel) */
+    var g=F.getBoundingClientRect(),fx=kr.left-g.left,fy=kr.top-g.top;if(Math.abs(fx)>.01||Math.abs(fy)>.01){F.style.setProperty('left',(K.offsetLeft+fx)+'px','important');F.style.setProperty('top',(K.offsetTop+fy)+'px','important');}
+    var o={duration:opt.duration,easing:opt.easing,fill:'both'};
+    try{if(dt>0)an.push(F.animate([{translate:'0px '+dt+'px'},{translate:'0px 0px'}],o));
+      an.push(S.animate([{translate:'0px '+(-d)+'px'},{translate:'0px 0px'}],o));}
+    catch(x){an.forEach(function(a){a.cancel();});F.remove();return null;}
+    put(K,'background','transparent');put(K,'box-shadow','none');
+    return {done:function(){an.forEach(function(a){try{a.cancel();}catch(x){}});F.remove();}};}
   function run(p){var K=p.K;if(!K.isConnected||!K.classList.contains('tracks-open')||K._folding)return;
     /* (the album laid out in its open shape first, as the fold does - balance() would otherwise lay it out again 80ms in, clearing the glides
        of its buttons; while it moves, balance() and centreBtns() leave it alone, as they do an album that is folding) */
@@ -7253,7 +7313,12 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     /* (the card shown from where its edges were on screen: on a phone its cover grows above the bar held under the finger, so its top edge moves up
        too - clipped by its growth at the bottom alone, its last 91px - Play, Download and the bar - vanished for the first frames. The songs ride
        that same lower edge.) */
-    var KR=getComputedStyle(K).borderTopLeftRadius||'0px',gk=window._glideEl(K,{clip:'inset('+dt+'px 0px '+(d-dt)+'px 0px round '+KR+')'},{clip:'inset(0px 0px 0px 0px round '+KR+')'},opt);an.unshift(gk.a);gls.push(gk);
+    var KR=getComputedStyle(K).borderTopLeftRadius||'0px',gk=null,sk=null,tl=K.querySelector(':scope > .rel-tracklist');
+    /* (on the graphics chip - only with ?glide=chip, see THE GRAPHICS CHIP'S GLIDES - when nothing else this press moves needs a cut: no other
+       album shutting, no part shown from its old height) */
+    if(window._chip&&!ghs.length&&tl&&tl.getClientRects().length&&!p.kids.some(function(k){var e=k[0];return e.isConnected&&e.getClientRects().length&&!e.classList.contains('rel-art-wrap')&&e.getBoundingClientRect().height-k[4]>1&&!(p.info&&e.classList.contains('rel-info'));}))sk=chipSkin(K,kr,d,dt,parseFloat(KR)||0,opt,put);
+    if(sk)opt.chip=true;
+    else{gk=window._glideEl(K,{clip:'inset('+dt+'px 0px '+(d-dt)+'px 0px round '+KR+')'},{clip:'inset(0px 0px 0px 0px round '+KR+')'},opt);an.unshift(gk.a);gls.push(gk);}
     /* the cover, name and buttons: from where they were (the cover from its old size) to where they are */
     var low=null,lowB=-1;
     p.kids.forEach(function(k){var e=k[0];if(!e.isConnected||!e.getClientRects().length)return;var r=e.getBoundingClientRect(),x=r.left-kr.left,y=r.top-kr.top;
@@ -7269,8 +7334,14 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
       else if(r.height-k[4]>1&&!(p.info&&e.classList.contains('rel-info'))){f0.clip='inset(0px -40px '+(r.height-k[4])+'px -40px)';f1.clip='inset(0px -40px 0px -40px)';}
       var gl=window._glideEl(e,f0,f1,opt);an.push(gl.a);gls.push(gl);});
     /* the songs: ride down with the edge, out from under the lowest thing above them (as it glides to its place) */
-    var tl=K.querySelector(':scope > .rel-tracklist');
-    if(tl&&tl.getClientRects().length){var b1=xy(tl),r0=Math.min(0,(low||0)+((p.kT!=null?p.kT:kr.top)-kr.top));   /* (out from under where the lowest part is drawn: on screen, as the parts are) */
+    if(sk){var lowDy0=(low||0)+((p.kT!=null?p.kT:kr.top)-kr.top),tr=tl.getBoundingClientRect(),u=d-dt;
+      /* (the list's own cut stands still in the list and moves with it: it rises with the album's lower edge, and its songs go down as far, so
+         they stay where they will be read - under their bar - while the edge uncovers them; the browser's own movement throughout) */
+      put(tl,'overflow','visible');   /* (its own cut, at its own box, would rise with it: 12px short of the album's edge, the album's padding) */
+      put(tl,'clip-path','inset(-9999px '+(tr.right-kr.right)+'px '+(tr.bottom-kr.bottom)+'px '+(kr.left-tr.left)+'px round 0px 0px '+KR+' '+KR+')');   /* (out to the album's own sides and lower edge) */
+      var gt=window._glideEl(tl,{x:0,y:-u},{x:0,y:0},opt);an.unshift(gt.a);gls.push(gt);
+      [].forEach.call(tl.children,function(r){if(!r.getClientRects().length)return;var g=window._glideEl(r,{x:0,y:lowDy0+u},{x:0,y:0},opt);an.push(g.a);gls.push(g);});}
+    else if(tl&&tl.getClientRects().length){var b1=xy(tl),r0=Math.min(0,(low||0)+((p.kT!=null?p.kT:kr.top)-kr.top));   /* (out from under where the lowest part is drawn: on screen, as the parts are) */
       /* (the songs stay where they will be read, under their bar - moving only as far as it does - and the album's edge uncovers them: riding
          down with the edge sent nine songs racing past. Owner, 2026-12-17: "yes, make the album songs stay still too") */
       var lowDy=(low||0)+((p.kT!=null?p.kT:kr.top)-kr.top);if(Math.abs(lowDy)>=.5){var gt=window._glideEl(tl,{x:0,y:lowDy},{x:0,y:0},opt);an.push(gt.a);gls.push(gt);}}
@@ -7282,7 +7353,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     ghs.forEach(function(o){var dy=0;dys.forEach(function(x){if(x[0]===o.c)dy=x[1];});var Hg=o.nH+o.sh;   /* (the other album's songs stay under its bar as it shuts, the edge rising over them) */
       var gl=window._glideEl(o.g,{x:0,y:dy,clip:'inset('+o.B0+'px 0px 0px 0px)'},{x:0,y:-(o.B0-o.B1),clip:'inset('+o.B0+'px 0px '+Math.max(0,Hg-o.B0)+'px 0px)'},opt);an.push(gl.a);gls.push(gl);});
     var xf=window._xfade(K.querySelector(':scope > .rel-info'),p.info,dur);   /* (its name and details cross-fade: see TEXT THAT REWRAPS CROSS-FADES) */
-    var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);if(xf)xf.done();an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});ghs.forEach(function(o){o.g.remove();o.c._unfolding=false;});undo();unfrz(p);K._unfolding=false;};
+    var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);if(xf)xf.done();an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});if(sk)sk.done();ghs.forEach(function(o){o.g.remove();o.c._unfolding=false;});undo();unfrz(p);K._unfolding=false;};
     endNow=end;window._freshStart(an);an[0].onfinish=end;T=window._geWatch(an[0],end,dur);}
   /* A SECTION OPENS THE WAY IT CLOSES (2026-12-16, owner: "polish opening and closing"). Contact, the press kit, Music and Videos folded
      shut smoothly but opened in one frame - all there at once. Now they open as their fold in reverse, as an album does: the card takes its
