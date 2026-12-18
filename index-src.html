@@ -6959,10 +6959,16 @@ window._wcOn=function(e){if(!e||!e.getBoundingClientRect)return false;var r=e.ge
   /* (the clocks are kept by this hand, not the page's animation timeline: a glide starts counting on the first frame drawn after the press,
      from the real time then - the first frame after a long press carries the time it was due at, before the work, and a timeline clock jumped
      60-90% on the frame after. So glides no longer wait two frames to start: they move from the very next one. 2026-12-17) */
-  var tick=function(){raf=0;var now=performance.now();
+  /* (and its clock never leaps: each frame it moves on by the time since the last one, at most 34ms - two frames' worth. A phone's page is
+     busy for a few hundred milliseconds just after a press, laying the album out; counting real time, a 0.3-0.6s glide was already over
+     by the next frame it could draw, and on an iPhone the album jumped open in one frame. Now a stall holds the glide where it is, and it
+     goes on from there: every glide is seen from start to end. Owner, 2026-12-17, a recording: "Stuff still jitters around upon expansion
+     of a music cards tracklist") */
+  var vnow=0,vlast=0;
+  var tick=function(){raf=0;var real=performance.now(),now;if(!vlast)vlast=real;vnow+=Math.min(34,Math.max(0,real-vlast));vlast=real;now=vnow;
     recs.forEach(function(G){var a=G.a;if(G.fin||a.playState!=='paused')return;if(G.w0==null)G.w0=now;var t=now-G.w0,end=G.delay+G.dur;
       if(t>=end){a.currentTime=end;G.fin=1;try{a.finish();}catch(x){}}else a.currentTime=t;});
-    var gone=recs.filter(function(G){return G.auto&&G.a.playState==='finished';});apply();gone.forEach(function(G){G.done();});if(recs.length)raf=requestAnimationFrame(tick);};
+    var gone=recs.filter(function(G){return G.auto&&G.a.playState==='finished';});apply();gone.forEach(function(G){G.done();});if(recs.length)raf=requestAnimationFrame(tick);else vlast=0;};
   /* add a glide: frames [{o: eased progress 0..1, x, y, s, clip}], a clock with the glide's timing */
   window._geAdd=function(e,F,opt,auto){var S=stOf(e);S.n++;var mv=F.some(function(f){return f.x||f.y;})||F[0].x!=null;
     var a=e.animate([{},{}],{duration:opt.duration,delay:opt.delay||0,easing:'linear',fill:opt.fill||'forwards'});a.pause();a.currentTime=0;
