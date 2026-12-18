@@ -25,6 +25,7 @@ These are the owner's choices for ashstu.art, newest wins. Never reverse one wit
 - **Stars never move** (2026-12-02): a placed star is never moved or deleted.
 - **Cards** (2026-12-11/15): a card folds as it closes, its content rising with the bottom edge. Albums open as that fold in reverse.
 - **No jitter, judged on an iPhone**: no per-frame scrolling during motion.
+- **Glides on the graphics chip** (2026-12-18): restructure the album card so every edge is a moving layer, with the same look as today. Try it at a test address on the iPhone before it replaces the live glides.
 - **Titles never wrap** (2026-12-16): row names stay on one line and scroll sideways.
 - **The playing song** (2026-12-04/05): the highlight covers the whole row, number included. Pause is a plain pause symbol. No level bars beside the length.
 - **Songs not out yet** (2026-12-18): a quiet "Soon · Unreleased" note, not styled like a song.
