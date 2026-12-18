@@ -6956,11 +6956,17 @@ window._wcOn=function(e){if(!e||!e.getBoundingClientRect)return false;var r=e.ge
         else{put(e,'translate',X.toFixed(2)+'px '+Y.toFixed(2)+'px');if(sc!=null)put(e,'scale',sc.toFixed(4));}}
       if(clip!=null)put(e,'clip-path',clip);});};
   window._geApply=apply;window._geRec=function(a){for(var i=0;i<recs.length;i++)if(recs[i].a===a)return recs[i];return null;};
-  var tick=function(){raf=0;var gone=recs.filter(function(G){return G.auto&&G.a.playState==='finished';});apply();gone.forEach(function(G){G.done();});if(recs.length)raf=requestAnimationFrame(tick);};
+  /* (the clocks are kept by this hand, not the page's animation timeline: a glide starts counting on the first frame drawn after the press,
+     from the real time then - the first frame after a long press carries the time it was due at, before the work, and a timeline clock jumped
+     60-90% on the frame after. So glides no longer wait two frames to start: they move from the very next one. 2026-12-17) */
+  var tick=function(){raf=0;var now=performance.now();
+    recs.forEach(function(G){var a=G.a;if(G.fin||a.playState!=='paused')return;if(G.w0==null)G.w0=now;var t=now-G.w0,end=G.delay+G.dur;
+      if(t>=end){a.currentTime=end;G.fin=1;try{a.finish();}catch(x){}}else a.currentTime=t;});
+    var gone=recs.filter(function(G){return G.auto&&G.a.playState==='finished';});apply();gone.forEach(function(G){G.done();});if(recs.length)raf=requestAnimationFrame(tick);};
   /* add a glide: frames [{o: eased progress 0..1, x, y, s, clip}], a clock with the glide's timing */
   window._geAdd=function(e,F,opt,auto){var S=stOf(e);S.n++;var mv=F.some(function(f){return f.x||f.y;})||F[0].x!=null;
-    var a=e.animate([{},{}],{duration:opt.duration,delay:opt.delay||0,easing:'linear',fill:opt.fill||'forwards'});
-    var G={a:a,e:e,f:F,mv:mv,dur:opt.duration||1,delay:opt.delay||0,ease:easeOf(opt.easing),easing:String(opt.easing||'linear'),auto:!!auto,done:function(){var i=recs.indexOf(G);if(i<0)return;recs.splice(i,1);try{a.cancel();}catch(x){}
+    var a=e.animate([{},{}],{duration:opt.duration,delay:opt.delay||0,easing:'linear',fill:opt.fill||'forwards'});a.pause();a.currentTime=0;
+    var G={a:a,e:e,f:F,mv:mv,w0:null,fin:0,dur:opt.duration||1,delay:opt.delay||0,ease:easeOf(opt.easing),easing:String(opt.easing||'linear'),auto:!!auto,done:function(){var i=recs.indexOf(G);if(i<0)return;recs.splice(i,1);try{a.cancel();}catch(x){}
       if(--S.n<=0){var st=e.style;adopt(e,S);for(var k in S.keep){if(k==='transition')continue;var v=S.keep[k];if(v[0])st.setProperty(k,v[0],v[1]);else st.removeProperty(k);}
         getComputedStyle(e).transform;var tv=S.keep.transition;if(tv[0])st.setProperty('transition',tv[0],tv[1]);else st.removeProperty('transition');e._ge=null;}else apply();}};   /* (its transitions back only once it rests: given back together, they eased it from the glide's last place - a 52px drop) */
     recs.push(G);apply();if(!raf)raf=requestAnimationFrame(tick);return G;};
@@ -6988,7 +6994,8 @@ window._glideEl=function(e,f0,f1,opt,mids){
   window._glideList.push(G);if(!window._vsQ){window._vsQ=1;requestAnimationFrame(window._viewSync);}   /* (see THE PAGE GLIDES WITH THE CARDS) */
   return G;
 };
-window._freshStart=function(an){an.forEach(function(a){try{a.pause();}catch(e){}});requestAnimationFrame(function(){requestAnimationFrame(function(){an.forEach(function(a){try{if(a.playState==='paused')a.play();}catch(e){}});
+window._freshStart=function(an){an=an.filter(function(a){return !(window._geRec&&window._geRec(a));});   /* (glides keep their own clock now - see ONE HAND MOVES EVERYTHING) */
+  an.forEach(function(a){try{a.pause();}catch(e){}});requestAnimationFrame(function(){requestAnimationFrame(function(){an.forEach(function(a){try{if(a.playState==='paused')a.play();}catch(e){}});
   (window._freshMore||[]).splice(0).forEach(function(a){try{if(a.playState==='paused')a.play();}catch(e){}});});});};   /* (and the page's own glide - see THE PAGE GLIDES WITH THE CARDS - set going in the same moment) */
 window._glideList=[];window._viewCurves=[];window._freshMore=[];
 /* THE PAGE GLIDES WITH THE CARDS (owner, 2026-12-17, a screen recording from an iPhone 13: "the jitter problems still persist. i want all of
@@ -7026,7 +7033,7 @@ window._viewSync=function(){window._vsQ=0;
   layers.forEach(function(e){if(!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(e!==st&&(r.bottom<-2*H||r.top>3*H))return;
     var wc=e.style.getPropertyValue('will-change')!=='transform'&&e!==st&&window._wcOn(e);if(wc)e.style.setProperty('will-change','transform','important');
     var G=window._geAdd(e,F,eased?{duration:R0.dur,delay:R0.delay,easing:R0.easing,fill:'none'}:{duration:T,easing:'linear',fill:'none'},true),od=G.done;G.done=function(){od();if(wc)e.style.removeProperty('will-change');};comp.push(G.a);
-    if(ref.playState==='paused'){G.a.pause();window._freshMore.push(G.a);}else{try{G.a.startTime=ref.startTime;}catch(x){}}});
+    var rr=window._geRec(ref);if(rr&&rr.w0!=null)G.w0=rr.w0;});   /* (counted from the same first frame as the glides) */
   window._geApply();window._vsOn=comp;window._vsUntil=performance.now()+T+200;
 };
 window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t>800)return;p.done=true;if(flipPrep===p)flipPrep=null;
