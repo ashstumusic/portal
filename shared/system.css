@@ -11484,3 +11484,13 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
    the card - a fraction of a pixel off, and sharper, on a phone's 3x screen: the picture seemed to shift as it came to rest. The covers
    keep their own layer all the time (three small pictures), so nothing is redrawn when a glide ends. */
 :root.psy #releases-grid > article.rel-card > .rel-art-wrap { will-change: transform; }
+
+/* 117. EVERY PART OF AN ALBUM THAT GLIDES KEEPS ITS OWN LAYER (owner, 2026-12-17, recording 23:52: "The card content still jitters upon
+   expanding the tracklist. Look closely"). Frame by frame, the whole card - cover, words, Listen row, Play and Download - hopped one
+   pixel at the tap and hopped back as the glide ended. Each part was given its own layer for the glide and handed back to the card at
+   the end, and on a 3x screen a part on its own layer is drawn a fraction of a pixel from where the card draws it. Rule 116 kept the
+   cover's layer; now every part that glides keeps one (small boxes; the song list only while it is open), so nothing is redrawn
+   somewhere else when a glide begins or ends. */
+:root.psy #releases-grid > article.rel-card,
+:root.psy #releases-grid > article.rel-card > :is(.rel-info, .rel-avail, .rel-btns, .rel-tl-toggle),
+:root.psy #releases-grid > article.rel-card.tracks-open > .rel-tracklist { will-change: transform; }
