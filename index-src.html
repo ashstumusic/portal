@@ -5929,7 +5929,7 @@ function lbMinAfterStep() { if (_lbOpen && _lbKit) { var vid = document.getEleme
   cap(document.getElementById('np-expand'), 'click', function() { _lbBack = true; if (_pipWin) { pipBack(); vid.dispatchEvent(new Event('leavepictureinpicture')); } else if (document.pictureInPictureElement) document.exitPictureInPicture().catch(function() {}); else vid.dispatchEvent(new Event('leavepictureinpicture')); });
   var track = document.getElementById('np-bar-track'), seekTo = function(e) { var r = track.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); if (vid.duration) { vid.currentTime = f * vid.duration; tick(); } };
   var drag = false; cap(track, 'pointerdown', function(e) { drag = true; seekTo(e); });
-  addEventListener('pointermove', function(e) { if (drag && _lbMin) seekTo(e); }); addEventListener('pointerup', function() { drag = false; });
+  addEventListener('pointermove', function(e) { if (drag && _lbMin) seekTo(e); }, { passive: true }); addEventListener('pointerup', function() { drag = false; }, { passive: true });   /* (passive: it only follows a drag of the small player's bar, and never stops the page scrolling) */
   cap(track, 'click', function() {}); cap(track, 'mousedown', function() {}); cap(track, 'touchstart', function() {});
 })();
 function openLightbox(v, single, kit) {
