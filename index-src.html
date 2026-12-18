@@ -7076,7 +7076,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
        92px lower on a phone - and the songs riding up showed through them, cut at the album's final edge, for the first half of the fold.
        Owner, 2026-12-17, a recording from an iPhone 13) */
     else{var dyB=0;if(p.kids){var kr0=K.getBoundingClientRect(),best=-1e9;p.kids.forEach(function(k){var e=k[0];if(!e.isConnected||!e.getClientRects().length)return;var r=e.getBoundingClientRect(),bt=r.bottom-kr0.top;if(bt>best){best=bt;dyB=k[2]-(r.top-kr0.top);}});if(!(dyB>0))dyB=0;}
-    var gg=window._glideEl(gh,{x:0,y:0,clip:'inset('+(h+dyB)+'px 0px 0px 0px)'},{x:0,y:-d,clip:'inset('+(h+d)+'px 0px 0px 0px)'},opt);an.push(gg.a);gls.push(gg);K._ghost=gh;}}
+    var gg=window._glideEl(gh,{x:0,y:0,clip:'inset('+(h+dyB)+'px 0px 0px 0px)'},{x:0,y:-dyB,clip:'inset('+(h+dyB)+'px 0px '+Math.max(0,p.H-h-dyB)+'px 0px)'},opt);   /* (the songs stay under their bar - moving only as far as it does - and the edge rises over them: they rode up with it before. Owner, 2026-12-17: "yes, make the album songs stay still too") */an.push(gg.a);gls.push(gg);K._ghost=gh;}}
   /* AN ALBUM'S PARTS GLIDE SHUT (2026-12-15, owner: "deep polish the music cards closing"). An album took its closed shape in one frame - the
      cover 172 -> 80px on a phone, the details back on one line, Play, Download and the bar 92px higher - and the page, holding the pressed bar
      under the finger, scrolled 92px at once: everything above the album jumped. Now each part glides from where it was to where it is (the cover
@@ -7174,7 +7174,8 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
         'clip-path':'inset('+nH+'px 0 0 0)',animation:'none',transition:'none'};
       for(var k in GS)g.style.setProperty(k,GS[k],'important');c.parentElement.appendChild(g);
       var GR=g.getBoundingClientRect();if(Math.abs(cr.top-GR.top)>.5||Math.abs(cr.left-GR.left)>.5){g.style.setProperty('top',(c.offsetTop+cr.top-GR.top)+'px','important');g.style.setProperty('left',(c.offsetLeft+cr.left-GR.left)+'px','important');}
-      ghs.push({g:g,c:c,sh:sh,nH:nH});
+      var B0=0,B1=0;(o.kids||[]).forEach(function(k){var e=k[0];if(!e.isConnected||!e.getClientRects().length)return;var b0=k[2]+k[4];if(b0>B0){B0=b0;B1=e.getBoundingClientRect().bottom-cr.top;}});if(!(B0>0)){B0=nH;B1=nH;}   /* (where its lowest part - its bar - was, open, and will be, shut) */
+      ghs.push({g:g,c:c,sh:sh,nH:nH,B0:B0,B1:B1});
       /* its cover, name and buttons: from where they were, open, to their closed places (the cover from its open size) */
       (o.kids||[]).forEach(function(k){var e=k[0];if(!e.isConnected||!e.getClientRects().length)return;var r=e.getBoundingClientRect(),x=r.left-cr.left,y=r.top-cr.top,sc=getComputedStyle(e).scale,
         s1=e.classList.contains('rel-art-wrap')&&r.width>0&&(sc==='none'||sc==='1')?k[3]/r.width:1,dx=k[1]-x,dy=k[2]-y;
@@ -7201,13 +7202,16 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     /* the songs: ride down with the edge, out from under the lowest thing above them (as it glides to its place) */
     var tl=K.querySelector(':scope > .rel-tracklist');
     if(tl&&tl.getClientRects().length){var b1=xy(tl),r0=Math.min(0,(low||0)+((p.kT!=null?p.kT:kr.top)-kr.top));   /* (out from under where the lowest part is drawn: on screen, as the parts are) */
-      var S=d-dt,gt=window._glideEl(tl,{x:0,y:-S,clip:'inset('+Math.max(0,S+r0)+'px 0px 0px 0px)'},{x:0,y:0,clip:'inset(0px 0px 0px 0px)'},opt);an.push(gt.a);gls.push(gt);}
+      /* (the songs stay where they will be read, under their bar - moving only as far as it does - and the album's edge uncovers them: riding
+         down with the edge sent nine songs racing past. Owner, 2026-12-17: "yes, make the album songs stay still too") */
+      var lowDy=(low||0)+((p.kT!=null?p.kT:kr.top)-kr.top);if(Math.abs(lowDy)>=.5){var gt=window._glideEl(tl,{x:0,y:lowDy},{x:0,y:0},opt);an.push(gt.a);gls.push(gt);}}
     /* everything after the album: down with the edge */
     /* everything else on the page: from where it was drawn before the press to where it is now (after the album: down with the edge;
        around an album that shut: with its edges) */
     var dys=[];p.blocks.forEach(function(b){var e=b[0];if(!e.isConnected||K.contains(e)||e.classList.contains('fold-ghost'))return;var r=e.getBoundingClientRect();if(!r.width&&!r.height)return;dys.push([e,b[1]-r.top]);});
     dys.forEach(function(x){var e=x[0],dy=x[1];if(Math.abs(dy)<.5)return;var gl=window._glideEl(e,{x:0,y:dy},{x:0,y:0},opt);an.push(gl.a);gls.push(gl);});
-    ghs.forEach(function(o){var dy=0;dys.forEach(function(x){if(x[0]===o.c)dy=x[1];});var gl=window._glideEl(o.g,{x:0,y:dy,clip:'inset('+o.nH+'px 0px 0px 0px)'},{x:0,y:-o.sh,clip:'inset('+(o.nH+o.sh)+'px 0px 0px 0px)'},opt);an.push(gl.a);gls.push(gl);});
+    ghs.forEach(function(o){var dy=0;dys.forEach(function(x){if(x[0]===o.c)dy=x[1];});var Hg=o.nH+o.sh;   /* (the other album's songs stay under its bar as it shuts, the edge rising over them) */
+      var gl=window._glideEl(o.g,{x:0,y:dy,clip:'inset('+o.B0+'px 0px 0px 0px)'},{x:0,y:-(o.B0-o.B1),clip:'inset('+o.B0+'px 0px '+Math.max(0,Hg-o.B0)+'px 0px)'},opt);an.push(gl.a);gls.push(gl);});
     var T=0,end=function(){if(endNow!==end)return;endNow=null;clearTimeout(T);an.forEach(function(a){try{a.cancel();}catch(e){}});gls.forEach(function(g){g.done();});ghs.forEach(function(o){o.g.remove();o.c._unfolding=false;});undo();unfrz(p);K._unfolding=false;};
     endNow=end;window._freshStart(an);an[0].onfinish=end;T=setTimeout(end,dur+400);}
   /* A SECTION OPENS THE WAY IT CLOSES (2026-12-16, owner: "polish opening and closing"). Contact, the press kit, Music and Videos folded
