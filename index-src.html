@@ -801,7 +801,10 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
 (function(r){function on(e){if(e.pointerType==='touch')r.classList.add('touch');}
 function off(e){if(e.pointerType==='mouse'&&r.classList.contains('touch'))r.classList.remove('touch');}   /* (checked first: a mouse moving does nothing to the page unless it must) */
 addEventListener('pointerdown',on,{capture:true,passive:true});addEventListener('pointermove',off,{capture:true,passive:true});
-addEventListener('touchstart',function(){r.classList.add('touch');},{capture:true,passive:true});})(document.documentElement);</script>
+addEventListener('touchstart',function(){r.classList.add('touch');},{capture:true,passive:true});
+/* (2026-12-18: a phone or tablet is marked from the start - the mark changes every element's styles, and set by the first tap it cost that
+   tap a restyle of the whole page, 186ms at 4x CPU, before anything moved) */
+try{if(matchMedia('(hover: none) and (pointer: coarse)').matches)r.classList.add('touch');}catch(e){}})(document.documentElement);</script>
 <script>/* After a finger or pen tap, the tapped button or link lets go of focus (owner, 2026-11-25: "sometimes on ipad i will have
    the home button selected without deselecting even when im in another section" ... "do the same for the other buttons").
    An iPad with a keyboard attached can draw the keyboard's focus ring round whatever was tapped, and it stayed there - even
@@ -3493,6 +3496,7 @@ var songTitle = (btn.getAttribute('aria-label') || '').replace(/^(Show|Hide) lyr
 btn.setAttribute('aria-label', (opening ? 'Hide lyrics for ' : 'Show lyrics for ') + songTitle);
 btn.setAttribute('aria-expanded', String(opening));
 lyrics.style.maxHeight = opening ? 'none' : '0';
+lyrics.classList.toggle('lyr-on', opening);   /* (an open song's words are styled and laid out; a shut song's are skipped - styles.css, 2026-12-18) */
 if (opening) lyrics.scrollTop = 0;
 if (opening) fitLyricsSoon(lyrics.querySelector('.rel-lyrics-inner')); else sizeCardForLyrics(btn.closest('.rel-card'));
 recalcTracklistHeight(tl);
