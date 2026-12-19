@@ -430,7 +430,9 @@ def check_media(br, url):
             p.press(vsel, 1500)
             for k in ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'Escape']: p.pg.keyboard.press(k); p.pg.wait_for_timeout(350)
             if p.js("!!document.querySelector('.vid-lightbox.open, .vid-lightbox[open], dialog.mp[open]')"): fails.append(f'{w}: Escape did not close the video viewer')
-            fails += [f'{w}: {e}' for e in p.errs + p.js(STATE)]
+            # (a picture the browser stopped fetching because the visitor moved on - a video switched within a fraction of a second - is the
+            # browser doing its job; anywhere else an aborted fetch with no press behind it is a fault: see check_layout's 2560px cover)
+            fails += [f'{w}: {e}' for e in p.errs + p.js(STATE) if not ('ERR_ABORTED' in e and re.search(r'\.(webp|jpg|png)', e))]
         except Exception as e: fails.append(f'{w}: crashed: {str(e)[:160]}')
         finally: p.close()
     # a song whose file does not come

@@ -990,10 +990,10 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
          the largest thing on the first screen, came at 2.3s; one after the other, the photo comes in under a second and the cover sooner than before.
          At most 2.5s; without scripts the copy in <noscript> shows.) */
       (function(i){i.hidden=false;   /* (hidden in the page itself: without scripts only the <noscript> copy shows) */
-      var d=0;function go(){if(d)return;d=1;i.fetchPriority='high';if(i.dataset.srcset){i.sizes=i.dataset.sizes||'';i.srcset=i.dataset.srcset;}i.src=i.dataset.src;}
-      function h(e){var t=e.target;if(t&&t.classList&&t.classList.contains('hero-split-photo'))go();}
-      document.addEventListener('load',h,true);document.addEventListener('error',h,true);setTimeout(go,2500);
-      document.addEventListener('DOMContentLoaded',function(){var p=document.querySelector('.hero-split-photo');if(!p||p.complete)go();});})(document.currentScript.previousElementSibling);</script>
+      /* (asked for once the panel has its first fitting - "herofit", after the home photo is in - at the cover's fitted width: asked for
+         at a guessed 490px, a large screen started the 800px file and the fitting's own width then made the browser drop it for another) */
+      var d=0;function go(){if(d)return;d=1;i.fetchPriority='high';if(i.dataset.srcset){var w=Math.ceil(i.parentElement.getBoundingClientRect().width);i.sizes=w>0?w+'px':(i.dataset.sizes||'');i.srcset=i.dataset.srcset;}i.src=i.dataset.src;}
+      document.addEventListener('herofit',go);setTimeout(go,2500);})(document.currentScript.previousElementSibling);</script>
       <noscript><img src="Images/embedded/featured-only-a-baby-vol-2.webp" alt="" class="featured-art featured-art-rounded" width="498" height="498"/></noscript>
     </div>
     <span class="party-eq" aria-hidden="true"><i></i><i></i><i></i><i></i> Now playing</span>   <!-- (shown in the badge's place while playing: CSS order puts it above the cover) -->
@@ -3877,8 +3877,11 @@ function renderFeatured(rel) {
 if (!rel) return;
 var img = document.querySelector('.featured-art-hero .featured-art');
 if (img) {
-  if (rel.art2x) { img.srcset = encodeURI(rel.art) + ' 504w, ' + encodeURI(rel.art2x) + ' 800w' + (rel.art3x ? ', ' + encodeURI(rel.art3x) + ' ' + (rel.art3w || 1000) + 'w' : ''); img.sizes = '(max-width: 767px) 240px, 490px'; }   /* (and the sharpest copy, for a large cover on a sharp screen; the cover's real width is set as its size once the panel is fitted - see heroFitSettle) */ else { img.removeAttribute('srcset'); img.removeAttribute('sizes'); }
-  img.src = rel.art; img.alt = '';   /* (the cover says nothing to a screen reader: Play and the heading beside it already name the album - it was read three times) */
+  /* (its size as it is drawn, and nothing set again that has not changed: told a fixed 490px, a large screen's cover - drawn at 566px - fetched
+     the 504px copy after the right 800px one, until the panel's next fitting turned it back; 2026-12-19, stress test) */
+  if (rel.art2x) { var ss = encodeURI(rel.art) + ' 504w, ' + encodeURI(rel.art2x) + ' 800w' + (rel.art3x ? ', ' + encodeURI(rel.art3x) + ' ' + (rel.art3w || 1000) + 'w' : ''), cw = Math.ceil(img.parentElement.getBoundingClientRect().width), sz = cw > 0 ? cw + 'px' : '(max-width: 767px) 240px, 490px';
+    if (img.getAttribute('sizes') !== sz) img.sizes = sz; if (img.getAttribute('srcset') !== ss) img.srcset = ss; }   /* (and the sharpest copy, for a large cover on a sharp screen; the cover's real width is set as its size once the panel is fitted - see heroFitSettle) */ else { img.removeAttribute('srcset'); img.removeAttribute('sizes'); }
+  if (img.getAttribute('src') !== rel.art) img.src = rel.art; img.alt = '';   /* (the cover says nothing to a screen reader: Play and the heading beside it already name the album - it was read three times) */
   if (rel.tint && /^#[0-9a-f]{6}$/i.test(rel.tint)) img.style.backgroundColor = rel.tint;   // (its colour while it loads)
 }
 var play = document.getElementById('featured-play');
@@ -8407,7 +8410,7 @@ function heroBalance(){var p=document.getElementById('party'),sec=document.getEl
       'steps '+(window.__fitSteps||[]).join(','),'errors '+(window.__errs||[]).join(' | '),'html class '+document.documentElement.className,navigator.userAgent].join('\n');};
   up();setInterval(up,1000);})();
 function heroFitSettle(){var aw=document.querySelector('#party .featured-art-wrap');if(!aw)return;aw._grewCol=0;aw._grew=0;if(typeof heroTidy==='function')heroTidy();   /* (heroTidy's "grow into the room left" is measured again here (the cover's own size, a tenth over the layout's, stays as first measured), once the fonts are in, so where it settles no longer depends on how fast the page loaded - an iPad came out 179 or 191) */var seen=[];for(var i=0;i<4;i++){heroFit(true);var w=aw.offsetWidth;if(seen.indexOf(w)>=0)break;seen.push(w);}
-  if(seen.length>1&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2))){for(var j=0;j<3&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2));j++)heroFit(true);}if(typeof colEq==='function')colEq();var __st=window.__fitSteps=[];try{heroRow();__st.push('row');heroBalance();__st.push('balance');if(typeof heroNameFit==='function'){heroNameFit();__st.push('name');}}catch(err){__st.push('ERR '+err.message);}var pf=document.getElementById('party');if(pf)pf.classList.add('fit-done');var cim=aw.querySelector('img');if(cim&&cim.getAttribute('srcset')){var cw=Math.ceil(aw.getBoundingClientRect().width);if(cw>0)cim.sizes=cw+'px';}}   /* (the browser picks the cover's file for its real drawn width: it had been told 400px, so a 490-560px cover on a sharp screen got the 800px copy) */
+  if(seen.length>1&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2))){for(var j=0;j<3&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2));j++)heroFit(true);}if(typeof colEq==='function')colEq();var __st=window.__fitSteps=[];try{heroRow();__st.push('row');heroBalance();__st.push('balance');if(typeof heroNameFit==='function'){heroNameFit();__st.push('name');}}catch(err){__st.push('ERR '+err.message);}var pf=document.getElementById('party');if(pf)pf.classList.add('fit-done');try{document.dispatchEvent(new Event('herofit'));}catch(e){}var cim=aw.querySelector('img');if(cim&&cim.getAttribute('srcset')){var cw=Math.ceil(aw.getBoundingClientRect().width);if(cw>0)cim.sizes=cw+'px';}}   /* (the browser picks the cover's file for its real drawn width: it had been told 400px, so a 490-560px cover on a sharp screen got the 800px copy) */
 /*@end-early-fit*/
 addEventListener('resize',function(){if(window.__heroSame)return;var aw=document.querySelector('#party .featured-art-wrap'),p=document.getElementById('party');if(aw)aw._cardW=0;if(p)p._lockK=0;clearTimeout(heroFit._t);heroFit._t=setTimeout(heroFitSettle,320);});
 (function(){try{heroFitSettle();}catch(e){}   /* (one fitting at once, as the page's script first runs, so the first picture of the page is already the fitted one: it was fitted 0.3-0.9s later, and on an iPad held upright the photograph grew 91px and the panel slid down under the reader's eyes - 2026-12-10, "think of all the details of the featured section") */
