@@ -204,13 +204,19 @@
    run (window.__mainReady) it is pressed again, but only if nothing answered it meanwhile (its state and name are unchanged), so a
    press is never answered twice. Pressing the same thing again before then cancels it. */
 (function(){var D=document,pend=null,ready=0;function snap(b){return [b.getAttribute('aria-expanded'),b.getAttribute('aria-pressed'),b.getAttribute('aria-label')].join('|');}
-  addEventListener('click',function(e){if(ready||!e.isTrusted)return;var t=e.target,b=t&&t.closest&&t.closest('button, a[href^="#"], [role=button]');if(!b)return;
-    var a=b.matches('a[href^="#"]'),lab=b.getAttribute('aria-label')||'';if(!a&&!b.hasAttribute('aria-expanded')&&!b.hasAttribute('aria-pressed')&&!/^(Play|Pause)\b/.test(lab))return;
-    if(pend&&pend.b===b){pend=null;D.documentElement.classList.remove('press-wait');return;}pend={b:b,s:snap(b),a:a};D.documentElement.classList.add('press-wait');},true);
-  function flush(){ready=1;D.documentElement.classList.remove('press-wait');var p=pend;pend=null;if(!p||!p.b.isConnected)return;
+  /* (2026-12-19: and the home panel's Expand - and its cover, which does what Expand does - which open the album though they carry no
+     aria-expanded: a press on them in those seconds was still lost. And the button held breathes gently, so a finger sees its press was
+     felt - the waiting cursor shows only to a mouse.) */
+  var pulse=null;function still(){try{if(pulse)pulse.cancel();}catch(x){}pulse=null;}
+  addEventListener('click',function(e){if(ready||!e.isTrusted)return;var t=e.target,b=t&&t.closest&&(t.closest('#party .featured-art-wrap')?D.getElementById('featured-open'):t.closest('button, a[href^="#"], [role=button]'));if(!b)return;
+    var a=b.matches('a[href^="#"]'),lab=b.getAttribute('aria-label')||'';if(!a&&b.id!=='featured-open'&&!b.hasAttribute('aria-expanded')&&!b.hasAttribute('aria-pressed')&&!/^(Play|Pause)\b/.test(lab))return;
+    still();if(pend&&pend.b===b){pend=null;D.documentElement.classList.remove('press-wait');return;}pend={b:b,s:snap(b),a:a};D.documentElement.classList.add('press-wait');
+    if(!a&&b.animate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))try{pulse=b.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration:900,iterations:Infinity,easing:'ease-in-out'});}catch(x){}},true);
+  function flush(){ready=1;still();D.documentElement.classList.remove('press-wait');var p=pend;pend=null;if(!p||!p.b.isConnected)return;
     if(p.a){var id=p.b.getAttribute('href').slice(1),sec=id&&D.getElementById(id);if(sec&&window.openSection&&!sec.classList.contains('sec-open'))window.openSection(id);return;}
     if(snap(p.b)===p.s)p.b.click();}
-  var n=0;(function wait(){if(window.__mainReady)window.__mainReady.then(function(){setTimeout(flush,0);},flush);else if(++n<300)setTimeout(wait,100);else{ready=1;pend=null;D.documentElement.classList.remove('press-wait');}})();})();</script>   <!-- (gives up after 30s: the main script failed, and the page shows every section open) -->
+  /* (it waits for every script the page runs - window.__allReady - not the main one alone: the menu is opened by the menus' script, which runs after it) */
+  var n=0;(function wait(){var w=window.__allReady;if(w)w.then(function(){setTimeout(flush,0);},flush);else if(++n<300)setTimeout(wait,100);else{ready=1;pend=null;still();D.documentElement.classList.remove('press-wait');}})();})();</script>   <!-- (gives up after 30s: the main script failed, and the page shows every section open) -->
 <script>window.whenIdle=function(f,t){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:t||1500});else setTimeout(f,200);};</script>
 <script data-k-init>window.__errs=[];addEventListener('error',function(e){if(window.__errs.length<8)window.__errs.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno);});setTimeout(function(){document.documentElement.classList.add('fit-late');},2500);(function(r){try{localStorage.removeItem("k-theme")}catch(e){}r.setAttribute("data-theme","dark");r.setAttribute("data-theme-lock","dark");r.classList.add("js","psy","k-inline-search","no-hatch");var h=new Image();h.fetchPriority="low";h.crossOrigin="anonymous";h.onload=function(){r.classList.remove("no-hatch")};(window.__late=window.__late||[]).push(function(){if(document.querySelector("#about .bio-name, #about .bio-tagline"))h.src="/Images/pencil-hatch.webp"})})(document.documentElement)</script><!-- (the pencil texture only shades About's name and tagline, which are pinned for now: it is fetched only when they are on the page, and only after the page has loaded, so it never competes with the stylesheet the first paint waits for) -->
 <!-- (owner, 2026-12-04: "upon reload i still the the old font for the latest release in the featured section ... ensure every font is
