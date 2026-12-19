@@ -984,7 +984,7 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
          the largest thing on the first screen, came at 2.3s; one after the other, the photo comes in under a second and the cover sooner than before.
          At most 2.5s; without scripts the copy in <noscript> shows.) */
       (function(i){i.hidden=false;   /* (hidden in the page itself: without scripts only the <noscript> copy shows) */
-      var d=0;function go(){if(d)return;d=1;if(i.dataset.srcset){i.sizes=i.dataset.sizes||'';i.srcset=i.dataset.srcset;}i.src=i.dataset.src;}
+      var d=0;function go(){if(d)return;d=1;i.fetchPriority='high';if(i.dataset.srcset){i.sizes=i.dataset.sizes||'';i.srcset=i.dataset.srcset;}i.src=i.dataset.src;}
       function h(e){var t=e.target;if(t&&t.classList&&t.classList.contains('hero-split-photo'))go();}
       document.addEventListener('load',h,true);document.addEventListener('error',h,true);setTimeout(go,2500);
       document.addEventListener('DOMContentLoaded',function(){var p=document.querySelector('.hero-split-photo');if(!p||p.complete)go();});})(document.currentScript.previousElementSibling);</script>
@@ -8037,6 +8037,7 @@ function bubble(b){var box=b.closest('.sec-listen, .featured-btns, .rel-listen')
 /* (owner, 2026-12-04, later still: "make the fill of the release titles just be sharpy black rather than the colors" - the
    letters are filled marker black. The cards are dark, so the line round them is now the logo's cream keyline: with a
    black line, as before, black letters could not be seen.) */
+/*@early-fit*/   /* (the titles' gold lettering too - the featured title is drawn by it, and the fitting measures it: also in fit.<hash>.js) */
 var TSH=(function(){var r='max(1.25px, .055em)',a=[],i,t,n=12;
   for(i=0;i<n;i++){t=i/n*6.2832;a.push('calc('+r+' * '+Math.cos(t).toFixed(3)+') calc('+r+' * '+Math.sin(t).toFixed(3)+') 0 #0b0b0d');}
   return a.join(',');})();
@@ -8063,6 +8064,7 @@ function toonTitles(){var src=document.querySelector('#hero-brand .hero-name');i
     if(!el.classList.contains('featured-title')){el.style.setProperty('font-size','clamp(18px, .6vw + 12px, 22px)','important');el.style.setProperty('line-height','1.25');}
     /* (owner, 2026-12-04: "make the font of the featured release in the home section a bit bigger" - 31px before) */
     else{el.style.setProperty('font-size','clamp(32px, 1vw + 22px, 40px)','important');el.style.setProperty('line-height','1.15');}}}
+/*@end-early-fit*/
 var q=0;
 /* (owner, 2026-12-04: "vertically center all the buttons in the row" - rule 83 in system.css tells the story; the values are
    set here because older rules outrank a new stylesheet rule) */
@@ -8126,6 +8128,7 @@ function metaList(){var cs=document.querySelectorAll('#releases-grid > article.r
    badge (and "Now playing", which takes its place) sits between the cover and the name. Play and Download are centred
    under the streaming card and enlarged together until the pair is as wide as the card: each is scaled as a whole -
    width, height, picture and word alike - so neither changes shape.) */
+/*@early-fit*/   /* (from here to the next end mark, and colEq below: also built into fit.<hash>.js, run as soon as the home photo is in - build-fast.py, EARLY FIT) */
 function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.querySelector('.featured-title'),bd=p.querySelectorAll('.featured-badge, .party-eq');
   var fm=p.querySelector('.featured-meta');if(t&&fm)fm.style.setProperty('order',getComputedStyle(t).order,'important');
   /* (owner, 2026-12-06: "put the latest release tag at the top of the featured section again, above the artwork") the badge (and "Now
@@ -8327,6 +8330,7 @@ function heroBalance(){var p=document.getElementById('party'),sec=document.getEl
   up();setInterval(up,1000);})();
 function heroFitSettle(){var aw=document.querySelector('#party .featured-art-wrap');if(!aw)return;aw._grewCol=0;aw._grew=0;if(typeof heroTidy==='function')heroTidy();   /* (heroTidy's "grow into the room left" is measured again here (the cover's own size, a tenth over the layout's, stays as first measured), once the fonts are in, so where it settles no longer depends on how fast the page loaded - an iPad came out 179 or 191) */var seen=[];for(var i=0;i<4;i++){heroFit(true);var w=aw.offsetWidth;if(seen.indexOf(w)>=0)break;seen.push(w);}
   if(seen.length>1&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2))){for(var j=0;j<3&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2));j++)heroFit(true);}if(typeof colEq==='function')colEq();var __st=window.__fitSteps=[];try{heroRow();__st.push('row');heroBalance();__st.push('balance');if(typeof heroNameFit==='function'){heroNameFit();__st.push('name');}}catch(err){__st.push('ERR '+err.message);}var pf=document.getElementById('party');if(pf)pf.classList.add('fit-done');var cim=aw.querySelector('img');if(cim&&cim.getAttribute('srcset')){var cw=Math.ceil(aw.getBoundingClientRect().width);if(cw>0)cim.sizes=cw+'px';}}   /* (the browser picks the cover's file for its real drawn width: it had been told 400px, so a 490-560px cover on a sharp screen got the 800px copy) */
+/*@end-early-fit*/
 addEventListener('resize',function(){if(window.__heroSame)return;var aw=document.querySelector('#party .featured-art-wrap'),p=document.getElementById('party');if(aw)aw._cardW=0;if(p)p._lockK=0;clearTimeout(heroFit._t);heroFit._t=setTimeout(heroFitSettle,320);});
 (function(){try{heroFitSettle();}catch(e){}   /* (one fitting at once, as the page's script first runs, so the first picture of the page is already the fitted one: it was fitted 0.3-0.9s later, and on an iPad held upright the photograph grew 91px and the panel slid down under the reader's eyes - 2026-12-10, "think of all the details of the featured section") */
   /* (a size watcher as well as the resize event, owner 2026-12-16: "still breaks in some window aspect ratios. ensure everything is bulletproof" - an iPad
@@ -8549,6 +8553,7 @@ function titleFit(){var p=document.getElementById('party'),t=p&&p.querySelector(
   if(t._tfF){if(t._tfO)I('font-size',t._tfO);else t.style.removeProperty('font-size');t._tfF=0;}I('width','max-content');I('max-width',room+'px');I('align-self','center');
   var base=parseFloat(getComputedStyle(t).fontSize),one=function(){var r=document.createRange();r.selectNodeContents(t.querySelector('.toon-face')||t);var rs=r.getClientRects(),top=null;for(var i=0;i<rs.length;i++){if(!rs[i].width)continue;if(top===null)top=rs[i].top;else if(Math.abs(rs[i].top-top)>4)return false;}return true;};
   if(one())return;var f=base;if(!t._tfF)t._tfO=t.style.getPropertyValue('font-size');while(f>22&&!one()){f-=1;I('font-size',f+'px');t._tfF=1;}}
+/*@early-fit*/
 function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap'),box=p.querySelector('.featured-btns')||p.querySelector('.f-actions'),fa=p.querySelector('.f-actions');if(!aw||!box||!fa)return;
   var cw=aw.getBoundingClientRect().width,bw=box.getBoundingClientRect().width,fw=fa.getBoundingClientRect().width;if(!cw||!bw)return;
   var W=Math.round(Math.max(cw,bw));if(Math.abs(bw-W)>.5||Math.abs(fw-W)>.5){[box,fa].forEach(function(e){var z=parseFloat(getComputedStyle(e).zoom)||1;e.style.setProperty('width',(W/z).toFixed(2)+'px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('box-sizing','border-box','important');});}   /* (in the item's own units: on a large screen the column is drawn 1.25x) */
@@ -8558,6 +8563,7 @@ function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.qu
   if(cw<W-.5&&aw._grewCol!==gk){   /* (its own marker: it shared _grew with heroTidy's "grow into the room left", each overwrote the other's, and both ran again on every pass - the cover jumped about) */var before=p.scrollHeight>p.clientHeight+1,ow=aw.style.getPropertyValue('width'),oh=aw.style.getPropertyValue('height');var az=parseFloat(getComputedStyle(aw).zoom)||1;aw.style.setProperty('width',(W/az).toFixed(2)+'px','important');aw.style.setProperty('height',(W/az).toFixed(2)+'px','important');
     if((!before&&p.scrollHeight>p.clientHeight+1)||(fa.getBoundingClientRect().bottom+scrollY>(typeof heroVh==='function'?heroVh():innerHeight))){aw.style.setProperty('width',ow,'important');aw.style.setProperty('height',oh,'important');}aw._grewCol=gk;}   /* ("fits on the first screen" is judged by the page position, the same at any scroll: it was only checked at the very top, so once scrolled the cover grew - 191 to 400px on an iPad - and shrank back at the top; owner, 2026-12-08) */   /* (the cover grows only if Play and Download still fit on the first screen. It tries again whenever the column's width or the panel's height changes - it had tried once only, early, while the Listen-on card still stood round the streaming buttons and took the room: owner, 2026-12-08, "keep polishing the featured section") */
 }
+/*@end-early-fit*/
 addEventListener('resize',function(){if(window.__heroSame)return;var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap');if(aw){aw._grew=0;aw._grewCol=0;}[p.querySelector('.featured-btns'),p.querySelector('.f-actions')].forEach(function(e){if(e)e.style.removeProperty('translate');});});
 var MARK_STEPS=[tlNames,btnEdge,glass,listenLeft,kitTidy,toonTitles,centreBtns,oneWatch,plates,nameLetters,confettiClear,uiTitles,toggles,metaList,heroTidy,featTidy,heroFit,heroEq,colEq,titleFit,mpYt,apart,balance,labels,tileAlign];   /* (the tidy-up's steps, in order: see mark, and markFirst below) */
 function mark(){q=0;for(var si=0;si<MARK_STEPS.length;si++)MARK_STEPS[si]();markRest();}

@@ -344,6 +344,28 @@ if _plain:
             if _old != _kit_out: os.remove(_old)
         open(_kit_out, "w").write(_kit_min)
         js_src = re.sub(r"/\*@lazy-kit\*/.*?/\*@end-lazy-kit\*/", "", js_src, flags=re.S)
+    # EARLY FIT (2026-12-18, "polish"): the home panel's fitting - its cover, words and Expand sized to the room - is marked /*@early-fit*/ ...
+    # /*@end-early-fit*/ in index-src and also built into a small file of its own, which the loader runs as soon as the home photo is in. The
+    # panel waits unseen for its first fitting (so it never appears at a stand-in size and then grows); on a slow phone that waited for the
+    # main script, ~3s, and half the first screen stood empty for two seconds after the photo. The main script keeps its copy for every
+    # later fitting (resizes, fonts) and comes to the same sizes.
+    global _fit_out
+    _fit_out = None
+    _ef = re.findall(r"/\*@early-fit\*/(.*?)/\*@end-early-fit\*/", js_src, flags=re.S)
+    if _ef:
+        import subprocess as _sp1
+        _fonts = "\n".join(re.search(r"^var %s=[^\n]*;" % n, js_src, re.M).group(0) for n in ("UIF", "APF"))
+        # (the titles' lettering first - it changes the featured title's box, which the fitting measures - then the fitting; then the column is
+        # shown: its colours and buttons are already as they will be, so it no longer waits for the main script's tidy-up, .tidy)
+        _fit_src = ("(function(){" + _fonts + "\n" + "\n".join(_ef) + "\ntry{toonTitles()}catch(e){}try{heroFitSettle()}catch(e){}"
+                    "var p=document.getElementById('party');if(p&&p.classList.contains('fit-done'))p.classList.add('tidy');})();")
+        assert "function heroFitSettle(" in _fit_src and "function colEq(" in _fit_src
+        _fit_min = _sp1.run([_esb0, "--minify", "--target=es2020", "--legal-comments=none"], input=_fit_src, capture_output=True, text=True, check=True).stdout
+        _fit_out = "fit.%s.js" % __import__('hashlib').sha256(_fit_min.encode()).hexdigest()[:8]
+        for _old in __import__('glob').glob("fit.*.js"):
+            if _old != _fit_out: os.remove(_old)
+        open(_fit_out, "w").write(_fit_min)
+        print(f"Wrote {_fit_out}: {len(_fit_min)//1024}KB")
         js_src = ("var _kpdlg=null,__kitP=null;function __kitLoad(){return __kitP||(__kitP=new Promise(function(ok,no){"
                   "var s=document.createElement('script');s.src='/" + _kit_out + "';s.onload=ok;"
                   "s.onerror=function(){__kitP=null;s.remove();no(new Error('kit'))};document.head.appendChild(s)}))}"
@@ -419,7 +441,7 @@ _loader = ('<script>(function(s){var d=document,done=0;function nojs(){d.documen
            # (2026-12-18: the page's content, its own file now - window.__dataUrl, scripts/prerender.py - is fetched then too and put back as
            # the data-all block before the main script runs; if it does not come, the main script fetches the content files itself)
            'function dp(){var u=window.__dataUrl;if(u&&!window.__dataP)window.__dataP=fetch(u).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var x=d.createElement("script");x.type="application/json";x.id="data-all";x.textContent=t;d.body.appendChild(x)}).catch(function(){});return window.__dataP||Promise.resolve()}'
-           '(function(){function p(){dp();s.forEach(function(u){var l=d.createElement("link");l.rel="preload";l.as="script";l.href=u;d.head.appendChild(l)})}var i=d.querySelector(".hero-split-photo");if(i&&!i.complete){i.addEventListener("load",p);i.addEventListener("error",p)}else p()})();'
+           '(function(){function p(){dp();' + (('if(!window.__fitGo){window.__fitGo=1;var f=d.createElement("script");f.src="' + _fit_out + '";d.body.appendChild(f)}') if globals().get('_fit_out') else '') + 's.forEach(function(u){var l=d.createElement("link");l.rel="preload";l.as="script";l.href=u;d.head.appendChild(l)})}var i=d.querySelector(".hero-split-photo");if(i&&!i.complete){i.addEventListener("load",p);i.addEventListener("error",p)}else p()})();'
            '(window.__css||Promise.resolve()).then(dp,dp).then(start,start)})(' + __import__("json").dumps(_late) + ')</script>')
 html = html.replace("</body>", _loader + "\n</body>", 1)
 print(f"Wrote {p_out}: {len(_p)//1024}KB")
