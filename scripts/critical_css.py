@@ -73,7 +73,8 @@ EMIT = r'''(keep) => {
     let s = '';
     for (let i = 0; i < rules.length; i++) {
       const r = rules[i], p = path.concat(i).join('.');
-      if (r instanceof CSSFontFaceRule || (window.CSSPropertyRule && r instanceof CSSPropertyRule)) { s += r.cssText; continue; }
+      if (r instanceof CSSFontFaceRule) { if (/^["']?Logo["']?$/.test(r.style.getPropertyValue('font-family').trim())) s += r.cssText; continue; }   // (2026-12-18, "sub 1 second": only the name's face here; the others come with the full stylesheet, after the home photo - the text shows in the system face until then, which on an iPhone is SF itself)
+      if (window.CSSPropertyRule && r instanceof CSSPropertyRule) { s += r.cssText; continue; }
       if (window.CSSLayerStatementRule && r instanceof CSSLayerStatementRule) { s += r.cssText; continue; }   // (the order of the cascade layers - scripts/css_layers.py - must come first here too)
       if (r instanceof CSSKeyframesRule) { s += '\u0000KF:' + r.name + '\u0000' + r.cssText + '\u0001'; continue; }
       if (r instanceof CSSStyleRule) { if (K.has(p)) { s += r.cssText; } continue; }
@@ -164,7 +165,7 @@ def main():
     # (2026-12-18: the home page's first screen draws only the Logo and UI faces - the three small fonts preloaded for pages
     # opened at a section (Vast Shadow, j.d, National Park) are not preloaded here: they took 36 KB of a slow phone's line
     # while the home photo was still coming. The section pages, copied from index.html before this step, keep them.)
-    html = re.sub(r'<link rel="preload" href="Fonts/subsetted/(?:j\.d|NationalPark-VF|VastShadow-Regular)\.woff2"[^>]*>\n?', '', html)
+    html = re.sub(r'<link rel="preload" href="Fonts/subsetted/(?:j\.d|NationalPark-VF|VastShadow-Regular|SF-Pro)\.woff2"[^>]*>\n?', '', html)
     open(path, 'w', encoding='utf-8').write(html)
     print(f'Critical CSS: {n} rules, {len(css) // 1024} KB inline (full stylesheet {full // 1024} KB, now loaded without blocking)')
 

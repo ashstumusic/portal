@@ -294,12 +294,18 @@ def render_kit_shell(page):
 def inject_featured(page, rel, rel_idx=0):
     if not rel:
         return page
+    # (the cover is filled in once the home photo is in - data-src/data-srcset, the script after it in index-src.html - and a plain copy
+    # sits in <noscript> for a page without scripts: 2026-12-18)
+    _srcset = (f'{esc(rel["art"].replace(" ", "%20"))} 504w, {esc(rel["art2x"].replace(" ", "%20"))} 800w' + (f', {esc(rel["art3x"].replace(" ", "%20"))} {int(rel["art3w"])}w' if rel.get('art3x') else '')) if rel.get('art2x') else ''
+    _sizes = '(max-width: 767px) 240px, 490px'
     page = re.sub(
-        r'(<img src=")[^"]*(" alt=")[^"]*("\s*class="featured-art featured-art-rounded")',
-        # (a sharper copy for high-resolution screens, when the release has one: the same files the album cards use)
-        lambda m: m.group(1) + esc(rel['art'])
-        + (f'" srcset="{esc(rel["art"].replace(" ", "%20"))} 504w, {esc(rel["art2x"].replace(" ", "%20"))} 800w' + (f', {esc(rel["art3x"].replace(" ", "%20"))} {int(rel["art3w"])}w' if rel.get('art3x') else '') + '" sizes="(max-width: 767px) 240px, 490px' if rel.get('art2x') else '')
-        + m.group(2) + esc(rel['name']) + m.group(3),
+        r'<img data-src="[^"]*" alt="[^"]*"(\s*class="featured-art featured-art-rounded")',
+        lambda m: '<img data-src="' + esc(rel['art']) + '"' + (f' data-srcset="{_srcset}" data-sizes="{_sizes}"' if _srcset else '') + f' alt="{esc(rel["name"])}"' + m.group(1),
+        page, count=1,
+    )
+    page = re.sub(
+        r'<noscript><img src="[^"]*" alt="[^"]*"(\s*class="featured-art featured-art-rounded")',
+        lambda m: '<noscript><img src="' + esc(rel['art']) + '"' + (f' srcset="{_srcset}" sizes="{_sizes}"' if _srcset else '') + f' alt="{esc(rel["name"])}"' + m.group(1),
         page, count=1,
     )
     page = re.sub(
@@ -419,7 +425,14 @@ def main():
     if comps:
         ld = json.dumps({'@context': 'https://schema.org', '@graph': comps}, ensure_ascii=False).replace('</', '<\\/')
         # (at the end of the page, not in the head: 48KB there held back the stylesheet and the first paint)
-        page = page.replace('</body>', f'<script type="application/ld+json" id="lyrics-ld">{ld}</script>\n</body>', 1)
+        # (2026-12-18, "sub 1 second": not in the page at all - its 48 KB came down the line beside the home photo. Its own file, put
+        # into the page when the page has loaded and is idle; search engines that run the page still read it. Song pages drop it.)
+        import hashlib, glob as _g
+        _ldf = f"lyrics-ld.{hashlib.sha256(ld.encode()).hexdigest()[:8]}.json"
+        for _o in _g.glob('lyrics-ld.*.json'):
+            if _o != _ldf: os.remove(_o)
+        open(_ldf, 'w', encoding='utf-8').write(ld)
+        page = page.replace('</body>', '<script id="lyrics-ld-src">addEventListener("load",function(){(window.requestIdleCallback||setTimeout)(function(){fetch("/' + _ldf + '").then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var x=document.createElement("script");x.type="application/ld+json";x.id="lyrics-ld";x.textContent=t;document.body.appendChild(x)}).catch(function(){})},{timeout:5000})})</script>\n</body>', 1)
     page = inject_container(page, 'video-grid', 'video-grid', videos_html)
     featured = next((r for r in releases if r.get('featured')), releases[0] if releases else None)
     page = inject_featured(page, featured, releases.index(featured) if featured else 0)
@@ -437,7 +450,15 @@ def main():
         'keys': song_words(releases, lyrics),
     }
     payload = json.dumps(combined, separators=(',', ':')).replace('</', '<\\/')
-    blocks = f'<script type="application/json" id="data-all">{payload}</script>'
+    # (2026-12-18, "sub 1 second": the content is its own file, fetched when the home photo is in - with the full stylesheet - and put
+    # back into the page as the same data-all block before the main script runs (the loader, build-fast.py). In the page it was 62 KB
+    # coming down the line beside the photo. One file for every page, so the browser keeps it.)
+    import hashlib, glob as _g
+    _df = f"data.{hashlib.sha256(payload.encode()).hexdigest()[:8]}.json"
+    for _o in _g.glob('data.*.json'):
+        if _o != _df and _o != 'data.json': os.remove(_o)
+    open(_df, 'w', encoding='utf-8').write(payload)
+    blocks = f'<script>window.__dataUrl="/{_df}"</script>'
     # The data must sit BEFORE the script that reads it (readEmbedded('data-all') runs as that script executes).
     # It used to go before the last <script> on the page, which stopped being the main one once later scripts were
     # added: the page then never found its own data, always waited on the three .json requests, and lost its

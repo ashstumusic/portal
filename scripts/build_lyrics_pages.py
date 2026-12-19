@@ -368,6 +368,7 @@ def clone_page(title, description, url, art, alt, jsonld, extra, deep_key, song_
         # out, so 36 song pages are not 36 near-copies of the homepage.
         h = re.sub(r'<details class="rel-lyrics-static"[^>]*>.*?</details>', '', h, flags=re.S)
         h = re.sub(r'<script type="application/ld\+json" id="lyrics-ld">.*?</script>\n?', '', h, count=1, flags=re.S)
+        h = re.sub(r'<script id="lyrics-ld-src">.*?</script>\n?', '', h, count=1, flags=re.S)
         # The homepage's own structured data describes its videos and its contact section; a song page is about
         # neither, so those entries are left out here (the artist, the site and the album stay).
         def _trim(m):
