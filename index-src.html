@@ -7092,9 +7092,81 @@ window._xfSnap=function(el){if(!el||!el.getClientRects().length)return null;var 
   src.forEach(function(e,i){var d=dst[i];if(!d||!d.style)return;var cs=getComputedStyle(e);P.forEach(function(k){d.style.setProperty(k,cs.getPropertyValue(k),'important');});if(d.removeAttribute)d.removeAttribute('id');});
   /* (and where each of its parts sits, as well as how it looks: once the album has changed shape the page lays the details out differently,
      and the copy's lines spread 33px lower, over the Listen-on plate) */
-  var er=el.getBoundingClientRect();[].forEach.call(el.children,function(ch,i){var d=c.children[i];if(!d||!ch.getClientRects().length)return;var q=ch.getBoundingClientRect();
-    ['position:absolute','margin:0','top:'+(q.top-er.top)+'px','left:'+(q.left-er.left)+'px','width:'+q.width+'px','height:'+q.height+'px','transform:none','translate:none'].forEach(function(x){var k=x.split(':');d.style.setProperty(k[0],k.slice(1).join(':'),'important');});});
+  /* (2026-12-18, "polish the expand/close buttons ... and the surrounding card": every part that shows something - a run of words, the
+     title's lettering - is pinned where it stood, not only the details' own children: in the open album the line with "LP Album" and the date
+     is display: contents, with no box of its own, so it was never pinned, and in the copy its words fell onto the title while "9 tracks" sat
+     22px low - for a tenth of a second as an album shut on a wide screen, the details showed jumbled before they faded) */
+  var er=el.getBoundingClientRect(),F=['font-size','font-weight','font-family','font-style','letter-spacing','color','-webkit-text-fill-color','text-transform','line-height','text-shadow','font-variant-numeric'],
+    walk=function(s,d){if(s.nodeType===3){var t=s.textContent;if(!t.trim()||!d.parentNode)return;var rg=document.createRange();rg.selectNodeContents(s);var q=rg.getBoundingClientRect();if(!q.width){d.textContent='';return;}
+        var sp=document.createElement('span'),cs=getComputedStyle(s.parentNode),many=rg.getClientRects().length>1;sp.textContent=t;
+        F.forEach(function(k){sp.style.setProperty(k,cs.getPropertyValue(k),'important');});
+        ['position:absolute','margin:0','padding:0','display:block','top:'+(q.top-er.top)+'px','left:'+(q.left-er.left)+'px','width:'+Math.ceil(q.width+1)+'px','white-space:'+(many?'normal':'nowrap')].forEach(function(x){var k=x.split(':');sp.style.setProperty(k[0],k.slice(1).join(':'),'important');});
+        d.parentNode.replaceChild(sp,d);return;}
+      if(s.nodeType!==1||!d||d.nodeType!==1)return;
+      if(s.classList.contains('toon-wrap')||s.tagName==='svg'||s.tagName==='IMG'){if(!s.getClientRects().length)return;var b=s.getBoundingClientRect();
+        ['position:absolute','margin:0','top:'+(b.top-er.top)+'px','left:'+(b.left-er.left)+'px','width:'+b.width+'px','height:'+b.height+'px','transform:none','translate:none'].forEach(function(x){var k=x.split(':');d.style.setProperty(k[0],k.slice(1).join(':'),'important');});pinned.push(d);return;}
+      var sk=[].slice.call(s.childNodes),dk=[].slice.call(d.childNodes);for(var n=0;n<sk.length;n++)walk(sk[n],dk[n]);},pinned=[];
+  /* (2026-12-18, "polish the expand/close buttons ... and the surrounding card": each run of words in the copy is its own piece, set exactly where
+     those words stood - and the title's lettering, and any picture. Only the details' own children were pinned before: in the open album the line
+     with "LP Album" and the date has no box of its own (display: contents), and in the copy its words fell onto the title and "9 tracks" sat 22px
+     low - jumbled for a tenth of a second as an album shut on a wide screen, before they faded.) */
+  [].slice.call(el.childNodes).forEach(function(n,k){walk(n,c.childNodes[k]);});
+  /* (what holds them takes no part: no offset, no transform of its own to carry them off) */
+  [].forEach.call(c.querySelectorAll('*'),function(d){if(d.style.getPropertyValue('position')==='absolute'||pinned.some(function(p){return p!==d&&p.contains(d);}))return;d.style.setProperty('position','static','important');d.style.setProperty('transform','none','important');d.style.setProperty('translate','none','important');});
   c.setAttribute('aria-hidden','true');c.setAttribute('inert','');c.classList.add('xf-ghost');return {c:c,r:er};};
+/* A BUTTON THAT CHANGES WHEN PRESSED CHANGES IN A MOMENT, NOT AN INSTANT (owner, 2026-12-18: "polish the expand/close buttons upon expanding
+   and closing"). Expand became Close - slate to red, the arrow turned over, the word swapped - in a single frame at the press, while the card it
+   belongs to glides open over the next half second; shutting, the bar said Expand over songs still showing. Now the face it had is laid over it
+   as it was and fades out (0.38s) while the new face shows through, and the arrow turns from where it pointed to where it points now. Any of
+   these buttons, whatever changed them; the copy takes no presses and is gone at the end. Not with reduced motion or effects off. */
+(function(){var SEL='.rel-tl-toggle, .sec-toggle, .epk-show, button.rel-lyrics-toggle',D=380,E='cubic-bezier(.4,0,.2,1)',root=document.documentElement;
+  var still=function(){return (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||root.classList.contains('psy-calm');};
+  var F=['font-family','font-size','font-weight','font-style','letter-spacing','line-height','text-transform','color','-webkit-text-fill-color','text-shadow'];
+  var ang=function(v){var m=/(-?[\d.]+)deg/.exec(v||'');return m?parseFloat(m[1]):0;};
+  /* (where a picture points: its rotate and its transform together - the phone's arrow is turned by a transform, the wide screen's by rotate) */
+  var turn=function(e){var c=getComputedStyle(e),m=/matrix\(([^)]+)\)/.exec(c.transform||''),t=0;if(m){var v=m[1].split(',').map(parseFloat);t=Math.atan2(v[1],v[0])*180/Math.PI;}return ang(c.rotate)+t;};
+  /* (words for screen readers only - clipped to nothing - are not part of the face) */
+  var hid=function(e,b){for(var x=e;x&&x!==b;x=x.parentElement){if(x.classList&&x.classList.contains('sr-only'))return true;var c=getComputedStyle(x);if((c.clip&&c.clip!=='auto')||(c.clipPath&&c.clipPath!=='none'))return true;}return false;};
+  /* (the old face as it was drawn: its colours, and each word and picture pinned where it stood - not rebuilt from the button's layout) */
+  var snap=function(b){var cs=getComputedStyle(b),br=b.getBoundingClientRect(),bw=parseFloat(cs.borderTopWidth)||0,bl=parseFloat(cs.borderLeftWidth)||0,bits=[];
+    var w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,null),n;
+    while((n=w.nextNode())){if(n.nodeType===3){var t=n.textContent;if(!t.trim())continue;var rg=document.createRange();rg.selectNodeContents(n);var q=rg.getBoundingClientRect();if(!q.width||!q.height)continue;
+        var pc=getComputedStyle(n.parentNode);if(pc.visibility==='hidden'||+pc.opacity===0||hid(n.parentNode,b))continue;bits.push({t:t,q:q,f:F.map(function(k){return pc.getPropertyValue(k);})});}
+      else if(n.tagName==='svg'){var c2=getComputedStyle(n),q2=n.getBoundingClientRect();if(!q2.width||c2.visibility==='hidden'||+c2.opacity===0||hid(n,b))continue;bits.push({svg:n.outerHTML,q:q2,rot:turn(n),col:c2.color,fill:c2.fill,stroke:c2.stroke});}}
+    return {txt:b.textContent,img:cs.backgroundImage,bg:cs.backgroundColor,sh:cs.boxShadow,rad:Math.max(0,parseFloat(cs.borderTopLeftRadius)-bw)+'px',x:br.left+bl,y:br.top+bw,bits:bits,
+      sv:[].slice.call(b.querySelectorAll('svg')).map(turn)};};
+  var put=function(e,list){list.forEach(function(x){var k=x.split(':');e.style.setProperty(k[0],k.slice(1).join(':'),'important');});};
+  /* (the old face is taken as the press begins - finger or mouse down, Enter or Space - not at the click: by then part of the change has been made,
+     and the copy showed the old word in the new colours with the arrow already turned) */
+  var early=function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest(SEL);if(!b||b._morph)return;if(ev.type==='keydown'&&ev.key!=='Enter'&&ev.key!==' ')return;b._was=snap(b);b._wasT=performance.now();};
+  document.addEventListener('pointerdown',early,true);document.addEventListener('keydown',early,true);
+  document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest(SEL);if(!b||still()||!b.animate||b._morph)return;var was=(b._was&&performance.now()-b._wasT<2500)?b._was:snap(b);b._was=null;
+    requestAnimationFrame(function(){if(!b.isConnected)return;var cs=getComputedStyle(b);if(b.textContent===was.txt&&cs.backgroundImage===was.img&&cs.backgroundColor===was.bg)return;
+      var br=b.getBoundingClientRect(),dx=br.left+(parseFloat(cs.borderLeftWidth)||0)-was.x,dy=br.top+(parseFloat(cs.borderTopWidth)||0)-was.y;   /* (where the button stands now, should it have moved) */
+      /* (the two faces' colours are layers under the words, one fading out as the other comes in, and the button's own colour stands aside meanwhile:
+         many faces are see-through - a Lyrics button shut is a faint tint over the card - and laid over the new face the old one could not hide it) */
+      var nbg=cs.backgroundColor,nimg=cs.backgroundImage,keep=['background-color','background-image','isolation','position'].map(function(k){return [k,b.style.getPropertyValue(k),b.style.getPropertyPriority(k)];});
+      var layer=function(bg,img){var l=document.createElement('span');l.setAttribute('aria-hidden','true');put(l,['position:absolute','inset:0','margin:0','padding:0','border:0','display:block','border-radius:'+was.rad,'pointer-events:none','z-index:-1','background-color:'+bg,'background-image:'+img,'transform:none','translate:none']);return l;};
+      var lo=layer(was.bg,was.img),ln=layer(nbg,nimg),o=document.createElement('span');o.className='btn-was';o.setAttribute('aria-hidden','true');
+      put(o,['position:absolute','inset:0','margin:0','padding:0','border:0','display:block','pointer-events:none','z-index:3','overflow:visible','background:none','transform:none','translate:none']);
+      was.bits.forEach(function(it){var e;if(it.svg){var h=document.createElement('span');h.innerHTML=it.svg;e=h.firstChild;if(!e)return;e.removeAttribute('style');e.removeAttribute('class');put(e,['display:block','overflow:visible','rotate:'+it.rot+'deg','color:'+it.col,'fill:'+it.fill,'stroke:'+it.stroke,'transform:none','margin:0']);}
+        else{e=document.createElement('span');e.textContent=it.t;F.forEach(function(k,i){e.style.setProperty(k,it.f[i],'important');});put(e,['white-space:nowrap','display:block','padding:0','margin:0']);}
+        put(e,['position:absolute','left:'+(it.q.left-was.x-dx)+'px','top:'+(it.q.top-was.y-dy)+'px','width:'+it.q.width+'px','height:'+it.q.height+'px']);if(e.removeAttribute)e.removeAttribute('id');o.appendChild(e);});
+      var pos=cs.position==='static';put(b,['background-color:transparent','background-image:none','isolation:isolate']);if(pos)put(b,['position:relative']);
+      b.insertBefore(ln,b.firstChild);b.insertBefore(lo,ln.nextSibling);b.appendChild(o);b._morph=1;
+      var a=lo.animate([{opacity:1},{opacity:0}],{duration:D,easing:E,fill:'forwards'});ln.animate([{opacity:0},{opacity:1}],{duration:D,easing:E,fill:'forwards'});
+      /* (the words do not cross: the old ones go in the first half, the new come in after, while the colour passes from one to the other) */
+      o.animate([{opacity:1},{opacity:0}],{duration:D*.5,easing:'ease-out',fill:'forwards'});
+      /* (by a filter, not opacity: the stylesheet holds some words' opacity with !important, which an animation cannot pass) */
+      [].forEach.call(b.children,function(e){if(e!==o&&e!==lo&&e!==ln&&e.animate)e.animate([{filter:'opacity(0)'},{filter:'opacity(0)',offset:.3},{filter:'opacity(1)'}],{duration:D,easing:'ease-in-out'});});
+      /* (the arrow turns: the new one starts where the old one pointed) */
+      var nv=[].slice.call(b.querySelectorAll('svg')).filter(function(e){return !o.contains(e);});
+      nv.forEach(function(e,i){var from=was.sv[i];if(from==null)return;var d=((from-turn(e))%360+540)%360-180;if(Math.abs(d)<1)return;var r0=ang(getComputedStyle(e).rotate);try{e.animate([{rotate:(r0+d)+'deg'},{rotate:r0+'deg'}],{duration:D+80,easing:E});}catch(x){}});
+      /* (the button's own colour back as it is now: if the page wrote a new one meanwhile, that one stays) */
+      var done=function(){if(!b._morph)return;b._morph=0;o.remove();lo.remove();ln.remove();
+        keep.forEach(function(x){var k=x[0],cur=b.style.getPropertyValue(k),ours=k==='background-color'?'transparent':k==='background-image'?'none':k==='isolation'?'isolate':(pos?'relative':null);
+          if(ours===null||cur!==ours)return;if(x[1])b.style.setProperty(k,x[1],x[2]);else b.style.removeProperty(k);});};
+      a.onfinish=done;a.oncancel=done;setTimeout(done,D+1500);});},true);})();
 window._xfade=function(el,snap,dur){if(!el||!snap||!el.parentElement||!window._geAdd)return null;var c=snap.c,K=el.parentElement;
   /* (the copy moves exactly as the new details do - the same glide - and both fade by the glides' own clock, so neither shows early or
      stays late, however the page stalls) */
