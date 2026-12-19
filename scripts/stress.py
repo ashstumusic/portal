@@ -17,6 +17,7 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   storage  saved settings that throw or are full; the content file arriving as an error page, cut short or empty
   failures contact form send failing/refused/working, a video file missing, the press kit's files missing: each says so, nothing left busy
   flows    a search for a song leads to it; a phone turned sideways and back with an album open; Back and Forward
+  bounce   each album opened and shut at 4 sizes, at normal and 4x slowed CPU: every Listen-on row and button row moves one way only, never after
 Needs: playwright for Python and Google Chrome.
 """
 import functools, http.server, json, os, re, socketserver, sys, threading, time
@@ -571,9 +572,52 @@ def check_flows(br, url):
     return fails
 
 
+TRACK = """() => { window.__rows = []; const t0 = performance.now(), cards = [...document.querySelectorAll('#releases-grid > .rel-card')];
+  const f = () => { window.__rows.push([performance.now() - t0, !!document.querySelector('.fold-now, .fold-ghost, .xf-ghost') || (window._glidesOn || 0) > 0, cards.map(c => { const l = c.querySelector('.rel-listen'), b = c.querySelector('.rel-btns'), r = l ? l.getBoundingClientRect() : null, q = b ? b.getBoundingClientRect() : null;
+      return r ? [r.left, r.top, r.width, r.height, q ? q.top : 0] : null; })]); if (performance.now() - t0 < 3000) requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
+
+
+def check_bounce(br, url):
+    """Every album's Listen-on row and buttons, frame by frame, as an album opens and shuts: they may move in one direction only, and nothing
+    may move once the glide is over (the "streaming row bounces after closing" class: parts measured before the album had its final shape)."""
+    fails = []
+    for w, h in [(390, 844), (820, 1180), (1280, 800), (1920, 1080)]:
+        for thr in (1, 4):
+            p = Page(br, url, w, h)
+            try:
+                p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(1200)
+                if thr > 1: p.ctx.new_cdp_session(p.pg).send('Emulation.setCPUThrottlingRate', {'rate': thr})
+                for idx in (2, 3, 1):
+                    sel = f'#music .rel-card:nth-of-type({idx}) .rel-tl-toggle'
+                    for step in ('open', 'close'):
+                        p.js("(s)=>document.querySelector(s).scrollIntoView({block:'center',behavior:'instant'})", sel); p.pg.wait_for_timeout(600 * thr)
+                        xy = p.js("(s)=>{const q=document.querySelector(s).getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]}", sel)
+                        p.js(TRACK); (p.pg.touchscreen.tap if p.mob else p.pg.mouse.click)(*xy); p.pg.wait_for_timeout(3200 + 400 * thr)
+                        F = p.js('window.__rows')
+                        for ci in range(len(F[0][2])):
+                            seq = [(t, g, c[ci]) for t, g, c in F if c[ci]]
+                            if len(seq) < 3: continue
+                            # (frame to frame: vertical move, height change, button row move; 'quiet' when no glide ran in either frame)
+                            dys = [(t1, round(b[1] - a[1], 2), round(b[3] - a[3], 2), round(b[4] - a[4], 2), not g0 and not g1) for (t0, g0, a), (t1, g1, b) in zip(seq, seq[1:])]
+                            mv = [d for d in dys if abs(d[1]) > .6 or abs(d[2]) > .6 or abs(d[3]) > .6]
+                            if not mv: continue
+                            started = any(g for t, g, c in seq)
+                            ys = [d[1] for d in mv if abs(d[1]) > .6]
+                            rev = sum(1 for a, b in zip(ys, ys[1:]) if a * b < 0)
+                            late = [d[:4] for d in mv if d[4] and started and d[0] > seq[[i for i, x in enumerate(seq) if x[1]][-1]][0]]
+                            tag = f'{w}x{h}{" cpu" + str(thr) + "x" if thr > 1 else ""} {step} album {idx}: album {ci + 1}'
+                            if rev: fails.append(f'{tag} Listen-on row reverses {rev}x: {[d[1] for d in mv][:12]}')
+                            if late: fails.append(f'{tag} moves after its glide was over: {late[:3]}')
+                            if any(abs(d[2]) > .6 for d in mv[1:]): fails.append(f'{tag} Listen-on row changes height mid-glide: {[d[2] for d in mv[1:] if abs(d[2]) > .6][:4]}')
+                fails += [f'{w}x{h}: {e}' for e in p.errs]
+            except Exception as e: fails.append(f'{w}x{h}: crashed: {str(e)[:160]}')
+            finally: p.close()
+    return fails
+
+
 CHECKS = {'errors': check_errors, 'layout': check_layout, 'hammer': check_hammer, 'network': check_network,
           'inputs': check_inputs, 'keys': check_keys, 'links': check_links, 'media': check_media, 'storage': check_storage,
-          'failures': check_failures, 'flows': check_flows}
+          'failures': check_failures, 'flows': check_flows, 'bounce': check_bounce}
 
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright

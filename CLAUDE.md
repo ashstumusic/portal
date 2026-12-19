@@ -1,6 +1,6 @@
 # ashstu.art — maintenance rules (pass/fail)
 1. Build `python3 build-fast.py && python3 scripts/prerender.py`; `git add -A` and every new hashed file (styles, main, kinetic, psyche, kit, fit .js, data.*.json, lyrics-ld.*.json) is staged, or FAIL.
-2. `python3 scripts/stress.py` prints PASS for all 11 checks (errors, layout 320-2560px and resized, hammer incl. reduced motion, network/slow phone, inputs, keys, links, media, storage, failures, flows) before every push; a new bug class gets a check there first, or FAIL.
+2. `python3 scripts/stress.py` prints PASS for all 12 checks (errors, layout 320-2560px and resized, hammer incl. reduced motion, network/slow phone, inputs, keys, links, media, storage, failures, flows, bounce: no Listen-on or button row reverses or moves after a glide, at 1x and 4x CPU) before every push; a new bug class gets a check there first, or FAIL.
 3. `python3 scripts/visual_gate.py check <dir outside repo>` passes (record before, check after; only intended changes differ), or FAIL.
 4. Built CSS grows > 2 KB without a new feature, or JS > 5 KB, = FAIL. Measure live (ashstu.art), not the local server.
 5. No new `!important`, no specificity boosters (`:not(#…)`, repeated ids/classes), no new cascade layers, no new `<style>` in the head.
