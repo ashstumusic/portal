@@ -185,6 +185,13 @@ def bucket_selector(sel):
             for kk in keys:
                 mine = [a.strip() for a, ks in zip(args, akeys) if kk in ks]
                 body = '' if mine == [kk] else ':where(' + ','.join(mine) + ')'
+                # (2026-12-18, "500x": an entry that is just an id or a class is written as itself, padded only by the weight it lacks -
+                # `#a:not(#_)`-style padding stays, the key is no longer hidden in :where(). The same elements, the same weight; but under
+                # a :has() a key inside :where() is one the browser cannot use, and `.mp-bar:has(..) > .mp-actions > :where(#lb-yt):not(#_)`
+                # made any element added inside an album restyle the whole album, 635 parts.)
+                if t.startswith(':is(') and mine == [kk] and (re.fullmatch(r'[#.][\w-]+', kk) or (re.fullmatch(r'[a-z][\w-]*', kk) and (not head or head[-1] in ' >+~('))):   # (a tag only where it can lead its compound)
+                    top = max(specificity(a) for a in args); d = tuple(x - y for x, y in zip(top, specificity(kk)))
+                    if min(d) >= 0: out.append(head + kk + _pad(d) + rest); continue
                 out.append(head + ':where(' + kk + ')' + body + pad + rest)
             return out
     return [sel]
@@ -223,6 +230,44 @@ def expand_ancestor_list(sel):
     return out
 
 
+_GUARD = ':where(:root:not(.touch) *)'
+
+
+def hoist_touch_guard(sel):
+    """(2026-12-18, "500x") A mouse-only guard written inside :has() - `X:has(.b:hover:where(:root:not(.touch) *))` - is said once, outside:
+    `:where(:root:not(.touch)) X:has(.b:hover)`. The same elements match (the guard is about the page's root either way) and :where() weighs
+    nothing, so nothing in the cascade moves. Why: with the `*` inside :has(), the browser could not tell what an element added inside the
+    card might change, and restyled the whole album each time - a song row's colour layer added as an album opened cost a slow phone 85ms.
+    Only where every choice in the :has() carries the guard, and none is a focus state (those must still work on a touch screen)."""
+    if ':has(' not in sel or _GUARD not in sel: return sel
+    out, i, moved = '', 0, False
+    while True:
+        j = sel.find(':has(', i)
+        if j < 0: out += sel[i:]; break
+        k = _match_close(sel, j + 4)
+        arg = sel[j + 5:k - 1]
+        parts = _split_top(arg, ',')
+        if ':focus' not in arg and parts and all(_GUARD in x for x in parts):
+            out += sel[i:j] + ':has(' + arg.replace(_GUARD, '') + ')'; moved = True
+        else:
+            out += sel[i:k]
+        i = k
+    if not moved: return sel
+    if out.startswith(':root'): return ':root:where(:not(.touch))' + out[5:]
+    if re.match(r'html(?![\w-])', out): return 'html:where(:not(.touch))' + out[4:]
+    return ':where(:root:not(.touch)) ' + out
+
+
+def split_hover_focus(sel):
+    """`X:has(A:is(:hover<guard>,:focus-visible))` -> the same selector twice, once with `A:focus-visible`, once with `A:hover<guard>` (whose
+    guard hoist_touch_guard then says outside). An element matches the pair exactly when it matched the one; both choices weigh the same
+    (a class's worth), so each copy weighs what the original did. (2026-12-18: the `*` of the guard left inside :has() made any element added
+    to an album restyle the whole album.)"""
+    pat = ':is(:hover' + _GUARD + ',:focus-visible)'
+    if ':has(' not in sel or pat not in sel: return [sel]
+    return [sel.replace(pat, ':focus-visible', 1), sel.replace(pat, ':hover' + _GUARD, 1)]
+
+
 def bucketize(css):
     """Minified CSS -> the same, with every selector that ends in a list written once per ending."""
     made = [0, 0]
@@ -249,10 +294,12 @@ def bucketize(css):
                 for s in _split_top(head, ','):
                     s = s.strip()
                     if not s: continue
-                    new = bucket_selector(s)
-                    if new == [s] and _key(s) is None: new = expand_ancestor_list(s)
-                    if len(new) > 1: made[0] += 1; made[1] += len(new)
-                    sels += new
+                    for s in split_hover_focus(s):
+                        s = hoist_touch_guard(s)
+                        new = bucket_selector(s)
+                        if new == [s] and _key(s) is None: new = expand_ancestor_list(s)
+                        if len(new) > 1: made[0] += 1; made[1] += len(new)
+                        sels += new
                 res.append(','.join(sels) + css[j:close])
             i = close
         return ''.join(res)
