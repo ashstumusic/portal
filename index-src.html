@@ -7326,16 +7326,16 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     /* (balance() lays a card out again only when its shape key changes, so here it left the open album as metaList() had just set it - the
        details at the cover's top - and laid it out properly only after the glides: on phones the name and details then dropped 26px, to the
        cover's middle, as the album finished opening. Its key is cleared so the album is measured in its finished shape. 2026-12-17) */
-    /* (.fold-now stays after balance(): tried first, 2026-12-18, to save the press one restyle of the album - but then, after a song's
-       lyrics had shut, switching albums on a wide screen sometimes scrolled the page 585px before the glide) */
+    /* (2026-12-18, "500x": .fold-now first, before balance() lays the album out - the class restyles every part of the card (no easing
+       inside it), and set after that layout it cost the press a second restyle of the whole album, ~80ms on a slow phone) */
     var an=[],kept=[];function put(e,k,v){kept.push([e,k,e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,v,'important');if(k==='translate'&&window._wcOn(e)&&e.style.getPropertyValue('will-change')!=='transform'){kept.push([e,'will-change',e.style.getPropertyValue('will-change'),e.style.getPropertyPriority('will-change')]);e.style.setProperty('will-change','transform','important');}}
     function undo(){kept.reverse().forEach(function(x){if(x[2])x[0].style.setProperty(x[1],x[2],x[3]);else x[0].style.removeProperty(x[1]);});kept=[];K.classList.remove('fold-now');}
     /* (.fold-now stops the easings inside, but not the phone cover's 80 -> 172px growth - a stronger rule keeps it - so the cover's own is
        stopped here too: it went on growing for a fifth of a second after it was measured, and the album jumped 52px at the start) */
+    K.classList.add('fold-now');[].forEach.call(K.querySelectorAll(':scope > .rel-art-wrap, :scope > .rel-art-wrap img'),function(e){put(e,'transition','none');});
     K._bl=null;
     try{if(typeof metaList==='function')metaList();if(typeof balance==='function')balance();if(typeof centreBtns==='function')centreBtns();}catch(e){}
     p.frzRun=true;
-    K.classList.add('fold-now');[].forEach.call(K.querySelectorAll(':scope > .rel-art-wrap, :scope > .rel-art-wrap img'),function(e){put(e,'transition','none');});
     var kr=K.getBoundingClientRect(),d=kr.height-p.H,dt=Math.max(0,Math.min(d,(p.kT!=null?p.kT:kr.top)-kr.top));if(!(d>6)){undo();unfrz(p);return;}K._unfolding=true;
     var dur=Math.round(Math.min(620,300+d*.22)),ease='cubic-bezier(.4,0,.2,1)',opt={duration:dur,easing:ease,fill:'forwards'};
     /* ANOTHER ALBUM SHUTS AS THIS ONE OPENS (owner, 2026-12-17: "keep polishing"). Only one album is open at a time, and the other one shut in a
