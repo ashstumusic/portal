@@ -6897,7 +6897,7 @@ window.lyrGlide=function(btn,wrap,lyr,change){if(lyrEnd)lyrEnd();
   change();
   /* (laid out in its new shape now, as the folds do: the tidy-ups that run on a card's class change are kept off it while it moves - holding
      the card at its old height, they gave its first row back its stretch (1fr) and the songs dropped 1008px) */
-  K._bl=null;try{if(typeof metaList==='function')metaList();if(typeof balance==='function')balance();if(typeof centreBtns==='function')centreBtns();}catch(e){}
+  K._bl=null;try{if(window.cardShape)window.cardShape();}catch(e){}
   var Y1=scrollY,h1=wrap.getBoundingClientRect().height,d=h1-h0;
   if(Math.abs(d)<6||!K.isConnected){return;}
   var an=[],kept=[],dur=Math.round(Math.min(620,300+Math.abs(d)*.22)),opt={duration:dur,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'};
@@ -6913,7 +6913,7 @@ window.lyrGlide=function(btn,wrap,lyr,change){if(lyrEnd)lyrEnd();
   }else{
     var dd=-d;
     /* shutting: the card held at its old height (its first row must not stretch into the room), its edge rising */
-    put(K,'height',KH+'px');put(K,'max-height','none');if(/grid/.test(getComputedStyle(K).display)){var g=K.style.getPropertyValue('grid-template-rows');if(/fr\b/.test(g))put(K,'grid-template-rows',g.replace(/[\d.]+fr\b/g,'auto'));put(K,'align-content','start');}
+    var rows=/grid/.test(getComputedStyle(K).display)?getComputedStyle(K).gridTemplateRows:'';put(K,'height',KH+'px');put(K,'max-height','none');if(rows){if(/px/.test(rows))put(K,'grid-template-rows',rows);put(K,'align-content','start');}   /* (rows held at the sizes they rest at - as an album shutting does, 2026-12-19) */
     var gk=window._glideEl(K,{clip:'inset(0px 0px 0px 0px round '+R+')'},{clip:'inset(0px 0px '+dd+'px 0px round '+R+')'},opt);an.push(gk.a);gls.push(gk);
     mv.forEach(function(e,i){if(!e.isConnected)return;var inK=K.contains(e),dy=tops[i]-(e.getBoundingClientRect().top+Y1);
       /* (inside the card - the songs under this one - they are already up in their new places: from where they were, up with the edge;
@@ -7088,7 +7088,10 @@ window._glideEl=function(e,f0,f1,opt,mids){
   var G={a:R.a,e:e,done:function(){var gi=window._glideList.indexOf(G);if(gi>=0)window._glideList.splice(gi,1);R.done();for(var i=und.length-1;i>=0;i--){var u=und[i];if(u[1])st.setProperty(u[0],u[1],u[2]);else st.removeProperty(u[0]);}und=[];
     bfl.forEach(function(b){var xs=b[0].style;b[0]._bfOff=0;if(b[1])xs.setProperty('backdrop-filter',b[1],b[2]);else xs.removeProperty('backdrop-filter');if(b[3])xs.setProperty('-webkit-backdrop-filter',b[3],b[4]);else xs.removeProperty('-webkit-backdrop-filter');});bfl=[];
     if(card)e.classList.remove('glide');e._glide=Math.max(0,(e._glide||1)-1);window._glidesOn=Math.max(0,(window._glidesOn||1)-1);}};
-  window._glideList.push(G);if(!window._vsQ){window._vsQ=1;requestAnimationFrame(window._viewSync);}   /* (see THE PAGE GLIDES WITH THE CARDS) */
+  window._glideList.push(G);if(!window._vsQ){window._vsQ=1;Promise.resolve().then(window._viewSync);}   /* (see THE PAGE GLIDES WITH THE CARDS) */
+  /* (the page's scroll and glide set up as soon as this press's parts have all been started - a microtask, in the same frame - not on the next
+     animation frame: the parts are started from inside one, so the page's scroll came a frame after their first drawn pose and everything
+     hopped ~2px at the start of a close. 2026-12-19, "the streaming row on each row still bounces after closing") */
   return G;
 };
 /* TEXT THAT REWRAPS CROSS-FADES (owner, 2026-12-17, an iPhone recording). An album's name and details change shape as it opens and shuts -
@@ -7245,11 +7248,16 @@ window._viewSync=function(){window._vsQ=0;
   window._geApply();window._vsOn=comp;window._vsUntil=performance.now()+T+200;
 };
 window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t>800)return;p.done=true;if(flipPrep===p)flipPrep=null;
-  var K=p.K;if(typeof balance==='function'&&K.matches&&K.matches('.rel-card'))try{if(typeof metaList==='function')metaList();balance();}catch(e){}   /* (its details back on one line too, before it is measured: still stacked as when open, they made the closed album 38px taller than it ends, and the fold snapped shut at the end - 2026-12-15) */   /* (an album card takes its closed shape - its smaller cover - before it is measured: measured first, its fold aimed 91px too low on a phone, left a blank band under the card and jumped at the end - 2026-12-11) */
+  var K=p.K;if(window.cardShape&&K.matches&&K.matches('.rel-card'))try{window.cardShape();}catch(e){}   /* (its details back on one line too, before it is measured: still stacked as when open, they made the closed album 38px taller than it ends, and the fold snapped shut at the end - 2026-12-15) */   /* (an album card takes its closed shape - its smaller cover - before it is measured: measured first, its fold aimed 91px too low on a phone, left a blank band under the card and jumped at the end - 2026-12-11) */
   K.classList.add('fold-now');K._noTr=[];var tw=document.createTreeWalker(K,1,{acceptNode:function(e){if(e.classList.contains('fold-ghost'))return 2;if(!e.getClientRects().length)return getComputedStyle(e).display==='contents'?3:2;return 1;}}),tl=[K];while(tw.nextNode())tl.push(tw.currentNode);tl.forEach(function(e){var cs=getComputedStyle(e);if(cs.transitionDuration&&cs.transitionDuration.split(',').some(function(v){return parseFloat(v)>0;})){K._noTr.push([e,e.style.getPropertyValue('transition'),e.style.getPropertyPriority('transition')]);e.style.setProperty('transition','none','important');}});   /* (and on each part that eases, directly: a stylesheet rule could not outrank the cover's own) */   /* (only the parts that are drawn: a part not drawn has nothing to ease, and asking for its style made the browser work it out from scratch - 2,065 parts in an open Music, 0.5s of a slow phone's tap: mobile first, 2026-12-16) */   /* (nothing inside eases into its closed shape while it folds - the cover shrank over a moment, so the card was measured mid-change and its fold aimed 91px too low on a phone, leaving a blank band under the card and a jump at the end; see .fold-now in system.css) */
-  var h=K.getBoundingClientRect().height,d=p.H-h;if(!(d>6)||!K.animate){K.classList.remove('fold-now');if(K._noTr){K._noTr.forEach(function(x){if(x[1])x[0].style.setProperty('transition',x[1],x[2]);else x[0].style.removeProperty('transition');});K._noTr=null;}return;}
+  var h=K.getBoundingClientRect().height,d=p.H-h;
+  if(!(d>6)||!K.animate){K.classList.remove('fold-now');if(K._noTr){K._noTr.forEach(function(x){if(x[1])x[0].style.setProperty('transition',x[1],x[2]);else x[0].style.removeProperty('transition');});K._noTr=null;}return;}
   var root=document.documentElement,bod=document.body;root.classList.add('no-anc');
-  K._folding=true;K.style.setProperty('height',p.H+'px','important');K.style.setProperty('max-height','none','important');if(/grid/.test(getComputedStyle(K).display)){K._gtr=[K.style.getPropertyValue('grid-template-rows'),K.style.getPropertyPriority('grid-template-rows')];if(/fr\b/.test(K._gtr[0]||''))K.style.setProperty('grid-template-rows',K._gtr[0].replace(/[\d.]+fr\b/g,'auto'),'important');K.style.setProperty('align-content','start','important');}   /* (held at its old height while it folds, an album card's stretching first row (1fr) took all the room the tracklist left, so its buttons - the pressed Close among them - dropped 264px down the card and the page chased them: owner, 2026-12-08, "content bouncing around and glitching". While it folds the row is sized to its contents, as in the closed card.) */
+  var rows=/grid/.test(getComputedStyle(K).display)?getComputedStyle(K).gridTemplateRows:'';   /* (its rows as they will rest, in pixels, read before the hold) */
+  K._folding=true;K.style.setProperty('height',p.H+'px','important');K.style.setProperty('max-height','none','important');if(rows){K._gtr=[K.style.getPropertyValue('grid-template-rows'),K.style.getPropertyPriority('grid-template-rows')];if(/px/.test(rows))K.style.setProperty('grid-template-rows',rows,'important');K.style.setProperty('align-content','start','important');}
+  /* (2026-12-19, "the streaming row on each row still bounces after closing": the rows are held at the sizes they will rest at, not sized to their
+     contents - sized to contents, a wide screen's first row lost its stretch for the fold and got it back after, and the Listen-on row and the
+     buttons dropped 1-3px once the album had shut) */   /* (held at its old height while it folds, an album card's stretching first row (1fr) took all the room the tracklist left, so its buttons - the pressed Close among them - dropped 264px down the card and the page chased them: owner, 2026-12-08, "content bouncing around and glitching". While it folds the row is sized to its contents, as in the closed card.) */
   /* (the folds' easing starts gently, ending soft: the old cubic-bezier(.32,.72,0,1) did 81% of the move in its first 100ms - 570px of a 713px album in
      about six frames, and the first frame after a press is a long one (the album being laid out), so the cards and the page seemed to jump, not glide.
      Owner, 2026-12-17: "cards still jitter around when expanding and closing, especially in the music section") */
@@ -7414,7 +7422,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     /* (.fold-now stops the easings inside, but not the phone cover's 80 -> 172px growth - a stronger rule keeps it - so the cover's own is
        stopped here too: it went on growing for a fifth of a second after it was measured, and the album jumped 52px at the start) */
     K._bl=null;
-    try{if(typeof metaList==='function')metaList();if(typeof balance==='function')balance();if(typeof centreBtns==='function')centreBtns();}catch(e){}
+    try{if(window.cardShape)window.cardShape();}catch(e){}
     p.frzRun=true;
     K.classList.add('fold-now');[].forEach.call(K.querySelectorAll(':scope > .rel-art-wrap, :scope > .rel-art-wrap img'),function(e){put(e,'transition','none');});
     var kr=K.getBoundingClientRect(),d=kr.height-p.H,dt=Math.max(0,Math.min(d,(p.kT!=null?p.kT:kr.top)-kr.top));if(!(d>6)){undo();unfrz(p);return;}K._unfolding=true;
@@ -7513,7 +7521,7 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
        Music was 55px taller than it ends, and the section under it jumped up that far as the opening began) */
     run:function(p){if(!p)return;var go=function(){window.inkUnfold.now(p);};if(window.queueMicrotask)queueMicrotask(go);else Promise.resolve().then(go);},
     now:function(p){if(!p||performance.now()-p.t>800)return;var K=p.K;if(!K.isConnected||K._folding)return;if(endNow)endNow();
-      try{if(typeof metaList==='function')metaList();if(typeof balance==='function')balance();if(typeof centreBtns==='function')centreBtns();}catch(e){}   /* (laid out in their open shape before it is measured, as an album is) */
+      try{if(window.cardShape)window.cardShape();}catch(e){}   /* (laid out in their open shape before it is measured, as an album is) */
       var an=[],kept=[];function put(e,k,v){kept.push([e,k,e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,v,'important');if(k==='translate'&&window._wcOn(e)&&e.style.getPropertyValue('will-change')!=='transform'){kept.push([e,'will-change',e.style.getPropertyValue('will-change'),e.style.getPropertyPriority('will-change')]);e.style.setProperty('will-change','transform','important');}}
       function undo(){kept.reverse().forEach(function(x){if(x[2])x[0].style.setProperty(x[1],x[2],x[3]);else x[0].style.removeProperty(x[1]);});kept=[];K.classList.remove('fold-now');}
       K.classList.add('fold-now');
@@ -8068,7 +8076,12 @@ if(document.readyState==='complete')start();else addEventListener('load',start);
    settings or nav - from what it does and the word it shows; the stylesheet (rule 79) gives each kind its colour.
    A button's kind can change with its word (Expand becomes Close, Play becomes Pause), so the marks are refreshed a
    moment after the page changes. */
-(function(){window.balance=balance;window.metaList=metaList;window.centreBtns=centreBtns;   /* (shared with the folds - inkFlipRun and an album opening - which lay an album out in its new shape before measuring it: until 2026-12-15 they could not reach these, and an album closing on a phone was measured with its details still stacked, 38px tall) */
+(function(){window.balance=balance;window.metaList=metaList;window.centreBtns=centreBtns;
+/* (one way to lay the albums out in their new shape before a glide measures them - every glide calls it: an album's details, its parts' places,
+   its buttons, and its streaming tiles' height. The tiles were left out - in an open album the names wrap and the tiles are 67.8px, shut they sit
+   on one line at 60px - so they changed a frame after an album shut had been measured, and its Listen-on row dropped 3-5px once it had shut.
+   2026-12-19, "the streaming row on each row still bounces after closing that music card") */
+window.cardShape=function(){metaList();balance();centreBtns();tileAlign();};   /* (shared with the folds - inkFlipRun and an album opening - which lay an album out in its new shape before measuring it: until 2026-12-15 they could not reach these, and an album closing on a phone was measured with its details still stacked, 38px tall) */
 var STORE=/(music\.apple\.|spotify\.|youtube\.|youtu\.be\/|deezer\.|substack\.|patreon\.)/i;
 function word(b){var w=b.querySelector('.btn-word:not([hidden]), .rel-tl-word--show, .tlx-show');var t=(w&&w.textContent||b.getAttribute('aria-label')||b.textContent||'').trim().toLowerCase();return t;}
 function kind(b){
