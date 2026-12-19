@@ -392,8 +392,10 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #releases-grid .rel-listen > .rel-stores { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100% !important; }
   /* (owner, 2026-12-05 night, a screenshot of a press-kit song row in a narrow window with the mouse on its album link: "fix". There the
      Play square is the button, so the gold ring round the whole row is not drawn under the mouse (it stays for keyboard focus); and with
-     the mouse on the album's name, which goes to the album, it is that name that lights - Play does not.) */
-  @media (max-width: 600px) {
+     the mouse on the album's name, which goes to the album, it is that name that lights - Play does not.)
+     (2026-12-18, "500x": only where there is a mouse - (hover: hover). On a touch screen nothing is pointed at, and the :has(a:hover) rules
+     here made any element added inside an album restyle every icon in it, ~285 parts.) */
+  @media (max-width: 600px) and (hover: hover) {
     .rel-track:hover:not(:focus-visible) { box-shadow: none !important; outline: none !important; }
     .rel-track:has(a:hover) > .rtk-wash::after { opacity: 0 !important; }
     .rel-track:has(a:hover) > :is(svg, .rel-track-word) { color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
@@ -404,12 +406,15 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      stood alone beside the title, 76px wide, while Minimize was one of four wide buttons in the row beneath. Minimize now stands beside
      Close, the same 76 by 44, as in the music player and on a wide screen; YouTube, Captions and Download share the row beneath.) */
   @media (max-width: 700px) {
-    .mp-bar:has(#lb-min:not([hidden])) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px 6px !important; }
-    .mp-bar:has(#lb-min:not([hidden])) > .mp-actions { display: contents !important; }
-    .mp-bar:has(#lb-min:not([hidden])) > .mp-title { order: 0 !important; flex: 1 1 calc(100% - 176px) !important; min-width: 0 !important; width: auto !important; max-width: calc(100% - 170px) !important; }
-    .mp-bar:has(#lb-min:not([hidden])) #lb-min { order: 1 !important; flex: 0 0 76px !important; width: 76px !important; min-width: 76px !important; }
-    .mp-bar:has(#lb-min:not([hidden])) > .mp-close { order: 2 !important; flex: 0 0 76px !important; width: 76px !important; }
-    .mp-bar:has(#lb-min:not([hidden])) > .mp-actions > :not(#lb-min) { order: 3 !important; flex: 1 1 28% !important; width: auto !important; min-width: 0 !important; }
+    /* (2026-12-18, "500x": said as "has #lb-min and no hidden #lb-min" - the same bars, the same weight - not :has(#lb-min:not([hidden])): with a
+       :not() inside :has() the browser could rule nothing out, and any element added inside an album restyled the whole album, 635 parts) */
+    .mp-bar:where(:has(#lb-min)):not(:has(#lb-min[hidden])) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px 6px !important; }
+    .mp-bar:where(:has(#lb-min)):not(:has(#lb-min[hidden])) > .mp-actions { display: contents !important; }
+    .mp-bar:where(:has(#lb-min)):not(:has(#lb-min[hidden])) > .mp-title { order: 0 !important; flex: 1 1 calc(100% - 176px) !important; min-width: 0 !important; width: auto !important; max-width: calc(100% - 170px) !important; }
+    .mp-bar:where(:has(#lb-min)):not(:has(#lb-min[hidden])) #lb-min { order: 1 !important; flex: 0 0 76px !important; width: 76px !important; min-width: 76px !important; }
+    .mp-bar:where(:has(#lb-min)):not(:has(#lb-min[hidden])) > .mp-close { order: 2 !important; flex: 0 0 76px !important; width: 76px !important; }
+    .mp-bar:where(:has(#lb-min)):not(:has(#lb-min[hidden])) > .mp-actions > :is(#lb-yt, #lb-dl) {   /* (the viewer's other two: named, not "all but Minimize" - that ending, under a :has(), made any element added inside an album restyle the whole album) */
+      order: 3 !important; flex: 1 1 28% !important; width: auto !important; min-width: 0 !important; }
   }
   /* (owner, 2026-12-05 night, a screenshot of the mini player: "fix" - its Play was a washed, pale green with black content: an old rule
      painted it white underneath and the Play green lay thinly over that. It is the same Play green, with light content, as every other
@@ -7321,13 +7326,15 @@ window.inkFlipRun=function(p){p=p||flipPrep;if(!p||p.done||performance.now()-p.t
     /* (balance() lays a card out again only when its shape key changes, so here it left the open album as metaList() had just set it - the
        details at the cover's top - and laid it out properly only after the glides: on phones the name and details then dropped 26px, to the
        cover's middle, as the album finished opening. Its key is cleared so the album is measured in its finished shape. 2026-12-17) */
-    K._bl=null;
-    try{if(typeof metaList==='function')metaList();if(typeof balance==='function')balance();if(typeof centreBtns==='function')centreBtns();}catch(e){}
-    p.frzRun=true;
+    /* (.fold-now stays after balance(): tried first, 2026-12-18, to save the press one restyle of the album - but then, after a song's
+       lyrics had shut, switching albums on a wide screen sometimes scrolled the page 585px before the glide) */
     var an=[],kept=[];function put(e,k,v){kept.push([e,k,e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,v,'important');if(k==='translate'&&window._wcOn(e)&&e.style.getPropertyValue('will-change')!=='transform'){kept.push([e,'will-change',e.style.getPropertyValue('will-change'),e.style.getPropertyPriority('will-change')]);e.style.setProperty('will-change','transform','important');}}
     function undo(){kept.reverse().forEach(function(x){if(x[2])x[0].style.setProperty(x[1],x[2],x[3]);else x[0].style.removeProperty(x[1]);});kept=[];K.classList.remove('fold-now');}
     /* (.fold-now stops the easings inside, but not the phone cover's 80 -> 172px growth - a stronger rule keeps it - so the cover's own is
        stopped here too: it went on growing for a fifth of a second after it was measured, and the album jumped 52px at the start) */
+    K._bl=null;
+    try{if(typeof metaList==='function')metaList();if(typeof balance==='function')balance();if(typeof centreBtns==='function')centreBtns();}catch(e){}
+    p.frzRun=true;
     K.classList.add('fold-now');[].forEach.call(K.querySelectorAll(':scope > .rel-art-wrap, :scope > .rel-art-wrap img'),function(e){put(e,'transition','none');});
     var kr=K.getBoundingClientRect(),d=kr.height-p.H,dt=Math.max(0,Math.min(d,(p.kT!=null?p.kT:kr.top)-kr.top));if(!(d>6)){undo();unfrz(p);return;}K._unfolding=true;
     var dur=Math.round(Math.min(620,300+d*.22)),ease='cubic-bezier(.4,0,.2,1)',opt={duration:dur,easing:ease,fill:'forwards'};
