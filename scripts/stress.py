@@ -218,7 +218,11 @@ def check_hammer(br, url):
                     hammer('#music .rel-card.tracks-open button.rel-lyrics-toggle', 5, gap)
                 hammer('.nav-listen-btn', 5, gap); p.pg.keyboard.press('Escape')
                 hammer('#featured-open', 3, gap)
-                st = p.js(STATE); fails += [f'{w}x{h}{" reduced motion" if rm else ""} gap {gap}ms: {e}' for e in st]
+                st = p.js(STATE)
+                if st:   # (settled late, or stuck for good: both are faults, told apart)
+                    p.pg.wait_for_timeout(4000); st2 = p.js(STATE)
+                    st = [e + (' (stuck)' if e in st2 else ' (took over 2.5s to settle)') for e in st]
+                fails += [f'{w}x{h}{" reduced motion" if rm else ""} gap {gap}ms: {e}' for e in st]
             # back to every album shut: each album's parts as a fresh page has them
             for i in range(3):
                 if p.js("!!document.querySelector('#music .rel-card.tracks-open')"): p.press('#music .rel-card.tracks-open .rel-tl-toggle', 2200)
