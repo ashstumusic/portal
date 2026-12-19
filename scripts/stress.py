@@ -1,0 +1,587 @@
+#!/usr/bin/env python3
+"""Stress test: tries to break the site and prints PASS/FAIL per check (exit 1 on any FAIL).
+
+  python3 scripts/stress.py              every check, against the built site served from this folder
+  python3 scripts/stress.py errors keys  only the named checks
+  URL=https://ashstu.art/ python3 scripts/stress.py   against the live site
+
+Checks (each one was written for a bug class the site really had - CLAUDE.md lists them):
+  errors   every state at 320-2560px: no console error, no page error, no failed request
+  layout   no sideways scroll; toolbar buttons and logo inside the bar; first screen shows the name and Listen
+  hammer   rapid repeated presses on every kind of toggle: state, labels and layout end consistent, nothing left behind
+  network  data, stylesheet, scripts, fonts or images failing or slow: no uncaught error, content stays, presses not lost
+  inputs   hostile search and contact-form input: no error, nothing injected, form never sent
+  keys     keyboard only: Tab reaches the toggles, Enter opens, Escape closes dialogs, focus returns to the opener
+  links    deep links and odd addresses: #parts, unknown #parts, song and album pages, odd queries
+  media    fast play/pause/next/previous, a song ending, a song file missing, the video viewer opened and shut fast
+  storage  saved settings that throw or are full; the content file arriving as an error page, cut short or empty
+  failures contact form send failing/refused/working, a video file missing, the press kit's files missing: each says so, nothing left busy
+  flows    a search for a song leads to it; a phone turned sideways and back with an album open; Back and Forward
+Needs: playwright for Python and Google Chrome.
+"""
+import functools, http.server, json, os, re, socketserver, sys, threading, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GPU = ['--autoplay-policy=no-user-gesture-required', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=vulkan', '--enable-features=Vulkan',
+       '--disable-renderer-backgrounding', '--disable-background-timer-throttling']
+PHONES = [(320, 568), (360, 740), (375, 667), (390, 844)]
+DESKS = [(1440, 900), (1920, 1080), (2560, 1440)]
+IGNORE = re.compile(r'favicon|google-analytics|googletagmanager|youtube\.com|ytimg|doubleclick|formsubmit|formspree')
+
+
+def serve():
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def handle(self):
+            try: super().handle()
+            except (ConnectionResetError, BrokenPipeError): pass
+    socketserver.ThreadingTCPServer.allow_reuse_address = True
+    httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Q, directory=ROOT))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, f'http://127.0.0.1:{httpd.server_address[1]}/'
+
+
+class Page:
+    """A page with every console error, page error and failed request collected."""
+    def __init__(self, br, url, w, h, mob=None, block=None, slow=None):
+        mob = w < 768 if mob is None else mob
+        self.ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob)
+        self.pg = self.ctx.new_page(); self.errs = []; self.url = url; self.w, self.h, self.mob = w, h, mob
+        self.pg.on('console', lambda m: self.errs.append('console: ' + m.text[:200]) if m.type == 'error' and not IGNORE.search(m.text) else None)
+        self.pg.on('pageerror', lambda e: self.errs.append('pageerror: ' + str(e)[:200]))
+        def failed(r):
+            if IGNORE.search(r.url) or (block and re.search(block, r.url)): return
+            f = r.failure or ''
+            if 'ERR_ABORTED' in f and re.search(r'\.(mp4|webm|m4a|mp3)(\?|$)', r.url): return   # (a media fetch the page itself stopped)
+            self.errs.append(f'requestfailed: {r.url[-80:]} {f}')
+        self.pg.on('requestfailed', failed)
+        self.pg.on('response', lambda r: self.errs.append(f'http {r.status}: {r.url[-80:]}') if r.status >= 400 and not IGNORE.search(r.url) and not (block and re.search(block, r.url)) else None)
+        if block: self.pg.route(re.compile(block), lambda r: r.abort())
+        if slow:
+            c = self.ctx.new_cdp_session(self.pg); c.send('Network.enable')
+            c.send('Network.emulateNetworkConditions', {'offline': False, 'latency': 150, 'downloadThroughput': 1.6e6 / 8, 'uploadThroughput': 750e3 / 8})
+            c.send('Emulation.setCPUThrottlingRate', {'rate': 4})
+        self.pg.route(re.compile(r'formsubmit|formspree|/contact-send'), lambda r: r.fulfill(status=200, body='{"success":"true"}', content_type='application/json'))
+
+    def go(self, path='', ready=True, wait=1500):
+        self.pg.goto(self.url + path, wait_until='load', timeout=60000)
+        if ready: self.pg.wait_for_function('!!window.openSection', timeout=30000)
+        self.pg.wait_for_timeout(wait); return self
+
+    def js(self, s, arg=None): return self.pg.evaluate(s, arg) if arg is not None else self.pg.evaluate(s)
+
+    def press(self, sel, wait=900):
+        """A real press (finger or mouse) at the middle of the first match, scrolled into view first."""
+        r = self.js("(s)=>{const b=document.querySelector(s);if(!b)return null;b.scrollIntoView({block:'center',inline:'center',behavior:'instant'});return 1}", sel)
+        if not r: return False
+        self.pg.wait_for_timeout(250)
+        xy = self.js("(s)=>{const b=document.querySelector(s);const q=b.getBoundingClientRect();return q.width?[q.x+q.width/2,q.y+q.height/2]:null}", sel)
+        if not xy: return False
+        (self.pg.touchscreen.tap if self.mob else self.pg.mouse.click)(*xy)
+        self.pg.wait_for_timeout(wait); return True
+
+    def close(self): self.ctx.close()
+
+
+PARTS = """() => [...document.querySelectorAll('#releases-grid > .rel-card')].map(c => [c, ...c.querySelectorAll(':scope > *, :scope > * > *')].map(e =>
+  ['translate', 'transform', 'clip-path', 'opacity', 'height', 'visibility'].map(k => e.style.getPropertyValue(k)).join('|') + '#' + Math.round(e.getBoundingClientRect().height)).join(';'))"""
+
+STATE = """() => {
+  const q = (s) => [...document.querySelectorAll(s)];
+  const bad = [];
+  /* a toggle's word, aria-expanded and what it opens agree */
+  for (const b of q('#releases-grid .rel-tl-toggle')) { const c = b.closest('.rel-card'), open = c.classList.contains('tracks-open'), tl = c.querySelector(':scope > .rel-tracklist');
+    if ((b.getAttribute('aria-expanded') === 'true') !== open) bad.push('album aria-expanded ' + b.getAttribute('aria-expanded') + ' vs open ' + open);
+    if (tl && open !== (getComputedStyle(tl).display !== 'none' && tl.getBoundingClientRect().height > 20)) bad.push('album tracklist shown ' + !open); }
+  for (const b of q('.sec-toggle[aria-expanded]')) { const s = b.closest('section'), open = s.classList.contains('sec-open');
+    if ((b.getAttribute('aria-expanded') === 'true') !== open) bad.push(s.id + ' aria-expanded vs open'); }
+  for (const b of q('button.rel-lyrics-toggle')) { if (b.closest('.fold-ghost') || (b.closest('.rel-card') && !b.closest('.rel-card').classList.contains('tracks-open') && !b.closest('#epk'))) continue; const L = b._lyr || b.closest('.rel-track-wrap')?.querySelector('.rel-lyrics'); if (!L) continue;
+    const open = b.classList.contains('open'), h = L.getBoundingClientRect().height;
+    if (open !== (b.getAttribute('aria-expanded') === 'true')) bad.push('lyrics aria vs class');
+    if (open && h < 30 && !b.closest('.rel-card.lyrics-pane')) bad.push('lyrics open but ' + Math.round(h) + 'px'); if (!open && h > 2 && !b.closest('.rel-card.lyrics-pane')) bad.push('lyrics shut but ' + Math.round(h) + 'px'); }
+  /* nothing a glide made is left behind */
+  for (const s of ['.fold-ghost', '.xf-ghost', '.btn-was', '.fold-skin', '.fold-now', '.glide']) if (q(s).length) bad.push('left behind: ' + s + ' x' + q(s).length);
+  if (document.documentElement.classList.contains('press-wait')) bad.push('press-wait stuck');
+  if (document.body.style.overflow === 'hidden' && !document.querySelector('dialog[open], .open[role=dialog], .lb-open, .fs-player.open')) bad.push('body scroll locked with nothing open');
+  const sw = document.documentElement.scrollWidth; if (sw > innerWidth + 1) bad.push('sideways scroll ' + sw + ' > ' + innerWidth);
+  return bad;
+}"""
+
+LAYOUT = """() => {
+  const bad = [], nav = document.querySelector('.nav'); const nb = nav.getBoundingClientRect();
+  for (const e of nav.querySelectorAll('.nav-logo, .nav-links a, .k-settings-btn, .k-search-btn, .nav-listen-btn, .nav-toggle, .nav-home')) {
+    const r = e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).visibility === 'hidden') continue;
+    if (r.top < nb.top - 1 || r.bottom > nb.bottom + 1) bad.push('toolbar part outside the bar: ' + (e.className.baseVal ?? e.className).toString().slice(0, 30) + ' ' + Math.round(r.top) + '-' + Math.round(r.bottom) + ' bar ' + Math.round(nb.top) + '-' + Math.round(nb.bottom));
+    if (r.left < -1 || r.right > innerWidth + 1) bad.push('toolbar part off screen sideways: ' + (e.className.baseVal ?? e.className).toString().slice(0, 30));
+    if (innerWidth < 768 && (r.width < 44 || r.height < 44) && !e.matches('.nav-logo, .nav-home')) bad.push('phone target under 44px: ' + (e.className.baseVal ?? e.className).toString().slice(0, 30) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
+  const sw = document.documentElement.scrollWidth; if (sw > innerWidth + 1) bad.push('sideways scroll ' + sw + ' > ' + innerWidth);
+  const name = document.querySelector('#hero-brand .hero-name, .hero-name'); if (name) { const r = name.getBoundingClientRect(); if (r.right > innerWidth + 1 || r.left < -1) bad.push('name cut off ' + Math.round(r.left) + '..' + Math.round(r.right)); if (r.top > innerHeight) bad.push('name below the first screen'); }
+  const ls = [...document.querySelectorAll('.nav-listen-btn, .nav-platforms .nav-platform')].find(e => e.getBoundingClientRect().width > 0);
+  if (!ls) bad.push('no Listen on the first screen');
+  /* every visible text box inside its card, not spilling sideways */
+  const clipped = (e) => { for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) { const o = getComputedStyle(x); if (/hidden|clip/.test(o.overflowX) || o.contain.includes('paint')) return x.getBoundingClientRect().right <= innerWidth + 2; } return false; };
+  for (const e of document.querySelectorAll('.rel-card *, .vid-card-wrap *, .contact-card *, #party *')) { const r = e.getBoundingClientRect(); if (!r.width || e.closest('.marquee, [class*=marq], .rel-track-title, .sr-only, svg') || clipped(e)) continue;
+    if (r.right > innerWidth + 2 && getComputedStyle(e).position !== 'fixed') { bad.push('spills off screen: ' + (e.className.baseVal ?? e.className).toString().slice(0, 40) + ' right ' + Math.round(r.right)); break; } }
+  return bad;
+}"""
+
+
+def check_errors(br, url):
+    fails = []
+    for w, h in PHONES + DESKS:
+        p = Page(br, url, w, h)
+        try:
+            p.go()
+            for sec in ['contact', 'epk', 'music', 'videos', 'about']:
+                p.js(f"openSection('{sec}')"); p.pg.wait_for_timeout(700)
+            p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 1500)
+            p.press('#music .rel-card.tracks-open button.rel-lyrics-toggle', 1200)
+            p.press('#videos .vid-card-wrap .vid-play, #videos .vid-yt.vid-play, #videos .vid-card-wrap button', 1500)
+            p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(800)
+            st = p.js(STATE)
+            fails += [f'{w}x{h}: {e}' for e in p.errs + st]
+        except Exception as e: fails.append(f'{w}x{h}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    return fails
+
+
+def check_layout(br, url):
+    fails = []
+    for w, h in PHONES + DESKS + [(1700, 400), (1700, 300), (800, 340), (568, 320)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go(); fails += [f'{w}x{h} top: {e}' for e in p.js(LAYOUT)]
+            p.js("openSection('music')"); p.pg.wait_for_timeout(900); p.js("document.getElementById('music').scrollIntoView()"); p.pg.wait_for_timeout(1200)
+            fails += [f'{w}x{h} music: {e}' for e in p.js(LAYOUT) if 'Listen' not in e and 'name' not in e]
+            fails += [f'{w}x{h}: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w}x{h}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # every state at the narrowest and widest
+    for w, h in [(320, 568), (2560, 1440)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go()
+            steps = [("contact", "openSection('contact')"), ("press kit", "openSection('epk')"), ("press kit expanded", None), ("music", "openSection('music')"),
+                     ("album", None), ("lyrics", None), ("videos", "openSection('videos')"), ("settings", None)]
+            for name, js in steps:
+                if js: p.js(js); p.pg.wait_for_timeout(1000)
+                elif name == 'press kit expanded': p.press('#epk .epk-show', 1800)
+                elif name == 'album': p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 1800)
+                elif name == 'lyrics': p.press('#music .rel-card.tracks-open button.rel-lyrics-toggle', 1500)
+                elif name == 'settings':
+                    if not p.press('.k-settings-btn', 900): p.press('.nav-toggle', 900)
+                fails += [f'{w}x{h} {name}: {e}' for e in p.js(STATE) if 'sideways' in e]
+                sp = p.js("""() => { const out = []; for (const e of document.querySelectorAll('main *, footer *, dialog[open] *, .k-palette *, .nav-drawer *')) { const r = e.getBoundingClientRect();
+                    if (!r.width || r.right <= innerWidth + 2 || getComputedStyle(e).position === 'fixed' || e.closest('.marquee, [class*=marq], .rel-track-title, .sr-only, svg, [aria-hidden=true]')) continue;
+                    let c = false; for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) { const o = getComputedStyle(x); if (/hidden|clip|auto|scroll/.test(o.overflowX)) { c = x.getBoundingClientRect().right <= innerWidth + 2; break; } }
+                    if (!c) { out.push((e.className.baseVal ?? e.className).toString().slice(0, 40) + ' right ' + Math.round(r.right)); if (out.length > 2) break; } } return out; }""")
+                fails += [f'{w}x{h} {name}: spills off screen: {x}' for x in sp]
+            fails += [f'{w}x{h} states: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w}x{h} states: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # a window opened wide and then narrowed, and the other way
+    p = Page(br, url, 1920, 1080, mob=False)
+    try:
+        p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(800)
+        for w, h in [(1280, 800), (900, 700), (600, 800), (360, 740), (1440, 900), (2560, 1440), (1700, 400)]:
+            p.pg.set_viewport_size({'width': w, 'height': h}); p.pg.wait_for_timeout(900)
+            fails += [f'resized to {w}x{h}: {e}' for e in p.js(LAYOUT) if 'Listen' not in e and 'name' not in e and 'under 44px' not in e]
+        fails += [f'resize: {e}' for e in p.errs]
+    finally: p.close()
+    return fails
+
+
+def check_hammer(br, url):
+    fails = []
+    for w, h, rm in [(390, 844, False), (1920, 1080, False), (390, 844, True)]:
+        p = Page(br, url, w, h)
+        if rm: p.ctx.close(); p.ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, is_mobile=True, has_touch=True, reduced_motion='reduce'); p.pg = p.ctx.new_page(); p.pg.on('pageerror', lambda e: p.errs.append('pageerror: ' + str(e)[:200])); p.pg.on('console', lambda m: p.errs.append('console: ' + m.text[:200]) if m.type == 'error' and not IGNORE.search(m.text) else None)
+        try:
+            p.go()
+            def hammer(sel, n, gap):
+                xy = p.js("(s)=>{const b=document.querySelector(s);if(!b)return null;b.scrollIntoView({block:'center',behavior:'instant'});return 1}", sel)
+                if not xy: return
+                p.pg.wait_for_timeout(300)
+                for i in range(n):
+                    xy = p.js("(s)=>{const b=document.querySelector(s);if(!b)return null;const q=b.getBoundingClientRect();return q.width?[q.x+q.width/2,q.y+q.height/2]:null}", sel)
+                    if not xy: break
+                    (p.pg.touchscreen.tap if p.mob else p.pg.mouse.click)(*xy); p.pg.wait_for_timeout(gap)
+                p.pg.wait_for_timeout(2500)
+            p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.getElementById('releases-grid').scrollIntoView({behavior:'instant'})"); p.pg.wait_for_timeout(1200); base = p.js(PARTS)
+            for gap in (30, 120, 400):
+                hammer('#contact .sec-toggle', 7, gap)
+                p.js("openSection('music')"); p.pg.wait_for_timeout(900)
+                hammer('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 7, gap)
+                hammer('#music .rel-card:nth-of-type(1) .rel-tl-toggle', 3, gap)
+                hammer('#music .rel-card:nth-of-type(3) .rel-tl-toggle', 5, gap)
+                if p.js("!!document.querySelector('#music .rel-card.tracks-open button.rel-lyrics-toggle')"):
+                    hammer('#music .rel-card.tracks-open button.rel-lyrics-toggle', 5, gap)
+                hammer('.nav-listen-btn', 5, gap); p.pg.keyboard.press('Escape')
+                hammer('#featured-open', 3, gap)
+                st = p.js(STATE); fails += [f'{w}x{h}{" reduced motion" if rm else ""} gap {gap}ms: {e}' for e in st]
+            # back to every album shut: each album's parts as a fresh page has them
+            for i in range(3):
+                if p.js("!!document.querySelector('#music .rel-card.tracks-open')"): p.press('#music .rel-card.tracks-open .rel-tl-toggle', 2200)
+            p.js("document.getElementById('releases-grid').scrollIntoView({behavior:'instant'})"); p.pg.wait_for_timeout(1200); now = p.js(PARTS)
+            for i, (a1, b1) in enumerate(zip(base, now)):
+                if a1 != b1:
+                    d = [f'{x} -> {y}' for x, y in zip(a1.split(';'), b1.split(';')) if x != y][:3]
+                    fails.append(f'{w}x{h}: album {i + 1} not as it started after the presses: {d}')
+            # a resize in the middle of a glide
+            p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 120)
+            p.pg.set_viewport_size({'width': 900 if w > 900 else 600, 'height': h}); p.pg.wait_for_timeout(2500)
+            p.pg.set_viewport_size({'width': w, 'height': h}); p.pg.wait_for_timeout(2500)
+            fails += [f'{w}x{h} resize mid-glide: {e}' for e in p.js(STATE)]
+            fails += [f'{w}x{h}: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w}x{h}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    return fails
+
+
+def check_network(br, url):
+    fails = []
+    cases = [('data file', r'/data\.[0-9a-f]+\.json'), ('data and content files', r'/data\.[0-9a-f]+\.json|/(releases|videos|lyrics)\.json'),
+             ('stylesheet', r'/styles\.[0-9a-f]+\.min\.css'), ('main script', r'/main\.[0-9a-f]+\.js'), ('menus script', r'/kinetic\.[0-9a-f]+\.js'),
+             ('stars script', r'/psyche\.[0-9a-f]+\.js'), ('early fit', r'/fit\.[0-9a-f]+\.js'), ('kit', r'/kit\.[0-9a-f]+\.js'),
+             ('fonts', r'\.woff2'), ('images', r'\.(webp|png|jpg|svg)(\?|$)'), ('audio', r'\.(m4a|mp3)(\?|$)')]
+    for name, pat in cases:
+        p = Page(br, url, 390, 844, block=pat)
+        try:
+            p.go(ready=False, wait=6000)
+            r = p.js("""() => ({cards: document.querySelectorAll('#releases-grid .rel-card').length, vids: document.querySelectorAll('#video-grid > *').length,
+                         ready: !!window.openSection, js: document.documentElement.classList.contains('js'), open: document.querySelectorAll('section.sec-open').length,
+                         sw: document.documentElement.scrollWidth, name: !!document.querySelector('.hero-name')})""")
+            if r['cards'] < 1: fails.append(f'{name} failing: the albums are gone')
+            if r['vids'] < 1: fails.append(f'{name} failing: the videos are gone')
+            if r['sw'] > 391: fails.append(f'{name} failing: sideways scroll {r["sw"]}')
+            if not r['ready'] and r['js'] and name not in ('stylesheet',): fails.append(f'{name} failing: page not usable (no script, sections still folded)')
+            if r['ready']:
+                p.press('#featured-open', 1800)
+                if not p.js("document.querySelector('#music').classList.contains('sec-open')"): fails.append(f'{name} failing: Expand does nothing')
+                if name == 'audio':
+                    p.press('#music .rel-card.tracks-open .rel-track', 2500)
+                    if p.js("!!document.querySelector('.rel-track.is-loading, .np-loading, [aria-busy=true]')"): fails.append('audio failing: player left loading')
+            fails += [f'{name} failing: {e}' for e in p.errs if 'pageerror' in e]
+        except Exception as e: fails.append(f'{name} failing: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # slow phone: a press made before the scripts are ready is made once they are
+    for sel, test in [('#featured-open', "document.querySelector('#music').classList.contains('sec-open')"),
+                      ('.nav-toggle', "document.querySelector('.nav-toggle').getAttribute('aria-expanded')==='true'"),
+                      ('.nav-listen-btn', "!!document.querySelector('.nav.listen-open')")]:
+        p = Page(br, url, 390, 844, slow=True)
+        try:
+            p.pg.goto(url, wait_until='commit'); p.pg.wait_for_timeout(2300)
+            xy = p.js("(s)=>{const b=document.querySelector(s);if(!b)return null;const q=b.getBoundingClientRect();return q.width?[q.x+q.width/2,q.y+q.height/2]:null}", sel)
+            if xy: p.pg.touchscreen.tap(*xy)
+            p.pg.wait_for_function('!!window.openSection', timeout=30000); p.pg.wait_for_timeout(2500)
+            if not xy: fails.append(f'slow phone: {sel} not on screen at 2.3s')
+            elif not p.js(test): fails.append(f'slow phone: early press on {sel} lost')
+            fails += [f'slow phone: {e}' for e in p.errs]
+        finally: p.close()
+    return fails
+
+
+def check_inputs(br, url):
+    fails = []
+    hostile = ['', ' ', 'a' * 5000, '(.*[', '\\', '<img src=x onerror="window.__pwned=1">', '"><script>window.__pwned=1</script>', '${7*7}{{7*7}}',
+               '😀🎸🔥', '\u202eevil', 'null', 'undefined', '%00%2e%2e%2f', "'; DROP TABLE x; --", 'Ash Stu ' * 300, 'pretend']
+    for w, h in [(390, 844), (1440, 900)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go()
+            if not p.mob or p.js("!!document.querySelector('.k-search-btn') && document.querySelector('.k-search-btn').getBoundingClientRect().width>0"):
+                p.press('.k-search-btn', 600)
+            for s in hostile:
+                ok = p.js("(v)=>{const i=[...document.querySelectorAll('.k-si-input, input[type=search]')].find(e=>e.getBoundingClientRect().width>0)||document.querySelector('.k-si-input');if(!i)return false;i.focus();i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));return true}", s)
+                if not ok: fails.append(f'{w}: no search field'); break
+                p.pg.wait_for_timeout(250)
+                p.pg.keyboard.press('Enter'); p.pg.wait_for_timeout(250)
+                if p.js('!!window.__pwned'): fails.append(f'{w}: search input ran as code: {s[:30]}'); break
+            p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(500)
+            # contact form: empty and hostile, never really sent
+            p.js("openSection('contact')"); p.pg.wait_for_timeout(1000)
+            form = p.js("!!document.querySelector('#contact form')")
+            if form:
+                p.js("(()=>{const f=document.querySelector('#contact form');f.scrollIntoView({block:'center'})})()"); p.pg.wait_for_timeout(300)
+                sub = "#contact form [type=submit], #contact form button:not([type=button])"
+                p.press(sub, 800)
+                if p.js("!!window.__pwned"): fails.append(f'{w}: form ran code')
+                for v in hostile[2:8]:
+                    p.js("(v)=>{for(const i of document.querySelectorAll('#contact form input:not([type=hidden]):not(.cf-trap), #contact form textarea')){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}}", v)
+                    p.press(sub, 600)
+                    if p.js("!!window.__pwned"): fails.append(f'{w}: form input ran as code: {v[:30]}'); break
+            fails += [f'{w}: {e}' for e in p.errs]
+            fails += [f'{w}: {e}' for e in p.js(STATE) if 'sideways' in e]
+        except Exception as e: fails.append(f'{w}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    return fails
+
+
+def check_keys(br, url):
+    fails = []
+    for w, h in [(390, 844), (1440, 900)]:
+        p = Page(br, url, w, h, mob=False)
+        try:
+            p.go()
+            seen = []
+            for i in range(160):
+                p.pg.keyboard.press('Tab')
+                d = p.js("(()=>{const a=document.activeElement;if(!a||a===document.body)return null;const r=a.getBoundingClientRect();const cs=getComputedStyle(a);return [a.tagName,(a.className.baseVal??a.className).toString().slice(0,30),a.id,Math.round(r.width),Math.round(r.height),cs.visibility,(a.getAttribute('aria-label')||a.textContent||'').trim().slice(0,30),cs.outlineStyle!=='none'||cs.boxShadow!=='none']})()")
+                if d: seen.append(d)
+            names = ' '.join(x[1] + ' ' + x[2] for x in seen)
+            for need in ['sec-toggle', 'nav-listen-btn' if w < 768 else 'nav-listen-btn']:
+                if need not in names: fails.append(f'{w}: Tab never reaches {need}')
+            hidden = [x for x in seen if (x[3] < 2 or x[4] < 2 or x[5] == 'hidden') and 'skip' not in x[1] and 'sr-only' not in x[1]]
+            if hidden: fails.append(f'{w}: Tab stops on something unseen: {hidden[:3]}')
+            # Enter opens a section, Escape closes an open dialog and focus comes back to its opener
+            p.js("(()=>{const b=document.querySelector('#contact .sec-toggle');b.focus()})()"); p.pg.keyboard.press('Enter'); p.pg.wait_for_timeout(1200)
+            if not p.js("document.getElementById('contact').classList.contains('sec-open')"): fails.append(f'{w}: Enter on Contact did not open it')
+            p.pg.keyboard.press('Enter'); p.pg.wait_for_timeout(1200)
+            for opener in ['.k-settings-btn', '.k-search-btn', '.nav-toggle', '.nav-listen-btn']:
+                ok = p.js("(s)=>{const b=[...document.querySelectorAll(s)].find(e=>e.getBoundingClientRect().width>0);if(!b)return false;b.focus();return document.activeElement===b}", opener)
+                if not ok: continue
+                p.pg.keyboard.press('Enter'); p.pg.wait_for_timeout(700)
+                p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
+                back = p.js("(s)=>{const a=document.activeElement;return !!a&&a!==document.body&&(a.matches(s)||!!a.closest(s))}", opener)
+                still = p.js("!!document.querySelector('dialog[open], .k-palette.open, .nav.listen-open, .nav-drawer.open, .k-settings.open') || document.querySelector('.nav-toggle').getAttribute('aria-expanded')==='true'")
+                if still: fails.append(f'{w}: Escape left {opener} open')
+                elif not back: fails.append(f'{w}: focus lost after closing {opener} (now on ' + str(p.js("(()=>{const a=document.activeElement;return a?a.tagName+'.'+(a.className.baseVal??a.className):null})()")) + ')')
+            # Tab stays inside an open dialog (the video viewer, the settings)
+            for opener, box in [('#videos .vid-card-wrap .vid-play, #videos .vid-yt.vid-play', 'dialog[open]'), ('.k-settings-btn', 'dialog[open]')]:
+                if 'vid' in opener: p.js("openSection('videos')"); p.pg.wait_for_timeout(900)
+                ok = p.js("(s)=>{const b=[...document.querySelectorAll(s)].find(e=>e.getBoundingClientRect().width>0);if(!b)return false;b.scrollIntoView({block:'center',behavior:'instant'});b.focus();return true}", opener)
+                if not ok: continue
+                p.pg.keyboard.press('Enter'); p.pg.wait_for_timeout(1200)
+                dlg = p.js("(s)=>{const d=[...document.querySelectorAll(s)].find(e=>e.getBoundingClientRect().width>0&&getComputedStyle(e).opacity!=='0'&&!e.inert);return d?(d.className.baseVal??d.className).toString().slice(0,30)||d.tagName:null}", box)
+                if not dlg: continue
+                out = []
+                for i in range(25):
+                    p.pg.keyboard.press('Tab')
+                    inside = p.js("(s)=>{const a=document.activeElement;return !!a&&[...document.querySelectorAll(s)].some(d=>d.contains(a))}", box)
+                    if not inside and p.js("document.activeElement===document.body"):   # (a modal dialog lets Tab pass to the browser's own bar, then back in)
+                        p.pg.keyboard.press('Tab'); inside = p.js("(s)=>{const a=document.activeElement;return !!a&&[...document.querySelectorAll(s)].some(d=>d.contains(a))}", box)
+                    if not inside: out.append(p.js("(()=>{const a=document.activeElement;return a?a.tagName+'.'+(a.className.baseVal??a.className).toString().slice(0,30):'none'})()")); break
+                if out: fails.append(f'{w}: Tab leaves the open {dlg} to {out[0]}')
+                p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(900)
+            fails += [f'{w}: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    return fails
+
+
+def check_links(br, url):
+    fails = []
+    for path in ['#music', '#videos', '#contact', '#press-kit', '#nope', '#<script>', '?glide=chip', '?q=%3Cscript%3E', 'music/', 'videos/', 'press-kit/', 'contact/', 'about/',
+                 'lyrics/pretend/', 'lyrics/vcr/', 'albums/my-anima/', 'videos/vcr/', 'hi/', 'privacy/', 'lyrics/not-a-song/']:
+        for w, h in [(390, 844), (1920, 1080)]:
+            p = Page(br, url, w, h)
+            try:
+                resp = p.pg.goto(url + path, wait_until='load', timeout=60000); p.pg.wait_for_timeout(2500)
+                st = resp.status if resp else 0
+                if path == 'lyrics/not-a-song/':
+                    if st != 404 and 'local' not in url: fails.append(f'{path}: status {st}, not 404')
+                    continue
+                if st >= 400: fails.append(f'{path} {w}: status {st}'); continue
+                bad = [e for e in p.errs if not (path.startswith('lyrics/not') and '404' in e)]
+                fails += [f'{path} {w}: {e}' for e in bad]
+                sw = p.js('document.documentElement.scrollWidth')
+                if sw > w + 1: fails.append(f'{path} {w}: sideways scroll {sw}')
+            except Exception as e: fails.append(f'{path} {w}: crashed: {str(e)[:160]}')
+            finally: p.close()
+    return fails
+
+
+PLAYER = """() => { const a = document.getElementById('np-audio'), b = document.getElementById('np-play'), bad = [];
+  if (!a || !b) return bad;
+  const lab = (b.getAttribute('aria-label') || b.textContent || '').trim(), playing = !a.paused && !a.ended;
+  if (a.src && /pause/i.test(lab) && !playing && a.readyState >= 2 && !a.seeking) bad.push('player says Pause but is not playing');
+  if (playing && /^play/i.test(lab)) bad.push('player says Play while playing');
+  const rows = [...document.querySelectorAll('.rel-track.active:not(.is-paused)')].filter(r => !r.closest('.fold-ghost'));
+  if (!playing && rows.length && a.readyState >= 2) bad.push('a song row shows playing while the player is stopped');
+  if (playing && rows.length > 1) bad.push(rows.length + ' song rows show playing');
+  return bad; }"""
+
+
+def check_media(br, url):
+    fails = []
+    for w, h in [(390, 844), (1440, 900)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(900)
+            p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 1800)
+            p.press('#music .rel-card.tracks-open .rel-track', 2500)
+            if not p.js("!document.getElementById('np-audio').paused"): fails.append(f'{w}: pressing a song did not play it')
+            for i in range(9): p.js("document.getElementById('np-play').click()"); p.pg.wait_for_timeout(60)
+            p.pg.wait_for_timeout(1500); fails += [f'{w} after 9 fast play/pause: {e}' for e in p.js(PLAYER)]
+            for i in range(6): p.js("document.getElementById('np-next').click()"); p.pg.wait_for_timeout(80)
+            for i in range(4): p.js("document.getElementById('np-prev').click()"); p.pg.wait_for_timeout(80)
+            p.pg.wait_for_timeout(2500); fails += [f'{w} after fast next/previous: {e}' for e in p.js(PLAYER)]
+            p.js("(()=>{const a=document.getElementById('np-audio');if(a.duration)a.currentTime=a.duration-0.3})()"); p.pg.wait_for_timeout(2500)
+            fails += [f'{w} after a song ends: {e}' for e in p.js(PLAYER)]
+            p.js("document.getElementById('np-audio').pause()"); p.pg.wait_for_timeout(500)
+            # the video viewer opened and shut fast, by press and by Escape
+            p.js("openSection('videos')"); p.pg.wait_for_timeout(900)
+            vsel = '#videos .vid-card-wrap .vid-play, #videos .vid-yt.vid-play'
+            for i in range(4):
+                p.press(vsel, 150); p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(100)
+            p.pg.wait_for_timeout(1500)
+            if p.js("!!document.querySelector('.vid-lightbox.open, .vid-lightbox[open], dialog.mp[open]')"): fails.append(f'{w}: video viewer left open after fast open/Escape')
+            if p.js("getComputedStyle(document.body).overflow==='hidden'||getComputedStyle(document.documentElement).overflow==='hidden'"): fails.append(f'{w}: page scroll left locked after the video viewer')
+            p.press(vsel, 1500)
+            for k in ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'Escape']: p.pg.keyboard.press(k); p.pg.wait_for_timeout(350)
+            if p.js("!!document.querySelector('.vid-lightbox.open, .vid-lightbox[open], dialog.mp[open]')"): fails.append(f'{w}: Escape did not close the video viewer')
+            fails += [f'{w}: {e}' for e in p.errs + p.js(STATE)]
+        except Exception as e: fails.append(f'{w}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # a song whose file does not come
+    p = Page(br, url, 390, 844, block=r'\.(m4a|mp3)(\?|$)')
+    try:
+        p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(900)
+        p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 1800); p.press('#music .rel-card.tracks-open .rel-track', 4000)
+        st = p.js("(()=>{const b=document.getElementById('np-play');return [(b.getAttribute('aria-label')||'').trim(),!!document.querySelector('.rel-track.active:not(.is-paused)'),document.getElementById('np-audio').paused]})()")
+        if st[1] or 'Pause' in st[0]: fails.append(f'audio missing: the page shows a song playing that cannot play ({st})')
+        fails += [f'audio missing: {e}' for e in p.errs if 'pageerror' in e]
+    except Exception as e: fails.append(f'audio missing: crashed: {str(e)[:160]}')
+    finally: p.close()
+    return fails
+
+
+def check_storage(br, url):
+    """Saved settings that throw when touched (some private-browsing modes) or are full."""
+    fails = []
+    for name, init in [('storage throws', "for(const k of ['localStorage','sessionStorage'])Object.defineProperty(window,k,{get(){throw new DOMException('denied','SecurityError')}});"),
+                       ('storage full', "const _s=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException('full','QuotaExceededError')};")]:
+        p = Page(br, url, 390, 844); p.pg.add_init_script(init)
+        try:
+            p.go()
+            p.press('#featured-open', 2000)
+            if not p.js("document.getElementById('music').classList.contains('sec-open')"): fails.append(f'{name}: Expand does nothing')
+            p.press('.k-settings-btn, .nav-toggle', 900); p.pg.keyboard.press('Escape')
+            fails += [f'{name}: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{name}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # the content file arriving as something else (an error page, half a file)
+    for name, body in [('data is an error page', '<html><body>502 Bad Gateway</body></html>'), ('data is cut short', '{"releases":[{"name":"x"'), ('data is empty', '')]:
+        p = Page(br, url, 390, 844)
+        p.pg.route(re.compile(r'/data\.[0-9a-f]+\.json'), (lambda b: lambda r: r.fulfill(status=200, body=b, content_type='application/json'))(body))
+        try:
+            p.go(wait=4000)
+            if p.js("document.querySelectorAll('#releases-grid .rel-card').length") < 1: fails.append(f'{name}: the albums are gone')
+            p.press('#featured-open', 1800)
+            if not p.js("document.getElementById('music').classList.contains('sec-open')"): fails.append(f'{name}: Expand does nothing')
+            fails += [f'{name}: {e}' for e in p.errs if 'pageerror' in e]
+        except Exception as e: fails.append(f'{name}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    return fails
+
+
+def check_failures(br, url):
+    """Every action that needs the network says so when the network fails: no silent failure, nothing left busy."""
+    fails = []
+    # contact form: a send that fails, and one that works (never really sent)
+    for name, mode in [('send fails', 'abort'), ('send refused', 'refuse'), ('send works', 'ok')]:
+        p = Page(br, url, 390, 844)
+        p.pg.unroute(re.compile(r'formsubmit|formspree|/contact-send'))
+        p.pg.route(re.compile(r'formspree|formsubmit'), (lambda m: lambda r: r.abort() if m == 'abort' else r.fulfill(status=422 if m == 'refuse' else 200, body='{"ok":false}' if m == 'refuse' else '{"ok":true}', content_type='application/json'))(mode))
+        try:
+            p.go(); p.js("openSection('contact')"); p.pg.wait_for_timeout(1000)
+            p.js("""(()=>{const f=document.querySelector('#contact form');for(const i of f.querySelectorAll('input:not([type=hidden]):not(.cf-trap), textarea')){i.value=i.type==='email'?'test@example.com':'Stress test'}})()""")
+            p.press('#contact form .cf-send', 3000)
+            st = p.js("(()=>{const f=document.querySelector('#contact form'),s=f.querySelector('.cf-status'),d=document.getElementById('cf-done');return {txt:s.textContent.trim(),err:s.className.includes('err'),busy:f.getAttribute('aria-busy'),dis:f.querySelector('.cf-send').disabled,ro:[...f.querySelectorAll('textarea')].some(t=>t.readOnly),done:d&&!d.hidden}})()")
+            if mode == 'ok' and not st['done']: fails.append(f'contact {name}: no "sent" message ({st})')
+            if mode != 'ok' and (not st['txt'] or not st['err']): fails.append(f'contact {name}: no error shown ({st})')
+            if mode != 'ok' and (st['busy'] or st['dis'] or st['ro']): fails.append(f'contact {name}: form left busy ({st})')
+            fails += [f'contact {name}: {e}' for e in p.errs if 'pageerror' in e]
+        except Exception as e: fails.append(f'contact {name}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # a video whose file does not come
+    p = Page(br, url, 390, 844, block=r'\.(mp4|webm)(\?|$)')
+    try:
+        p.go(); p.js("openSection('videos')"); p.pg.wait_for_timeout(900)
+        p.press('#videos .vid-card-wrap .vid-play, #videos .vid-yt.vid-play', 9000)
+        st = p.js("(()=>{const e=document.getElementById('lb-error'),v=document.getElementById('lb-video');return {err:!!e&&!e.hidden&&e.getBoundingClientRect().height>0,playing:!!v&&!v.paused&&v.readyState>2}})()")
+        if not st['err'] and not st['playing']: fails.append(f'video missing: the viewer shows nothing - no picture, no error ({st})')
+        fails += [f'video missing: {e}' for e in p.errs if 'pageerror' in e]
+    except Exception as e: fails.append(f'video missing: crashed: {str(e)[:160]}')
+    finally: p.close()
+    # the press kit's download with its files failing
+    p = Page(br, url, 1440, 900, block=r'/Images/press-kit/|/Audio/')
+    try:
+        p.go(); p.js("openSection('epk')"); p.pg.wait_for_timeout(1200)
+        p.press('#epk .epk-zip, #epk .btn-epk-dl', 2500)
+        if p.js("!!document.querySelector('dialog.kit-fmt[open]')"): p.press('dialog.kit-fmt[open] .kf-go', 12000)
+        st = p.js("(()=>{const s=document.querySelector('#epk .epk-progress');return {txt:s?s.textContent.trim():'',busy:[...document.querySelectorAll('#epk [aria-busy=true]')].length}})()")
+        if not re.search(r'could not|couldn', st['txt'], re.I): fails.append(f'press kit files missing: no error shown ({st})')
+        if st['busy']: fails.append(f'press kit files missing: left busy ({st})')
+        fails += [f'press kit files missing: {e}' for e in p.errs if 'pageerror' in e]
+    except Exception as e: fails.append(f'press kit files missing: crashed: {str(e)[:160]}')
+    finally: p.close()
+    return fails
+
+
+def check_flows(br, url):
+    fails = []
+    # search: a song's name leads to it
+    for w, h in [(390, 844), (1440, 900)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go(); SIG = "location.href+'|'+document.querySelectorAll('.sec-open,.tracks-open,.rel-lyrics-toggle.open').length+'|'+!document.getElementById('np-audio').paused"
+            before = p.js(SIG)
+            vis = "[...document.querySelectorAll('.k-palette-input, .k-si-input')].find(e=>e.getBoundingClientRect().width>0)"
+            if not p.press('.k-search-btn', 700) or not p.js('!!' + vis):
+                p.press('.nav-toggle', 900)
+                p.js("(()=>{const b=[...document.querySelectorAll('.k-menu-link')].find(e=>/search/i.test(e.textContent)&&e.getBoundingClientRect().width>0);if(b)b.setAttribute('data-st-search','')})()")
+                p.press('[data-st-search]', 900)
+            if not p.js('!!' + vis): fails.append(f'{w}: no search field reachable')
+            else:
+                p.js("(()=>{const i=" + vis + ";i.focus()})()"); p.pg.keyboard.type('pretend', delay=30); p.pg.wait_for_timeout(900)
+                if not p.js("[...document.querySelectorAll('[role=option], .k-opt')].some(e=>e.getBoundingClientRect().height>0&&/pretend/i.test(e.textContent))"): fails.append(f'{w}: searching "pretend" lists no result')
+                p.pg.keyboard.press('Enter'); p.pg.wait_for_timeout(2500)
+                if p.js(SIG) == before: fails.append(f'{w}: Enter on the first result does nothing')
+            fails += [f'{w} search: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w} search: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # a phone turned sideways with an album open, and back
+    p = Page(br, url, 390, 844)
+    try:
+        p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(900); p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 1800)
+        for w, h in [(844, 390), (390, 844), (932, 430), (360, 740)]:
+            p.pg.set_viewport_size({'width': w, 'height': h}); p.pg.wait_for_timeout(1500)
+            fails += [f'turned to {w}x{h}: {e}' for e in p.js(STATE) + [x for x in p.js(LAYOUT) if 'Listen' not in x and 'name' not in x and '44px' not in x]]
+        fails += [f'turning: {e}' for e in p.errs]
+    except Exception as e: fails.append(f'turning: crashed: {str(e)[:160]}')
+    finally: p.close()
+    # Back and Forward after moving between parts of the page
+    p = Page(br, url, 1440, 900)
+    try:
+        p.go('#music')
+        for sel in ['.nav-links a[href="#videos"], a[href="#videos"]', '.nav-links a[href="#contact"], a[href="#contact"]']:
+            p.press(sel, 1200)
+        for k in ['back', 'back', 'forward']:
+            getattr(p.pg, 'go_' + k)(); p.pg.wait_for_timeout(1500)
+        fails += [f'back/forward: {e}' for e in p.errs + p.js(STATE)]
+    except Exception as e: fails.append(f'back/forward: crashed: {str(e)[:160]}')
+    finally: p.close()
+    return fails
+
+
+CHECKS = {'errors': check_errors, 'layout': check_layout, 'hammer': check_hammer, 'network': check_network,
+          'inputs': check_inputs, 'keys': check_keys, 'links': check_links, 'media': check_media, 'storage': check_storage,
+          'failures': check_failures, 'flows': check_flows}
+
+if __name__ == '__main__':
+    from playwright.sync_api import sync_playwright
+    want = [a for a in sys.argv[1:] if a in CHECKS] or list(CHECKS)
+    httpd = None; url = os.environ.get('URL')
+    if not url: httpd, url = serve()
+    bad = 0
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=GPU)
+        for name in want:
+            t = time.time(); f = CHECKS[name](br, url)
+            print(f"{'PASS' if not f else 'FAIL'}  {name}  ({time.time() - t:.0f}s)", flush=True)
+            for x in sorted(set(f))[:40]: print('      ' + x, flush=True)
+            bad += bool(f)
+        br.close()
+    if httpd: httpd.shutdown()
+    sys.exit(1 if bad else 0)
