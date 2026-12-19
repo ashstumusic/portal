@@ -6,7 +6,8 @@
 5. No new `!important`, no specificity boosters (`:not(#…)`, repeated ids/classes), no new cascade layers, no new `<style>` in the head.
 6. Fix a rule where it lives; never append an override for a rule you could edit.
 7. Motion runs on transform/opacity through the browser; no per-frame JS scrolling. Judge motion as an iPhone would.
-8. Phone (slow 4G, 4x CPU): LCP <= 2.5 s, CLS <= 0.05, or FAIL. Check at 390x844 and 1920x925, and after resizing a window.
+8. Phone (slow 4G, 4x CPU): LCP <= 2.5 s, CLS <= 0.05, or FAIL; the home photo is the first image on the line - nothing on the first screen fetches what it never shows (hidden layers, unused preloads). Check at 390x844 and 1920x925, and after resizing a window.
+13. The toolbar's buttons and logo sit inside the bar at every window size, short and wide ones included (1700x300 to 390x844), or FAIL.
 9. Every image has alt; every control shows a picture and a word and has a name; phone targets >= 44px.
 10. Owner decisions live in DECISIONS.md; never reverse one without asking. Copy, colours, fonts, stars, creative direction: owner only.
 11. No test output, screenshots or logs in the repo (GitHub Pages publishes every tracked file).
