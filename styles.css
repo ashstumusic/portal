@@ -1840,7 +1840,8 @@ body.player-active { padding-bottom: 68px; }
   .featured-btns { flex-direction: row; flex-wrap: wrap; }
   .f-btn { width: auto; height: 36px; font-size: .48rem; }
 
-  .nav { height: 40px; min-height: 40px; }
+  /* (no 40px toolbar here since 2026-12-18 - owner's screenshot: a short, wide desktop window got it, and the 44px buttons and the
+     52px logo hung out of it; the bar keeps its own height at every size, as the hero below already assumed) */
   .nav-drawer { top: 40px; }
   .nav-toggle { width: 30px; height: 30px; }
   .nav-toggle-bar { width: 13px; }
@@ -1884,7 +1885,7 @@ body.player-active { padding-bottom: 68px; }
   .featured-kicker { font-size: .5rem; margin-top: 0; margin-bottom: -.3rem; }
   .f-btn { height: 32px; font-size: .44rem; }
   .section { padding: 1.5rem 1rem; }
-  .nav { height: 36px; min-height: 36px; }
+  /* (no 36px toolbar here either since 2026-12-18: its buttons and logo did not fit in it) */
   .nav-drawer { top: 36px; }
   #np-play { width: 30px; height: 30px; }
   .fab-music { width: 36px; height: 36px; bottom: .5rem; right: .5rem; }
