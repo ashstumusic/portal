@@ -161,6 +161,10 @@ def main():
             'setTimeout(function(){add();if(l.rel!=="stylesheet")l.rel="stylesheet";setTimeout(fin,50);},8000);});</script>'
             f'<noscript><link rel="stylesheet" href="{href}"></noscript>')
     html = html[:m.start()] + swap + html[m.end():]
+    # (2026-12-18: the home page's first screen draws only the Logo and UI faces - the three small fonts preloaded for pages
+    # opened at a section (Vast Shadow, j.d, National Park) are not preloaded here: they took 36 KB of a slow phone's line
+    # while the home photo was still coming. The section pages, copied from index.html before this step, keep them.)
+    html = re.sub(r'<link rel="preload" href="Fonts/subsetted/(?:j\.d|NationalPark-VF|VastShadow-Regular)\.woff2"[^>]*>\n?', '', html)
     open(path, 'w', encoding='utf-8').write(html)
     print(f'Critical CSS: {n} rules, {len(css) // 1024} KB inline (full stylesheet {full // 1024} KB, now loaded without blocking)')
 
