@@ -140,7 +140,7 @@ def _bust(m):
     _CSS_IMG_V[path] = _hl.sha256(open(path, 'rb').read()).hexdigest()[:8]
     return f"url({m.group(1)}{path}?v={_CSS_IMG_V[path]}{m.group(1)})"
 css = _re.sub(r"""url\((['"]?)(Images/[^'")]+)\1\)""", _bust, css)
-for _p in ("Images/embedded/hero-ash-stu-guitar.webp", "Images/embedded/hero-ash-stu-guitar-2000.webp"):   # (the home photo's sizes, stamped
+for _p in ("Images/embedded/hero-ash-stu-guitar-1280.webp", "Images/embedded/hero-ash-stu-guitar.webp", "Images/embedded/hero-ash-stu-guitar-2000.webp"):   # (the home photo's sizes, stamped
     _CSS_IMG_V[_p] = _hl.sha256(open(_p, 'rb').read()).hexdigest()[:8]                                     #  too: it was replaced, 2026-11-24)
 for src_path, rel_path in FONT_RELPATHS.items():
     css = css.replace(f"url('{src_path}') format('truetype')", f"url('{rel_path}') format('woff2')")
@@ -218,7 +218,7 @@ _PRELOAD_FONTS = {"Fonts/xperimental/Boiled-Pasta.ttf", "Fonts/sf/SF-Pro.ttf",
 preloads = "\n".join(
     f'<link rel="preload" href="{rel}" as="font" type="font/woff2" crossorigin>'
     for src, rel in FONT_RELPATHS.items() if src in _PRELOAD_FONTS
-) + '\n<link rel="preload" as="image" href="Images/embedded/hero-ash-stu-guitar.webp" imagesrcset="Images/embedded/hero-ash-stu-guitar.webp 1400w, Images/embedded/hero-ash-stu-guitar-2000.webp 2000w" imagesizes="(max-width: 767px) 100vw, 80vw" fetchpriority="high">'
+) + '\n<link rel="preload" as="image" href="Images/embedded/hero-ash-stu-guitar.webp" imagesrcset="Images/embedded/hero-ash-stu-guitar-1280.webp 1280w, Images/embedded/hero-ash-stu-guitar.webp 1400w, Images/embedded/hero-ash-stu-guitar-2000.webp 2000w" imagesizes="(max-width: 767px) 100vw, 80vw" fetchpriority="high">'
 # (the chalk stars' sheet, fetched from the start - at low priority, behind the first screen's own files - so the stars
 # are there the moment they are placed: owner, 2026-12-02, "i want the stars to pop up just as instantly as the falling confetti")
 # (2026-12-11, performance: fetched as soon as the home photo is in, not alongside it - on a slow phone the two shared the line and the
@@ -410,8 +410,11 @@ _loader = ('<script>(function(s){var d=document,done=0;function nojs(){d.documen
            'function start(){d.readyState==="loading"?d.addEventListener("DOMContentLoaded",after):after()}'
            # (2026-12-16, mobile first: the scripts are fetched as soon as the home photo is in - before, only once the full
            # stylesheet had arrived, which on a slow phone was ~4.3s; they still run only after it)
-           '(function(){function p(){s.forEach(function(u){var l=d.createElement("link");l.rel="preload";l.as="script";l.href=u;d.head.appendChild(l)})}var i=d.querySelector(".hero-split-photo");if(i&&!i.complete){i.addEventListener("load",p);i.addEventListener("error",p)}else p()})();'
-           '(window.__css||Promise.resolve()).then(start,start)})(' + __import__("json").dumps(_late) + ')</script>')
+           # (2026-12-18: the page's content, its own file now - window.__dataUrl, scripts/prerender.py - is fetched then too and put back as
+           # the data-all block before the main script runs; if it does not come, the main script fetches the content files itself)
+           'function dp(){var u=window.__dataUrl;if(u&&!window.__dataP)window.__dataP=fetch(u).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var x=d.createElement("script");x.type="application/json";x.id="data-all";x.textContent=t;d.body.appendChild(x)}).catch(function(){});return window.__dataP||Promise.resolve()}'
+           '(function(){function p(){dp();s.forEach(function(u){var l=d.createElement("link");l.rel="preload";l.as="script";l.href=u;d.head.appendChild(l)})}var i=d.querySelector(".hero-split-photo");if(i&&!i.complete){i.addEventListener("load",p);i.addEventListener("error",p)}else p()})();'
+           '(window.__css||Promise.resolve()).then(dp,dp).then(start,start)})(' + __import__("json").dumps(_late) + ')</script>')
 html = html.replace("</body>", _loader + "\n</body>", 1)
 print(f"Wrote {p_out}: {len(_p)//1024}KB")
 
