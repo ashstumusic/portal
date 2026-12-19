@@ -30,7 +30,23 @@ PICK = r'''() => {
   const sheet = [...document.styleSheets].find(s => s.href && /\/styles\.[0-9a-f]+\.min\.css/.test(s.href));
   if (!sheet) return null;
   const H = innerHeight * 1.05, crit = new Set([document.documentElement, document.body]);
+  /* (2026-12-18, "sub 1 second": what is inside something fully transparent or hidden at the first paint, and placed out of the page's
+     flow - the player bar, the video viewer, the menus - cannot show then, whatever its own rules say, so its rules are left to the full stylesheet. The transparent or
+     hidden thing itself is kept: the rule that hides it must be here. A child that sets visibility: visible could show through a hidden
+     parent: none of these do at the first paint - checked by drawing the first screen from this CSS alone, before and after.) */
+  const veiled = new Set();
   for (const e of document.querySelectorAll('body *')) {
+    const p = e.parentElement;
+    if (!p) continue;
+    if (veiled.has(p)) { veiled.add(e); continue; }
+    if (p === document.body) continue;
+    const ps = getComputedStyle(p);
+    /* (only a fixed or absolutely placed one: a transparent or hidden thing in the page's flow still takes its room, and what is inside
+       it sets that room - leaving those rules out moved the toolbar's buttons 16px) */
+    if ((ps.opacity === '0' || ps.visibility === 'hidden') && (ps.position === 'fixed' || ps.position === 'absolute')) veiled.add(e);
+  }
+  for (const e of document.querySelectorAll('body *')) {
+    if (veiled.has(e)) continue;
     const r = e.getBoundingClientRect();
     if ((r.width || r.height) && r.top < H) {   /* (drawn, and on the first screen - or parked above it, as the skip link is until it is focused) */ let x = e; while (x && !crit.has(x)) { crit.add(x); x = x.parentElement; } }
   }
@@ -39,7 +55,7 @@ PICK = r'''() => {
      which cannot show either way. */
   for (const e of document.querySelectorAll('body *')) {
     const p = e.parentElement;
-    if (crit.has(e) || !p || !crit.has(p)) continue;
+    if (crit.has(e) || !p || !crit.has(p) || veiled.has(e)) continue;
     if (getComputedStyle(e).display === 'none' || e.hidden) crit.add(e);
   }
   /* Pseudo-elements (::before ...) are set aside for the test: they belong to their element. Interaction states (:hover,

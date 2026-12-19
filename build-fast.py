@@ -230,6 +230,12 @@ preloads += ('\n<script>(function(){var d=0;function go(){if(d)return;d=1;var l=
              # the photo is: on a slow phone the sheet (190 KB) shared the line with the main script, and the buttons came to life
              # ~1.2s later. On a phone the first screen is the home section, where no star is ever placed.)
              '(window.__late=window.__late||[]).push(go);setTimeout(go,6000);})();</script>')
+# (2026-12-18, "sub 1 second": the home photo's preload goes first in the page, just after the viewport line - at the end of the head
+# it was found only once ~15 KB of the page had come, and on a slow phone the photo is what the first screen waits for)
+_hero_pl = re.search(r'\n<link rel="preload" as="image" href="Images/embedded/hero-ash-stu-guitar[^>]*>', preloads).group(0)
+preloads = preloads.replace(_hero_pl, '')
+_cs = re.search(r'<meta name="viewport"[^>]*>', html)   # (after the viewport line, not before it: before it a phone takes the page as 980px wide and fetched the 2000px photo as well)
+html = html[:_cs.end()] + _hero_pl + html[_cs.end():]
 html = html.replace("</head>", f'{preloads}\n<link rel="stylesheet" href="{css_out}"/>\n</head>')
 # the privacy promise's link carries a tag from its text, so a browser holding an older copy fetches the new one when the text
 # changes (GitHub Pages lets browsers keep a page for 10 minutes)
