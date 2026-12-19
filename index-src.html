@@ -7144,10 +7144,10 @@ window._xfSnap=function(el){if(!el||!el.getClientRects().length)return null;var 
   var put=function(e,list){list.forEach(function(x){var k=x.split(':');e.style.setProperty(k[0],k.slice(1).join(':'),'important');});};
   /* (the old face is taken as the press begins - finger or mouse down, Enter or Space - not at the click: by then part of the change has been made,
      and the copy showed the old word in the new colours with the arrow already turned) */
-  var early=function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest(SEL);if(!b||b._morph)return;if(ev.type==='keydown'&&ev.key!=='Enter'&&ev.key!==' ')return;b._was=snap(b);b._wasT=performance.now();};
+  var early=function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest(SEL);if(!b)return;if(ev.type==='keydown'&&ev.key!=='Enter'&&ev.key!==' ')return;if(b._morphEnd)b._morphEnd();b._was=snap(b);b._wasT=performance.now();};
   document.addEventListener('pointerdown',early,true);document.addEventListener('keydown',early,true);
-  document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest(SEL);if(!b||still()||!b.animate||b._morph)return;var was=(b._was&&performance.now()-b._wasT<2500)?b._was:snap(b);b._was=null;
-    requestAnimationFrame(function(){if(!b.isConnected)return;var cs=getComputedStyle(b);if(b.textContent===was.txt&&cs.backgroundImage===was.img&&cs.backgroundColor===was.bg)return;
+  document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest(SEL);if(!b||still()||!b.animate)return;if(b._morphEnd)b._morphEnd();var was=(b._was&&performance.now()-b._wasT<2500)?b._was:snap(b);b._was=null;var tok=b._mtok=(b._mtok||0)+1;
+    requestAnimationFrame(function(){if(!b.isConnected||b._mtok!==tok)return;if(b._morphEnd)b._morphEnd();var cs=getComputedStyle(b);if(b.textContent===was.txt&&cs.backgroundImage===was.img&&cs.backgroundColor===was.bg)return;
       var br=b.getBoundingClientRect(),dx=br.left+(parseFloat(cs.borderLeftWidth)||0)-was.x,dy=br.top+(parseFloat(cs.borderTopWidth)||0)-was.y;   /* (where the button stands now, should it have moved) */
       /* (the two faces' colours are layers under the words, one fading out as the other comes in, and the button's own colour stands aside meanwhile:
          many faces are see-through - a Lyrics button shut is a faint tint over the card - and laid over the new face the old one could not hide it) */
@@ -7159,7 +7159,7 @@ window._xfSnap=function(el){if(!el||!el.getClientRects().length)return null;var 
         else{e=document.createElement('span');e.textContent=it.t;F.forEach(function(k,i){e.style.setProperty(k,it.f[i],'important');});put(e,['white-space:nowrap','display:block','padding:0','margin:0']);}
         put(e,['position:absolute','left:'+(it.q.left-was.x-dx)+'px','top:'+(it.q.top-was.y-dy)+'px','width:'+it.q.width+'px','height:'+it.q.height+'px']);if(e.removeAttribute)e.removeAttribute('id');o.appendChild(e);});
       var pos=cs.position==='static';put(b,['background-color:transparent','background-image:none','isolation:isolate']);if(pos)put(b,['position:relative']);
-      b.insertBefore(ln,b.firstChild);b.insertBefore(lo,ln.nextSibling);b.appendChild(o);b._morph=1;
+      b.insertBefore(ln,b.firstChild);b.insertBefore(lo,ln.nextSibling);b.appendChild(o);
       var a=lo.animate([{opacity:1},{opacity:0}],{duration:D,easing:E,fill:'forwards'});ln.animate([{opacity:0},{opacity:1}],{duration:D,easing:E,fill:'forwards'});
       /* (the words do not cross: the old ones go in the first half, the new come in after, while the colour passes from one to the other) */
       o.animate([{opacity:1},{opacity:0}],{duration:D*.5,easing:'ease-out',fill:'forwards'});
@@ -7169,10 +7169,10 @@ window._xfSnap=function(el){if(!el||!el.getClientRects().length)return null;var 
       var nv=[].slice.call(b.querySelectorAll('svg')).filter(function(e){return !o.contains(e);});
       nv.forEach(function(e,i){var from=was.sv[i];if(from==null)return;var d=((from-turn(e))%360+540)%360-180;if(Math.abs(d)<1)return;var r0=ang(getComputedStyle(e).rotate);try{e.animate([{rotate:(r0+d)+'deg'},{rotate:r0+'deg'}],{duration:D+80,easing:E});}catch(x){}});
       /* (the button's own colour back as it is now: if the page wrote a new one meanwhile, that one stays) */
-      var done=function(){if(!b._morph)return;b._morph=0;o.remove();lo.remove();ln.remove();
+      var fin=0,done=function(){if(fin)return;fin=1;if(b._morphEnd===done)b._morphEnd=null;o.remove();lo.remove();ln.remove();
         keep.forEach(function(x){var k=x[0],cur=b.style.getPropertyValue(k),ours=k==='background-color'?'transparent':k==='background-image'?'none':k==='isolation'?'isolate':(pos?'relative':null);
           if(ours===null||cur!==ours)return;if(x[1])b.style.setProperty(k,x[1],x[2]);else b.style.removeProperty(k);});};
-      a.onfinish=done;a.oncancel=done;setTimeout(done,D+1500);});},true);})();
+      b._morphEnd=done;a.onfinish=done;a.oncancel=done;setTimeout(done,D+1500);});},true);})();
 window._xfade=function(el,snap,dur){if(!el||!snap||!el.parentElement||!window._geAdd)return null;var c=snap.c,K=el.parentElement;
   /* (the copy moves exactly as the new details do - the same glide - and both fade by the glides' own clock, so neither shows early or
      stays late, however the page stalls) */
