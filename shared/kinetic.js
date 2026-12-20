@@ -66,7 +66,7 @@
   doc.addEventListener('mouseout', (e) => { if (!e.relatedTarget) { ptr.active = false; kick(); } }, { passive: true });
 
   // ── HEADER: recede on scroll-down, return on scroll-up ───────────
-  const header = $('.masthead') || $('nav.nav');
+  const header = $('nav.nav');
   const timelineCSS = CSS.supports?.('animation-timeline: scroll()');
   let lastY = scrollY, scrollTimer;
   const palette = { open: false };
@@ -215,8 +215,6 @@
   // ── COMMAND PALETTE ──────────────────────────────────────────────
   const textOf = (el) => {
     if (!el) return '';
-    const sr = el.querySelector(':scope > .sr-only');   // kinetic-type headings keep the clean text here
-    if (sr && el.querySelector('.fx-letters')) return sr.textContent.trim();
     let s = '';
     el.childNodes.forEach((n) => { if (n.nodeType === 3) s += n.textContent; else if (n.nodeType === 1 && n.getAttribute('aria-hidden') !== 'true') s += n.textContent; });
     return s.replace(/\s+/g, ' ').trim();
@@ -238,11 +236,8 @@
       seen.add('#' + sec.id);
       items.push({ group: 'Go to', tag: 'Section', title: name, run: () => goTo(sec) });
     }
-    // Songs: static pages expose a.track links; the homepage exposes RELEASE_LIST + playTrack().
-    const tracks = $$('a.track[data-play]');
-    if (tracks.length) {
-      for (const a of tracks) items.push({ group: 'Play a song', tag: 'Song', title: a.textContent.trim(), sub: textOf(a.closest('.record')?.querySelector('.record-title')), run: () => a.click() });
-    } else if (Array.isArray(window.RELEASE_LIST) && typeof window.playTrack === 'function') {
+    // Songs: the homepage's RELEASE_LIST + playTrack().
+    if (Array.isArray(window.RELEASE_LIST) && typeof window.playTrack === 'function') {
       // albums first (each goes to its release), then every song on them
       window.RELEASE_LIST.forEach((rel, r) => { const card = $$('.rel-card')[r]; if (card && rel.name) items.push({ group: 'Albums', tag: 'Album', title: rel.name, sub: `${rel.tracks.length} song${rel.tracks.length === 1 ? '' : 's'}`, run: () => {
         goTo(card);
@@ -254,10 +249,7 @@
       } }); });
       window.RELEASE_LIST.forEach((rel, r) => rel.tracks.forEach((t, ti) => items.push({ group: 'Play a song', tag: 'Song', title: t.title, sub: rel.name, run: () => window.playTrack(r, ti) })));
     }
-    for (const v of $$('a.video-link')) items.push({ group: 'Watch a video', tag: 'Video', title: textOf(v.closest('.video')?.querySelector('.video-name')), run: () => v.click() });
-    for (const v of $$('.vid-card')) items.push({ group: 'Watch a video', tag: 'Video', title: (v.getAttribute('aria-label') || '').replace(/^Play\s*/, '').replace(/^["“]|["”]$/g, ''), run: () => v.click() });
-    const fx = $('.fx-toggle');
-    if (fx) items.push({ group: 'Actions', title: fx.getAttribute('aria-pressed') === 'true' ? 'Turn motion effects off' : 'Turn motion effects on', run: () => fx.click() });
+    if (Array.isArray(window.VIDEO_LIST) && typeof window.openLightbox === 'function') for (const v of window.VIDEO_LIST) if (v && v.title) items.push({ group: 'Watch a video', tag: 'Video', title: v.title, run: () => window.openLightbox(v) });
     const mail = $('a[href^="mailto:"]');
     if (mail && navigator.clipboard) items.push({ group: 'Actions', title: 'Copy booking email address', sub: mail.href.slice(7).split('?')[0], run: () => navigator.clipboard.writeText(mail.href.slice(7).split('?')[0]).then(() => announce('Email address copied'), () => announce('Could not copy the email address')) });
     const kit = $('[data-kit-zip]');   // (the press kit's Download: its ZIP is made in the browser, so it is no .zip link)
@@ -414,7 +406,7 @@
     const pHay = (i) => `${hayOf(i)} ${i.group || ''}`.toLowerCase();
     shown = all.filter((i) => { const hay = pHay(i); return q.every((w) => hay.includes(w)); });
     if (!shown.length && q.length) shown = all.filter((i) => { const hay = pHay(i); return q.every((w) => nearIn(hay, w)); });
-    if (sw.top) shown = [sw.top].concat(shown.filter((i) => i !== sw.top && i.title !== sw.top.title));
+    if (sw.top) shown = [sw.top].concat(shown.filter((i) => i !== sw.top && !(i.tag === 'Song' && i.title === sw.top.title)));
     else if (q.length) shown.sort((a, b) => (b.title.toLowerCase().startsWith(q[0]) ? 1 : 0) - (a.title.toLowerCase().startsWith(q[0]) ? 1 : 0));
     // Lines of lyrics and of the videos' captions too, found as the menu's search field finds them (2026-12-16, polish: the toolbar's
     // Search found no lyric at all - "moonbeam" said "No matches." - while the menu's field found the line in Peacekeepers)
@@ -939,7 +931,7 @@
   const rowIndex = (el, sel) => { const all = $$(sel, el.closest('ul, ol, nav, .k-menu-links, .rel-tracklist') || doc); return Math.max(0, all.indexOf(el)); };
   function soundFor(b) {
     if (b.matches('input[type="checkbox"], input[type="radio"]')) return blip(!b.checked);
-    if (b.matches('[role="switch"], .fx-toggle')) return blip(b.getAttribute('aria-checked') !== 'true' && b.getAttribute('aria-pressed') !== 'true');
+    if (b.matches('[role="switch"]')) return blip(b.getAttribute('aria-checked') !== 'true' && b.getAttribute('aria-pressed') !== 'true');
     if (b.matches('.k-palette-close, .lb-close, .np-close, .fs-collapse, .lb-arrow')) return figure('block', [0, 0], 0.09);
     if (b.matches('.nav-toggle, .k-settings-btn')) return strike('chord', b.getAttribute('aria-expanded') === 'true' ? 'close' : 'open');   // (a chord: owner, 2026-12-13)
     if (b.matches('.rel-dl, .btn-epk, [download]')) return strike('triangle');

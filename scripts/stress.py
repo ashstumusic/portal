@@ -7,17 +7,19 @@
 
 Checks (each one was written for a bug class the site really had - CLAUDE.md lists them):
   errors   every state at 320-2560px: no console error, no page error, no failed request
-  layout   no sideways scroll; toolbar buttons and logo inside the bar; first screen shows the name and Listen
-  hammer   rapid repeated presses on every kind of toggle: state, labels and layout end consistent, nothing left behind
-  network  data, stylesheet, scripts, fonts or images failing or slow: no uncaught error, content stays, presses not lost
+  layout   no sideways scroll; toolbar buttons and logo inside the bar; first screen shows the name and Listen; a resize storm mid-glide
+  hammer   rapid repeated presses on every kind of toggle and toolbar pop-up: state, labels and layout end consistent, nothing left behind
+  network  data, stylesheet, scripts, fonts or images failing or slow; the connection lost after loading: errors said, presses not lost
   inputs   hostile search and contact-form input: no error, nothing injected, form never sent
   keys     keyboard only: Tab reaches the toggles, Enter opens, Escape closes dialogs, focus returns to the opener
-  links    deep links and odd addresses: #parts, unknown #parts, song and album pages, odd queries
+  links    every file a page, stylesheet, content file or script names is published; deep links and odd/malformed addresses
   media    fast play/pause/next/previous, a song ending, a song file missing, the video viewer opened and shut fast
-  storage  saved settings that throw or are full; the content file arriving as an error page, cut short or empty
+  storage  saved settings that throw, are full, or hold garbage/null/markup; the content file arriving as an error page, cut short or empty
   failures contact form send failing/refused/working, a video file missing, the press kit's files missing: each says so, nothing left busy
-  flows    a search for a song leads to it; a phone turned sideways and back with an album open; Back and Forward
+  flows    every song, album and video title found by search; a search for a song leads to it; a phone turned sideways and back with an album open; frozen mid-glide; Back and Forward
   bounce   each album opened and shut at 4 sizes, at normal and 4x slowed CPU: every Listen-on row and button row moves one way only, never after
+  scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
+  pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button
 Needs: playwright for Python and Google Chrome.
 """
 import functools, http.server, json, os, re, socketserver, sys, threading, time
@@ -71,11 +73,21 @@ class Page:
 
     def js(self, s, arg=None): return self.pg.evaluate(s, arg) if arg is not None else self.pg.evaluate(s)
 
+    def scroll_to(self, sel):
+        """Brings the first match to the middle of the window the way a visitor does (a wheel turn), then waits for the page to be still.
+        (A script's own scroll is not a visitor's: the page holds a pressed thing in place for a moment and rightly undoes it.)"""
+        for i in range(4):
+            dy = self.js("(s)=>{const b=document.querySelector(s);if(!b)return null;const q=b.getBoundingClientRect();return q.top+q.height/2-innerHeight/2}", sel)
+            if dy is None: return False
+            if abs(dy) < 8: break
+            self.pg.mouse.move(self.w / 2, self.h / 2); self.pg.mouse.wheel(0, dy)
+            self.js("new Promise(r=>{let n=0,y=scrollY;const f=()=>{if(Math.abs(scrollY-y)<1)n++;else{n=0;y=scrollY}if(n>4)r();else requestAnimationFrame(f)};f()})")
+        return True
+
     def press(self, sel, wait=900):
         """A real press (finger or mouse) at the middle of the first match, scrolled into view first."""
-        r = self.js("(s)=>{const b=document.querySelector(s);if(!b)return null;b.scrollIntoView({block:'center',inline:'center',behavior:'instant'});return 1}", sel)
-        if not r: return False
-        self.pg.wait_for_timeout(250)
+        if not self.scroll_to(sel): return False
+        self.pg.wait_for_timeout(150)
         xy = self.js("(s)=>{const b=document.querySelector(s);const q=b.getBoundingClientRect();return q.width?[q.x+q.width/2,q.y+q.height/2]:null}", sel)
         if not xy: return False
         (self.pg.touchscreen.tap if self.mob else self.pg.mouse.click)(*xy)
@@ -189,6 +201,19 @@ def check_layout(br, url):
             fails += [f'resized to {w}x{h}: {e}' for e in p.js(LAYOUT) if 'Listen' not in e and 'name' not in e and 'under 44px' not in e]
         fails += [f'resize: {e}' for e in p.errs]
     finally: p.close()
+    # a storm of 60 random sizes, some a frame apart, while an album glides open: it settles whole at each end size
+    import random; rnd = random.Random(7)
+    p = Page(br, url, 1440, 900, mob=False)
+    try:
+        p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(900); p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 200)
+        for i in range(60): p.pg.set_viewport_size({'width': rnd.randint(320, 2560), 'height': rnd.randint(300, 1440)}); p.pg.wait_for_timeout(rnd.choice([0, 8, 16, 40]))
+        for w, h in [(390, 844), (1920, 1080)]:
+            p.pg.set_viewport_size({'width': w, 'height': h}); p.pg.wait_for_timeout(3000)
+            fails += [f'resize storm, then {w}x{h}: {e}' for e in p.js(STATE) + [x for x in p.js(LAYOUT) if 'Listen' not in x and 'name' not in x and '44px' not in x]]
+        p.press('#music .rel-card.tracks-open .rel-tl-toggle', 2500)
+        fails += [f'resize storm, then closed: {e}' for e in p.js(STATE) + p.errs]
+    except Exception as e: fails.append(f'resize storm: crashed: {str(e)[:160]}')
+    finally: p.close()
     return fails
 
 
@@ -200,9 +225,8 @@ def check_hammer(br, url):
         try:
             p.go()
             def hammer(sel, n, gap):
-                xy = p.js("(s)=>{const b=document.querySelector(s);if(!b)return null;b.scrollIntoView({block:'center',behavior:'instant'});return 1}", sel)
-                if not xy: return
-                p.pg.wait_for_timeout(300)
+                if not p.scroll_to(sel): return
+                p.pg.wait_for_timeout(150)
                 for i in range(n):
                     xy = p.js("(s)=>{const b=document.querySelector(s);if(!b)return null;const q=b.getBoundingClientRect();return q.width?[q.x+q.width/2,q.y+q.height/2]:null}", sel)
                     if not xy: break
@@ -224,6 +248,15 @@ def check_hammer(br, url):
                     p.pg.wait_for_timeout(4000); st2 = p.js(STATE)
                     st = [e + (' (stuck)' if e in st2 else ' (took over 2.5s to settle)') for e in st]
                 fails += [f'{w}x{h}{" reduced motion" if rm else ""} gap {gap}ms: {e}' for e in st]
+            # the toolbar's pop-ups opened and shut fast: each ends shut after Escape, its button agreeing
+            for sel in ['.k-settings-btn', '.k-search-btn', '.nav-toggle', '.nav-listen-btn']:
+                for i in range(6):
+                    xy = p.js("(s)=>{const b=[...document.querySelectorAll(s)].find(e=>e.getBoundingClientRect().width>0);if(!b)return null;const q=b.getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]}", sel)
+                    if not xy: break
+                    (p.pg.touchscreen.tap if p.mob else p.pg.mouse.click)(*xy); p.pg.wait_for_timeout(40)
+                p.pg.wait_for_timeout(1200); p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(400); p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(800)
+                left = p.js("[...document.querySelectorAll('dialog[open]')].map(d=>d.className.slice(0,30)).concat(document.querySelector('.nav.listen-open')?['listen']:[]).concat(document.querySelector('.nav-toggle')&&document.querySelector('.nav-toggle').getAttribute('aria-expanded')==='true'?['menu']:[])")
+                fails += [f'{w}x{h}{" reduced motion" if rm else ""}: {sel} pressed 6x fast then Escape: still open: {x}' for x in left] + [f'{w}x{h} {sel} fast: {e}' for e in p.js(STATE)]
             # back to every album shut: each album's parts as a fresh page has them
             for i in range(3):
                 if p.js("!!document.querySelector('#music .rel-card.tracks-open')"): p.press('#music .rel-card.tracks-open .rel-tl-toggle', 2200)
@@ -268,6 +301,21 @@ def check_network(br, url):
                     if p.js("!!document.querySelector('.rel-track.is-loading, .np-loading, [aria-busy=true]')"): fails.append('audio failing: player left loading')
             fails += [f'{name} failing: {e}' for e in p.errs if 'pageerror' in e]
         except Exception as e: fails.append(f'{name} failing: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # the connection lost after the page loaded: a song, a video and the press kit each say so, nothing left busy
+    for w in (390, 1440):
+        p = Page(br, url, w, 900)
+        try:
+            p.go(); p.ctx.set_offline(True); p.errs.clear()
+            p.js("openSection('music')"); p.pg.wait_for_timeout(900)
+            p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 1800); p.press('#music .rel-card.tracks-open .rel-track', 4000)
+            st = p.js("(()=>{const b=document.getElementById('np-play');return {lab:(b.getAttribute('aria-label')||'')+' '+(document.querySelector('.np-status, #np-msg, .np-err')||{textContent:''}).textContent,row:!!document.querySelector('.rel-track.active:not(.is-paused)'),busy:!!document.querySelector('.rel-track.is-loading,.np-loading')}})()")
+            if st['row'] or st['busy'] or not re.search(r"couldn|could not|connection", st['lab'], re.I): fails.append(f'offline {w}: a song pressed offline does not say it failed ({st})')
+            p.js("openSection('videos')"); p.pg.wait_for_timeout(900); p.press('#videos .vid-card-wrap .vid-play, #videos .vid-yt.vid-play', 6000)
+            if not p.js("(()=>{const e=document.getElementById('lb-error');return !!e&&!e.hidden&&e.getBoundingClientRect().height>0})()"): fails.append(f'offline {w}: a video opened offline shows no error')
+            p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(800)
+            fails += [f'offline {w}: {e}' for e in p.errs if 'pageerror' in e] + [f'offline {w}: {e}' for e in p.js(STATE)]
+        except Exception as e: fails.append(f'offline {w}: crashed: {str(e)[:160]}')
         finally: p.close()
     # slow phone: a press made before the scripts are ready is made once they are
     for sel, test in [('#featured-open', "document.querySelector('#music').classList.contains('sec-open')"),
@@ -368,15 +416,62 @@ def check_keys(br, url):
                     if not inside: out.append(p.js("(()=>{const a=document.activeElement;return a?a.tagName+'.'+(a.className.baseVal??a.className).toString().slice(0,30):'none'})()")); break
                 if out: fails.append(f'{w}: Tab leaves the open {dlg} to {out[0]}')
                 p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(900)
+            # the full player opened from the keyboard: focus goes in, Tab stays in, Escape shuts it and focus returns to its button
+            p.js("openSection('music')"); p.pg.wait_for_timeout(900)
+            if not p.js("!!document.querySelector('#music .rel-card.tracks-open')"): p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 1800)
+            p.press('#music .rel-card.tracks-open .rel-track', 1500)
+            p.js("document.getElementById('np-expand').focus()"); p.pg.keyboard.press('Enter'); p.pg.wait_for_timeout(1300)
+            IN = "!!document.activeElement&&!!document.activeElement.closest('#fs-player')"
+            if not p.js("document.getElementById('fs-player').classList.contains('open')"): fails.append(f'{w}: Enter on the player bar did not open the full player')
+            elif not p.js(IN): fails.append(f'{w}: the full player opened without focus inside it')
+            else:
+                for i in range(25):
+                    p.pg.keyboard.press('Tab')
+                    if not p.js(IN) and p.js("document.activeElement===document.body"): p.pg.keyboard.press('Tab')
+                    if not p.js(IN): fails.append(f'{w}: Tab leaves the full player'); break
+                p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(1000)
+                if p.js("document.getElementById('fs-player').classList.contains('open')"): fails.append(f'{w}: Escape did not shut the full player')
+                elif p.js("document.activeElement.id") != 'np-expand': fails.append(f'{w}: focus not back on the player bar after the full player shut')
+            p.js("document.getElementById('np-audio').pause()")
             fails += [f'{w}: {e}' for e in p.errs]
         except Exception as e: fails.append(f'{w}: crashed: {str(e)[:160]}')
         finally: p.close()
     return fails
 
 
+def static_refs():
+    """Every file a published page, stylesheet, manifest, content file or script names is itself published (GitHub Pages serves only tracked files)."""
+    import html as H, subprocess
+    from urllib.parse import urlsplit, unquote
+    tracked = {f for f in subprocess.run(['git', '-C', ROOT, 'ls-files', '-co', '--exclude-standard'], capture_output=True, text=True).stdout.split('\n') if f and os.path.isfile(os.path.join(ROOT, f))}   # (what `git add -A` publishes)
+    has = lambda p: p.lstrip('/') in tracked or p.lstrip('/') == '' or (p.strip('/') + '/index.html') in tracked
+    attr = re.compile(r'''\b(href|src|poster|data-src|srcset|imagesrcset)\s*=\s*["']([^"']+)["']''', re.I)
+    bad = set()
+    for f in sorted(tracked):
+        if f.startswith('shared/') or f == 'index-src.html' or not re.search(r'\.(html|css|webmanifest)$', f): continue
+        t = open(os.path.join(ROOT, f), encoding='utf-8', errors='replace').read()
+        mb = re.search(r'<base[^>]*href=["\']([^"\']+)', t)
+        base = urlsplit(mb.group(1)).path if mb else '/' + (os.path.dirname(f) + '/' if os.path.dirname(f) else '')
+        refs = [x for m in attr.finditer(t) for x in (H.unescape(m.group(2)).split(', ') if 'srcset' in m.group(1).lower() else [H.unescape(m.group(2))])]
+        refs += re.findall(r'url\(\s*["\']?([^"\')]+)', t)
+        for r in refs:
+            r = re.sub(r'\s+[\d.]+[wx]$', '', r.strip()); u = urlsplit(r)
+            if not r or r[0] in '#{$' or '${' in r or (u.scheme and u.scheme not in ('http', 'https')): continue
+            if u.scheme and u.netloc not in ('ashstu.art', 'www.ashstu.art'): continue
+            if not u.scheme and not re.search(r'[/.]', u.path): continue
+            path = unquote(u.path if u.scheme or u.path.startswith('/') else os.path.normpath(base + u.path))
+            if not has(path): bad.add(f'{f}: names {path}, which is not published')
+    for f in sorted(tracked):
+        if not re.match(r'(data\.[0-9a-f]+\.json|(main|kinetic|psyche|kit|fit)\.[0-9a-f]+\.js)$', f): continue
+        for m in re.finditer(r'''["'(]((?:Images|Audio|Video Files|Videos|Fonts|Icons|Sounds)/[^"')]+?\.(?:webp|png|jpg|svg|m4a|mp3|mp4|webm|vtt|pdf|docx|zip|txt|woff2))["')]''', open(os.path.join(ROOT, f), encoding='utf-8').read()):
+            v = unquote(m.group(1))
+            if "'+" not in v and v not in tracked: bad.add(f'{f}: names {v}, which is not published')
+    return sorted(bad)
+
+
 def check_links(br, url):
-    fails = []
-    for path in ['#music', '#videos', '#contact', '#press-kit', '#nope', '#<script>', '?glide=chip', '?q=%3Cscript%3E', 'music/', 'videos/', 'press-kit/', 'contact/', 'about/',
+    fails = static_refs()
+    for path in ['#music', '#videos', '#contact', '#press-kit', '#nope', '#<script>', '#%E0%A4%A', '#%', '#' + 'x' * 8000, '#%3Cimg%20src%3Dx%20onerror%3Dwindow.__pwned%3D1%3E', '?glide=chip', '?q=%3Cscript%3E', 'music/', 'videos/', 'press-kit/', 'contact/', 'about/',
                  'lyrics/pretend/', 'lyrics/vcr/', 'albums/my-anima/', 'videos/vcr/', 'hi/', 'privacy/', 'lyrics/not-a-song/']:
         for w, h in [(390, 844), (1920, 1080)]:
             p = Page(br, url, w, h)
@@ -467,6 +562,20 @@ def check_storage(br, url):
             fails += [f'{name}: {e}' for e in p.errs]
         except Exception as e: fails.append(f'{name}: crashed: {str(e)[:160]}')
         finally: p.close()
+    # saved values the page did not write in that shape: every key the site keeps, set to garbage, null, a list, a huge string, markup
+    KL = ['ash_vol', 'ash_dl_fmt', 'ash_dl_parts', 'fs-lyrics', 'glide', 'k-keys', 'k-sounds', 'psy-fx']; KS = ['ash_time', 'ash_src', 'ash_track', 'ash_album']
+    for v in ['garbage', 'null', '[]', '-1', 'NaN', '{"a":', '"str"', 'x' * 20000, '<img src=x onerror=window.__pwned=1>', '{"__proto__":{"polluted":1}}']:
+        p = Page(br, url, 390, 844)
+        p.pg.add_init_script("(()=>{const v=%s;for(const k of %s)try{localStorage.setItem(k,v)}catch(e){}for(const k of %s)try{sessionStorage.setItem(k,v)}catch(e){}})()" % (json.dumps(v), json.dumps(KL), json.dumps(KS)))
+        try:
+            p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(900)
+            p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 1800); p.press('#music .rel-card.tracks-open .rel-track', 2500)
+            if p.js("document.getElementById('np-audio').paused"): fails.append(f'saved value {v[:12]!r}: a pressed song does not play')
+            p.js("openSection('epk')"); p.pg.wait_for_timeout(1000); p.press('#epk .epk-zip, #epk .btn-epk-dl', 1500)
+            if p.js("!!window.__pwned || ({}).polluted"): fails.append(f'saved value {v[:12]!r}: ran as code')
+            fails += [f'saved value {v[:12]!r}: {e}' for e in p.errs + p.js(PLAYER) + p.js(STATE)]
+        except Exception as e: fails.append(f'saved value {v[:12]!r}: crashed: {str(e)[:160]}')
+        finally: p.close()
     # the content file arriving as something else (an error page, half a file)
     for name, body in [('data is an error page', '<html><body>502 Bad Gateway</body></html>'), ('data is cut short', '{"releases":[{"name":"x"'), ('data is empty', '')]:
         p = Page(br, url, 390, 844)
@@ -489,11 +598,17 @@ def check_failures(br, url):
     for name, mode in [('send fails', 'abort'), ('send refused', 'refuse'), ('send works', 'ok')]:
         p = Page(br, url, 390, 844)
         p.pg.unroute(re.compile(r'formsubmit|formspree|/contact-send'))
-        p.pg.route(re.compile(r'formspree|formsubmit'), (lambda m: lambda r: r.abort() if m == 'abort' else r.fulfill(status=422 if m == 'refuse' else 200, body='{"ok":false}' if m == 'refuse' else '{"ok":true}', content_type='application/json'))(mode))
+        sent = []
+        p.pg.route(re.compile(r'formspree|formsubmit'), (lambda m: lambda r: sent.append(1) or (r.abort() if m == 'abort' else r.fulfill(status=422 if m == 'refuse' else 200, body='{"ok":false}' if m == 'refuse' else '{"ok":true}', content_type='application/json')))(mode))
         try:
             p.go(); p.js("openSection('contact')"); p.pg.wait_for_timeout(1000)
             p.js("""(()=>{const f=document.querySelector('#contact form');for(const i of f.querySelectorAll('input:not([type=hidden]):not(.cf-trap), textarea')){i.value=i.type==='email'?'test@example.com':'Stress test'}})()""")
-            p.press('#contact form .cf-send', 3000)
+            p.press('#contact form .cf-send', 0)
+            if mode == 'ok':   # (one message for any number of fast presses)
+                xy = p.js("(()=>{const q=document.querySelector('#contact form .cf-send').getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]})()")
+                for i in range(5): p.pg.touchscreen.tap(*xy); p.pg.wait_for_timeout(40)
+            p.pg.wait_for_timeout(3000)
+            if mode == 'ok' and len(sent) != 1: fails.append(f'contact {name}: {len(sent)} messages sent for one message pressed 6 times')
             st = p.js("(()=>{const f=document.querySelector('#contact form'),s=f.querySelector('.cf-status'),d=document.getElementById('cf-done');return {txt:s.textContent.trim(),err:s.className.includes('err'),busy:f.getAttribute('aria-busy'),dis:f.querySelector('.cf-send').disabled,ro:[...f.querySelectorAll('textarea')].some(t=>t.readOnly),done:d&&!d.hidden}})()")
             if mode == 'ok' and not st['done']: fails.append(f'contact {name}: no "sent" message ({st})')
             if mode != 'ok' and (not st['txt'] or not st['err']): fails.append(f'contact {name}: no error shown ({st})')
@@ -543,6 +658,16 @@ def check_flows(br, url):
             else:
                 p.js("(()=>{const i=" + vis + ";i.focus()})()"); p.pg.keyboard.type('pretend', delay=30); p.pg.wait_for_timeout(900)
                 if not p.js("[...document.querySelectorAll('[role=option], .k-opt')].some(e=>e.getBoundingClientRect().height>0&&/pretend/i.test(e.textContent))"): fails.append(f'{w}: searching "pretend" lists no result')
+                # every song, album and video, searched by its full name, lowercased and by its first half, is among the first 8 results
+                # (videos were read from a hidden copy of each card with no name: no video could be found by its title)
+                rel = json.load(open(os.path.join(ROOT, 'releases.json'))); vids = json.load(open(os.path.join(ROOT, 'videos.json')))
+                for kind, n in [('song', t['title']) for r in rel for t in r.get('tracks', [])] + [('album', r['name']) for r in rel] + [('video', v['title']) for v in vids]:
+                    for q in (n, n.lower(), n[:max(4, len(n) // 2)]):
+                        F = "(n)=>{const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');return [...document.querySelectorAll('[role=option], .k-opt')].filter(e=>e.getBoundingClientRect().height>0).slice(0,8).some(e=>norm(e.textContent).includes(norm(n))&&(%s))}" % ("/video/i.test(e.textContent)&&!e.matches('[data-line]')" if kind == 'video' else 'true')
+                        p.js("(q)=>{const i=" + vis + ";i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}))}", q)
+                        if not p.js(F, n): p.pg.wait_for_timeout(300)
+                        if not p.js(F, n): fails.append(f'{w}: searching {q!r} does not list the {kind} {n!r}')
+                p.js("(q)=>{const i=" + vis + ";i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))}", ''); p.pg.keyboard.type('pretend', delay=30); p.pg.wait_for_timeout(900)
                 p.pg.keyboard.press('Enter'); p.pg.wait_for_timeout(2500)
                 if p.js(SIG) == before: fails.append(f'{w}: Enter on the first result does nothing')
             fails += [f'{w} search: {e}' for e in p.errs]
@@ -558,6 +683,19 @@ def check_flows(br, url):
         fails += [f'turning: {e}' for e in p.errs]
     except Exception as e: fails.append(f'turning: crashed: {str(e)[:160]}')
     finally: p.close()
+    # the page frozen in the middle of a glide (a phone locked, the tab put away) and woken: every glide finishes, nothing left over
+    for w in (390, 1920):
+        p = Page(br, url, w, 900)
+        try:
+            p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(1200); c = p.ctx.new_cdp_session(p.pg)
+            for idx in (2, 3, 2, 1):
+                p.press(f'#music .rel-card:nth-of-type({idx}) .rel-tl-toggle', 150)
+                c.send('Page.setWebLifecycleState', {'state': 'frozen'}); p.pg.wait_for_timeout(1500)
+                c.send('Page.setWebLifecycleState', {'state': 'active'}); p.pg.wait_for_timeout(3000)
+                fails += [f'frozen mid-glide {w} album {idx}: {e}' for e in p.js(STATE)]
+            fails += [f'frozen mid-glide {w}: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'frozen mid-glide {w}: crashed: {str(e)[:160]}')
+        finally: p.close()
     # Back and Forward after moving between parts of the page
     p = Page(br, url, 1440, 900)
     try:
@@ -590,7 +728,7 @@ def check_bounce(br, url):
                 for idx in (2, 3, 1):
                     sel = f'#music .rel-card:nth-of-type({idx}) .rel-tl-toggle'
                     for step in ('open', 'close'):
-                        p.js("(s)=>document.querySelector(s).scrollIntoView({block:'center',behavior:'instant'})", sel); p.pg.wait_for_timeout(600 * thr)
+                        p.scroll_to(sel); p.pg.wait_for_timeout(600 * thr)
                         xy = p.js("(s)=>{const q=document.querySelector(s).getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]}", sel)
                         p.js(TRACK); (p.pg.touchscreen.tap if p.mob else p.pg.mouse.click)(*xy); p.pg.wait_for_timeout(3200 + 400 * thr)
                         F = p.js('window.__rows')
@@ -615,9 +753,64 @@ def check_bounce(br, url):
     return fails
 
 
+def check_scroll(br, url):
+    """The visitor's own scroll is never undone: right after a press (a song, an album's bar), the keys that scroll, a wheel turn and a finger
+    swipe each move the page, and it stays where they left it (the press hold once let go only for a wheel or a finger, so PageDown,
+    the arrows, Space and End were put back for a second after every press - with a button focused, which is every press)."""
+    fails = []
+    for w, h, mob in [(1440, 900, False), (390, 844, True)]:
+        moves = ['PageDown', 'ArrowDown', 'End', 'wheel'] if not mob else ['swipe', 'PageDown']
+        for press in ['song', 'album']:
+            for how in moves:
+                p = Page(br, url, w, h, mob=mob)
+                try:
+                    p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(900)
+                    p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 2500)
+                    p.press('#music .rel-card.tracks-open .rel-track' if press == 'song' else '#music .rel-card:nth-of-type(3) .rel-tl-toggle', 60)
+                    y0 = p.js('scrollY')
+                    if how == 'wheel': p.pg.mouse.move(w / 2, h / 2); p.pg.mouse.wheel(0, 500)
+                    elif how == 'swipe':
+                        c = p.ctx.new_cdp_session(p.pg); x = w / 2   # (above the player bar: a swipe up on the bar opens the full player)
+                        y = min(h * .6, p.js("(()=>{const b=document.getElementById('player-bar');const q=b&&b.getBoundingClientRect();return q&&q.height?q.top-20:innerHeight})()"))
+                        c.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+                        for i in range(1, 11): c.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y - i * 35}]}); p.pg.wait_for_timeout(16)
+                        c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+                    else:
+                        for i in range(3 if how == 'ArrowDown' else 1): p.pg.keyboard.press(how); p.pg.wait_for_timeout(40)
+                    p.pg.wait_for_timeout(2200); y1 = p.js('scrollY')
+                    if y1 - y0 < 60: fails.append(f'{w}x{h} after a press on {"a song" if press == "song" else "an album"}: {how} undone or ignored (page {y0} -> {y1})')
+                    fails += [f'{w}x{h} {press} {how}: {e}' for e in p.errs]
+                except Exception as e: fails.append(f'{w}x{h} {press} {how}: crashed: {str(e)[:160]}')
+                finally: p.close()
+    return fails
+
+
+def check_pages(br, url):
+    """Every published page at the narrowest and widest windows: no error, no failed fetch, no sideways scroll, every picture has alt text,
+    every button has a name."""
+    import subprocess
+    fails = []
+    pages = sorted(f[:-len('index.html')] for f in subprocess.run(['git', '-C', ROOT, 'ls-files', '-co', '--exclude-standard', '*index.html'], capture_output=True, text=True).stdout.split()
+                   if not f.startswith(('shared/', 'node_modules/')))
+    for w, h in [(320, 568), (2560, 1440)]:
+        p = Page(br, url, w, h)
+        try:
+            for path in pages:
+                p.pg.goto('about:blank'); p.pg.wait_for_timeout(50); p.errs.clear()   # (fetches the last page had in flight end with it: not this page's)
+                try:
+                    p.pg.goto(url + path, wait_until='load', timeout=60000); p.pg.wait_for_timeout(900)
+                    r = p.js("""() => ({sw: document.documentElement.scrollWidth, noalt: [...document.images].filter(i => !i.hasAttribute('alt')).map(i => i.src.slice(-40)),
+                        noname: [...document.querySelectorAll('button, [role=button]')].filter(b => b.getClientRects().length && !b.closest('[aria-hidden=true]') && !(b.getAttribute('aria-label') || b.getAttribute('aria-labelledby') || b.title || b.textContent.trim())).map(b => b.outerHTML.slice(0, 60))})""")
+                    bad = p.errs[:] + ([f'sideways scroll {r["sw"]}'] if r['sw'] > w + 1 else []) + [f'picture without alt: {x}' for x in r['noalt'][:2]] + [f'button without a name: {x}' for x in r['noname'][:2]]
+                    fails += [f'{w}x{h} /{path}: {e}' for e in bad]
+                except Exception as e: fails.append(f'{w}x{h} /{path}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    return fails
+
+
 CHECKS = {'errors': check_errors, 'layout': check_layout, 'hammer': check_hammer, 'network': check_network,
           'inputs': check_inputs, 'keys': check_keys, 'links': check_links, 'media': check_media, 'storage': check_storage,
-          'failures': check_failures, 'flows': check_flows, 'bounce': check_bounce}
+          'failures': check_failures, 'flows': check_flows, 'bounce': check_bounce, 'scroll': check_scroll, 'pages': check_pages}
 
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright

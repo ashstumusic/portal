@@ -3617,7 +3617,8 @@ window._faceBar=function(e){var t=e&&e.target;if(!t||!t.closest)return null;var 
   window._pressPin = function() { return pin && performance.now() < until ? pin.el : null; };
   window._pressPinInfo = function() { return pin && performance.now() < until && pin.el.isConnected ? { el: pin.el, top: pin.top, place: placeOf } : null; };   /* (for setTracklist: it holds the same thing still) */
   ['wheel', 'touchmove'].forEach(function(ev) { addEventListener(ev, stop, { passive: true }); });
-  addEventListener('keydown', function(e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key) && !(e.target && e.target.closest && e.target.closest('button, input, textarea, select'))) stop(); });
+  addEventListener('mousedown', function(e) { var d = document.documentElement; if (e.clientX >= d.clientWidth || e.clientY >= d.clientHeight) stop(); }, true);
+  addEventListener('keydown', function(e) { var t = e.target && e.target.closest ? e.target : null; if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key) && !(t && t.closest(e.key === ' ' ? 'button, input, textarea, select, [contenteditable]' : 'input, textarea, select, [contenteditable]'))) stop(); }, true);
 })();
 function _keepInPlace(el, change) {
 var before = el && el.isConnected ? el.getBoundingClientRect().top : null;
@@ -4505,9 +4506,11 @@ function kitCanM4a() {
 var _fdlg = null;
 // The chooser (every download: the press kit, each album, each photo, each video, each text file): a small pop-up asking
 // which format, showing only the kinds of file in that download. kinds: {audio, image, video, text}. -> a Promise of
+/* A remembered choice: always a plain object, whatever the browser kept (nothing, a broken write, null, a list). */
+function savedChoices(key) { try { var v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
 // {audio, image, video, text} or null. The last choice of each kind is remembered.
 function kitPickFormats(what, kinds, opener) {
-  var saved = {}; try { saved = JSON.parse(localStorage.getItem('ash_dl_fmt') || '{}'); } catch (e) {}
+  var saved = savedChoices('ash_dl_fmt');
   var n = ['audio', 'image', 'video', 'text'].filter(function(k) { return kinds[k]; }).length;
   return kitCanM4a().then(function(m4a) {
     return new Promise(function(done) {
@@ -4621,7 +4624,7 @@ function kitPickFormats(what, kinds, opener) {
         var f = { audio: pick('audio', 'mp3'), image: pick('image', 'png'), video: pick('video', 'mp4'), text: pick('text', 'txt') };
         var keep = {}; Object.keys(f).forEach(function(k) { keep[k] = f[k] || saved[k] || undefined; });   /* (a kind left out this time keeps its last format for next time) */
         try { localStorage.setItem('ash_dl_fmt', JSON.stringify(keep)); } catch (e) {}
-        if (kinds.parts) { f.parts = {}; form.querySelectorAll('[name=part]').forEach(function(x) { f.parts[x.value] = x.checked; }); try { var allP = JSON.parse(localStorage.getItem('ash_dl_parts') || '{}'); Object.keys(f.parts).forEach(function(k) { allP[(kinds.partsKey || '') + k] = f.parts[k]; }); localStorage.setItem('ash_dl_parts', JSON.stringify(allP)); } catch (e) {} }
+        if (kinds.parts) { f.parts = {}; form.querySelectorAll('[name=part]').forEach(function(x) { f.parts[x.value] = x.checked; }); var allP = savedChoices('ash_dl_parts'); try { Object.keys(f.parts).forEach(function(k) { allP[(kinds.partsKey || '') + k] = f.parts[k]; }); localStorage.setItem('ash_dl_parts', JSON.stringify(allP)); } catch (e) {} }
         done(f);
       };
       _fdlg.returnValue = '';
@@ -5164,7 +5167,7 @@ function songDownload(s, opener) {
   var lyrName = plain + ' - Lyrics.txt', words = function() { return kitLyricsText(plain, s.from, s.entry); };
   if (!hasLyr) return kitSaveOne(s.file, s.fname, { audio: 1 }, opener, s.tag);
   if (!hasSong) return kitSaveOne(words, lyrName, { text: 1 }, opener);
-  var was = {}; try { was = JSON.parse(localStorage.getItem('ash_dl_parts') || '{}'); } catch (e) {}
+  var was = savedChoices('ash_dl_parts');
   var parts = [
     { key: 'song', label: 'The song', note: 'The recording, labelled with its album and cover.', on: was.song !== false },
     { key: 'lyrics', label: 'The lyrics', note: 'The words, as a text file, PDF or Word document.', on: was.lyrics !== false }
@@ -5203,7 +5206,7 @@ function videoDownload(v, opener) {
       return new TextEncoder().encode('\ufeff' + [title.toUpperCase(), 'As sung in the live video' + (from ? ' (the song is from ' + from + ')' : ''), '', ''].concat(lines, ['', '', 'ash stu  -  https://ashstu.art', '']).join('\r\n'));
     });
   };
-  var was = {}; try { was = JSON.parse(localStorage.getItem('ash_dl_parts') || '{}'); } catch (e) {}
+  var was = savedChoices('ash_dl_parts');
   var parts = [
     { key: 'video', label: 'The video', note: 'The performance, picture and sound.', on: was['v:video'] !== false },
     { key: 'audio', label: 'Just the audio', note: 'The sound alone, for a playlist, a radio station or an editor.', on: was['v:audio'] === true }
