@@ -89,7 +89,7 @@
 /* Gold buttons get black accents (on the dark page their icons inherited
    the near-white ink): the music button, the scroll-down cue, and the
    play circles when they light up gold. */
-:root.psy .fab-music, :root.psy .hero-scroll { color: #120E08; border-color: rgb(18 14 8 / .6); }
+:root.psy .fab-music { color: #120E08; border-color: rgb(18 14 8 / .6); }
 :root.psy :is(.rel-card:hover:not(:has(.rel-btn:hover)), .rel-card:focus-visible:not(:has(.rel-btn:focus-visible)), .featured-play-overlay:hover, .featured-play-overlay:focus-visible) .rel-play-circle svg { color: #120E08; }
 
 /* The music player wears the top toolbar's colour: the same translucent
@@ -134,15 +134,14 @@
 .f-btn:hover, .rel-btn:hover, .vid-yt:hover, .f-btn:hover .pt, .rel-btn:hover .pt, .vid-yt:hover .pt,
 .nav-platform:hover, .nav-platform:focus-visible, .drawer-platforms a:hover, .drawer-platforms a:focus-visible,
 .rel-card:hover .rel-play-circle, .rel-card:focus-visible .rel-play-circle,
-.featured-play-overlay:hover .rel-play-circle, .featured-play-overlay:focus-visible .rel-play-circle,
-.vid-card-wrap:hover .vid-play-circle {
+.featured-play-overlay:hover .rel-play-circle, .featured-play-overlay:focus-visible .rel-play-circle {
   transform: none !important; translate: none !important;
 }
 
 /* Logo: one of the hand-drawn chalk stars, in the section headers'
    gradient (Images/logo-star.webp, transparent). No tile shadow or rounded
    corners: just the star, with the headers' offset shadow. */
-.hero-icon, .nav-logo .hero-icon, .footer-logo img {
+.footer-logo img {
   border-radius: 0 !important; box-shadow: none !important; background: none;
   filter: drop-shadow(2px 2px 0 rgb(223 43 44 / .55)) !important;
 }

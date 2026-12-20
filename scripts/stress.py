@@ -331,6 +331,17 @@ def check_network(br, url):
             elif not p.js(test): fails.append(f'slow phone: early press on {sel} lost')
             fails += [f'slow phone: {e}' for e in p.errs]
         finally: p.close()
+    # every picture a visit fetches is drawn by something on show: a sharp phone fetched a second cover for the shut player bar
+    for w, h, dpr in ((390, 844, 3), (1440, 900, 1)):
+        ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dpr, is_mobile=w < 768, has_touch=w < 768)
+        try:
+            pg = ctx.new_page(); pg.goto(url, wait_until='load', timeout=60000); pg.wait_for_timeout(5000)
+            idle = pg.evaluate("""() => { const off = i => i.closest('[hidden]') || !i.checkVisibility() || (i.closest('#player-bar') && !document.getElementById('player-bar').classList.contains('show'));
+                const imgs = [...document.images]; return performance.getEntriesByType('resource').filter(e => e.initiatorType === 'img')
+                .map(e => e.name).filter(u => { const by = imgs.filter(i => i.currentSrc === u); return by.length && by.every(off); }).map(u => u.slice(-60)); }""")
+            fails += [f'{w}px at {dpr}x: fetched for a hidden picture only: {u}' for u in idle]
+        except Exception as e: fails.append(f'hidden pictures {w}: crashed: {str(e)[:160]}')
+        finally: ctx.close()
     return fails
 
 

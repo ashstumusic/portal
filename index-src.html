@@ -292,8 +292,7 @@ dialog.mp > .mp-bar > .mp-actions > a.vid-yt { padding: 4px 8px !important; gap:
 .rel-track.active:not(.is-paused):is(:hover, :focus-visible) > .rel-track-word::before { --lv-on: #111; --lv-off: #111; animation: none !important; background-size: 4px 100%, 4px 100%, 4px 100%, 4px 100% !important; }
 @keyframes lvBounce { 0%, 100% { --lv1: 35%; --lv2: 90%; } 20% { --lv1: 80%; --lv2: 45%; } 40% { --lv1: 50%; --lv2: 100%; } 60% { --lv1: 100%; --lv2: 30%; } 80% { --lv1: 25%; --lv2: 70%; } }
 @media (prefers-reduced-motion: reduce) { .rel-track.active:not(.is-paused) > .rel-track-word::before { animation: none !important; } }
-.lv-on { fill: #f7c549 !important; } .lv-off { fill: currentColor !important; opacity: .32 !important; }
-:is(button, a):is(:hover, :focus-visible) :is(.lv-on, .lv-off) { fill: #111 !important; opacity: 1 !important; animation: none !important; transform: none !important; }
+ 
 .rel-card.tracks-open > .rel-tl-toggle > .rel-tl-ico { rotate: 180deg !important; }   /* (owner, 2026-12-05: the album's Expand shows "the same down arrow as any other expand button"; it points up for Close, as theirs do) */
 h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; font-weight: 700 !important; }
   /* (owner, 2026-12-05 evening: "make the streaming buttons fill solid with those colors and invert the content of the logos to be white
@@ -1543,7 +1542,7 @@ const _npPlayBtn = document.getElementById('np-play');
 const _npTrackEl = document.getElementById('np-track');
 const _npAlbumEl = document.getElementById('np-album');
 const _srAnnounce = document.getElementById('sr-announce');
-function npShow() { npBar.classList.add('show'); document.body.classList.add('player-active'); document.documentElement.classList.add('player-on');   /* (player-on: keeps keyboard focus clear of the bar; see system.css) */ if(_fabMusic) _fabMusic.classList.add('hidden'); }
+function npShow() { if (_npArt && _npArt.dataset.src) { if (!_npArt.getAttribute('src')) { _npArt.src = _npArt.dataset.src; _npArt.hidden = false; } delete _npArt.dataset.src; } npBar.classList.add('show'); document.body.classList.add('player-active'); document.documentElement.classList.add('player-on');   /* (player-on: keeps keyboard focus clear of the bar; see system.css) */ if(_fabMusic) _fabMusic.classList.add('hidden'); }
 function npHide() { npBar.classList.remove('show'); document.body.classList.remove('player-active'); document.documentElement.classList.remove('player-on'); if(_fabMusic) _fabMusic.classList.remove('hidden'); }
 function npSetPlaying(p) {
 _npIcon.innerHTML = p ? PAUSE : PLAY;
@@ -2788,7 +2787,7 @@ _npTrackEl.dataset.label = t.title;
 npMarquee(_npTrackEl);
 _npAlbumEl.textContent = rel.name;
  var art = npGetArt();
- if (_npArt && art) { _npArt.src = encodeURI(art); _npArt.hidden = false; }
+ if (_npArt && art) _npArt.dataset.src = encodeURI(art);   /* (fetched when the bar first shows: phones fetched a second copy of the cover for a bar nobody had opened) */
  npAudio.src = _safeAudioSrc(t.file); _src = t.file;
  npUpdateMediaSession(t.title, rel.name, art);
  scheduleWarmCued();
@@ -5777,7 +5776,7 @@ var _lbSingle = false;   /* (a video opened from the press kit plays on its own:
    reopens the player at the same moment; closing the small window ends the video. Starting a song pauses it. */
 var _lbMin = false, _lbMinArgs = null, _lbBack = false, _vm = null, _vmTick = null;
 function vmOn(v) { var tr = document.getElementById('np-track'), al = document.getElementById('np-album');
-  _vm = { title: v.title, t: tr.textContent, a: al.textContent, art: _npArt.getAttribute('src'), artHidden: _npArt.hidden, dur: _npDur.textContent, shown: npBar.classList.contains('show') };
+  _vm = { title: v.title, t: tr.textContent, a: al.textContent, art: _npArt.getAttribute('src') || _npArt.dataset.src || null, artHidden: _npArt.dataset.src ? false : _npArt.hidden, dur: _npDur.textContent, shown: npBar.classList.contains('show') };
   tr.textContent = v.title; al.textContent = '';   /* (owner, 2026-12-05: 'remove the "video" text beneath the video title in the video miniplayer bar') */ if (v.thumb) { _npArt.src = encodeURI(v.thumb); _npArt.hidden = false; }
   /* (a press kit video keeps Next: it steps on through the kit - the next video, or round to the kit's first song) */
   /* (owner, 2026-12-05 night: "add the same buttons the music mini player bar has to the mini video player. like back and forward" - a video

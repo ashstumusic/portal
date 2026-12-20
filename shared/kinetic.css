@@ -197,7 +197,6 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--k-text) 
 video { aspect-ratio: 16 / 9; object-fit: contain; }
 /* (no picture is dimmed in dark mode: owner, 2026-12-06, "no dont dim anything" - covers, video stills and photos are shown as they are) */
 /* Blur-up: tiny inline previews (build step) sit behind images until they paint. */
-img.k-blurup { background-size: cover; background-position: center; }
 
 /* ── FORMS: floating labels, morphing checkbox, error shake ──────────── */
 
@@ -205,7 +204,6 @@ img.k-blurup { background-size: cover; background-position: center; }
 .k-check path { fill: none; stroke: var(--k-on-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .35s var(--k-spring-settle) .05s; }
 
-.k-shake { animation: k-shake .42s cubic-bezier(.36, .07, .19, .97); }
 @keyframes k-shake {
   10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(3px, 0, 0); }
   30%, 50%, 70% { transform: translate3d(-5px, 0, 0); } 40%, 60% { transform: translate3d(5px, 0, 0); }
@@ -302,7 +300,6 @@ img.k-blurup { background-size: cover; background-position: center; }
   .k-magnet { translate: none !important; }
   .rel-card:hover, .vid-card:hover, .book-card:hover, .new-record:hover { transform: none !important; }
   .k-hide.masthead, .k-hide.nav { transform: none !important; }
-  .k-shake { animation: none !important; }
   ::view-transition-new(root) { animation: none !important; }
 }
 
