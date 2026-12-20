@@ -5910,7 +5910,7 @@ function lbMinAfterStep() { if (_lbOpen && _lbKit) { var vid = document.getEleme
   var msPos = function() { if (!_msVid || !('mediaSession' in navigator)) return; var ms = navigator.mediaSession; ms.playbackState = vid.paused ? 'paused' : 'playing';
     try { var D = vid.duration || 0; if (D && isFinite(D)) ms.setPositionState({ duration: D, playbackRate: vid.playbackRate || 1, position: Math.min(vid.currentTime || 0, D) }); } catch (e) {} };
   _msVideoOn = function() { if (!('mediaSession' in navigator) || !_lbMinArgs) return; var ms = navigator.mediaSession, v = _lbMinArgs.v; _msVid = true;
-    try { ms.metadata = new MediaMetadata({ title: v.title, artist: 'ash stu', album: 'Video', artwork: v.thumb ? [{ src: new URL(encodeURI(v.thumb), location.href).href, sizes: '576x324' }] : [] }); } catch (e) {}
+    try { ms.metadata = new MediaMetadata({ title: v.title, artist: 'ash stu', album: 'Video', artwork: v.thumb ? [{ src: new URL(encodeURI(v.thumb), document.baseURI).href, sizes: '576x324' }] : [] }); } catch (e) {}
     var set = function(a, f) { try { ms.setActionHandler(a, f); } catch (e) {} }, jump = function(n) { if (vid.duration) vid.currentTime = Math.max(0, Math.min(vid.duration - .2, vid.currentTime + n)); };
     set('play', function() { vid.play().catch(function() {}); }); set('pause', function() { vid.pause(); });
     set('seekbackward', function(d) { jump(-((d && d.seekOffset) || 10)); }); set('seekforward', function(d) { jump((d && d.seekOffset) || 10); });
@@ -8746,6 +8746,7 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     var unf = open && !quiet && window.inkUnfold ? window.inkUnfold.prep(sec) : null;   /* (it opens the way it folds shut: see "A SECTION OPENS THE WAY IT CLOSES") */
     root.classList.add('no-anc');
     sec.classList.toggle('sec-open', open);
+    if (!open && sec.querySelector('#releases-grid .rel-card.tracks-open')) closeAllTracklists();   /* (a section that shuts shuts the albums in it: shut by its own Close, Music kept an album open - announced expanded, hidden, and open again when Music next opened) */
     if (b) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', (open ? 'Close ' : 'Expand ') + name.trim()); var w = b.querySelector('.btn-word'); if (w) w.textContent = open ? 'Close' : 'Expand';   /* (owner, 2026-12-04: "make all the show and hide buttons expand and close buttons") */ }
     if (fold) window.inkFlipRun(fold);
     var moved = head.getBoundingClientRect().top - before; if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
@@ -8756,8 +8757,8 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
     if (open) requestAnimationFrame(function() { setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 0); });
   }
   /* ONE CARD OPEN AT A TIME (owner, 2026-12-11: "anytime one card is open, all of the others must close"). Whatever opens - a
-     section (Contact, Music, Videos), the press kit, an album - every other open card closes first: the sections and the kit;
-     albums already close one another (setTracklist). What holds the opened card is left open (an album keeps Music open). The others
+     section (Contact, Music, Videos), the press kit, an album - every other open card closes first: the sections and the kit
+     (a section shuts the albums in it, see set); albums already close one another (setTracklist). What holds the opened card is left open (an album keeps Music open). The others
      close at once, without their fold, and the card being opened stays exactly where it was on screen: a card closing above it
      would otherwise pull it up the page under the pointer. */
   window.closeOtherCards = function(keep) {
@@ -8766,8 +8767,6 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
       var top0 = keep.getBoundingClientRect().top, kit = document.querySelector('#epk .epk-card');
       secs.forEach(function(sec) { if (sec.classList.contains('sec-open') && !sec.contains(keep) && !keep.contains(sec)) set(sec, false, false, true); });
       if (kit && kit._setMore && !kit.classList.contains('kit-collapsed') && !kit.contains(keep) && !keep.contains(kit)) kit._setMore(false);
-      var shut = 0; document.querySelectorAll('#releases-grid .rel-card.tracks-open').forEach(function(c) { if (c !== keep && !c.contains(keep) && !keep.contains(c)) { c.classList.remove('tracks-open'); var tl = c.querySelector('.rel-tracklist'); if (tl) tl.style.maxHeight = '0'; shut = 1; } });   /* (an album left open inside a closed Music would greet you open when Music next opens) */   /* (but never the albums inside the card being opened: an album page opens its album, then Music round it, and that shut the album again a moment after it opened - 2026-12-15 polish) */
-      if (shut && typeof syncTracklistExpanded === 'function') syncTracklistExpanded();
       var d = keep.getBoundingClientRect().top - top0;
       if (Math.abs(d) >= 1) { var r = document.documentElement, sb = r.style.scrollBehavior; r.style.scrollBehavior = 'auto'; window.scrollBy(0, d); r.style.scrollBehavior = sb; }
     } finally { closeOtherCards._busy = 0; }
@@ -8803,7 +8802,17 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
   }, true);
   /* (an address ending "#%" cannot be decoded: it used to stop this whole script - no strips, no swipe, no trays) */
   function hashId() { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ''; } }
-  addEventListener('hashchange', function() { if (location.hash) window.openSection(hashId()); });
+  /* (Back, Forward or a typed address: the browser has already scrolled by the old layout, before the section opens and the one open
+     above it shuts - the section landed a screen away. When the change itself opens a shut section, the others shut, the page lands on
+     it, and then it opens. A link's press has opened it before the browser scrolls: that scroll is left alone.) */
+  addEventListener('hashchange', function() {
+    var id = hashId(), sec = id && document.getElementById(id); if (!sec) return;
+    if (sec.classList.contains('sec-fold') && !sec.classList.contains('sec-open')) {
+      window.closeOtherCards(sec);
+      var r = document.documentElement, b = r.style.scrollBehavior; r.style.scrollBehavior = 'auto'; sec.scrollIntoView({ block: 'start' }); r.style.scrollBehavior = b;
+    }
+    window.openSection(id);
+  });
   /* (a shared page - an album's, a song's, a video's, a section's - opens the section it is about, ready before it lands there) */
   (function() {
     var q = function(n) { var m = document.querySelector('meta[name="' + n + '"]'); return m && m.content; };

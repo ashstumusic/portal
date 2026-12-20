@@ -12,11 +12,12 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   network  data, stylesheet, scripts, fonts or images failing or slow; the connection lost after loading: errors said, presses not lost
   inputs   hostile search and contact-form input: no error, nothing injected, form never sent
   keys     keyboard only: Tab reaches the toggles, Enter opens, Escape closes dialogs, focus returns to the opener
-  links    every file a page, stylesheet, content file or script names is published; deep links and odd/malformed addresses
+  links    every file a page, stylesheet, content file or script names is published; deep links and odd/malformed addresses; the lock screen's picture on a video's, a song's and an album's own page loads
   media    fast play/pause/next/previous, a song ending, a song file missing, the video viewer opened and shut fast
   storage  saved settings that throw, are full, or hold garbage/null/markup; the content file arriving as an error page, cut short or empty
   failures contact form send failing/refused/working, a video file missing, the press kit's files missing: each says so, nothing left busy
-  flows    every song, album and video title found by search; a search for a song leads to it; a phone turned sideways and back with an album open; frozen mid-glide; Back and Forward; a shut section's picture strip filled on 7 loads (phone, desktop, slow)
+  flows    every song, album and video title found by search; a search for a song leads to it; a phone turned sideways and back with an album open; frozen mid-glide; Back and Forward;
+           Music shut by its own Close shuts its album; a # changed (Back, Forward, typed) with a section open above lands on its section; a shut section's picture strip filled on 7 loads (phone, desktop, slow)
   bounce   each album opened and shut at 4 sizes, at normal and 4x slowed CPU: every Listen-on row and button row moves one way only, never after
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
   pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button
@@ -499,6 +500,22 @@ def check_links(br, url):
                 if sw > w + 1: fails.append(f'{path} {w}: sideways scroll {sw}')
             except Exception as e: fails.append(f'{path} {w}: crashed: {str(e)[:160]}')
             finally: p.close()
+    # the lock screen's picture on a page of its own: every address the page hands the browser itself is the site's (a video's page
+    # gave /videos/vcr/Video Files/... - read against the address bar, not the page's base - and the lock screen's picture 404'd)
+    for path, act in [('videos/vcr/', '.k-settings-btn'), ('lyrics/pretend/', "#music .rel-card.tracks-open .rel-track"), ('albums/my-anima/', "#music .rel-card.tracks-open .rel-track")]:
+        p = Page(br, url, 1440, 900)
+        try:
+            p.go(path, wait=2500)
+            p.press(act, 2500); p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(500)
+            arts = p.js("(navigator.mediaSession.metadata ? [...navigator.mediaSession.metadata.artwork].map(a => a.src) : [])")
+            if not arts: fails.append(f'{path}: nothing playing, so no lock-screen picture to check')
+            for a in sorted(set(arts)):
+                st = p.js("(u)=>fetch(u).then(r=>r.status,()=>0)", a)
+                if st != 200: fails.append(f'{path}: lock-screen picture {a[-60:]} answers {st}')
+            p.js("document.querySelectorAll('audio, video').forEach(m => m.pause())")
+            fails += [f'{path} lock screen: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{path} lock screen: crashed: {str(e)[:160]}')
+        finally: p.close()
     return fails
 
 
@@ -718,6 +735,35 @@ def check_flows(br, url):
         fails += [f'back/forward: {e}' for e in p.errs + p.js(STATE)]
     except Exception as e: fails.append(f'back/forward: crashed: {str(e)[:160]}')
     finally: p.close()
+    # Music shut by its own Close with an album open: the album shuts too (it stayed "expanded", hidden, inside the shut section)
+    for w, h in [(390, 844), (1440, 900)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(1000)
+            p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 1800); p.press('#music .sec-toggle', 2500)
+            n = p.js("document.querySelectorAll('#releases-grid .rel-card.tracks-open, #releases-grid .rel-tl-toggle[aria-expanded=true]').length")
+            if n: fails.append(f'{w}: Music shut with an album open: {n} album parts still say open')
+            fails += [f'{w} Music shut: {e}' for e in p.errs + p.js(STATE)]
+        except Exception as e: fails.append(f'{w} Music shut: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # an address's section changed with another section open above it (Back, Forward, a typed #): the page lands on the section
+    # (the browser scrolled by the old layout before the section opened and the one above shut: Music landed 888px down)
+    for w, h in [(390, 844), (1440, 900)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go()
+            TOP = "(id)=>{const t=document.getElementById(id).getBoundingClientRect().top,n=document.querySelector('.nav').getBoundingClientRect().bottom;return Math.round(t-n)}"
+            for pre, to in [('contact', 'music'), ('music', 'videos'), ('videos', 'contact')]:
+                p.js("(h)=>{location.hash=h}", '#' + pre); p.pg.wait_for_timeout(2000)
+                p.js("(h)=>{location.hash=h}", '#' + to); p.pg.wait_for_timeout(2000)
+                d = p.js(TOP, to)
+                if not -40 <= d <= 120: fails.append(f'{w}: #{pre} then #{to}: {to} lands {d}px from the toolbar')
+            p.pg.go_back(); p.pg.wait_for_timeout(2000)
+            d = p.js(TOP, 'videos')
+            if not -40 <= d <= 120: fails.append(f'{w}: Back to #videos: it lands {d}px from the toolbar')
+            fails += [f'{w} hash: {e}' for e in p.errs + p.js(STATE)]
+        except Exception as e: fails.append(f'{w} hash: crashed: {str(e)[:160]}')
+        finally: p.close()
     # a shut section's picture strip is filled on every load, however the scripts and the cards race (it had waited for a load event already gone)
     for k, (w, h, slow) in enumerate([(390, 844, False)] * 4 + [(390, 844, True), (1440, 900, False), (1440, 900, True)]):
         p = Page(br, url, w, h, slow=slow)

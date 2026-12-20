@@ -53,7 +53,9 @@ STATES = [
     ('privacy', '/privacy/', []),
 ]
 
-INIT = """(() => { let s = 1234567; Math.random = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 } })();"""
+# (the About quote moves on after 14 s on screen: a state reached a moment later showed the next quote, and the gate reported it as a change)
+INIT = """(() => { let s = 1234567; Math.random = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 };
+  const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 14000 ? 2147483647 : ms, ...a); })();"""
 
 DUMP = r"""() => {
   document.getAnimations().forEach(a => { try { const e = a.effect && a.effect.getComputedTiming().endTime;
