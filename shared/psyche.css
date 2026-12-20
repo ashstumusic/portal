@@ -39,7 +39,6 @@
 /* Readability over the field: the quote and its credit drop their 78%
    alpha (measured 3.0-3.6:1 against the brightest bands at full field
    strength), and the field itself is a shade softer. */
-.psy .disc-quote, .psy .disc-quote cite { color: var(--ink); }
 
 /* Background only: every effect lives on the z-index -1 layer behind the
    page (field first, then the ripple, in DOM order), so content is
@@ -78,7 +77,6 @@
    instead of popping in. No end value: once in, the script's own opacity (hidden as the sky turns) takes over again. */
 .chalk-star--in { animation: chalk-star-in .9s ease-out; }
 @keyframes chalk-star-in { from { opacity: 0; } }
-@media print {  }
 /* Every section laid out up front, so the page's height (and the sky
    measured from it) doesn't shift as sections come into view. */
 .psy main > section { content-visibility: visible; }

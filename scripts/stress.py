@@ -16,7 +16,7 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   media    fast play/pause/next/previous, a song ending, a song file missing, the video viewer opened and shut fast
   storage  saved settings that throw, are full, or hold garbage/null/markup; the content file arriving as an error page, cut short or empty
   failures contact form send failing/refused/working, a video file missing, the press kit's files missing: each says so, nothing left busy
-  flows    every song, album and video title found by search; a search for a song leads to it; a phone turned sideways and back with an album open; frozen mid-glide; Back and Forward
+  flows    every song, album and video title found by search; a search for a song leads to it; a phone turned sideways and back with an album open; frozen mid-glide; Back and Forward; a shut section's picture strip filled on 7 loads (phone, desktop, slow)
   bounce   each album opened and shut at 4 sizes, at normal and 4x slowed CPU: every Listen-on row and button row moves one way only, never after
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
   pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button
@@ -707,6 +707,14 @@ def check_flows(br, url):
         fails += [f'back/forward: {e}' for e in p.errs + p.js(STATE)]
     except Exception as e: fails.append(f'back/forward: crashed: {str(e)[:160]}')
     finally: p.close()
+    # a shut section's picture strip is filled on every load, however the scripts and the cards race (it had waited for a load event already gone)
+    for k, (w, h, slow) in enumerate([(390, 844, False)] * 4 + [(390, 844, True), (1440, 900, False), (1440, 900, True)]):
+        p = Page(br, url, w, h, slow=slow)
+        try:
+            p.go(wait=0)
+            p.pg.wait_for_function("['music','videos'].every(id=>document.querySelector('#'+id+' .sec-peek .sec-peek-track > img'))", timeout=15000 if slow else 6000)
+        except Exception as e: fails.append(f'strip: load {k + 1} at {w}px{" slow" if slow else ""}: a shut section\'s pictures never came ({str(e)[:80]})')
+        finally: p.close()
     return fails
 
 

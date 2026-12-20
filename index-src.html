@@ -218,25 +218,12 @@
   /* (it waits for every script the page runs - window.__allReady - not the main one alone: the menu is opened by the menus' script, which runs after it) */
   var n=0;(function wait(){var w=window.__allReady;if(w)w.then(function(){setTimeout(flush,0);},flush);else if(++n<300)setTimeout(wait,100);else{ready=1;pend=null;still();D.documentElement.classList.remove('press-wait');}})();})();</script>   <!-- (gives up after 30s: the main script failed, and the page shows every section open) -->
 <script>window.whenIdle=function(f,t){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:t||1500});else setTimeout(f,200);};</script>
-<script data-k-init>window.__errs=[];addEventListener('error',function(e){if(window.__errs.length<8)window.__errs.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno);});setTimeout(function(){document.documentElement.classList.add('fit-late');},2500);(function(r){try{localStorage.removeItem("k-theme")}catch(e){}r.setAttribute("data-theme","dark");r.setAttribute("data-theme-lock","dark");r.classList.add("js","psy","k-inline-search","no-hatch");var h=new Image();h.fetchPriority="low";h.crossOrigin="anonymous";h.onload=function(){r.classList.remove("no-hatch")};(window.__late=window.__late||[]).push(function(){if(document.querySelector("#about .bio-name, #about .bio-tagline"))h.src="/Images/pencil-hatch.webp"})})(document.documentElement)</script><!-- (the pencil texture only shades About's name and tagline, which are pinned for now: it is fetched only when they are on the page, and only after the page has loaded, so it never competes with the stylesheet the first paint waits for) -->
+<script data-k-init>window.__errs=[];addEventListener('error',function(e){if(window.__errs.length<8)window.__errs.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno);});setTimeout(function(){document.documentElement.classList.add('fit-late');},2500);(function(r){try{localStorage.removeItem("k-theme")}catch(e){}r.setAttribute("data-theme","dark");r.setAttribute("data-theme-lock","dark");r.classList.add("js","psy","k-inline-search","no-hatch");var h=new Image();h.fetchPriority="low";h.crossOrigin="anonymous";h.onload=function(){r.classList.remove("no-hatch")};(window.__late=window.__late||[]).push(function(){if(document.querySelector("#about .bio-tagline"))h.src="/Images/pencil-hatch.webp"})})(document.documentElement)</script><!-- (the pencil texture only shades About's name and tagline, which are pinned for now: it is fetched only when they are on the page, and only after the page has loaded, so it never competes with the stylesheet the first paint waits for) -->
 <!-- (owner, 2026-12-04: "upon reload i still the the old font for the latest release in the featured section ... ensure every font is
      the same font as always right upon reload" - the names of releases and videos, and the section headings, used to get their
      typeface from the page's script, a moment after the page appeared. It is stated here, in the first cascade layer of the
      page, so it is already right in the very first frame; the script then finds nothing to change.) -->
-<style>/* THE FEATURED PANEL IN HIGH-CONTRAST MODE (2026-12-08). Its colours are set in this first-paint layer, whose !important rules outrank the
-   main stylesheet's, so its contrast-theme rules live here too: all six buttons wear the system's BUTTON colours (its links had taken the
-   LINK colours, yellow or blue, beside Play's), the streaming pictures are drawn in the button text colour (on a light theme they had been
-   white on white), and the four tiles stand without the frame the theme drew round them. */
-@layer first-paint { @media (forced-colors: active) {
-  #party.hero-split-right :is(.featured-btns a, .f-actions > a, .f-actions > button) { color: ButtonText !important; -webkit-text-fill-color: ButtonText !important; background: ButtonFace !important; border: 1px solid ButtonText !important; }
-  #party.hero-split-right :is(.featured-btns a, .f-actions > a, .f-actions > button) :is(span, .btn-word, .fb-txt, .fb-sm, .fb-lg) { color: ButtonText !important; -webkit-text-fill-color: ButtonText !important; }
-  #party.hero-split-right .featured-btns a { --bw-ink: ButtonText !important; }
-  #party.hero-split-right .featured-btns a:not(:focus-visible) { outline-style: none !important; }
-  #party.hero-split-right .featured-btns a .pt { forced-color-adjust: none !important; --bw-ink: ButtonText !important; background: ButtonText !important; background-color: ButtonText !important; }
-  #party.hero-split-right .featured-btns .f-stores { border-style: none !important; }   /* (the row holding the four tiles drew its own edge round them in a contrast theme) */
-  #party.hero-split-right .featured-btns { border-style: none !important; outline: 0 !important; box-shadow: none !important; background: none !important; }
-} }</style>
-<style>@layer first-paint { #music .rel-name, #videos .vid-title, #videos .vid-name, .featured-title { font-family: "UI", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; font-weight: 600 !important; font-synthesis: none !important; letter-spacing: -.01em !important; font-size: clamp(18px, .6vw + 12px, 22px) !important; line-height: 1.25 !important; color: #fff3d2 !important; -webkit-text-fill-color: #fff3d2 !important; }
+<style>@layer first-paint { #music .rel-name, #videos .vid-title, .featured-title { font-family: "UI", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; font-weight: 600 !important; font-synthesis: none !important; letter-spacing: -.01em !important; font-size: clamp(18px, .6vw + 12px, 22px) !important; line-height: 1.25 !important; color: #fff3d2 !important; -webkit-text-fill-color: #fff3d2 !important; }
 .featured-title.featured-title { font-size: clamp(32px, 1vw + 22px, 40px) !important; line-height: 1.15 !important; }
 /* (owner, 2026-12-04 late, screenshot taken in the first second after a reload: "for a second upon reload the featured section looks
    like this. fix" - the page's script arranges the latest-release column (order, sizes, colours) a moment after the page
@@ -348,7 +335,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (the full player's Minimize and Close stand together at the right of its bar, the same size) */
   /* (owner, 2026-12-05 night: "round the corners of the 'listen on' containers" - every one, 20px: the hero's, each section's, each
      release's and the player's; the 12px tiles sit 8px inside, so the two curves share a centre) */
-  .featured-btns, .sec-listen, .rel-listen, #fs-stores { border-radius: 20px !important; corner-shape: round !important; }
+  .sec-listen, .rel-listen, #fs-stores { border-radius: 20px !important; corner-shape: round !important; }
   /* (owner, 2026-12-05 night: "in the home section when the ash stu logo is over the image instead of in the toolbar, realign the hitbox on
      the homebutton to no longer include the logos old space" - while the name is out of the toolbar only the Home pill itself takes the
      press; the empty space where the name will stand does nothing) */
@@ -491,10 +478,6 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   @media (max-width: 600px) { #player-bar { box-shadow: 0 14px 0 0 rgb(14, 15, 20), 0 -6px 24px rgba(0, 0, 0, .45) !important; } }
   /* (owner, 2026-12-05 evening: the home screen's Play and Download "the same as the nav buttons style" - picture above word, 12px corners,
      the toolbar's bold small word; black picture and word on the toolbar's wash) */
-  #party .f-actions > :is(#featured-play, #featured-go) { flex-direction: column !important; gap: 3px !important; border-radius: 12px !important; font-size: 13px !important; font-weight: 700 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
-  #party .f-actions > :is(#featured-play, #featured-go) *:not(:is(#featured-play, #featured-go):is(:hover, :focus-visible) *) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
-  #party.hero-split-right .f-actions > :is(#featured-play, #featured-go) * { font-size: 13px !important; font-weight: 700 !important; }   /* (the word keeps its size under the mouse and keyboard too: only its colour changes - it had grown on hover, 2026-12-08) */
-  #party .f-actions > :is(#featured-play, #featured-go) svg { width: 18px !important; height: 18px !important; margin: 0 !important; }
   /* (refinement sweep, owner's pasted "Staff Design Engineer" brief, 2026-12-05: on the narrowest phones (320px) an open album's four
      streaming tiles were 49px wide and "YouTube" and "Spotify" ran into their edges; below 360px they stand two by two, as large tiles) */
   @media (max-width: 359px) { #releases-grid .rel-listen > .rel-stores { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
@@ -794,8 +777,6 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
 #fs-player[data-tight] > .fs-content > .fs-platforms .f-stores { margin-top: 0 !important; }
 /* (the featured release's Play and Download: on an iPad the Download arrow was squeezed to a sliver 8px wide beside its word - a button's
    picture never gives up its width; and on a desktop the two words are the size of a button's label, 15px, where they were 13) */
-#party .f-actions > :is(button, a) > svg { flex: none !important; }
-@media (min-width: 1280px) and (hover: hover) and (pointer: fine) { #party .f-actions > :is(button, a) > .btn-word { font-size: 15px !important; line-height: 1.2 !important; } }
 /* (the same on a phone, where the stylesheet lays the card out: 172px - it was 156, and 132 before that; on the narrowest phones 44% of the screen, so the words beside it keep room) */
 @media (max-width: 600px) { #releases-grid > article.rel-card.tracks-open { grid-template-columns: min(172px, 44vw) minmax(0, 1fr) !important; }
   #releases-grid > article.rel-card.tracks-open > .rel-art-wrap { width: min(172px, 44vw) !important; height: min(172px, 44vw) !important; max-width: none !important; max-height: none !important; }
@@ -1428,13 +1409,12 @@ window.addEventListener('resize', function() { clearTimeout(_resizeTimer); _resi
 if ('ResizeObserver' in window) new ResizeObserver(function() { clearTimeout(_resizeTimer); _resizeTimer = setTimeout(function() { cacheOffsets(); updateNav(); }, 150); }).observe(document.body);
 /* (this script now starts after the first paint, which can be after the page's load event: run at once if so) */
 (function(f){ if (document.readyState === 'complete') setTimeout(f, 0); else window.addEventListener('load', f); })(function() { cacheOffsets(); updateNav(); });
-let _lastHeroOut = -1, _lastNavIn = -1, _lastCur = null, _lastScrolled = false, _lastAboutIn = -1;
-const aboutName = document.querySelector('.bio-wall--top') || document.querySelector('.bio-name');   /* (none now: the toolbar's name stays to the end) */
+let _lastHeroOut = -1, _lastNavIn = -1, _lastCur = null, _lastScrolled = false;
 // What updateNav needs to know about the page, measured in one go (readNav) so that it can be asked for at the moment
 // the browser reports a scroll, when the answer is free. Asking later in the frame, after the stars have been moved,
 // made the browser recompute the page's styles a second time on every frame of a scroll.
-var _nv = { y: 0, vh: 0, sh: 0, aboutTop: 0 };
-function readNav() { _nv.y = window.scrollY; _nv.vh = window.innerHeight; _nv.sh = document.documentElement.scrollHeight; _nv.aboutTop = aboutName ? aboutName.getBoundingClientRect().top : 0; }
+var _nv = { y: 0, vh: 0, sh: 0 };
+function readNav() { _nv.y = window.scrollY; _nv.vh = window.innerHeight; _nv.sh = document.documentElement.scrollHeight; }
 function updateNav(measured) {
 if (measured !== true) readNav();
 let cur = '';
@@ -1457,24 +1437,10 @@ if (cur && links[cur]) links[cur].setAttribute('aria-current','true');
 _lastCur = cur;
 }
 const h = heroH;
-// Cross-fades, at both ends of the page: one "ash stu" fades out exactly
-// while the other fades in, over the same stretch of scrolling.
-// Top: the hero's name fades out as the toolbar's fades in.
+// The hero's "ash stu" fades out exactly while the toolbar's fades in, over the same stretch of scrolling.
 // (While the cat wall is up, the name is always the toolbar's: the big one steps out of the cats' way.)
 const heroOut = document.documentElement.classList.contains('cat-mode') ? 1 : Math.min(1, Math.max(0, (_nv.y - h * 0.27) / (h * 0.2)));   /* starts a little later than it used to (was 0.15) */
 const navIn = Math.min(1, Math.max(0, (heroOut - .65) / .35));   /* the toolbar's name comes and goes over a third of the stretch the big name takes: scrolling up, it is gone quickly */
-// Bottom: as the About card's "ash stu" rises into view, the toolbar's
-// fades out while the About one fades in (measured from the bottom of the
-// screen, same fade length as at the top). At the very bottom the About
-// one is fully in.
-let navOut = 0, aboutIn = 1;
-if (aboutName) {
-const rise = _nv.vh - _nv.aboutTop;   /* how far it has come up into view */
-const atEnd = _nv.vh + _nv.y >= _nv.sh - 2;
-aboutIn = atEnd ? 1 : Math.min(1, Math.max(0, (rise - h * 0.05) / (h * 0.2)));
-navOut = atEnd ? 1 : Math.min(1, Math.max(0, (rise - h * 0.05) / (h * 0.07)));   /* the toolbar's name fades away about three times faster than the About name fades in */
-}
-const navShow = navIn * (1 - navOut);
 if (heroBrand && heroOut !== _lastHeroOut) { heroBrand.style.opacity = 1 - heroOut; _lastHeroOut = heroOut; }
 /* (the logo's blocks change state; if they were still falling or being lifted when the visitor turned round, each block turns back from
    exactly where it is instead of snapping to its place first and then setting off - owner, 2026-12-09, "polish more" of the falling blocks) */
@@ -1498,7 +1464,7 @@ function navBlocksTurn(lgo, off, show) {
 /* The toolbar's logo answers the big name (owner, 2026-12-07): it stays in the toolbar, but while the hero's "ash stu" is on screen - or the
    About card's name at the foot - its six squares are shut, dark shutters rolled down over them; as the big name fades out they roll up,
    one after another, and back down on the way up. (Earlier the same day the logo faded out and in instead.) */
-if (navLogo && navShow !== _lastNavIn) { navLogo.style.opacity = 1; var off = navShow < .5; nav.querySelectorAll('.nav-tv').forEach(function (lgo) { if (lgo._off === off) return; var show = lgo._off !== undefined; lgo._off = off; navBlocksTurn(lgo, off, show); }); _lastNavIn = navShow; }   /* ('drop' once the logo has changed state for real: from then on its blocks fall into place and are lifted away - owner, 2026-12-09, kids' blocks, not televisions; the first state is set without a show) */   /* (the logo stays; its squares shut while the big name shows: owner, 2026-12-07, "dont make the toolbar logo dissapear actually. just blacken the squares. shut them with an animation of some kind") */
+if (navLogo && navIn !== _lastNavIn) { navLogo.style.opacity = 1; var off = navIn < .5; nav.querySelectorAll('.nav-tv').forEach(function (lgo) { if (lgo._off === off) return; var show = lgo._off !== undefined; lgo._off = off; navBlocksTurn(lgo, off, show); }); _lastNavIn = navIn; }   /* ('drop' once the logo has changed state for real: from then on its blocks fall into place and are lifted away - owner, 2026-12-09, kids' blocks, not televisions; the first state is set without a show) */   /* (the logo stays; its squares shut while the big name shows: owner, 2026-12-07, "dont make the toolbar logo dissapear actually. just blacken the squares. shut them with an animation of some kind") */
 nav.querySelector('.nav-logo').classList.remove('name-off');   /* (the logo never leaves, so its link is always live) */
 /* While the name is not showing, the streaming logos close up beside the Home mark instead of leaving the name's space empty
    (see --name-shift, measured by the logos' layout script); they move back out exactly as the name fades in. */
@@ -1511,7 +1477,6 @@ nav._gone = '0';   /* (nothing slides into the logo's place while it is hidden: 
 if (navHome) { var homeState = navIn <= .02 ? 'plain' : 'button';
  if (homeState !== navHome._st) { navHome._st = homeState; var lk = navHome.parentNode; lk.setAttribute('data-home', homeState); lk.classList.toggle('home-on', homeState === 'button'); if (homeState === 'plain') lk.setAttribute('aria-current', 'location'); else lk.removeAttribute('aria-current');   /* (the house is the selected item in the home section) */
   lk.removeAttribute('tabindex'); lk.removeAttribute('aria-hidden'); } }   /* (in the home section it stays reachable by keyboard and screen readers, marked as where you are - as the section buttons are; it used to vanish from both while still on screen) */
-if (aboutName && aboutIn !== _lastAboutIn) { aboutName.style.opacity = aboutIn; _lastAboutIn = aboutIn; }
 const scrolled = navIn > 0.5;
 if (scrolled !== _lastScrolled) { nav.classList.toggle('scrolled', scrolled); _lastScrolled = scrolled; }
 }
@@ -3887,10 +3852,6 @@ if (img) {
 }
 var play = document.getElementById('featured-play');
 if (play) { play.setAttribute('aria-label', 'Play ' + rel.name); play.setAttribute('title', 'Play ' + rel.name); }
-// The button beside Play: to the album in Music, where its streaming links and Download are (owner, 2026-12-09)
-var fgo = document.getElementById('featured-go');
-if (fgo) { var hasS = !!(rel.apple || rel.spotify || rel.ytmusic || rel.deezer), hasZ = zipOK(rel), gw0 = hasS && hasZ ? 'Stream or download' : hasZ ? 'Download' : hasS ? 'Stream' : 'Tracklist';   /* ("Stream or download": owner, 2026-12-09 - "a button just saying album with an arrow, ambiguos") */
-  var gl = gw0 + ' ' + rel.name + ': go to it in Music, with its ' + (hasS && hasZ ? 'streaming links and download' : hasZ ? 'download' : hasS ? 'streaming links' : 'tracklist'); fgo.setAttribute('aria-label', gl); fgo.title = gl; var gw = fgo.querySelector('.f-go-word'); if (gw) gw.textContent = gw0; }
 var kicker = document.querySelector('.featured-kicker');
 if (kicker) kicker.textContent = relKind(rel);
 var fmeta = document.querySelector('.featured-meta');
@@ -7572,15 +7533,8 @@ if('MutationObserver' in window)new MutationObserver(function(ms){ms.forEach(fun
    column beside it); the description follows. Both gradients run in step.
    (n below can repeat each line in extra decorative rows, hidden from
    screen readers; it is 1, so there are none.) */
-(function(){var card=document.querySelector('.bio-card'),text=card&&card.querySelector('.bio-card-text'),top=card&&card.querySelector('.bio-wall--top'),bot=document.querySelector('.about-quote .bio-wall--bottom')||(card&&card.querySelector('.bio-wall--bottom'));
-if(!bot)return;   /* (the duck line and tagline are pinned - see #pinned-bio-head - so there is nothing to lay out) */
-/* one visit in a hundred (owner's request; it replaces the old "Quack, Quack."): the tagline says "HI, HOW ARE YOU"
-   instead, in the same handwriting, each letter boiling like a hand-drawn flipbook (a few drawn poses, flipped through
-   a few times a second; still with reduced motion or Effects off). Screen readers hear the words once, plainly. */
-function makeHi(){var _tg=bot&&bot.querySelector('.bio-tagline');if(!_tg||_tg.classList.contains('is-hi'))return false;
-  /* (one visit in a hundred: Daniel Johnston's two lines in place of "HI, HOW ARE YOU" - owner, 2026-11-28) */
-  _tg.dataset.measure=_tg.textContent;_tg.classList.add('is-hi','is-long');
-  _tg.innerHTML='\u201CThe best things in life are truly free\u201D<span class="bio-tagline-by">\u2014 Daniel Johnston, \u201CStory of an Artist\u201D</span>';return true;}
+(function(){var bot=document.querySelector('.about-quote .bio-wall--bottom');
+if(!bot)return;
 /* (the line at the foot of the page is one of these, each as likely as the others: owner, 2026-11-28. A long one wraps
    onto a few balanced lines at a reading size instead of being shrunk onto one) */
 /* (each verbatim from its source, in quotation marks: owner, 2026-11-28. Geffen - PBS American Masters, "Inventing David
@@ -7596,7 +7550,7 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   {t:"…the universe enjoys its elegance being observed.", by:'John Green', w:'The Fault in Our Stars', i:1},   /* (owner, 2026-12-02; it opens with the ellipsis, as given) */
   {t:"Never lose the childlike wonder.\nIt's just too important. It's what drives us.", by:'Randy Pausch', w:'\u201CReally Achieving Your Childhood Dreams\u201D'},   /* (owner, 2026-12-05 late: "update the quote credit: — Randy Pausch, 'Really Achieving Your Childhood Dreams'" - his last lecture's title, in quotation marks) */   /* (owner, 2026-12-05; and later that day: "wrap the randy quote before \"it's just" - the first sentence has a line to itself) */
   {t:"The best things in life are truly free", by:'Daniel Johnston', w:'\u201CStory of an Artist\u201D'}   /* (a song title, in quotation marks: owner, 2026-12-05 late) */];   /* (the first line only: owner, 2026-12-01) */   /* (no longer one visit in a hundred: as likely as the others - owner, 2026-11-30) */
-(function(){var tg=bot&&bot.querySelector('.bio-tagline');if(!tg)return;
+(function(){var tg=bot.querySelector('.bio-tagline');if(!tg)return;
   /* (owner, 2026-12-05: the Guthrie quote "wraps in the middle of 'Yodel it' so the next line start with just 'it.'", and in the Harvey
      quote "the I starts on another line then wraps to 'recommend pleasant'" - a sentence never breaks before its last word when
      the sentence is short, nor after a first word of one or two letters, and a sentence of three words or fewer stays whole) */
@@ -7625,7 +7579,7 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   window.whenIdle(fit);addEventListener('resize',fitf,{passive:true});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   var still=function(){return matchMedia('(prefers-reduced-motion: reduce)').matches;};
   var ghost=null,hand=[],handT=0,handRest=function(){['transition','opacity','translate'].forEach(function(k){tg.style.removeProperty(k);});},handClear=function(){clearTimeout(handT);handRest();hand.forEach(function(x){try{x.cancel();}catch(e){}});hand=[];if(ghost){ghost.remove();ghost=null;}};
-  var nextQ=function(){if(document.hidden||tg.classList.contains('is-hi'))return;var seen=document.documentElement.classList.contains('at-end');if(!seen){var wr=wall.getBoundingClientRect();seen=wr.bottom>0&&wr.top<innerHeight;}   /* (or simply on screen: the quote now sits above the photos, in view well before the page's end) */at=draw();var q=TAGLINES[at];
+  var nextQ=function(){if(document.hidden)return;var seen=document.documentElement.classList.contains('at-end');if(!seen){var wr=wall.getBoundingClientRect();seen=wr.bottom>0&&wr.top<innerHeight;}   /* (or simply on screen: the quote now sits above the photos, in view well before the page's end) */at=draw();var q=TAGLINES[at];
     if(!seen||still()||document.documentElement.classList.contains('psy-calm')||!tg.animate){handClear();put(tg,q);return;}   /* (out of sight, or motion not wanted: the next quote is simply set) */
     /* THE HANDOVER (owner, 2026-12-02: "dont do the ink pop upon click for the quotes. do something more professional like
        the images below"): as the photos beneath trade places in one movement, so do the quotes. The quote that is leaving
@@ -7673,64 +7627,7 @@ var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 W
   /* (the box every quote sits in is the place to tap - one size for them all, whatever the quote's length: owner, 2026-11-30) */
   wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<140)return;qLast=n;qShown=n;qArm();if(n-qAuto<1500){qAuto=0;return;}nextQ();});
 })();
-if(bot.closest('.about-quote'))return;   /* (in the footer it is set by its own styles, not fitted to the About card) */
-if(!card||!text||!bot)return;   /* (no name line any more: the tagline leads, owner's request) */
-if(!top){top=document.createElement('div');}var media=card.querySelector('.bio-card-media'),desc=text.querySelector('.bio-desc');
-function build(){
-top.querySelectorAll('[data-copy], .rep').forEach(function(e){e.remove();});bot.querySelectorAll('[data-copy]').forEach(function(e){e.remove();});
-var name=top.querySelector('.bio-name'),tag=bot.querySelector('.bio-tagline'),n=1; // one line each (was 4 repeated rows)
-for(var i=1;i<n;i++){var a=document.createElement('p');a.className='bio-name';a.setAttribute('aria-hidden','true');a.dataset.copy='1';a.innerHTML='<span>ash stu</span>';top.appendChild(a);
-var b=tag.cloneNode(true);b.setAttribute('aria-hidden','true');b.dataset.copy='1';bot.appendChild(b);}
-// Four rows each, as large as they go: each wall's type is sized so a row
-// spans the panel's width; if the two walls plus the description would be
-// taller than the photos beside them, both are scaled down together.
-var rows=function(w){return [].slice.call(w.children);};
-var setSize=function(w,px){rows(w).forEach(function(r){r.style.setProperty('font-size',px+'px','important');});};
-var nat=function(el){el.style.setProperty('font-size','100px','important');var rg=document.createRange();rg.selectNodeContents(el);var wd=rg.getBoundingClientRect().width;return wd/100;};
-var head=text.querySelector('.bio-head')||text;
-var cs=getComputedStyle(head),inner=head.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-// "ash stu" spans the panel, but is never more than twice the section headings' size (spanning a
-// wide desktop panel made it about 180px, far too big); the tagline matches the name's width,
-// and stays at least 17px so it can be read.
-var hs=document.querySelector('.section-h'),cap=2*parseFloat(getComputedStyle(hs||head).fontSize)||96;
-var nn=name?nat(name):0,nt=(function(){if(!tag.dataset.measure)return nat(tag);var c=tag.cloneNode(false);c.textContent=tag.dataset.measure;c.style.position='absolute';c.style.visibility='hidden';tag.parentNode.appendChild(c);var v=nat(c);c.remove();var ink=tag.querySelector('.hi-ink');return Math.max(v,ink?(function(){tag.style.setProperty('font-size','100px','important');var g=document.createRange();g.selectNodeContents(ink);return g.getBoundingClientRect().width/100;})():0);})();   /* (the swapped line is set at the usual tagline's size - smaller only if it would be wider) */
-var side=media&&Math.abs(media.getBoundingClientRect().top-text.getBoundingClientRect().top)<4&&media.offsetWidth<card.offsetWidth-40;
-var f1,f2;
-if(!side&&media&&media.offsetWidth){
-  // Stacked under the photos (owner's request: balanced): the lettering is set in proportion to the photo column above
-  // it - "ash stu" about 78% of its width, the tagline 88% of the name's width (a gentle taper: name, duck line,
-  // tagline), and the description no wider than the name, so the words read as one centred column under the photos.
-  var mainPic=media.querySelector('.bio-media-main'),col=Math.min(text.clientWidth||media.offsetWidth,media.offsetWidth,mainPic&&mainPic.offsetWidth?mainPic.offsetWidth*1.2:1e9);   // (the photo column - not the name's own box, which shrinks to fit the name; with the photos in a row, the portrait's width)
-  f1=nn?Math.min(col*.78/nn,cap*1.4):0;f2=nn?Math.max(17,f1*nn*.88/nt):Math.max(17,Math.min(col*.82/nt,cap*.9));
-  var rest0=text.querySelector('.bio-rest');if(rest0&&nn){rest0.style.setProperty('max-width',Math.round(Math.max(280,f1*nn))+'px');}
-}else{f1=nn?Math.min(inner*.98/nn,cap):0;f2=nn?Math.min(inner*.95/nt,Math.max(17,f1*nn*.97/nt)):Math.max(17,Math.min(inner*.95/nt,cap*.9));}
-if(tag.classList.contains('is-long'))f2=Math.max(17,Math.min(24,(text.clientWidth||inner)*.05));   /* (a long line wraps: a reading size) */
-setSize(top,f1);setSize(bot,f2);
-var above=text.querySelector('.bio-wall--above');if(above)setSize(above,f2);
-if(side&&media){var rest=text.querySelector('.bio-rest'),avail=media.offsetHeight-(rest?rest.offsetHeight:0)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-for(var k=0;k<4;k++){var gap=parseFloat(getComputedStyle(top).marginBottom)+parseFloat(getComputedStyle(bot).marginTop),used=top.offsetHeight+bot.offsetHeight+gap;
-if(used<=avail)break;var sc=Math.max(.5,(avail-gap)/(used-gap))*.99;f1*=sc;f2*=sc;setSize(top,f1);setSize(bot,f2);if(above)setSize(above,f2);}}
-// the wavy line under the name is as wide as the name (it spanned the whole panel), and a little thinner when shorter
-var st=text.querySelector('.bio-stroke');if(st){var rn=document.createRange();rn.selectNodeContents(name||tag);var sw=(!name&&tag.dataset.measure)?nt*f2:rn.getBoundingClientRect().width;   /* (with the swapped line, the drawing keeps the usual tagline's width: its letters are placed along it) */
-if(sw>0){st.style.setProperty('width',Math.round(sw)+'px','important');st.style.setProperty('height',Math.round(Math.max(40,Math.min(64,sw*.12)))+'px');}}
-// the line above the water sits exactly as far above the waterline (two thirds down the drawing) as the tagline sits
-// below it, measured on the letters themselves
-if(above&&st){above.style.removeProperty('translate');var wl=function(){var r=st.getBoundingClientRect();return r.top+r.height*40/60;},ink=function(el){var g=document.createRange();g.selectNodeContents(el);return g.getBoundingClientRect();};
- var below=ink(tag).top-wl(),gapNow=wl()-ink(above.querySelector('.bio-tagline')).bottom;
- above.style.setProperty('translate','0 '+(gapNow-below).toFixed(1)+'px');}
-// one clock for every row
-requestAnimationFrame(function(){card.querySelectorAll('.bio-name,.bio-tagline').forEach(function(el){(el.getAnimations?el.getAnimations():[]).forEach(function(an){try{an.startTime=0;}catch(e){}});});});
-}
-var t=0;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(build,200);},{passive:true});
-if(document.readyState==='complete')build();else addEventListener('load',build);
-/* The Konami code (up up down down left right left right B A) turns it on whatever the odds (owner's request): the
-   tagline switches to "HI, HOW ARE YOU" there and then, and the page glides down to show it. Not while typing in a field. */
-(function(){var K=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'],at=0;
-addEventListener('keydown',function(e){var el=e.target;if(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))return;
-  var k=String(e.key||'').toLowerCase();at=k===K[at]?at+1:(k===K[0]?1:0);if(at<K.length)return;at=0;
-  if(makeHi())build();var tg=bot.querySelector('.bio-tagline');var calm=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if(tg)tg.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});var sr=document.getElementById('sr-announce');if(sr)sr.textContent='Hi, how are you';});})();
-(document.fonts&&document.fonts.ready||Promise.resolve()).then(build);})();</script>
+})();</script>
 <script>/* Press Kit files (owner's request): the four windows show the press kit as files on a desktop - every photo in
    the kit (IMG_0001.jpg ... IMG_0009.png) and every song in it ("Still Sad.mp3" ...) - each window changing on its
    own at random. One window at a time, at a random moment, pops its file away and a new one pops in from the centre
@@ -8101,15 +7998,14 @@ function kind(b){
   if(/settings/.test(id+c)||/^settings/.test(t)||id==='nav-toggle'||/^(tools|open tools)/.test(t))return 'tools';
   if(/ (mp-close|kd-close|kp-close) /.test(c)||id==='np-close'||/^(close|✕)/.test(t)||(ex==='true'&&/ (sec-toggle|epk-show|rel-tl-toggle) /.test(c)))return 'close';
   if(/ (sec-toggle|epk-show|rel-tl-toggle|rel-lyrics-toggle) /.test(c)&&ex!==null&&!b.hasAttribute('download')||/^(expand|lyrics|tracklist)/.test(t))return 'expand';
-  if(/ f-go /.test(c))return 'nav';   /* (the featured panel's "to the album" button: owner, 2026-12-09) */
   if(b.hasAttribute('download')||/^download/.test(t)||/ (rel-dl|f-dl|kp-dl|lb-dl) /.test(c)&&!/sec-toggle|epk-show/.test(c))return 'download';
   if(/^(play|pause|view|watch|resume)/.test(t)||/ (rel-track|f-play|rel-play-overlay|epk-vplay|epk-shot-view|epk-doc-link|vid-play) /.test(c)||id==='np-play')return 'play';
-  if(b.closest('header, nav, .site-nav, #tools-menu, .tools-menu')||/ (mp-nav|kd-nav|kp-prev|kp-next) /.test(c)||/^(home|tools|previous|next|back)/.test(t))return 'nav';
+  if(b.closest('header, nav, #tools-menu, .tools-menu')||/ (mp-nav|kd-nav|kp-prev|kp-next) /.test(c)||/^(home|tools|previous|next|back)/.test(t))return 'nav';
   return '';}
 /* (owner, 2026-12-04: "make the whole "listen on" bubble white" - where the store buttons stand in a bubble of their own
    (a section's Listen on / Watch on, the latest release's), the bubble is white, its label black, and each button gets
    a fine grey edge so it still reads as a button on the white) */
-function bubble(b){var box=b.closest('.sec-listen, .featured-btns, .rel-listen');if(!box)return;
+function bubble(b){var box=b.closest('.sec-listen, .rel-listen');if(!box)return;
   if(!box._w){/* (on phones the row had no plate of its own; it gets the same one, so it stands apart there too) */
     {box._w=1;var cs=getComputedStyle(box);   /* (its corner radius is read below. 2026-12-11: the row's plate test and the Music card's colour, read here too, fed nothing any more) */
     /* (owner, 2026-12-04, after asking for it white: 'make the "listen on" card dark like the section cards, but the streaming
@@ -8138,7 +8034,7 @@ function bubble(b){var box=b.closest('.sec-listen, .featured-btns, .rel-listen')
 var TSH=(function(){var r='max(1.25px, .055em)',a=[],i,t,n=12;
   for(i=0;i<n;i++){t=i/n*6.2832;a.push('calc('+r+' * '+Math.cos(t).toFixed(3)+') calc('+r+' * '+Math.sin(t).toFixed(3)+') 0 #0b0b0d');}
   return a.join(',');})();
-function toonTitles(){var src=document.querySelector('#hero-brand .hero-name');if(!src)return;var cs=null,els=document.querySelectorAll('#music .rel-name, #videos .vid-title, #videos .vid-name, .featured-title');
+function toonTitles(){var src=document.querySelector('#hero-brand .hero-name');if(!src)return;var cs=null,els=document.querySelectorAll('#music .rel-name, #videos .vid-title, .featured-title');
   for(var i=0;i<els.length;i++){var el=els[i];if(el.querySelector('.toon-wrap'))continue;var txt=el.textContent.trim();if(!txt)continue;cs=cs||getComputedStyle(src);
     var w=document.createElement('span'),ink=document.createElement('span'),face=document.createElement('span');w.className='toon-wrap';ink.className='toon-ink';face.className='toon-face';ink.setAttribute('aria-hidden','true');ink.setAttribute('data-t',txt);
     while(el.firstChild)face.appendChild(el.firstChild);w.appendChild(ink);w.appendChild(face);el.appendChild(w);
@@ -8225,7 +8121,7 @@ function metaList(){var cs=document.querySelectorAll('#releases-grid > article.r
    badge (and "Now playing", which takes its place) sits between the cover and the name. Play and Download are centred
    under the streaming card and enlarged together until the pair is as wide as the card: each is scaled as a whole -
    width, height, picture and word alike - so neither changes shape.) */
-/*@early-fit*/   /* (from here to the next end mark, and colEq below: also built into fit.<hash>.js, run as soon as the home photo is in - build-fast.py, EARLY FIT) */
+/*@early-fit*/   /* (from here to the next end mark: also built into fit.<hash>.js, run as soon as the home photo is in - build-fast.py, EARLY FIT) */
 function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.querySelector('.featured-title'),bd=p.querySelectorAll('.featured-badge, .party-eq');
   var fm=p.querySelector('.featured-meta');if(t&&fm)fm.style.setProperty('order',getComputedStyle(t).order,'important');
   /* (owner, 2026-12-06: "put the latest release tag at the top of the featured section again, above the artwork") the badge (and "Now
@@ -8234,51 +8130,17 @@ function heroTidy(){var p=document.getElementById('party');if(!p)return;var t=p.
   if(t)for(var i=0;i<bd.length;i++){bd[i].style.setProperty('order',String(bo),'important');bd[i].style.setProperty('margin-top','0','important');bd[i].style.setProperty('margin-bottom','0','important');bd[i].style.setProperty('align-self','center','important');}
   /* (owner, later, screenshot: "vertically tighten the latest release a tad" - one even 12px between the cover, the badge, the
      name, the streaming card and the buttons; they had drifted to 38 and 24) */
-  var aw=p.querySelector('.featured-art-wrap'),I2=function(e,pp,v){if(e)e.style.setProperty(pp,v,'important');};I2(p,'row-gap',(p._gap||16)+'px');I2(aw,'margin-bottom','0');I2(t,'margin-top','0');I2(t,'margin-bottom','0');I2(p.querySelector('.featured-btns'),'margin-top','0');I2(p.querySelector('.featured-btns'),'margin-bottom','0');I2(p.querySelector('.f-actions'),'margin-top','8px');   /* (8px more above Play and Download than between the other parts: they are the "here, on this page" step, set apart from the streaming card - reviews, 2026-12-07) */
+  var aw=p.querySelector('.featured-art-wrap'),I2=function(e,pp,v){if(e)e.style.setProperty(pp,v,'important');};I2(p,'row-gap',(p._gap||16)+'px');I2(aw,'margin-bottom','0');I2(t,'margin-top','0');I2(t,'margin-bottom','0');
   /* (owner, later: "make the release artwork a tad bigger in the featured section" - a tenth larger than the layout gives it:
      440 on a desktop, 185 on a phone) */
-  if(aw){var vw=innerWidth+'x'+(typeof heroVh==='function'?heroVh():innerHeight);if(aw._vw!==vw){   /* (re-measured when the window's height changes too, owner 2026-12-16: a window made shorter kept the cover grown for the taller one - 158px, just over the 150 at which the cover and words stand side by side - so a shortened iPad window kept a cramped column a fresh load never shows) */aw._vw=vw;['width','flex','max-width','height'].forEach(function(x){aw.style.removeProperty(x);});var zm0=parseFloat(getComputedStyle(aw).zoom)||1,w0=aw.getBoundingClientRect().width/zm0,w1=Math.round(Math.min(w0*1.1,(p.clientWidth-48)/zm0));   /* (in the cover's own units: on a large screen the column is drawn 1.25x or more, and the drawn width taken as the size made the cover a quarter too big - wider than its panel at 1920 x 969 and 2560 x 1440) */if(w0>0){aw._natW=w1;aw._cardW=0;I2(aw,'width',w1+'px');I2(aw,'flex','0 0 auto');I2(aw,'max-width','none');I2(aw,'height',w1+'px');}}}
-  var fa=p.querySelector('.f-actions'),box=p.querySelector('.featured-btns')||p.querySelector('.featured-art-wrap');if(!fa||!box)return;   /* (no streaming card since 2026-12-09: the cover sets the column's width) */
-  /* (owner, later, screenshot of the whole hero: "optimize and polish" - the cover was 440 wide over a 272 card and buttons, three
-     different widths down one column. On a desktop the streaming card is now exactly as wide as the cover, with its
-     stores in a single row; Play and Download sit centred beneath, as large as they go without changing shape.) */
-  var st=box.querySelector('.f-stores'),awW=aw?Math.round(aw._cardW||aw._natW||aw.getBoundingClientRect().width):0;
-  /* (second reviews: on an iPad the artwork is narrow but the screen is not - the four stores keep one row there too, in a 400px plate, where they had stood two by two) */
-  var wide=innerWidth>=700&&p.clientWidth>=440;   /* (only where the panel itself is wide: a landscape iPad's panel is a narrow column beside the photo) */if(st&&(awW>=360||wide)){I2(box,'width',Math.max(awW,wide?400:0)+'px');I2(box,'max-width','100%');I2(box,'box-sizing','border-box');I2(box,'align-self','center');I2(box,'margin-left','auto');I2(box,'margin-right','auto');I2(box,'flex','0 0 auto');I2(box,'translate','none');I2(box,'left','auto');I2(st,'width','100%');I2(st,'grid-template-columns','repeat('+st.children.length+', minmax(0, 1fr))');I2(st,'gap','8px');}
-  /* (owner, later, screenshot of the hero: "polish" - "YouTube Music" broke onto two lines while its three neighbours sat on one,
-     so the four names stood at different heights. In the one-row card every name is on one line, at one size, on one
-     baseline; if a name ever cannot fit its tile, that card goes back to wrapping.) */
-  if(st){var tl=st.querySelectorAll('a'),one=awW>=360||wide,fit=true,W1=function(on){for(var z=0;z<tl.length;z++){var w=tl[z].querySelector('.f-store-word')||tl[z];if(on){tl[z].style.setProperty('white-space','nowrap','important');w.style.setProperty('white-space','nowrap','important');w.style.setProperty('font-size','12.5px','important');w.style.setProperty('letter-spacing','-.01em');tl[z].style.setProperty('padding','9px 4px 7px','important');w.style.setProperty('min-height','0','important');}else{tl[z].style.setProperty('white-space','normal','important');w.style.removeProperty('white-space');w.style.removeProperty('font-size');w.style.removeProperty('letter-spacing');}}};
-    W1(one);if(one){for(var z=0;z<tl.length;z++)if(tl[z].scrollWidth>tl[z].clientWidth+1)fit=false;if(!fit)W1(false);}}
-  /* (owner, 2026-12-05 night, of the second reviews: "fix" - on an iPad the cover was the size it is on a phone, 190px, with empty panel
-     beneath the buttons. There it grows into the room the panel has left, up to 340px, once, after everything else is in place.) */
-  if(aw&&wide&&innerWidth<1100&&aw._grew!==innerWidth){var kids=[].filter.call(p.children,function(k){return k.tagName!=='CANVAS'&&k.getClientRects().length&&getComputedStyle(k).position!=='absolute';}),lastB=0;kids.forEach(function(k){lastB=Math.max(lastB,k.getBoundingClientRect().bottom);});
-    var pr=p.getBoundingClientRect(),firstT=kids.length?kids[0].getBoundingClientRect().top:pr.top,free=Math.floor(pr.bottom-lastB-Math.max(20,firstT-pr.top)),cur=aw.getBoundingClientRect().width;
-    if(cur>0&&lastB>0){aw._grew=innerWidth;var nw=Math.round(Math.min(340,cur+Math.max(0,free)));if(nw>cur+8){aw._natW=nw;I2(aw,'width',nw+'px');I2(aw,'height',nw+'px');}}}
-  if(st){}   /* (keeps the 'else' that follows where it was: it never runs) */
-  else if(st){['width','max-width','box-sizing','align-self','translate','left','margin-left','margin-right','flex'].forEach(function(x){box.style.removeProperty(x);});['width','grid-template-columns','gap'].forEach(function(x){st.style.removeProperty(x);});}var bs=[].filter.call(fa.children,function(b){return b.getClientRects().length;});if(bs.length<2)return;
-  var W=Math.round(box.getBoundingClientRect().width);if(!W||(fa._w===W&&fa._n===bs.length))return;fa._w=W;fa._n=bs.length;
-  var P=['width','height','min-height','min-width','max-width','font-size','flex','padding','gap','border-radius'];bs.forEach(function(b){P.forEach(function(x){b.style.removeProperty(x);});[].forEach.call(b.querySelectorAll('svg'),function(v){v.style.removeProperty('width');v.style.removeProperty('height');});});
-  fa.style.setProperty('justify-content','center','important');fa.style.setProperty('width',W+'px','important');fa.style.setProperty('max-width','100%','important');fa.style.setProperty('margin-left','auto','important');fa.style.setProperty('margin-right','auto','important');
-  var gap=parseFloat(getComputedStyle(fa).columnGap)||8,m=bs.map(function(b){var r=b.getBoundingClientRect(),c=getComputedStyle(b),sv=b.querySelector('svg'),sr=sv?sv.getBoundingClientRect():null;return{b:b,w:r.width,h:r.height,fs:parseFloat(c.fontSize),pl:parseFloat(c.paddingLeft),pr:parseFloat(c.paddingRight),g:parseFloat(c.columnGap)||0,rad:parseFloat(c.borderTopLeftRadius)||0,sv:sv,sw:sr?sr.width:0,sh:sr?sr.height:0};});
-  var sum=m.reduce(function(a,x){return a+x.w;},0),hMax=Math.max.apply(null,m.map(function(x){return x.h;})),k=Math.max(1,Math.min(58/hMax,(W-gap*(bs.length-1))/sum));   /* (never taller than 58px) */
-  m.forEach(function(x){var st=x.b.style,I=function(pp,v){st.setProperty(pp,v,'important');};I('flex','none');I('width',(x.w*k).toFixed(2)+'px');I('min-width','0');I('max-width','none');I('height',(x.h*k).toFixed(2)+'px');I('min-height','0');I('font-size',(x.fs*k).toFixed(2)+'px');I('padding','0 '+(x.pr*k).toFixed(2)+'px 0 '+(x.pl*k).toFixed(2)+'px');if(x.g)I('gap',(x.g*k).toFixed(2)+'px');if(x.rad&&!(x.b.closest&&x.b.closest('.f-actions')))I('border-radius',(x.rad*k).toFixed(2)+'px');   /* (the hero's Play and Download keep the toolbar's 12px corners at every size) */
-    if(x.sv){x.sv.style.setProperty('width',(x.sw*k).toFixed(2)+'px','important');x.sv.style.setProperty('height',(x.sh*k).toFixed(2)+'px','important');}});
-  /* (owner, 2026-12-04 late, screenshot of the column: "polish and perfect everything. the placement the everything. make it in line
-     with the brand image" - one column, one width, one rhythm, as the brand brief asks (a single grid, 8px steps): the
-     cover, the streaming card and the two buttons now share the same left and right edges; the buttons fill the card's
-     width between them, in the proportion they had, 56px tall; every step down the column is 16px; corners are 16px on
-     the cover and card and 14px on the buttons; and the column sits in the middle of its panel, top to bottom.) */
-  if(awW>=360){var tot=W-gap*(bs.length-1);m.forEach(function(x){var st2=x.b.style;st2.setProperty('width',(tot*x.w/sum).toFixed(2)+'px','important');st2.setProperty('height','56px','important');st2.setProperty('border-radius','12px','important');st2.setProperty('justify-content','center','important');});
-    fa.style.setProperty('gap',gap+'px','important');I2(box,'border-radius','20px');
-    I2(p,'justify-content','center');var pc=getComputedStyle(p),pt=parseFloat(pc.paddingTop),pb=parseFloat(pc.paddingBottom);if(!p._pad){p._pad=[pt,pb];}var free=p._pad[0]+p._pad[1];}}
+  if(aw){var vw=innerWidth+'x'+(typeof heroVh==='function'?heroVh():innerHeight);if(aw._vw!==vw){   /* (re-measured when the window's height changes too, owner 2026-12-16: a window made shorter kept the cover grown for the taller one - 158px, just over the 150 at which the cover and words stand side by side - so a shortened iPad window kept a cramped column a fresh load never shows) */aw._vw=vw;['width','flex','max-width','height'].forEach(function(x){aw.style.removeProperty(x);});var zm0=parseFloat(getComputedStyle(aw).zoom)||1,w0=aw.getBoundingClientRect().width/zm0,w1=Math.round(Math.min(w0*1.1,(p.clientWidth-48)/zm0));   /* (in the cover's own units: on a large screen the column is drawn 1.25x or more, and the drawn width taken as the size made the cover a quarter too big - wider than its panel at 1920 x 969 and 2560 x 1440) */if(w0>0){aw._natW=w1;aw._cardW=0;I2(aw,'width',w1+'px');I2(aw,'flex','0 0 auto');I2(aw,'max-width','none');I2(aw,'height',w1+'px');}}}}
 /* (a phone's address bar sliding in or out as the page scrolls resizes the window - its height only - and every fitting below ran again: the
    panel was undone and redone mid-scroll, and on a tablet it fell to one column for a moment. Only a change of width or of the small screen
    height (100svh, which the address bar does not move) counts now. Owner, 2026-12-12: "the featured section content still shifts sizes as the
    screen scrolls sometimes depending on the window dimensions") */
 var heroSizeK='';addEventListener('resize',function(){var k=innerWidth+'x'+heroVh();window.__heroSame=k===heroSizeK;heroSizeK=k;});
 requestAnimationFrame(function(){if(!heroSizeK)heroSizeK=innerWidth+'x'+heroVh();});
-addEventListener('resize',function(){if(window.__heroSame)return;var fa=document.querySelector('#party .f-actions');if(fa)fa._w=0;clearTimeout(heroTidy._t);heroTidy._t=setTimeout(heroTidy,200);});
+addEventListener('resize',function(){if(window.__heroSame)return;clearTimeout(heroTidy._t);heroTidy._t=setTimeout(heroTidy,200);});
 /* (owner, 2026-12-05, screenshot of the home screen on an iPad with Play and Download running off the bottom: "ensure the content of
    the home screen always fits on sreen on mobile/ipad"; and, of the same panel on a desktop: "polish the featured section".
    The first screen is exactly one screen tall on a phone, a tablet or a small window, measured with the browser's bars
@@ -8288,7 +8150,7 @@ addEventListener('resize',function(){if(window.__heroSame)return;var fa=document
    are scaled down together. On a desktop the cover is a square as large as the column allows and the column stays centred.) */
 function heroVh(){var e=heroVh._e;if(!e){e=heroVh._e=document.createElement('i');e.setAttribute('aria-hidden','true');e.style.cssText='position:fixed!important;top:0!important;left:0!important;width:0!important;height:100vh!important;height:100svh!important;visibility:hidden!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;';document.body.appendChild(e);}return e.offsetHeight||innerHeight;}
 function heroFit(force){var sec=document.getElementById('latest'),p=document.getElementById('party');if(!sec||!p)return;
-  var left=sec.querySelector('.hero-split-left'),aw=p.querySelector('.featured-art-wrap'),box=p.querySelector('.featured-btns'),fa=p.querySelector('.f-actions');if(!left||!aw||!aw._natW)return;if(!box)box=null;
+  var left=sec.querySelector('.hero-split-left'),aw=p.querySelector('.featured-art-wrap');if(!left||!aw||!aw._natW)return;
   var I=function(e,k,v){if(e)e.style.setProperty(k,v,'important');},U=function(e,ks){if(e)ks.forEach(function(k){e.style.removeProperty(k);});};
   var flow=[].filter.call(p.children,function(c){var cs=getComputedStyle(c);return cs.display!=='none'&&cs.position!=='absolute'&&cs.position!=='fixed';}),n=flow.length;
   /* (the photograph starts exactly where the toolbar ends: on a phone the toolbar is 53px tall and the photograph started at 49, so the toolbar covered 4px of it - enough to reach into the owner's rectangle) */var nvb=document.querySelector('nav.nav, nav');if(nvb){var nh=Math.ceil(nvb.getBoundingClientRect().bottom+(window.scrollY||0)-Math.max(0,sec.offsetTop)*0);if(window.scrollY<2&&nh>40&&nh<90)sec.style.setProperty('--hp',nh+'px','important');}   var vh=heroVh(),sig=function(){return [innerWidth,vh,aw._natW,aw.offsetWidth,aw.offsetHeight,flow.map(function(c){return c.offsetHeight;}).join('.'),p.offsetHeight,left.offsetHeight].join('|');};
@@ -8304,21 +8166,20 @@ function heroFit(force){var sec=document.getElementById('latest'),p=document.get
   U(sec,['height','min-height','max-height']);U(left,['height','min-height','max-height','flex']);U(p,['height','min-height','max-height','flex','padding-top','padding-bottom']);p._gap=0;I(p,'row-gap','16px');flow.forEach(function(c){U(c,['zoom']);});
   var nat=aw._natW,sq=function(v){v=Math.round(v);I(aw,'width',v+'px');I(aw,'height',v+'px');I(aw,'max-width','none');I(aw,'max-height','none');I(aw,'min-height','0');I(aw,'flex','0 0 auto');return v;};
   sq(nat);
-  var one=nat>=360,card=function(c){if(!one)return;var w=Math.max(360,c);if(aw._cardW!==w){aw._cardW=w;if(fa)fa._w=0;I(box,'width',w+'px');I(fa,'width',w+'px');}};card(nat);
+  var one=nat>=360,card=function(c){if(!one)return;var w=Math.max(360,c);if(aw._cardW!==w){aw._cardW=w;}};card(nat);
   var sr=sec.getBoundingClientRect(),sc=getComputedStyle(sec),top=parseFloat(sc.paddingTop)||0,room=Math.floor(vh-Math.max(0,sec.offsetTop)-top);   /* (the height one screen leaves under the toolbar) */
   var stacked=left.getBoundingClientRect().width>sec.clientWidth-2&&p.getBoundingClientRect().width>sec.clientWidth-2;
   var pc=getComputedStyle(p),pt=parseFloat(pc.paddingTop)||0,pb=parseFloat(pc.paddingBottom)||0,gap=16;
   var rest=function(){var s=0;flow.forEach(function(c){if(c!==aw){var m=getComputedStyle(c);s+=c.getBoundingClientRect().height+(parseFloat(m.marginTop)||0)+(parseFloat(m.marginBottom)||0);}});return Math.ceil(s);};
   var need=function(c){return pt+pb+rest()+c+gap*(n-1);};
   var pad=function(t,b){if(t<pt){pt=t;I(p,'padding-top',t+'px');}if(b<pb){pb=b;I(p,'padding-bottom',b+'px');}},step=function(g){gap=g;p._gap=g;I(p,'row-gap',g+'px');};
-  var shrink=function(k){k=Math.max(.6,Math.floor(k*1000)/1000);if(k<1){flow.forEach(function(c){I(c,'zoom',String(k));});if(fa&&box)fa._w=Math.round(box.getBoundingClientRect().width);}};
+  var shrink=function(k){k=Math.max(.6,Math.floor(k*1000)/1000);if(k<1){flow.forEach(function(c){I(c,'zoom',String(k));});}};
   if(!stacked){
     /* (the photograph and the panel side by side: the panel is as tall as the screen under the toolbar) */
     /* (owner, 2026-12-08: "keep polishing the featured section" - where the streaming buttons are wider than the cover's natural size, the
        cover may grow to their width, so the cover, the buttons and Play / Download make one column; still only as far as the screen's
        height allows) */
-    var natC=Math.max(nat,nat<360?(box?Math.round(box.getBoundingClientRect().width):Math.min(272,p.clientWidth-48)):0);
-    if(!box&&!fa){var sideM=Math.max(32,Math.round(p.clientWidth*.09)),zm=parseFloat(getComputedStyle(aw).zoom)||1;natC=Math.max(natC,Math.min(560,Math.floor((p.clientWidth-2*sideM)/zm)));}   /* (in the cover's own units: on a large screen the column is drawn 1.25x or more) */   /* (with no button row - owner, 2026-12-09, "polish. keep thinking" - the cover is the panel: it grows to fill the column, with even side margins, as far as the screen's height lets it; it had stayed at the size the old rows gave it and left the lower half of the panel empty) */   /* (with no streaming card - owner, 2026-12-09 - the cover keeps the 272px that card had given it, if the height allows) */
+    var sideM=Math.max(32,Math.round(p.clientWidth*.09)),zm=parseFloat(getComputedStyle(aw).zoom)||1,natC=Math.max(nat,nat<360?Math.min(272,p.clientWidth-48):0,Math.min(560,Math.floor((p.clientWidth-2*sideM)/zm)));   /* (in the cover's own units: on a large screen the column is drawn 1.25x or more) */   /* (with no button row - owner, 2026-12-09, "polish. keep thinking" - the cover is the panel: it grows to fill the column, with even side margins, as far as the screen's height lets it; it had stayed at the size the old rows gave it and left the lower half of the panel empty) */   /* (with no streaming card - owner, 2026-12-09 - the cover keeps the 272px that card had given it, if the height allows) */
     var H=compact?room:Math.min(p.clientHeight,room),c=Math.min(natC,H-need(0));
     if(compact){var floor=Math.min(nat,120);pad(pt,Math.min(pb,48));c=Math.min(natC,H-need(0));   /* (the wave along the bottom needs 48px, not the 72 kept for it) */
       if(c<floor){pad(16,Math.max(24,Math.min(pb,48)));c=Math.min(natC,H-need(0));}
@@ -8326,7 +8187,7 @@ function heroFit(force){var sec=document.getElementById('latest'),p=document.get
       if(c<96){c=Math.min(nat,96);sq(c);card(c);shrink((H-pt-pb-gap*(n-1))/(rest()+c));}else{sq(c);card(c);}
       I(sec,'height',(room+top)+'px');I(sec,'min-height','0');I(sec,'max-height',(room+top)+'px');I(p,'height',H+'px');I(p,'min-height','0');I(p,'justify-content','center');}
     else if(c!==nat&&c>=160){sq(c);card(c);}
-    if(!box&&!fa)I(p,'justify-content','center');   /* (and the column sits in the middle of the panel, top to bottom) */
+    I(p,'justify-content','center');   /* (and the column sits in the middle of the panel, top to bottom) */
   }else if(compact){
     /* (the photograph above the panel, as on a phone: the two share the screen) */
     /* THE PHOTOGRAPH'S REQUIRED AREA COMES FIRST (owner, 2026-12-05 night, a screenshot of a small window with the head and the foot cut off:
@@ -8349,7 +8210,7 @@ function heroFit(force){var sec=document.getElementById('latest'),p=document.get
     I(p,'height',ch+'px');I(p,'min-height','0');I(p,'flex','none');I(p,'justify-content','center');
     I(sec,'height',(room+top)+'px');I(sec,'min-height','0');I(sec,'max-height',(room+top)+'px');
      /* (too short a window for the photograph and the panel together: the panel takes the height it needs and the page scrolls) */
-     if((function(){var pr=p.getBoundingClientRect(),a=1/0,z=-1/0;flow.forEach(function(c){var r=c.getBoundingClientRect();if(r.height){a=Math.min(a,r.top);z=Math.max(z,r.bottom);}});return z+pb>pr.bottom+2||a-pt<pr.top-2;})()){flow.forEach(function(c){U(c,['zoom']);});   /* (overflow judged by the panel's own parts: its scrollHeight counted the background glow, which reaches 217px past its edges on purpose, so on every phone and tablet the panel was judged too tall, its fitted height undone, and the home section came out shorter than the screen - 76px on a 390 x 844 phone - after first appearing a full screen tall: everything under it jumped up as the page loaded. 2026-12-11) */if(fa&&box)fa._w=0;U(p,['height','flex']);U(sec,['height','max-height']);}}
+     if((function(){var pr=p.getBoundingClientRect(),a=1/0,z=-1/0;flow.forEach(function(c){var r=c.getBoundingClientRect();if(r.height){a=Math.min(a,r.top);z=Math.max(z,r.bottom);}});return z+pb>pr.bottom+2||a-pt<pr.top-2;})()){flow.forEach(function(c){U(c,['zoom']);});   /* (overflow judged by the panel's own parts: its scrollHeight counted the background glow, which reaches 217px past its edges on purpose, so on every phone and tablet the panel was judged too tall, its fitted height undone, and the home section came out shorter than the screen - 76px on a 390 x 844 phone - after first appearing a full screen tall: everything under it jumped up as the page loaded. 2026-12-11) */U(p,['height','flex']);U(sec,['height','max-height']);}}
   p._fit=sig();if(force)p._lockK=vk;}
 /* (a fitting settles in up to three passes - one fitting can change what the next measures - and where it still alternates between two sizes the
    smaller is kept, so Play and Download stay on the first screen) */
@@ -8425,8 +8286,8 @@ function heroBalance(){var p=document.getElementById('party'),sec=document.getEl
       'panel '+R('#party')+'  '+(p?p.className:''),'cover '+R('#party .featured-art-wrap')+'  pad '+(p?getComputedStyle(p).paddingTop+'/'+getComputedStyle(p).paddingBottom:''),'mask '+(cs?(cs.maskSize||cs.webkitMaskSize||'none'):'-'),
       'steps '+(window.__fitSteps||[]).join(','),'errors '+(window.__errs||[]).join(' | '),'html class '+document.documentElement.className,navigator.userAgent].join('\n');};
   up();setInterval(up,1000);})();
-function heroFitSettle(){var aw=document.querySelector('#party .featured-art-wrap');if(!aw)return;aw._grewCol=0;aw._grew=0;if(typeof heroTidy==='function')heroTidy();   /* (heroTidy's "grow into the room left" is measured again here (the cover's own size, a tenth over the layout's, stays as first measured), once the fonts are in, so where it settles no longer depends on how fast the page loaded - an iPad came out 179 or 191) */var seen=[];for(var i=0;i<4;i++){heroFit(true);var w=aw.offsetWidth;if(seen.indexOf(w)>=0)break;seen.push(w);}
-  if(seen.length>1&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2))){for(var j=0;j<3&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2));j++)heroFit(true);}if(typeof colEq==='function')colEq();var __st=window.__fitSteps=[];try{heroRow();__st.push('row');heroBalance();__st.push('balance');if(typeof heroNameFit==='function'){heroNameFit();__st.push('name');}}catch(err){__st.push('ERR '+err.message);}var pf=document.getElementById('party');if(pf)pf.classList.add('fit-done');try{document.dispatchEvent(new Event('herofit'));}catch(e){}var cim=aw.querySelector('img');if(cim&&cim.getAttribute('srcset')){var cw=Math.ceil(aw.getBoundingClientRect().width);if(cw>0)cim.sizes=cw+'px';}}   /* (the browser picks the cover's file for its real drawn width: it had been told 400px, so a 490-560px cover on a sharp screen got the 800px copy) */
+function heroFitSettle(){var aw=document.querySelector('#party .featured-art-wrap');if(!aw)return;if(typeof heroTidy==='function')heroTidy();   /* (heroTidy's "grow into the room left" is measured again here (the cover's own size, a tenth over the layout's, stays as first measured), once the fonts are in, so where it settles no longer depends on how fast the page loaded - an iPad came out 179 or 191) */var seen=[];for(var i=0;i<4;i++){heroFit(true);var w=aw.offsetWidth;if(seen.indexOf(w)>=0)break;seen.push(w);}
+  if(seen.length>1&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2))){for(var j=0;j<3&&aw.offsetWidth!==Math.min.apply(null,seen.slice(-2));j++)heroFit(true);}var __st=window.__fitSteps=[];try{heroRow();__st.push('row');heroBalance();__st.push('balance');if(typeof heroNameFit==='function'){heroNameFit();__st.push('name');}}catch(err){__st.push('ERR '+err.message);}var pf=document.getElementById('party');if(pf)pf.classList.add('fit-done');try{document.dispatchEvent(new Event('herofit'));}catch(e){}var cim=aw.querySelector('img');if(cim&&cim.getAttribute('srcset')){var cw=Math.ceil(aw.getBoundingClientRect().width);if(cw>0)cim.sizes=cw+'px';}}   /* (the browser picks the cover's file for its real drawn width: it had been told 400px, so a 490-560px cover on a sharp screen got the 800px copy) */
 /*@end-early-fit*/
 addEventListener('resize',function(){if(window.__heroSame)return;var aw=document.querySelector('#party .featured-art-wrap'),p=document.getElementById('party');if(aw)aw._cardW=0;if(p)p._lockK=0;clearTimeout(heroFit._t);heroFit._t=setTimeout(heroFitSettle,320);});
 (function(){try{heroFitSettle();}catch(e){}   /* (one fitting at once, as the page's script first runs, so the first picture of the page is already the fitted one: it was fitted 0.3-0.9s later, and on an iPad held upright the photograph grew 91px and the panel slid down under the reader's eyes - 2026-12-10, "think of all the details of the featured section") */
@@ -8436,7 +8297,7 @@ addEventListener('resize',function(){if(window.__heroSame)return;var aw=document
      really changes size, the whole first screen is fitted again; what was fitted last is remembered, so the fitting's own changes do not start it again.) */
   if('ResizeObserver' in window){var fitK=function(){var c=document.querySelector('#latest .hero-split-left'),r=c?c.getBoundingClientRect():{width:0,height:0};return innerWidth+'x'+(typeof heroVh==='function'?heroVh():innerHeight)+'|'+Math.round(r.width)+'x'+Math.round(r.height);},lastK=fitK(),wT=0;
     var settle=heroFitSettle;heroFitSettle=function(){settle.apply(this,arguments);lastK=fitK();};
-    var watch=function(){if(fitK()===lastK)return;clearTimeout(wT);wT=setTimeout(function(){if(fitK()===lastK)return;var aw=document.querySelector('#party .featured-art-wrap'),p=document.getElementById('party');if(aw){aw._cardW=0;aw._grew=0;aw._grewCol=0;}if(p){p._lockK=0;if(typeof heroRowUndo==='function')heroRowUndo(p);}heroFitSettle();},360);};
+    var watch=function(){if(fitK()===lastK)return;clearTimeout(wT);wT=setTimeout(function(){if(fitK()===lastK)return;var aw=document.querySelector('#party .featured-art-wrap'),p=document.getElementById('party');if(aw)aw._cardW=0;if(p){p._lockK=0;if(typeof heroRowUndo==='function')heroRowUndo(p);}heroFitSettle();},360);};
     var wro=new ResizeObserver(watch);wro.observe(document.documentElement);var wc=document.querySelector('#latest .hero-split-left');if(wc)wro.observe(wc);if(typeof heroVh==='function'){heroVh();if(heroVh._e)wro.observe(heroVh._e);}}
   var go=function(){setTimeout(heroFitSettle,400);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(heroFitSettle,450);});};if(document.readyState==='complete')go();else addEventListener('load',go);})();   /* (this script can arrive after the page has loaded: then it fits at once) */
 /* (owner, 2026-12-04: "ensure the music releases are separated from each other on mobile. and video cards too" - on a phone
@@ -8537,8 +8398,8 @@ function tileAlign(){[].forEach.call(document.querySelectorAll('#releases-grid .
       if(!lws.some(function(w){var r=document.createRange();r.selectNodeContents(w);var n=0,y=-1;[].forEach.call(r.getClientRects(),function(q){if(Math.abs(q.top-y)>2){n++;y=q.top;}});return n>1;}))lws.forEach(function(w){w.style.setProperty('min-height','0','important');});}});}
 /* (the names are measured again once the page's own font has arrived: measured in the stand-in font they are narrower, and a name that "fitted" then touched its tile's edges in the real one) */ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(function(){var ts=document.querySelectorAll('[data-kind="stream"]');for(var i=0;i<ts.length;i++)if(ts[i].parentElement)ts[i].parentElement._ta=0;tileAlign();},60);});
 /* (owner, 2026-12-05: "make the download and play buttons be the same width in the featured section of the home section") */
-function heroEq(){var a=document.getElementById('featured-play')||document.querySelector('.featured-play'),b=document.getElementById('featured-go');if(a&&!a.hidden&&a.parentElement&&a.parentElement.classList.contains('featured-art-wrap')){var cw=a.parentElement.getBoundingClientRect().width||300,touch=matchMedia('(pointer: coarse)').matches,sm=cw<330,hh=touch?44:(sm?38:46),fs=sm?14:(cw<420?15:16),ic=sm?13:16,off=Math.round(Math.max(8,Math.min(14,cw*.028))),I=function(k,v){a.style.setProperty(k,v,'important');};I('position','absolute');I('right',off+'px');I('bottom',off+'px');I('left','auto');I('top','auto');I('z-index','4');I('display','inline-flex');I('flex-direction','row');I('align-items','center');I('justify-content','center');I('gap',(sm?6:7)+'px');I('width','auto');I('min-width','0');I('max-width','none');I('flex','none');I('height',hh+'px');I('min-height','0');I('padding','0 '+(sm?13:18)+'px 0 '+(sm?10:14)+'px');I('margin','0');I('border-radius','999px');I('font-size',fs+'px');I('box-shadow','0 4px 14px rgba(0,0,0,.35)');var w=a.querySelector('.btn-word');if(w){w.style.setProperty('font-size',fs+'px','important');w.style.setProperty('line-height','1');}var sv=a.querySelector('svg');if(sv){sv.style.setProperty('width',ic+'px','important');sv.style.setProperty('height',ic+'px','important');}return;}   /* (the pill in proportion to its cover: smaller on a small cover with a mouse; never under 44px tall on a touch screen - 2026-12-09, "polish. keep thinking") */   /* (Play as a pill on the cover's corner, its picture beside its word - 2026-12-09) */
-  if(b&&a&&a.hidden){b.style.setProperty('min-height',(innerWidth<768?52:56)+'px','important');b.style.setProperty('height','auto','important');b.style.setProperty('flex','1 1 auto','important');b.style.setProperty('width','100%','important');return;}   /* (Play hidden - owner, 2026-12-09: the one button, "Stream or download", as tall as the pair were, its picture over its word) */if(!a||!b||a.parentElement!==b.parentElement)return;[a,b].forEach(function(x){x.style.setProperty('flex','1 1 auto','important');x.style.setProperty('width','auto','important');x.style.setProperty('min-width','max-content','important');});}   /* (each as wide as its words need, sharing what is left: "Stream or download" is much longer than "Play" - 2026-12-09) */
+function heroEq(){var a=document.getElementById('featured-play')||document.querySelector('.featured-play');if(a&&!a.hidden&&a.parentElement&&a.parentElement.classList.contains('featured-art-wrap')){var cw=a.parentElement.getBoundingClientRect().width||300,touch=matchMedia('(pointer: coarse)').matches,sm=cw<330,hh=touch?44:(sm?38:46),fs=sm?14:(cw<420?15:16),ic=sm?13:16,off=Math.round(Math.max(8,Math.min(14,cw*.028))),I=function(k,v){a.style.setProperty(k,v,'important');};I('position','absolute');I('right',off+'px');I('bottom',off+'px');I('left','auto');I('top','auto');I('z-index','4');I('display','inline-flex');I('flex-direction','row');I('align-items','center');I('justify-content','center');I('gap',(sm?6:7)+'px');I('width','auto');I('min-width','0');I('max-width','none');I('flex','none');I('height',hh+'px');I('min-height','0');I('padding','0 '+(sm?13:18)+'px 0 '+(sm?10:14)+'px');I('margin','0');I('border-radius','999px');I('font-size',fs+'px');I('box-shadow','0 4px 14px rgba(0,0,0,.35)');var w=a.querySelector('.btn-word');if(w){w.style.setProperty('font-size',fs+'px','important');w.style.setProperty('line-height','1');}var sv=a.querySelector('svg');if(sv){sv.style.setProperty('width',ic+'px','important');sv.style.setProperty('height',ic+'px','important');}return;}   /* (the pill in proportion to its cover: smaller on a small cover with a mouse; never under 44px tall on a touch screen - 2026-12-09, "polish. keep thinking") */   /* (Play as a pill on the cover's corner, its picture beside its word - 2026-12-09) */
+}
 /* (owner, same hour: "make the youtube button the same as the other buttons in the videos of the media player" - in the player's header the
    YouTube button is the others' shape: one line, logo then word, the same height; it keeps its cream fill and its logo's colour) */
 /* (owner, 2026-12-05, screenshot of the video player's header: "ensure all the media player video buttons are rounded. and the minimize
@@ -8556,19 +8417,15 @@ function mpYt(){var ys=document.querySelectorAll('dialog.mp > .mp-bar > .mp-acti
    12px button corners inside 20px card corners (12 + 8: the two curves share a centre). They had been 16 or 20px corners, 10 or 12px
    button corners, 4 to 8px between buttons, 7 to 15px under the label and the label 2px off the buttons' edge. */
 function plates(){var ph=innerWidth<=600,I=function(e,k,v){if(e)e.style.setProperty(k,v,'important');};
-  [].forEach.call(document.querySelectorAll('#party .featured-btns, #music .sec-listen, #releases-grid .rel-listen'),function(box){
+  [].forEach.call(document.querySelectorAll('#music .sec-listen, #releases-grid .rel-listen'),function(box){
     var lab=box.querySelector('.f-listen-label, .sec-listen-label, .rel-listen-label'),grid=box.querySelector('.f-stores, .sec-stores, .rel-stores');if(!grid)return;
     I(box,'padding','10px 8px 8px');I(box,'border-radius','20px');I(box,'row-gap','0');I(box,'gap','0');
     /* (owner, 2026-12-06, screenshot of the albums with grey cards: "polish") the "Coming soon to streaming" note moves into the grey card's
        top right, on the "Listen on" line it explains, so every album card is the same height and its card ends level with the cover */
     if(box.classList.contains('rel-listen--off')){var card=box.closest('article'),tg=card&&card.querySelector('.rel-tag');if(tg&&tg.parentNode!==box){box.insertBefore(tg,grid);tg.classList.add('rel-tag--in');}}
     if(lab&&box.classList.contains('rel-listen--off')){I(lab,'width','min-content');I(lab,'min-width','100%');I(lab,'max-width','100%');I(lab,'white-space','nowrap');}   /* (the grey card's label does not widen it) */
-    if(lab){I(lab,'margin','0 0 10px');I(lab,'padding','0');I(lab,'text-indent','0');I(lab,'line-height','12px');I(lab,'height','12px');I(lab,'text-align',box.classList.contains('featured-btns')?'center':'left');   /* (the home screen's card: centred like everything in its column - reviews, 2026-12-07) */}
+    if(lab){I(lab,'margin','0 0 10px');I(lab,'padding','0');I(lab,'text-indent','0');I(lab,'line-height','12px');I(lab,'height','12px');I(lab,'text-align','left');}
     I(grid,'column-gap',ph?'6px':'8px');I(grid,'row-gap',ph?'6px':'8px');I(grid,'margin','0');
-    /* (owner, 2026-12-08: "simplify the featured section" - the home screen's streaming buttons stand on their own: no card, edge or
-       "LISTEN ON" label round them; the label stays in the page for screen readers, which already hear "Listen on ..." on each button) */
-    if(box.classList.contains('featured-btns')){['background','background-image','box-shadow','-webkit-backdrop-filter','backdrop-filter','border'].forEach(function(k){I(box,k,'none');});I(box,'padding','0');I(box,'border-radius','0');
-      if(lab){['position:absolute','width:1px','height:1px','margin:-1px','padding:0','overflow:hidden','clip:rect(0 0 0 0)','white-space:nowrap','border:0'].forEach(function(d){var i=d.indexOf(':');I(lab,d.slice(0,i),d.slice(i+1));});}}
     [].forEach.call(grid.children,function(t){I(t,'border-radius','12px');});
     /* (a grey card on a wide screen: its buttons take the width of a live album's buttons, and the card closes round them) */
     if(box.classList.contains('rel-listen--off')&&innerWidth>900){var live=document.querySelector('#releases-grid .rel-listen:not(.rel-listen--off) .rel-stores > a'),tw=live?Math.round(live.getBoundingClientRect().width):0;if(tw>40){var n=grid.children.length,par=box.parentElement,pc=getComputedStyle(par),room=par.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight),c=n;
@@ -8600,7 +8457,7 @@ var NAME_PAL=['#61BB46','#FDB827','#F5821F','#E03A3E','#963D97','#009DDC'],_name
 /* (reviews: confetti keeps clear of the latest release's column - the tag, cover, name and buttons - drawing only either side of it) */
 function confettiClear(){var p=document.getElementById('party'),aw=p&&p.querySelector('.featured-art-wrap');if(!aw)return;var pr=p.getBoundingClientRect(),ar=aw.getBoundingClientRect();if(!pr.width)return;
   /* (the clear band covers the whole column - cover, card and buttons - not the cover alone: on a phone the confetti lay on Deezer and Download like smudges. Reviews, 2026-12-07) */
-  var L=ar.left,Rr=ar.right;[].forEach.call(p.querySelectorAll('.featured-btns, .f-actions, .featured-badge, .featured-title'),function(e){var q=e.getBoundingClientRect();if(q.width){L=Math.min(L,q.left);Rr=Math.max(Rr,q.right);}});var l=Math.max(0,L-pr.left-16),r=Math.min(pr.width,Rr-pr.left+16);
+  var L=ar.left,Rr=ar.right;[].forEach.call(p.querySelectorAll('.featured-badge, .featured-title'),function(e){var q=e.getBoundingClientRect();if(q.width){L=Math.min(L,q.left);Rr=Math.max(Rr,q.right);}});var l=Math.max(0,L-pr.left-16),r=Math.min(pr.width,Rr-pr.left+16);
   [].forEach.call(p.querySelectorAll('.confetti-canvas'),function(c){var m='linear-gradient(90deg, #000 0, #000 '+(l-24)+'px, transparent '+l+'px, transparent '+r+'px, #000 '+(r+24)+'px, #000 100%)';c.style.setProperty('-webkit-mask-image',m,'important');c.style.setProperty('mask-image',m,'important');});}
 function nameLetters(){[].forEach.call(document.querySelectorAll('.hero-name'),function(n){if(n._nl)return;n._nl=1;
     var host=n.querySelector(':scope > span[aria-hidden="true"]');
@@ -8637,9 +8494,7 @@ function btnEdge(){var wide=innerWidth>600;[].forEach.call(document.querySelecto
    - one width down the column: the streaming card and the Play / Download row as wide as the cover, or as the card's four buttons need if
      that is more - and then the cover grows to match where the screen has the height for it. */
 function featTidy(){var p=document.getElementById('party');if(!p)return;
-  var st=p.querySelector('.f-stores'),sp=st&&st.querySelector('.pt--spotify');if(sp){var a=sp.closest('a');if(a&&st.firstElementChild!==a)st.insertBefore(a,st.firstElementChild);}
-  var d=document.getElementById('featured-go');if(d&&!d.hidden){var al=d.getAttribute('aria-label')||'';   /* (the word stays "Download", as on every other download button: owner, 2026-12-07, "its inconsistent now. one button says free download while the rest just say download" - that it is free is said in the line under it) */
-  }}
+  var st=p.querySelector('.f-stores'),sp=st&&st.querySelector('.pt--spotify');if(sp){var a=sp.closest('a');if(a&&st.firstElementChild!==a)st.insertBefore(a,st.firstElementChild);}}
 /* (2026-12-07, the owner's "polish the whole site": on a narrow tablet - 1024 x 768 - the release panel keeps wide side margins, so the
    name had 177px while "ash stu, Vol. II" needs about 200: it broke onto a second line and that line was hidden under the Listen on box.
    The name may now use the panel's full width, as the Listen on box beside it already does, and only if it still cannot fit on one line
@@ -8650,19 +8505,7 @@ function titleFit(){var p=document.getElementById('party'),t=p&&p.querySelector(
   if(t._tfF){if(t._tfO)I('font-size',t._tfO);else t.style.removeProperty('font-size');t._tfF=0;}I('width','max-content');I('max-width',room+'px');I('align-self','center');
   var base=parseFloat(getComputedStyle(t).fontSize),one=function(){var r=document.createRange();r.selectNodeContents(t.querySelector('.toon-face')||t);var rs=r.getClientRects(),top=null;for(var i=0;i<rs.length;i++){if(!rs[i].width)continue;if(top===null)top=rs[i].top;else if(Math.abs(rs[i].top-top)>4)return false;}return true;};
   if(one())return;var f=base;if(!t._tfF)t._tfO=t.style.getPropertyValue('font-size');while(f>22&&!one()){f-=1;I('font-size',f+'px');t._tfF=1;}}
-/*@early-fit*/
-function colEq(){var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap'),box=p.querySelector('.featured-btns')||p.querySelector('.f-actions'),fa=p.querySelector('.f-actions');if(!aw||!box||!fa)return;
-  var cw=aw.getBoundingClientRect().width,bw=box.getBoundingClientRect().width,fw=fa.getBoundingClientRect().width;if(!cw||!bw)return;
-  var W=Math.round(Math.max(cw,bw));if(Math.abs(bw-W)>.5||Math.abs(fw-W)>.5){[box,fa].forEach(function(e){var z=parseFloat(getComputedStyle(e).zoom)||1;e.style.setProperty('width',(W/z).toFixed(2)+'px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('box-sizing','border-box','important');});}   /* (in the item's own units: on a large screen the column is drawn 1.25x) */
-  /* (and centred on the cover: a row wider than its place grew to the right only) */
-  var ar=aw.getBoundingClientRect(),ac=ar.left+ar.width/2;[box,fa].forEach(function(e){var cur=e.style.getPropertyValue('translate');e.style.setProperty('transition','none','important');e.style.setProperty('translate','none','important');var r=e.getBoundingClientRect(),z=parseFloat(getComputedStyle(e).zoom)||1,dx=ac-(r.left+r.width/2),v=Math.abs(dx)>.5?(dx/z).toFixed(2)+'px 0':'none';e.style.setProperty('translate',v,'important');});
-  var gk=W+'|'+innerWidth+'x'+(typeof heroVh==='function'?heroVh():innerHeight);   /* (one try per column width and screen size: keyed on the panel's height, which the try itself changes, it tried again on every pass and the cover flickered) */
-  if(cw<W-.5&&aw._grewCol!==gk){   /* (its own marker: it shared _grew with heroTidy's "grow into the room left", each overwrote the other's, and both ran again on every pass - the cover jumped about) */var before=p.scrollHeight>p.clientHeight+1,ow=aw.style.getPropertyValue('width'),oh=aw.style.getPropertyValue('height');var az=parseFloat(getComputedStyle(aw).zoom)||1;aw.style.setProperty('width',(W/az).toFixed(2)+'px','important');aw.style.setProperty('height',(W/az).toFixed(2)+'px','important');
-    if((!before&&p.scrollHeight>p.clientHeight+1)||(fa.getBoundingClientRect().bottom+scrollY>(typeof heroVh==='function'?heroVh():innerHeight))){aw.style.setProperty('width',ow,'important');aw.style.setProperty('height',oh,'important');}aw._grewCol=gk;}   /* ("fits on the first screen" is judged by the page position, the same at any scroll: it was only checked at the very top, so once scrolled the cover grew - 191 to 400px on an iPad - and shrank back at the top; owner, 2026-12-08) */   /* (the cover grows only if Play and Download still fit on the first screen. It tries again whenever the column's width or the panel's height changes - it had tried once only, early, while the Listen-on card still stood round the streaming buttons and took the room: owner, 2026-12-08, "keep polishing the featured section") */
-}
-/*@end-early-fit*/
-addEventListener('resize',function(){if(window.__heroSame)return;var p=document.getElementById('party');if(!p)return;var aw=p.querySelector('.featured-art-wrap');if(aw){aw._grew=0;aw._grewCol=0;}[p.querySelector('.featured-btns'),p.querySelector('.f-actions')].forEach(function(e){if(e)e.style.removeProperty('translate');});});
-var MARK_STEPS=[tlNames,btnEdge,glass,listenLeft,kitTidy,toonTitles,centreBtns,oneWatch,plates,nameLetters,confettiClear,uiTitles,toggles,metaList,heroTidy,featTidy,heroFit,heroEq,colEq,titleFit,mpYt,apart,balance,labels,tileAlign];   /* (the tidy-up's steps, in order: see mark, and markFirst below) */
+var MARK_STEPS=[tlNames,btnEdge,glass,listenLeft,kitTidy,toonTitles,centreBtns,oneWatch,plates,nameLetters,confettiClear,uiTitles,toggles,metaList,heroTidy,featTidy,heroFit,heroEq,titleFit,mpYt,apart,balance,labels,tileAlign];   /* (the tidy-up's steps, in order: see mark, and markFirst below) */
 function mark(){q=0;for(var si=0;si<MARK_STEPS.length;si++)MARK_STEPS[si]();markRest();}
 /* THE CLOSED SECTIONS' BUTTONS ARE PAINTED WHEN THE PAGE HAS A MOMENT (2026-12-11, performance). About 100 of the page's ~210 buttons are inside Music
    while it is folded shut - unseen - yet the first tidy-up dealt each its kind and wash during the page's start, a phone's busiest time.
@@ -8708,7 +8551,7 @@ function markRest(){var pp=document.getElementById('party');if(pp&&!pp._td){pp._
    contrast that WCAG AA asks for. */
 /* (owner, 2026-12-05 night: "make all the play/view buttons color be more distinct from spotifys color" - Play and View are a deep sea green, 0,150,110, now that the Spotify tile beside them is filled with Spotify's bright green; it was the leaf green 94,181,71) */ /* (then, that night: "make the play/view buttons less sea green, less blue" - a true deep green, 30,142,62: no blue in it, and still far darker than Spotify's bright green) */ /* (owner, 2026-12-05 evening: "make all the play and download and expand buttons be the same color as the nav buttons" - Play, Download and Expand are the navigation slate, 148,163,184; they were green 30,142,62, blue 0,112,184 and orange 240,127,36. Close keeps its red.) */ var COL={play:'148,163,184',close:'217,56,63',download:'148,163,184' /* (owner, 2026-12-05 night: "make the download category be a shade of blue that compliments the shade of green of the play category" - a deep blue of the sea green's own depth and strength; it was the bright cerulean 26,154,214) */,nav:'148,163,184' /* (owner, 2026-12-05 evening: "make all the nav buttons the same color as the system and the search buttons" - navigation is the same slate as Tools, Settings and search; it was purple, 148,68,154) */,expand:'148,163,184',tools:'148,163,184'};
 var FCQ=window.matchMedia?matchMedia('(forced-colors: active)'):null;   /* (in a contrast theme the system colours every button itself; a wash written on a link made the theme turn its words the LINK colour) */
-function paint(b,k){paint0(b,k);if(FCQ&&FCQ.matches){var fc=b.classList.contains('nav-logo')?b.querySelector('.nav-home'):b;[b,fc].concat([].slice.call(b.querySelectorAll('svg, .btn-word, .f-store-word, .rel-track-word, .fb-txt, .fb-sm, .fb-lg'))).forEach(function(e){if(!e)return;['background-image','box-shadow'].forEach(function(x){e.style.removeProperty(x);});e.style.setProperty('color','ButtonText','important');e.style.setProperty('-webkit-text-fill-color','ButtonText','important');if(e.tagName.toLowerCase()==='svg'){[e].concat([].slice.call(e.querySelectorAll('*'))).forEach(function(g){var gc=getComputedStyle(g);if(gc.stroke&&gc.stroke!=='none')g.style.setProperty('stroke','ButtonText','important');if(gc.fill&&gc.fill!=='none'&&gc.fill!=='rgba(0, 0, 0, 0)')g.style.setProperty('fill','ButtonText','important');});}});}}   /* (a picture's lines and fills in the button text colour too, wherever it draws them) */   /* (the wash and the layout are still dealt; in a contrast theme its colours are taken off again and every word and picture is written in the system's button text colour, links included - the theme had turned links' words its LINK colour) */
+function paint(b,k){paint0(b,k);if(FCQ&&FCQ.matches){var fc=b.classList.contains('nav-logo')?b.querySelector('.nav-home'):b;[b,fc].concat([].slice.call(b.querySelectorAll('svg, .btn-word, .f-store-word, .rel-track-word'))).forEach(function(e){if(!e)return;['background-image','box-shadow'].forEach(function(x){e.style.removeProperty(x);});e.style.setProperty('color','ButtonText','important');e.style.setProperty('-webkit-text-fill-color','ButtonText','important');if(e.tagName.toLowerCase()==='svg'){[e].concat([].slice.call(e.querySelectorAll('*'))).forEach(function(g){var gc=getComputedStyle(g);if(gc.stroke&&gc.stroke!=='none')g.style.setProperty('stroke','ButtonText','important');if(gc.fill&&gc.fill!=='none'&&gc.fill!=='rgba(0, 0, 0, 0)')g.style.setProperty('fill','ButtonText','important');});}});}}   /* (a picture's lines and fills in the button text colour too, wherever it draws them) */   /* (the wash and the layout are still dealt; in a contrast theme its colours are taken off again and every word and picture is written in the system's button text colour, links included - the theme had turned links' words its LINK colour) */
 function paint0(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.querySelector('.rel-track-word'):b.classList.contains('nav-logo')?b.querySelector('.nav-home'):b,sv=(b.tagName==='INPUT'?b.parentNode:b).querySelectorAll('svg');   /* (the search field is an input: its magnifying glass stands beside it) */
   if(b._kf&&b._kf!==face){b._kf.style.removeProperty('background-image');b._kf.style.removeProperty('box-shadow');}
   if(!c)[face,b._kf].forEach(function(f){if(f&&f!==b){f._wash=null;f.style.removeProperty('background-image');f.style.removeProperty('box-shadow');}});   /* (a button that no longer has a kind - the logo's Home link once the window is narrowed to phone width - loses the wash it was dealt before: it kept it, and lit gold over the logo under the mouse. Owner, 2026-12-10, screenshot: "this extra overlapping toolbar button is still a problem") */
@@ -8751,10 +8594,10 @@ function paint0(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.query
      wash is set on the button itself, so the stylesheet's gold could not show through it and dark words sat on a dark wash) */
   if(c&&!b._hv){b._hv=1;var hin=function(e){if(e.type==='pointerenter'&&e.pointerType&&e.pointerType!=='mouse')return;if(!COL[b.getAttribute('data-kind')||''])return;   /* (only while it still has a kind) */if(e.type==='focus'&&!b.matches(':focus-visible'))return;var f=b._kf;if(f&&f._wash){f.style.setProperty('background-image','linear-gradient(#f7c549,#f7c549)','important');var ks=[f].concat([].slice.call(f.querySelectorAll('span, svg')));if(b.classList.contains('rel-track')){var pi=b.querySelectorAll(':scope > svg');for(var z=0;z<pi.length;z++)ks.push(pi[z]);}for(var z2=0;z2<ks.length;z2++){ks[z2].style.setProperty('color','#111','important');ks[z2].style.setProperty('-webkit-text-fill-color','#111','important');}b._hk=ks;swDraw(b,1);}},hout=function(){swDraw(b,0);var f=b._kf;if(f&&f._wash)f.style.setProperty('background-image',f._wash,'important');if(b._hk){for(var z=0;z<b._hk.length;z++){b._hk[z].style.removeProperty('color');b._hk[z].style.removeProperty('-webkit-text-fill-color');}b._hk=null;}};
     b.addEventListener('pointerenter',hin);b.addEventListener('pointerleave',hout);b.addEventListener('focus',hin);b.addEventListener('blur',hout);}
-  if(c){var hero=b.closest&&b.closest('.f-actions');face._wash='linear-gradient(180deg,rgba('+c+',.58),rgba('+c+',.36))';   /* (owner, 2026-12-05 evening: "in the featured section of the home section make the content of the play and download buttons be black. and make the buttons be the same as the nav buttons style" - the hero's two buttons take the toolbar's own wash, and their picture and word are black; they had a near-solid wash with white words) */if(hero){b.style.setProperty('border-radius','12px','important');face._wash='linear-gradient(180deg,rgb(94,104,119),rgb(66,73,85))';face.style.setProperty('background-image',face._wash,'important');['color','-webkit-text-fill-color'].forEach(function(pp){b.style.setProperty(pp,'#fff','important');});for(var hs=0;hs<sv.length;hs++)sv[hs].style.setProperty('color','#fff','important');}   /* (owner, 2026-12-05 night: "make the play and download buttons content white, just make the backfill darker" - white picture and word on the slate the toolbar's buttons show on the dark toolbar, made solid so the pale panel does not show through) */   /* (the hero's panel is pale: there the wash is nearly solid, so the white words read) */face.style.setProperty('background-image',face._wash,'important');if(face!==b&&b.classList.contains('rel-track'))face.style.setProperty('box-shadow','inset 0 0 0 1px rgba('+c+',.62)','important');}
+  if(c){face._wash='linear-gradient(180deg,rgba('+c+',.58),rgba('+c+',.36))';face.style.setProperty('background-image',face._wash,'important');if(face!==b&&b.classList.contains('rel-track'))face.style.setProperty('box-shadow','inset 0 0 0 1px rgba('+c+',.62)','important');}
   else{face.style.removeProperty('background-image');face.style.removeProperty('box-shadow');}
   /* (owner, 2026-12-04: "make the button contents all be white, not the surrounding color" - the picture and word keep the button's own white; only the face and edge carry the kind's colour) */
-  if(!(b.closest&&b.closest('.f-actions')))for(var j=0;j<sv.length;j++)sv[j].style.removeProperty('color');}
+  for(var j=0;j<sv.length;j++)sv[j].style.removeProperty('color');}
 function soon(){if(!q)q=setTimeout(mark,180);}
 /* THE FIRST TIDY-UP IN SHORT TURNS (2026-12-11, performance: "Total Blocking Time of 0ms"). Its 25 steps and the buttons' painting ran as one
    task of half a second on a phone, and a tap in that time got no answer. The first run now takes them a few at a time, giving the browser a
@@ -8951,7 +8794,7 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
       /* (owner, 2026-11-28: "pressing in the backdrop of any expanded area should close it, for any card": a click on the
          open section's own background - anywhere that is not one of its albums, videos, links, fields or buttons -
          closes it, as its header does) */
-      if (!e.target.closest('a, button, input, textarea, select, label, .rel-card, .vid-card-wrap, .disc-quote, .sec-listen, .sec-peek, .cf-field, .cf-foot')) set(sec, false);
+      if (!e.target.closest('a, button, input, textarea, select, label, .rel-card, .vid-card-wrap, .sec-listen, .sec-peek, .cf-field, .cf-foot')) set(sec, false);
     });
   });
   /* going there: a link to #section (the toolbar's, the Tools menu presses those same links) */
@@ -8976,12 +8819,12 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
      what they are - so screen readers skip it; a click on it opens the section, as anywhere on the shut box does. */
   function peek(sec) {
     var imgs = [].slice.call(sec.querySelectorAll(sec.id === 'videos' ? '.vid-thumb img' : '.rel-card .rel-art'));
-    var box = sec.querySelector('.sec-peek');
-    if (!imgs.length) return false;
+    var box = sec.querySelector('.sec-peek'), srcs = imgs.map(function(im) { return im.currentSrc || im.src; }).join('|');
+    if (!imgs.length || (box && box._srcs === srcs)) return;
     if (!box) { box = document.createElement('div'); box.className = 'sec-peek' + (sec.id === 'videos' ? ' sec-peek--wide' : ''); box.setAttribute('aria-hidden', 'true'); var at = sec.querySelector('.sec-btns'); sec.insertBefore(box, at ? at.nextSibling : null); }   /* (under the Show button: it gives way to the section's contents as it opens, and the button does not move - owner, 2026-11-28, "things still shift around when expanding") */
     var track = document.createElement('div'); track.className = 'sec-peek-track';
     imgs.forEach(function(im, q) { var t = document.createElement('img'); t.dataset.at = q; t.src = im.currentSrc || im.src; t.alt = ''; t.decoding = 'async'; t.loading = 'eager'; if (im.getAttribute('width') && im.getAttribute('height')) { t.width = +im.getAttribute('width'); t.height = +im.getAttribute('height'); }   /* (fetched at once, at their own shape: the strip's length is right from the start, so the roll never restarts as pictures arrive) */ if (im.style.backgroundColor) t.style.backgroundColor = im.style.backgroundColor; track.appendChild(t); });
-    box.textContent = ''; box.appendChild(track);
+    box.textContent = ''; box.appendChild(track); box._srcs = srcs; box._key = '';
     var fit = function() {
       if (sec.classList.contains('sec-open') || !box.clientWidth) return;
       /* (the width of one copy of the pictures; nothing is redone unless it, or the room for it, has changed - redoing it
@@ -8996,11 +8839,16 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
       track.style.setProperty('--peek-time', Math.max(12, w / 28) + 's');   /* (about 28 pixels a second: an unhurried drift) */
       box.classList.add('sec-peek--roll');
     };
-    fit(); addEventListener('resize', function() { clearTimeout(box._t); box._t = setTimeout(fit, 150); });
+    box._fit = fit; fit();
+    if (!box._sized) { box._sized = 1; addEventListener('resize', function() { clearTimeout(box._t); box._t = setTimeout(box._fit, 150); }); }
     track.addEventListener('load', function() { clearTimeout(box._t); box._t = setTimeout(fit, 50); }, true);
-    return true;
   }
-  secs.forEach(function(sec) { if (!peek(sec)) addEventListener('load', function() { peek(sec); }); });
+  /* (built when its pictures are there, and again whenever they change: it had waited for the page's load event, which has often
+     passed by the time the cards are drawn, and the strip stayed empty) */
+  secs.forEach(function(sec) {
+    var t = 0; peek(sec);
+    new MutationObserver(function(ms) { if (ms.every(function(m) { return m.target.closest && m.target.closest('.sec-peek'); })) return; clearTimeout(t); t = setTimeout(function() { peek(sec); }, 100); }).observe(sec, { childList: true, subtree: true });
+  });
   /* A shut section's picture strip can be swiped (owner, 2026-11-29): a sideways drag moves the roll along the loop itself -
      so it never runs out or jumps - and when let go it rolls on from there. A drag is not a tap: it does not open a picture.
      Up-and-down still scrolls the page. (Under reduced motion the strip is an ordinary scroller, swiped as one already.) */

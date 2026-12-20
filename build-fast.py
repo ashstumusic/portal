@@ -70,10 +70,7 @@ for f in FONT_FILES:
         assert len(_heads) >= 3, "no section headers found for the Cabin Sketch subset"
     # Vast Shadow sets one thing: the name under the quote ("Woody Guthrie"). Same treatment, read from the page.
     if f.endswith("VastShadow-Regular.ttf"):
-        _src = open("index-src.html", encoding="utf-8").read()
-        _cites = re.findall(r'<blockquote class="disc-quote">.*?<cite>(.*?)</cite>', _src, flags=re.S)
-        _cites = _cites or ["Woody Guthrie"]   # (the quote moved to the footer in the plain face: the subset just keeps the name's letters)
-        exact = "".join(re.sub(r"<[^>]+>", "", c) for c in _cites) + " "
+        exact = "Woody Guthrie "   # (the quote moved to the footer in the plain face: the subset just keeps the name's letters)
         exact += exact.upper() + exact.lower()   # (it is shown in capitals by the stylesheet: both cases, so a style change cannot strand letters)
     if exact is not None:
         codes = sorted(set(ord(c) for c in exact))
@@ -117,9 +114,19 @@ css = _reNot.sub(r"(?::not\(#\\#\)){2,}", lambda m: ":not(" + "#\\#" * (len(m.gr
 # Those runs only need to keep their ORDER: run lengths are renumbered smaller, keeping every gap of up to 3 exactly
 # (a selector adds at most 2 real IDs of its own, so a gap of 3 or more already decides the winner whatever it is) -
 # which rule wins is unchanged, and the shipped stylesheet loses about a third of the runs' weight.
+# The numbers are kept in scripts/booster_scale.json, so a run keeps its number when other rules are deleted: worked out
+# afresh from the runs present, a deleted rule closed its gap and moved every run above it down, and near the 255-ID cap
+# a live rule then stopped tying with the capped ones and won (deleting dead rules moved the Press Kit's line 16px,
+# 2026-12-20). A new run takes its place between its neighbours; where there is no room the build stops and says so.
 _runs = [len(m) // 3 for m in _reNot.findall(r"(?<=:not\()(?:#\\#)+(?=\))", css)]
-_vals = sorted(set(_runs) | {0}); _map = {0: 0}
-for _a, _b in zip(_vals, _vals[1:]): _map[_b] = _map[_a] + min(_b - _a, 3)
+_scale_file = os.path.join("scripts", "booster_scale.json")
+_map = {int(_k): _v for _k, _v in json.load(open(_scale_file)).items()}
+for _v in sorted(set(_runs) - set(_map)):
+    _lo = max(_k for _k in _map if _k < _v); _hi = min((_k for _k in _map if _k > _v), default=None)
+    _m = _map[_lo] + min(_v - _lo, 3)
+    assert _hi is None or (_m < _map[_hi] and (_hi - _v > 3 or _map[_hi] - _m == _hi - _v)), \
+        "a booster run of %d has no place in %s between %d and %d: renumber the scale" % (_v, _scale_file, _lo, _hi)
+    _map[_v] = _m
 css = _reNot.sub(r":not\(((?:#\\#)+)\)", lambda m: ":not(" + "#\\#" * _map[len(m.group(1)) // 3] + ")", css)
 # Hover styles only while a mouse/trackpad is in use. A touch screen keeps
 # :hover on the last thing tapped, so a tapped toggle (shuffle, repeat...)
@@ -359,7 +366,7 @@ if _plain:
         # shown: its colours and buttons are already as they will be, so it no longer waits for the main script's tidy-up, .tidy)
         _fit_src = ("(function(){" + _fonts + "\n" + "\n".join(_ef) + "\ntry{toonTitles()}catch(e){}try{heroFitSettle()}catch(e){}"
                     "var p=document.getElementById('party');if(p&&p.classList.contains('fit-done'))p.classList.add('tidy');})();")
-        assert "function heroFitSettle(" in _fit_src and "function colEq(" in _fit_src
+        assert "function heroFitSettle(" in _fit_src
         _fit_min = _sp1.run([_esb0, "--minify", "--target=es2020", "--legal-comments=none"], input=_fit_src, capture_output=True, text=True, check=True).stdout
         _fit_out = "fit.%s.js" % __import__('hashlib').sha256(_fit_min.encode()).hexdigest()[:8]
         for _old in __import__('glob').glob("fit.*.js"):

@@ -976,7 +976,7 @@
     if (kit) return t.closest('.rel-track-wrap, .epk-shot, .epk-video, .epk-sheet-row, .epk-kinds, .epk-vlyr-panel, .rel-lyrics') ? null : kit.querySelector('.epk-show');
     const epk = t.closest('#epk.kit-clickable'); if (epk) return epk.querySelector('.epk-show');
     const sec = t.closest('section.sec-fold'); if (!sec) return null;
-    if (sec.classList.contains('sec-open') && t.closest('.rel-card, .vid-card-wrap, .disc-quote, .sec-listen, .sec-peek, .cf-field, .cf-foot')) return null;
+    if (sec.classList.contains('sec-open') && t.closest('.rel-card, .vid-card-wrap, .sec-listen, .sec-peek, .cf-field, .cf-foot')) return null;
     return sec.querySelector('.sec-toggle');
   }
   // A PRESS SLID OFF IS NO PRESS (owner, 2026-12-17: "Don't play a sound unless there is an actual press, not just a mouse over or half

@@ -58,7 +58,7 @@
 /* Steady-width digits wherever numbers change in place. */
 .time, .np-time, #fs-cur, #fs-dur, .tracks td, .record-facts dd, .new-record-meta, .video-meta, time { font-variant-numeric: tabular-nums; }
 /* Quotes hang into the margin so the text edge stays straight (Safari today; harmless elsewhere). */
-blockquote p, .disc-quote, .pull-quote p, .station-id p, .about-lead { hanging-punctuation: first last; }
+blockquote p, .pull-quote p, .station-id p, .about-lead { hanging-punctuation: first last; }
 ::selection { background: var(--k-glow); color: #111; }
 ::selection:window-inactive { background: color-mix(in srgb, var(--k-glow) 60%, transparent); }
 
@@ -304,9 +304,6 @@ img.k-blurup { background-size: cover; background-position: center; }
   .k-hide.masthead, .k-hide.nav { transform: none !important; }
   .k-shake { animation: none !important; }
   ::view-transition-new(root) { animation: none !important; }
-}
-@media (forced-colors: active) {
-  
 }
 
 /* Touch-only devices (no keyboard detected): no key hints in the palette. */
