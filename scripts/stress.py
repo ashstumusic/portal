@@ -20,7 +20,8 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
            Music shut by its own Close shuts its album; a # changed (Back, Forward, typed) with a section open above lands on its section; a shut section's picture strip filled on 7 loads (phone, desktop, slow)
   bounce   each album opened and shut at 4 sizes, at normal and 4x slowed CPU: every Listen-on row and button row moves one way only, never after
   shift    the pressed control (album, section, lyrics, press kit) stays put opening and shutting; on a phone an album's Listen-on row and buttons keep
-           their place against its bar; a shut album never changes while another opens; an album opened and shut is exactly as it was (9 sizes)
+           their place against its bar; a shut album never changes while another opens; an album opened and shut is exactly as it was (9 sizes);
+           an album open while the window is resized ends exactly as one opened at the new size; streaming logos and names level along each row
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
   pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button
 Needs: playwright for Python and Google Chrome.
@@ -856,15 +857,24 @@ SHAPE = """(i) => { const c = document.querySelectorAll('#releases-grid > .rel-c
   c.querySelectorAll(':scope > .rel-avail, .rel-listen, .rel-listen *, .rel-btns, .rel-btns > *, .rel-btns > * > *').forEach((e, k) => { if (e.closest('svg') && e.tagName !== 'svg') return;
     const r = e.getBoundingClientRect(); if (r.width) o[k + ' ' + String(e.className.baseVal ?? e.className).split(' ')[0]] = [r.left - bar.left, r.top - bar.top, r.width, r.height]; });
   return {bar: [bar.left, bar.top, bar.width, bar.height], parts: o}; }"""
+# every album's streaming buttons: each name in its own box, and the logos and the names' boxes level along the row (owner, 2026-12-05: "align the content
+# of these bubbles perfectly")
+LEVEL = """() => { const bad = []; document.querySelectorAll('#releases-grid > .rel-card').forEach((c, i) => c.querySelectorAll('.rel-stores').forEach(g => {
+  const ts = [...g.children].filter(t => t.getClientRects().length), at = (e, t) => e ? e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - t.getBoundingClientRect().top : null;
+  ts.forEach(t => { if (!t.querySelector(':scope > .st-w')) bad.push(`album ${i + 1}: "${t.textContent.trim()}" has no name box (never aligned)`); });
+  const rows = {}; ts.forEach(t => { const k = Math.round(t.getBoundingClientRect().top); (rows[k] = rows[k] || []).push(t); });
+  Object.values(rows).forEach(r => [['logos', '.pt'], ['names', ':scope > .st-w']].forEach(([what, sel]) => { const y = r.map(t => at(t.querySelector(sel), t));
+    if (y.every(v => v !== null) && Math.max(...y) - Math.min(...y) > .05) bad.push(`album ${i + 1}: ${what} not level ${y.map(v => v.toFixed(2)).join(' ')}`); })); })); return bad; }"""
 
 
 def check_shift(br, url):
     """Nothing shifts that is not meant to (owner, 2026-12-20, iPhone screenshots of an album open and shut: "notice what shifts"). The pressed control -
     an album's bar, a section's, a song's Lyrics, the press kit's - stays exactly where it was on screen as it opens and as it shuts; on a phone an
     album's Listen-on row and buttons keep their place and size against the bar; an album that stays shut never changes while another opens; and an
-    album opened and shut again is exactly as it was. (Caught: the streaming note restyled for a place it no longer sat in, 4px; every grey card copying
+    album opened and shut again is exactly as it was; every album's streaming logos and names stand level along their row. (Caught: the streaming note restyled for a place it no longer sat in, 4px; every grey card copying
     the tile width of an opened album; a 171.6px cover and 18.225px lines grown by a fraction of a pixel the page could not scroll by; buttons centred on
-    half pixels; and an album measured for its fold before its Listen-on card took its shut shape, 30px.)"""
+    half pixels; an album measured for its fold before its Listen-on card took its shut shape, 30px; and on a phone names given 2.3em for two 15px lines,
+    so a two-line name's logo stood 0.63px above a one-line name's.)"""
     fails, E = [], .05
     far = lambda a, b: any(abs(x - y) > E for x, y in zip(a, b))
     POS = "(s)=>{const b=document.querySelector(s);if(!b)return null;const r=b.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}"
@@ -872,12 +882,14 @@ def check_shift(br, url):
         p = Page(br, url, w, h)
         try:
             p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(1200)
+            fails += [f'{w}x{h}: {b}' for b in p.js(LEVEL)]
             n = p.js("document.querySelectorAll('#releases-grid > .rel-card').length")
             for i in range(n):
                 sel = f'#music .rel-card:nth-of-type({i + 1}) .rel-tl-toggle'
                 p.scroll_to(sel); p.pg.wait_for_timeout(700)
                 a = p.js(SHAPE, i); others = {j: p.js(SHAPE, j)['parts'] for j in range(n) if j != i}
                 p.press(sel, 3200); b = p.js(SHAPE, i)
+                fails += [f'{w}x{h} album {i + 1} open: {x}' for x in p.js(LEVEL)]
                 if far(a['bar'], b['bar']): fails.append(f'{w}x{h} album {i + 1} opened: its bar moved {[round(y - x, 2) for x, y in zip(a["bar"], b["bar"])]}')
                 tiles = [k for k in a['parts'] if k.endswith(' rel-btn') and k in b['parts'] and (abs(a['parts'][k][2] - b['parts'][k][2]) > E or abs(a['parts'][k][3] - b['parts'][k][3]) > E)]
                 if tiles: fails.append(f'{w}x{h} album {i + 1} opened: its streaming buttons changed size {[round(x, 1) for x in a["parts"][tiles[0]][2:]]} -> {[round(x, 1) for x in b["parts"][tiles[0]][2:]]} (owner, 2026-12-20: the cover gives way, not the buttons)')
@@ -896,6 +908,7 @@ def check_shift(br, url):
                 if far(s0['bar'], c['bar']): fails.append(f'{w}x{h} album {i + 1} shut: its bar moved {[round(y - x, 2) for x, y in zip(s0["bar"], c["bar"])]}')
                 left = [k for k in a['parts'] if k in c['parts'] and far(a['parts'][k], c['parts'][k])]
                 if left: fails.append(f'{w}x{h} album {i + 1} opened and shut: not as it was: {left[0]} {[round(y - x, 2) for x, y in zip(a["parts"][left[0]], c["parts"][left[0]])]}')
+                fails += [f'{w}x{h} album {i + 1} opened and shut: {b}' for b in p.js(LEVEL)]
             for sel, setup in [('#contact .sec-toggle', None), ('#videos .sec-toggle', None), ('#music .sec-toggle', None), ('#epk button.epk-show', None),
                                ('#music .rel-card.tracks-open .rel-track-wrap button.rel-lyrics-toggle', '#music .rel-card:nth-of-type(2) .rel-tl-toggle')]:
                 if setup: p.js("openSection('music')"); p.pg.wait_for_timeout(900); p.press(setup, 3200)
@@ -906,6 +919,25 @@ def check_shift(br, url):
             fails += [f'{w}x{h}: {e}' for e in p.errs + p.js(STATE)]
         except Exception as e: fails.append(f'{w}x{h}: crashed: {str(e)[:160]}')
         finally: p.close()
+    # (an album open while the window is resized ends exactly as one opened at the new size: copied from whichever album was shut, the sizes of an
+    # open album's cover and of the grey cards' buttons had nothing to copy once the only live album was open - 166px cover, 122.5px buttons -
+    # and its details kept an even height worked out for the old width, 0.6-0.9px off)
+    CARDS = """() => [...document.querySelectorAll('#releases-grid > .rel-card')].map(c => { const q = c.getBoundingClientRect(), o = {card: [q.width, q.height]};
+      c.querySelectorAll(':scope > *, .rel-listen, .rel-stores > a, .rel-btns > *, .rel-info > *').forEach((e, k) => { const r = e.getBoundingClientRect(); if (r.width) o[k + ' ' + String(e.className.baseVal ?? e.className).split(' ')[0]] = [r.left - q.left, r.top - q.top, r.width, r.height]; }); return o; })"""
+    for (w0, h0), (w1, h1) in [((390, 844), (1440, 900)), ((1440, 900), (390, 844)), ((2560, 1440), (1280, 800)), ((700, 900), (1000, 900))]:
+        got = []
+        for start in ((w0, h0), (w1, h1)):
+            p = Page(br, url, *start, mob=False)
+            try:
+                p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(1000); p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 3000)
+                if start != (w1, h1): p.pg.set_viewport_size({'width': w1, 'height': h1}); p.pg.wait_for_timeout(2500)
+                got.append(p.js(CARDS)); fails += [f'{w0}->{w1}: {e}' for e in p.errs]
+            except Exception as e: fails.append(f'{w0}->{w1}: crashed: {str(e)[:160]}')
+            finally: p.close()
+        if len(got) == 2:
+            for j, (a, b) in enumerate(zip(*got)):
+                d = [k for k in b if k not in a or far(a[k], b[k])]
+                if d: fails.append(f'album 2 open, window {w0}x{h0} -> {w1}x{h1}: album {j + 1} not as at a fresh {w1}px: {d[0]} {[round(x, 1) for x in a.get(d[0], [])]} vs {[round(x, 1) for x in b[d[0]]]}' + (f' (+{len(d) - 1} more)' if len(d) > 1 else ''))
     return fails
 
 
