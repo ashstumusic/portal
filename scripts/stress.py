@@ -879,6 +879,8 @@ def check_shift(br, url):
                 a = p.js(SHAPE, i); others = {j: p.js(SHAPE, j)['parts'] for j in range(n) if j != i}
                 p.press(sel, 3200); b = p.js(SHAPE, i)
                 if far(a['bar'], b['bar']): fails.append(f'{w}x{h} album {i + 1} opened: its bar moved {[round(y - x, 2) for x, y in zip(a["bar"], b["bar"])]}')
+                tiles = [k for k in a['parts'] if k.endswith(' rel-btn') and k in b['parts'] and (abs(a['parts'][k][2] - b['parts'][k][2]) > E or abs(a['parts'][k][3] - b['parts'][k][3]) > E)]
+                if tiles: fails.append(f'{w}x{h} album {i + 1} opened: its streaming buttons changed size {[round(x, 1) for x in a["parts"][tiles[0]][2:]]} -> {[round(x, 1) for x in b["parts"][tiles[0]][2:]]} (owner, 2026-12-20: the cover gives way, not the buttons)')
                 if w <= 600:
                     moved = [k for k in a['parts'] if k in b['parts'] and far(a['parts'][k], b['parts'][k])]
                     if moved: fails.append(f'{w}x{h} album {i + 1} opened: {moved[0]} shifted against the bar {[round(y - x, 2) for x, y in zip(a["parts"][moved[0]], b["parts"][moved[0]])]}' + (f' (+{len(moved) - 1} more)' if len(moved) > 1 else ''))
