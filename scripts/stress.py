@@ -23,7 +23,8 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
            their place against its bar; a shut album never changes while another opens; an album opened and shut is exactly as it was (9 sizes);
            an album open while the window is resized ends exactly as one opened at the new size; streaming logos and names level along each row;
            a toggle's colour change is one fade, never painted twice under it nor snapping at its end; the About quote box one height on every load and quote;
-           a song's lyrics open keep the rows' spacing
+           a song's lyrics open keep the rows' spacing; reduced motion and Effects off end where the glides do; a window resized with lyrics open
+           ends as a fresh load
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
   pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button;
            a video's page opened 8 times: every viewer header button one 44px tile on one line
@@ -996,12 +997,13 @@ def check_shift(br, url):
     # and its details kept an even height worked out for the old width, 0.6-0.9px off)
     CARDS = """() => [...document.querySelectorAll('#releases-grid > .rel-card')].map(c => { const q = c.getBoundingClientRect(), o = {card: [q.width, q.height]};
       c.querySelectorAll(':scope > *, .rel-listen, .rel-stores > a, .rel-btns > *, .rel-info > *').forEach((e, k) => { const r = e.getBoundingClientRect(); if (r.width) o[k + ' ' + String(e.className.baseVal ?? e.className).split(' ')[0]] = [r.left - q.left, r.top - q.top, r.width, r.height]; }); return o; })"""
-    for (w0, h0), (w1, h1) in [((390, 844), (1440, 900)), ((1440, 900), (390, 844)), ((2560, 1440), (1280, 800)), ((700, 900), (1000, 900))]:
+    for (w0, h0), (w1, h1), lyr in [((390, 844), (1440, 900), 0), ((1440, 900), (390, 844), 0), ((2560, 1440), (1280, 800), 0), ((700, 900), (1000, 900), 0), ((390, 844), (1440, 900), 1), ((1100, 800), (2560, 1440), 1)]:
         got = []
         for start in ((w0, h0), (w1, h1)):
             p = Page(br, url, *start, mob=False)
             try:
                 p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(1000); p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 3000)
+                if lyr: p.press('#music .rel-card.tracks-open .rel-track-wrap:nth-of-type(2) button.rel-lyrics-toggle', 3000)
                 if start != (w1, h1): p.pg.set_viewport_size({'width': w1, 'height': h1}); p.pg.wait_for_timeout(2500)
                 got.append(p.js(CARDS)); fails += [f'{w0}->{w1}: {e}' for e in p.errs]
             except Exception as e: fails.append(f'{w0}->{w1}: crashed: {str(e)[:160]}')
@@ -1009,7 +1011,28 @@ def check_shift(br, url):
         if len(got) == 2:
             for j, (a, b) in enumerate(zip(*got)):
                 d = [k for k in b if k not in a or far(a[k], b[k])]
-                if d: fails.append(f'album 2 open, window {w0}x{h0} -> {w1}x{h1}: album {j + 1} not as at a fresh {w1}px: {d[0]} {[round(x, 1) for x in a.get(d[0], [])]} vs {[round(x, 1) for x in b[d[0]]]}' + (f' (+{len(d) - 1} more)' if len(d) > 1 else ''))
+                if d: fails.append(f'album 2 open{" with lyrics" if lyr else ""}, window {w0}x{h0} -> {w1}x{h1}: album {j + 1} not as at a fresh {w1}px: {d[0]} {[round(x, 1) for x in a.get(d[0], [])]} vs {[round(x, 1) for x in b[d[0]]]}' + (f' (+{len(d) - 1} more)' if len(d) > 1 else ''))
+    # (with motion reduced or Effects off an album and a song's lyrics open to exactly the shape the glides end on: opened without a glide, an album's
+    # details kept an even height worked out before they had settled, 0.3px off on wide screens)
+    for w, h in [(390, 844), (1440, 900), (2560, 1440)]:
+        got = {}
+        for mode in ('glide', 'reduced', 'calm'):
+            p = Page(br, url, w, h)
+            try:
+                if mode == 'reduced': p.pg.emulate_media(reduced_motion='reduce')
+                p.go()
+                if mode == 'calm': p.js("document.documentElement.classList.add('psy-calm')"); p.pg.wait_for_timeout(300)
+                p.js("openSection('music')"); p.pg.wait_for_timeout(900); p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 2600); a = p.js(CARDS)
+                p.press('#music .rel-card.tracks-open .rel-track-wrap:nth-of-type(2) button.rel-lyrics-toggle', 2600); got[mode] = (a, p.js(CARDS))
+                fails += [f'{w}x{h} {mode}: {e}' for e in p.errs + p.js(STATE)]
+            except Exception as e: fails.append(f'{w}x{h} {mode}: crashed: {str(e)[:160]}')
+            finally: p.close()
+        for mode in ('reduced', 'calm'):
+            for what, k in (('album', 0), ('lyrics', 1)):
+                if 'glide' not in got or mode not in got: continue
+                for j, (x, y) in enumerate(zip(got['glide'][k], got[mode][k])):
+                    d = [q for q in y if q not in x or far(x[q], y[q])]
+                    if d: fails.append(f'{w}x{h} {what} opened with {mode} motion: album {j + 1} not as the glide leaves it: {d[0]} {[round(v, 1) for v in x.get(d[0], [])]} vs {[round(v, 1) for v in y[d[0]]]}')
     return fails
 
 
