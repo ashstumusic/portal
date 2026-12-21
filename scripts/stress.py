@@ -21,7 +21,8 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   bounce   each album opened and shut at 4 sizes, at normal and 4x slowed CPU: every Listen-on row and button row moves one way only, never after
   shift    the pressed control (album, section, lyrics, press kit) stays put opening and shutting; on a phone an album's Listen-on row and buttons keep
            their place against its bar; a shut album never changes while another opens; an album opened and shut is exactly as it was (9 sizes);
-           an album open while the window is resized ends exactly as one opened at the new size; streaming logos and names level along each row
+           an album open while the window is resized ends exactly as one opened at the new size; streaming logos and names level along each row;
+           a toggle's colour change is one fade, never painted twice under it nor snapping at its end; the About quote box one height on every load and quote
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
   pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button;
            a video's page opened 8 times: every viewer header button one 44px tile on one line
@@ -919,6 +920,44 @@ def check_shift(br, url):
                     if q1 and far(q0, q1): fails.append(f'{w}x{h} {sel.split(" ")[0]} {sel.split(".")[-1]} {step}: it moved {round(q1[1] - q0[1], 2)}px')
             fails += [f'{w}x{h}: {e}' for e in p.errs + p.js(STATE)]
         except Exception as e: fails.append(f'{w}x{h}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # (the About quote's box is the height of its tallest quote at the width it is shown, the same on every load and through every change of quote:
+    # measured round whichever quote came first, it was 141 or 177px from one load to the next and pushed everything below it about)
+    QH = "(() => { const f = document.querySelector('figure.about-quote'), ft = document.querySelector('footer'); return [Math.round(f.getBoundingClientRect().height * 100) / 100, Math.round((ft.getBoundingClientRect().top + scrollY) * 100) / 100]; })()"
+    for w, h in [(390, 844), (1100, 800), (1920, 1080)]:
+        seen = set()
+        for k in range(4):
+            p = Page(br, url, w, h)
+            try:
+                p.go(wait=2500); a = p.js(QH); seen.add(a[0])
+                if k == 0:
+                    for t in range(5):
+                        p.press('.bio-tagline', 400); b = p.js(QH)
+                        if b != a: fails.append(f'{w}x{h}: the About quote changed and the page moved: box/footer {a} -> {b}'); break
+                fails += [f'{w}x{h}: {e}' for e in p.errs]
+            except Exception as e: fails.append(f'{w}x{h} quote: crashed: {str(e)[:160]}')
+            finally: p.close()
+        if len(seen) > 1: fails.append(f'{w}x{h}: the About quote box is a different height on different loads: {sorted(seen)}')
+    # (a toggle that changes its word changes its colour as one fade, from the old face to the new: the page wrote the new colour back onto the button
+    # under the fading-in face, two see-through colours read brighter than either, and the colour snapped darker as the fade ended - owner, 2026-12-21,
+    # "stuff still shifts around a tad and changes color")
+    MORPH = """(sel) => { const b = document.querySelector(sel), bad = [], t0 = performance.now(); let last = null, seen = false;
+      window.__morph = new Promise(res => { const f = () => { const cs = getComputedStyle(b), w = b.querySelector(':scope > .btn-was');
+        if (w) { seen = true; if (cs.backgroundImage !== 'none') bad.push('its own colour painted under the fade: ' + cs.backgroundImage.slice(0, 60));
+          const ln = b.querySelector(':scope > .btn-face > :first-child'); if (ln) last = getComputedStyle(ln).backgroundImage; }
+        else if (seen) { if (last && cs.backgroundImage !== last) bad.push('its colour snapped as the fade ended: ' + last.slice(0, 60) + ' -> ' + cs.backgroundImage.slice(0, 60)); return res([...new Set(bad)]); }
+        if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(seen ? bad : ['no colour fade seen']); }; requestAnimationFrame(f); }); }"""
+    for w, h in [(390, 844), (1440, 900)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(1000)
+            for sel in ['#music .rel-card:nth-of-type(2) .rel-tl-toggle', '#music .rel-card:nth-of-type(2) .rel-tl-toggle', '#videos .sec-toggle', '#videos .sec-toggle', '#epk button.epk-show', '#epk button.epk-show']:
+                if not p.scroll_to(sel): fails.append(f'{w}x{h}: {sel} not found'); continue
+                p.pg.wait_for_timeout(500); p.js(MORPH, sel); p.press(sel, 100)
+                fails += [f'{w}x{h} {sel.split(" ")[0]} {sel.split(".")[-1]}: {b}' for b in p.pg.evaluate('() => window.__morph')]
+                p.pg.wait_for_timeout(2500)
+            fails += [f'{w}x{h}: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w}x{h} colour fades: crashed: {str(e)[:160]}')
         finally: p.close()
     # (an album open while the window is resized ends exactly as one opened at the new size: copied from whichever album was shut, the sizes of an
     # open album's cover and of the grey cards' buttons had nothing to copy once the only live album was open - 166px cover, 122.5px buttons -
