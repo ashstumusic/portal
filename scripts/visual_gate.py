@@ -54,8 +54,17 @@ STATES = [
 ]
 
 # (the About quote moves on after 14 s on screen: a state reached a moment later showed the next quote, and the gate reported it as a change)
-INIT = """(() => { let s = 1234567; Math.random = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 };
-  const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 14000 ? 2147483647 : ms, ...a); })();"""
+# (each function in the scripts draws its own seeded numbers, seeded from its own code so a build that leaves it alone draws the same: with one sequence shared, the stars and confetti drew a different number of them
+# before the quotes were shuffled, and each run opened on another quote; and the clock held still, since the quote re-arms with the time it has left - the 14 s hold alone missed it; and the name's letters, which step
+# to their next colours every 3 s, held on their first)
+INIT = """(() => { const own = new WeakMap(), step = (s) => (s * 16807) % 2147483647; let shared = 1234567;
+  Math.random = function rnd() { const f = rnd.caller; let s;
+    if (f) { s = own.has(f) ? own.get(f) : [...String(f)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483647, 1234567) || 1; s = step(s); own.set(f, s); }
+    else s = shared = step(shared);
+    return (s - 1) / 2147483646 };
+  const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 14000 ? 2147483647 : ms, ...a);
+  const si = window.setInterval; window.setInterval = (f, ms, ...a) => si(f, ms === 3000 ? 2147483647 : ms, ...a);
+  const t0 = Date.now(); Date.now = () => t0; })();"""
 
 DUMP = r"""() => {
   document.getAnimations().forEach(a => { try { const e = a.effect && a.effect.getComputedTiming().endTime;

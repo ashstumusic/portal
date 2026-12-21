@@ -23,7 +23,8 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
            their place against its bar; a shut album never changes while another opens; an album opened and shut is exactly as it was (9 sizes);
            an album open while the window is resized ends exactly as one opened at the new size; streaming logos and names level along each row
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
-  pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button
+  pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button;
+           a video's page opened 8 times: every viewer header button one 44px tile on one line
 Needs: playwright for Python and Google Chrome.
 """
 import functools, http.server, json, os, re, socketserver, sys, threading, time
@@ -960,6 +961,18 @@ def check_pages(br, url):
                     bad = p.errs[:] + ([f'sideways scroll {r["sw"]}'] if r['sw'] > w + 1 else []) + [f'picture without alt: {x}' for x in r['noalt'][:2]] + [f'button without a name: {x}' for x in r['noname'][:2]]
                     fails += [f'{w}x{h} /{path}: {e}' for e in bad]
                 except Exception as e: fails.append(f'{w}x{h} /{path}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # (a video's own page opens its viewer: every button in the viewer's header is one 44px tile on one line, on every load - painted as a streaming
+    # button after the header had shaped it, its YouTube button came out 60px tall with its name wrapped on one phone load in four)
+    for k in range(8):
+        w, h = [(390, 844), (1440, 900)][k % 2]
+        p = Page(br, url, w, h)
+        try:
+            p.go('videos/vcr/', wait=3000)
+            for b in p.js("[...document.querySelectorAll('dialog.mp > .mp-bar > .mp-actions > *, dialog.mp > .mp-bar > .mp-close')].filter(e => e.getClientRects().length).map(e => [e.id || e.className, e.getBoundingClientRect().height, getComputedStyle(e).whiteSpace])"):
+                if abs(b[1] - 44) > .5 or b[2] != 'nowrap': fails.append(f'{w}x{h} /videos/vcr/ load {k + 1}: viewer button {b[0]} is {b[1]:.1f}px, {b[2]} (44px, one line)')
+            fails += [f'{w}x{h} /videos/vcr/ load {k + 1}: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w}x{h} /videos/vcr/: crashed: {str(e)[:160]}')
         finally: p.close()
     return fails
 
