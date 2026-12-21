@@ -2791,24 +2791,6 @@ _npAlbumEl.textContent = rel.name;
  npUpdateMediaSession(t.title, rel.name, art);
  scheduleWarmCued();
 }
-var _tracklistDebounce = 0;
-function onRelOverlay(e, rIdx) {
-// Same behavior everywhere (desktop and touch): the play disc plays,
-// tapping the rest of the artwork expands the tracklist. Singles have no
-// tracklist, so any tap plays them.
-if (RELEASE_LIST[rIdx].type === 'Single' || (e.detail === 0 && e.target.closest('.rel-play-overlay'))) {   // (detail 0: pressed with the keyboard or by a screen reader, not a pointer)
-closeAllTracklists();
-toggleRelease(rIdx);
-} else if (e.target.closest('.rel-play-circle')) {
-closeAllTracklists();
-toggleRelease(rIdx);
-} else {
-var now = Date.now();
-if (now - _tracklistDebounce < 400) return;
-_tracklistDebounce = now;
-setTracklist(rIdx, false);
-}
-}
 ['play', 'pause', 'playing'].forEach(function(ev) { npAudio.addEventListener(ev, function() { updatePlayUI(); }); });
 /* (the small player's own button too, when the sound stops or starts without a press - a phone call, headphones pulled
    out, the lock screen's button: it went on saying "Pause" over silence. Not while a song is loading or has just ended:
@@ -2951,12 +2933,7 @@ card.addEventListener('click', function(e) {
   setTracklist(rIdx, false);
 });
 _discCache[rIdx] = overlay.querySelector('svg');
-// (the disc is no longer inside the cover, so a press of the disc button itself - keyboard, screen reader, or a click
-// on its edge - plays here; a click on the round disc plays through its own handler below and stops there)
-overlay.addEventListener('click', function(e) { e.stopPropagation(); closeAllTracklists(); toggleRelease(rIdx); });
-var circle = overlay.querySelector('.rel-play-circle');
-circle.addEventListener('click', function(e) { e.stopPropagation(); closeAllTracklists(); toggleRelease(rIdx); });
-// (the cover is part of the card: a click on it plays or pauses, like anywhere else on the card)
+overlay.addEventListener('click', function(e) { e.stopPropagation(); toggleRelease(rIdx); });   /* (Play plays, and nothing more (DECISIONS: one press, one change): it also shut every album, so Play pressed in an open album folded it away under the finger) */
 var tlBtn = card.querySelector('.rel-tl-toggle');
 if (tlBtn) tlBtn.addEventListener('click', function() { setTracklist(rIdx, false); });
 });

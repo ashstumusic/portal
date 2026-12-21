@@ -17,12 +17,13 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   storage  saved settings that throw, are full, or hold garbage/null/markup; the content file arriving as an error page, cut short or empty
   failures contact form send failing/refused/working, a video file missing, the press kit's files missing: each says so, nothing left busy
   flows    every song, album and video title found by search; a search for a song leads to it; a phone turned sideways and back with an album open; frozen mid-glide; Back and Forward;
-           Music shut by its own Close shuts its album; a # changed (Back, Forward, typed) with a section open above lands on its section; a shut section's picture strip filled on 7 loads (phone, desktop, slow)
+           Music shut by its own Close shuts its album; a # changed (Back, Forward, typed) with a section open above lands on its section; an album's Play leaves the albums as they are; a shut section's picture strip filled on 7 loads (phone, desktop, slow)
   bounce   each album opened and shut at 4 sizes, at normal and 4x slowed CPU: every Listen-on row and button row moves one way only, never after
   shift    the pressed control (album, section, lyrics, press kit) stays put opening and shutting; on a phone an album's Listen-on row and buttons keep
            their place against its bar; a shut album never changes while another opens; an album opened and shut is exactly as it was (9 sizes);
            an album open while the window is resized ends exactly as one opened at the new size; streaming logos and names level along each row;
-           a toggle's colour change is one fade, never painted twice under it nor snapping at its end; the About quote box one height on every load and quote
+           a toggle's colour change is one fade, never painted twice under it nor snapping at its end; the About quote box one height on every load and quote;
+           a song's lyrics open keep the rows' spacing
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
   pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button;
            a video's page opened 8 times: every viewer header button one 44px tile on one line
@@ -777,6 +778,20 @@ def check_flows(br, url):
             p.pg.wait_for_function("['music','videos'].every(id=>document.querySelector('#'+id+' .sec-peek .sec-peek-track > img'))", timeout=15000 if slow else 6000)
         except Exception as e: fails.append(f'strip: load {k + 1} at {w}px{" slow" if slow else ""}: a shut section\'s pictures never came ({str(e)[:80]})')
         finally: p.close()
+    # (one press, one change: an album's Play plays it and leaves the albums as they are - it shut every album, so Play pressed in an open album folded it away)
+    OPEN = "[...document.querySelectorAll('#releases-grid > .rel-card')].map(c => c.classList.contains('tracks-open') ? 1 : 0).join('')"
+    for w, h in [(390, 844), (1440, 900)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(800)
+            p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 2500); a = p.js(OPEN)
+            for k in (2, 3):
+                p.press(f'#music .rel-card:nth-of-type({k}) .rel-play-overlay', 1500); b = p.js(OPEN)
+                if b != a: fails.append(f'{w}x{h}: album {k}\'s Play changed which albums are open: {a} -> {b}')
+                if p.js("document.getElementById('np-audio').paused"): fails.append(f'{w}x{h}: album {k}\'s Play did not play')
+            fails += [f'{w}x{h}: {e}' for e in p.errs + p.js(STATE)]
+        except Exception as e: fails.append(f'{w}x{h} Play: crashed: {str(e)[:160]}')
+        finally: p.close()
     return fails
 
 
@@ -920,6 +935,23 @@ def check_shift(br, url):
                     if q1 and far(q0, q1): fails.append(f'{w}x{h} {sel.split(" ")[0]} {sel.split(".")[-1]} {step}: it moved {round(q1[1] - q0[1], 2)}px')
             fails += [f'{w}x{h}: {e}' for e in p.errs + p.js(STATE)]
         except Exception as e: fails.append(f'{w}x{h}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # (a song's lyrics open keep the rows' rhythm: the box starts as far under the song's buttons as a shut row's foot, and the next song starts as far
+    # below the box as below a shut row - owner, 2026-12-21, "i noticed the row spacing changed": the box touched the buttons and 18px more was left under it)
+    RHY = """(i) => { const ws = [...document.querySelectorAll('#music .rel-card.tracks-open .rel-track-wrap')], w = ws[i], R = e => e.getBoundingClientRect(), B = x => [...x.querySelectorAll(':scope > .rel-track, :scope > .rel-lyrics-toggle')];
+      const bb = Math.max(...B(w).map(e => R(e).bottom)), nt = Math.min(...B(ws[i + 1]).map(e => R(e).top)), I = w.querySelector('.rel-lyrics-inner'), open = w.querySelector('button.rel-lyrics-toggle.open');
+      return open ? [+(R(I).top - bb).toFixed(2), +(nt - R(I).bottom).toFixed(2)] : [+(R(w).bottom - bb).toFixed(2), +(nt - bb).toFixed(2)]; }"""
+    for w, h in [(390, 844), (1440, 900), (2560, 1440)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(800); p.press('#music .rel-card:nth-of-type(1) .rel-tl-toggle', 2500)
+            for i in (0, 3):
+                shut = p.js(RHY, i); sel = f'#music .rel-card.tracks-open .rel-track-wrap:nth-of-type({i + 1}) button.rel-lyrics-toggle'
+                p.press(sel, 2500); op = p.js(RHY, i)
+                if any(abs(a - b) > .05 for a, b in zip(shut, op)): fails.append(f'{w}x{h} song {i + 1} lyrics open: under its buttons/before the next song {op}px, shut {shut}px')
+                p.press(sel, 2500)
+            fails += [f'{w}x{h}: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w}x{h} lyrics rhythm: crashed: {str(e)[:160]}')
         finally: p.close()
     # (the About quote's box is the height of its tallest quote at the width it is shown, the same on every load and through every change of quote:
     # measured round whichever quote came first, it was 141 or 177px from one load to the next and pushed everything below it about)
