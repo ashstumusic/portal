@@ -19,6 +19,8 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   flows    every song, album and video title found by search; a search for a song leads to it; a phone turned sideways and back with an album open; frozen mid-glide; Back and Forward;
            Music shut by its own Close shuts its album; a # changed (Back, Forward, typed) with a section open above lands on its section; a shut section's picture strip filled on 7 loads (phone, desktop, slow)
   bounce   each album opened and shut at 4 sizes, at normal and 4x slowed CPU: every Listen-on row and button row moves one way only, never after
+  shift    the pressed control (album, section, lyrics, press kit) stays put opening and shutting; on a phone an album's Listen-on row and buttons keep
+           their place against its bar; a shut album never changes while another opens; an album opened and shut is exactly as it was (9 sizes)
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
   pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button
 Needs: playwright for Python and Google Chrome.
@@ -850,6 +852,61 @@ def check_scroll(br, url):
     return fails
 
 
+SHAPE = """(i) => { const c = document.querySelectorAll('#releases-grid > .rel-card')[i], bar = c.querySelector('.rel-tl-toggle').getBoundingClientRect(), o = {};
+  c.querySelectorAll(':scope > .rel-avail, .rel-listen, .rel-listen *, .rel-btns, .rel-btns > *, .rel-btns > * > *').forEach((e, k) => { if (e.closest('svg') && e.tagName !== 'svg') return;
+    const r = e.getBoundingClientRect(); if (r.width) o[k + ' ' + String(e.className.baseVal ?? e.className).split(' ')[0]] = [r.left - bar.left, r.top - bar.top, r.width, r.height]; });
+  return {bar: [bar.left, bar.top, bar.width, bar.height], parts: o}; }"""
+
+
+def check_shift(br, url):
+    """Nothing shifts that is not meant to (owner, 2026-12-20, iPhone screenshots of an album open and shut: "notice what shifts"). The pressed control -
+    an album's bar, a section's, a song's Lyrics, the press kit's - stays exactly where it was on screen as it opens and as it shuts; on a phone an
+    album's Listen-on row and buttons keep their place and size against the bar; an album that stays shut never changes while another opens; and an
+    album opened and shut again is exactly as it was. (Caught: the streaming note restyled for a place it no longer sat in, 4px; every grey card copying
+    the tile width of an opened album; a 171.6px cover and 18.225px lines grown by a fraction of a pixel the page could not scroll by; buttons centred on
+    half pixels; and an album measured for its fold before its Listen-on card took its shut shape, 30px.)"""
+    fails, E = [], .05
+    far = lambda a, b: any(abs(x - y) > E for x, y in zip(a, b))
+    POS = "(s)=>{const b=document.querySelector(s);if(!b)return null;const r=b.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}"
+    for w, h in [(320, 568), (360, 740), (390, 844), (600, 900), (768, 1024), (1024, 768), (1280, 800), (1440, 900), (2560, 1440)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(1200)
+            n = p.js("document.querySelectorAll('#releases-grid > .rel-card').length")
+            for i in range(n):
+                sel = f'#music .rel-card:nth-of-type({i + 1}) .rel-tl-toggle'
+                p.scroll_to(sel); p.pg.wait_for_timeout(700)
+                a = p.js(SHAPE, i); others = {j: p.js(SHAPE, j)['parts'] for j in range(n) if j != i}
+                p.press(sel, 3200); b = p.js(SHAPE, i)
+                if far(a['bar'], b['bar']): fails.append(f'{w}x{h} album {i + 1} opened: its bar moved {[round(y - x, 2) for x, y in zip(a["bar"], b["bar"])]}')
+                if w <= 600:
+                    moved = [k for k in a['parts'] if k in b['parts'] and far(a['parts'][k], b['parts'][k])]
+                    if moved: fails.append(f'{w}x{h} album {i + 1} opened: {moved[0]} shifted against the bar {[round(y - x, 2) for x, y in zip(a["parts"][moved[0]], b["parts"][moved[0]])]}' + (f' (+{len(moved) - 1} more)' if len(moved) > 1 else ''))
+                for j, before in others.items():
+                    now = p.js(SHAPE, j)['parts']; ch = [k for k in before if k in now and (abs(before[k][2] - now[k][2]) > E or abs(before[k][3] - now[k][3]) > E)]
+                    if ch: fails.append(f'{w}x{h} album {i + 1} opened: shut album {j + 1} changed: {ch[0]} {[round(x, 1) for x in before[ch[0]][2:]]} -> {[round(x, 1) for x in now[ch[0]][2:]]}')
+                if i + 1 < n:   # (from one open album straight to the next)
+                    nx = f'#music .rel-card:nth-of-type({i + 2}) .rel-tl-toggle'; p.scroll_to(nx); p.pg.wait_for_timeout(700)
+                    q0 = p.js(POS, nx); p.press(nx, 3200); q1 = p.js(POS, nx)
+                    if far(q0, q1): fails.append(f'{w}x{h} album {i + 2} opened with album {i + 1} open: its bar moved {round(q1[1] - q0[1], 2)}px')
+                    p.press(nx, 3200); p.press(sel, 3200)
+                s0 = p.js(SHAPE, i); p.press(sel, 3200); c = p.js(SHAPE, i)
+                if far(s0['bar'], c['bar']): fails.append(f'{w}x{h} album {i + 1} shut: its bar moved {[round(y - x, 2) for x, y in zip(s0["bar"], c["bar"])]}')
+                left = [k for k in a['parts'] if k in c['parts'] and far(a['parts'][k], c['parts'][k])]
+                if left: fails.append(f'{w}x{h} album {i + 1} opened and shut: not as it was: {left[0]} {[round(y - x, 2) for x, y in zip(a["parts"][left[0]], c["parts"][left[0]])]}')
+            for sel, setup in [('#contact .sec-toggle', None), ('#videos .sec-toggle', None), ('#music .sec-toggle', None), ('#epk button.epk-show', None),
+                               ('#music .rel-card.tracks-open .rel-track-wrap button.rel-lyrics-toggle', '#music .rel-card:nth-of-type(2) .rel-tl-toggle')]:
+                if setup: p.js("openSection('music')"); p.pg.wait_for_timeout(900); p.press(setup, 3200)
+                for step in ('first press', 'second press'):
+                    if not p.scroll_to(sel): fails.append(f'{w}x{h}: {sel} not found'); break
+                    p.pg.wait_for_timeout(700); q0 = p.js(POS, sel); p.press(sel, 3200); q1 = p.js(POS, sel)
+                    if q1 and far(q0, q1): fails.append(f'{w}x{h} {sel.split(" ")[0]} {sel.split(".")[-1]} {step}: it moved {round(q1[1] - q0[1], 2)}px')
+            fails += [f'{w}x{h}: {e}' for e in p.errs + p.js(STATE)]
+        except Exception as e: fails.append(f'{w}x{h}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    return fails
+
+
 def check_pages(br, url):
     """Every published page at the narrowest and widest windows: no error, no failed fetch, no sideways scroll, every picture has alt text,
     every button has a name."""
@@ -875,7 +932,7 @@ def check_pages(br, url):
 
 CHECKS = {'errors': check_errors, 'layout': check_layout, 'hammer': check_hammer, 'network': check_network,
           'inputs': check_inputs, 'keys': check_keys, 'links': check_links, 'media': check_media, 'storage': check_storage,
-          'failures': check_failures, 'flows': check_flows, 'bounce': check_bounce, 'scroll': check_scroll, 'pages': check_pages}
+          'failures': check_failures, 'flows': check_flows, 'bounce': check_bounce, 'shift': check_shift, 'scroll': check_scroll, 'pages': check_pages}
 
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright

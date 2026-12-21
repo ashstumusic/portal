@@ -777,11 +777,10 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
 /* (the featured release's Play and Download: on an iPad the Download arrow was squeezed to a sliver 8px wide beside its word - a button's
    picture never gives up its width; and on a desktop the two words are the size of a button's label, 15px, where they were 13) */
 /* (the same on a phone, where the stylesheet lays the card out: 172px - it was 156, and 132 before that; on the narrowest phones 44% of the screen, so the words beside it keep room) */
-@media (max-width: 600px) { #releases-grid > article.rel-card.tracks-open { grid-template-columns: min(172px, 44vw) minmax(0, 1fr) !important; }
-  #releases-grid > article.rel-card.tracks-open > .rel-art-wrap { width: min(172px, 44vw) !important; height: min(172px, 44vw) !important; max-width: none !important; max-height: none !important; }
+@media (max-width: 600px) { #releases-grid > article.rel-card.tracks-open { grid-template-columns: round(down, min(172px, 44vw), 1px) minmax(0, 1fr) !important; }
+  #releases-grid > article.rel-card.tracks-open > .rel-art-wrap { width: round(down, min(172px, 44vw), 1px) !important; height: round(down, min(172px, 44vw), 1px) !important; max-width: none !important; max-height: none !important; }
   #releases-grid > article.rel-card.tracks-open > .rel-art-wrap > img { width: 100% !important; height: 100% !important; }
-  #releases-grid > article.rel-card.tracks-open .rel-tag > span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; min-width: 0 !important; }
-  #releases-grid > article.rel-card.tracks-open .rel-tag { white-space: normal !important; overflow: visible !important; border-radius: 12px !important; align-items: center !important; max-width: 100% !important; height: auto !important; min-height: 0 !important; text-align: left !important; line-height: 1.25 !important; padding-top: 3px !important; padding-bottom: 3px !important; } }
+}
 @media (max-width: 600px) { #fs-player .fs-controls > button > .btn-word, #fs-player .fs-vol-row button > .btn-word { font-size: 10.5px !important; letter-spacing: -.01em !important; } } }</style>
 <script>setTimeout(function(){var p=document.getElementById('party');if(p)p.classList.add('tidy');},2500);</script>
 <noscript><style>@layer first-paint { #party > * { opacity: 1 !important; } }</style></noscript>
@@ -7980,7 +7979,7 @@ if(document.readyState==='complete')start();else addEventListener('load',start);
    its buttons, and its streaming tiles' height. The tiles were left out - in an open album the names wrap and the tiles are 67.8px, shut they sit
    on one line at 60px - so they changed a frame after an album shut had been measured, and its Listen-on row dropped 3-5px once it had shut.
    2026-12-19, "the streaming row on each row still bounces after closing that music card") */
-window.cardShape=function(){metaList();balance();centreBtns();tileAlign();};   /* (shared with the folds - inkFlipRun and an album opening - which lay an album out in its new shape before measuring it: until 2026-12-15 they could not reach these, and an album closing on a phone was measured with its details still stacked, 38px tall) */
+window.cardShape=function(){metaList();balance();plates();centreBtns();tileAlign();};   /* (plates: the Listen-on card's own size is part of the album's shape - left to the tidy-up, an album shut at 1024px was measured with its grey card still two tiles a row, 68px taller, and the bar jumped 30px as the fold ended) */   /* (shared with the folds - inkFlipRun and an album opening - which lay an album out in its new shape before measuring it: until 2026-12-15 they could not reach these, and an album closing on a phone was measured with its details still stacked, 38px tall) */
 var STORE=/(music\.apple\.|spotify\.|youtube\.|youtu\.be\/|deezer\.|substack\.|patreon\.)/i;
 function word(b){var w=b.querySelector('.btn-word:not([hidden]), .rel-tl-word--show, .tlx-show');var t=(w&&w.textContent||b.getAttribute('aria-label')||b.textContent||'').trim().toLowerCase();return t;}
 function kind(b){
@@ -8114,7 +8113,8 @@ function metaList(){var cs=document.querySelectorAll('#releases-grid > article.r
   set(q('.rel-name'),'order','-1');set(q('.rel-name'),'margin-bottom','3px');set(q('.rel-cat'),'display','contents');set(q('.rel-cat-main'),'display','contents');
   set(q('.rel-year'),'display','block');set(q('.rel-progress'),'display','flex');set(q('.rel-progress'),'flex-direction','column');set(q('.rel-progress'),'gap','3px');set(q('.rel-progress'),'order','1');set(q('.rel-progress'),'margin','0');
   set(q('.rp-len'),'display','block');var sp=qa('.rel-sep, .rp-sep');for(var k=0;k<sp.length;k++)set(sp[k],'display','none');
-  set(q('.rel-tag'),'order','2');set(q('.rel-tag'),'margin','4px 0 0');c._ml=L;}}
+  if(info){var ih=info.getBoundingClientRect().height;if(ih%2)set(info,'padding-bottom',(Math.ceil(ih/2)*2-ih).toFixed(3)+'px');}   /* (an even number of whole pixels tall: its lines are 18.225px, and an album growing by a fraction of a pixel cannot be held still by a page that scrolls by whole ones - the bar and the Listen-on row crept 0.16px as the glide eased out; even, because the buttons beside it (96 and 44px) are centred on its rows, and an odd total put them on half pixels at 1024px) */
+  c._ml=L;}}
 /* (owner, 2026-12-04, screenshot of the hero's latest release: "move latest release notification tag below the artwork and
    above the title. and polish the play and download buttons without altering the aspect ratio of each button" - the
    badge (and "Now playing", which takes its place) sits between the cover and the name. Play and Download are centred
@@ -8427,7 +8427,7 @@ function plates(){var ph=innerWidth<=600,I=function(e,k,v){if(e)e.style.setPrope
     I(grid,'column-gap',ph?'6px':'8px');I(grid,'row-gap',ph?'6px':'8px');I(grid,'margin','0');
     [].forEach.call(grid.children,function(t){I(t,'border-radius','12px');});
     /* (a grey card on a wide screen: its buttons take the width of a live album's buttons, and the card closes round them) */
-    if(box.classList.contains('rel-listen--off')&&innerWidth>900){var live=document.querySelector('#releases-grid .rel-listen:not(.rel-listen--off) .rel-stores > a'),tw=live?Math.round(live.getBoundingClientRect().width):0;if(tw>40){var n=grid.children.length,par=box.parentElement,pc=getComputedStyle(par),room=par.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight),c=n;
+    if(box.classList.contains('rel-listen--off')&&innerWidth>900){var live=document.querySelector('#releases-grid > .rel-card:not(.tracks-open) .rel-listen:not(.rel-listen--off) .rel-stores > a'),tw=live?(plates._tw=Math.round(live.getBoundingClientRect().width)):(plates._tw||0);   /* (a shut live album's buttons: an open one's narrow beside its bigger cover, and every grey card - shut ones too - narrowed with them) */if(tw>40){var n=grid.children.length,par=box.parentElement,pc=getComputedStyle(par),room=par.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight),c=n;
       /* (owner, 2026-12-06, iPad screenshot of an opened album: Deezer stuck out of the grey card) an opened album has less room beside its
          bigger cover, so the buttons narrow to fit; where they would get too narrow for their names they go two by two */
       if(room>0&&n*tw+(n-1)*8+16>room){tw=Math.floor((room-16-(n-1)*8)/n);if(tw<100){c=2;tw=Math.floor((room-16-8)/2);}}
