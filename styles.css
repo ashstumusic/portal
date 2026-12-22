@@ -992,18 +992,18 @@ a { color: inherit; }
 /* Childhood shots in the press-kit strip's archive treatment: grayscale
    at rest (reads as memory, and keeps their snapshot colors from fighting
    the palette), full color on hover. Hover-only paint, same as .epk-photos. */
-.bio-card-media img:not(.bio-media-main) {
+.bio-card-media img:not(.bio-media-main, .quote-art > *) {
   filter: grayscale(100%);
   transition: filter .5s var(--ease);
 }
-.bio-card-media img:not(.bio-media-main):hover { filter: none; }
+.bio-card-media img:not(.bio-media-main, .quote-art > *):hover { filter: none; }
 /* the piano shot is underexposed - lift it (was an inline style, moved
    here so the grayscale treatment above can compose with it) */
 .bio-card-media img:last-child { filter: grayscale(100%) brightness(1.4); }
 .bio-card-media img:last-child:hover { filter: none; }
 /* Touch has no hover, so a tap toggles color on/off instead - the same
    reveal, but sticky and reversible (later rules, higher specificity). */
-.bio-card-media img:not(.bio-media-main).bio-revealed { filter: none; }
+.bio-card-media img:not(.bio-media-main, .quote-art > *).bio-revealed { filter: none; }
 .bio-card-media img:last-child.bio-revealed { filter: brightness(1.4); }
 /* The "figment" line is an aside, not more bio copy - set it as an
    epigraph (gold rule, italic serif)
@@ -2464,9 +2464,9 @@ h3.vid-title { margin: 0; font-size: 1.1rem; font-weight: 600; }
    list in every state (grayscale 1 -> 0) so the hover fade interpolates. */
 :root[data-theme="dark"] .epk-photos img { filter: grayscale(1) brightness(var(--tone-b, 1)) contrast(var(--tone-c, 1)); }
 /* (the About photo is not dimmed either: owner, 2026-12-06) */
-:root[data-theme="dark"] .bio-card-media img:not(.bio-media-main) { filter: grayscale(1) brightness(var(--tone-b, 1)) contrast(var(--tone-c, 1)) saturate(1); }
-:root[data-theme="dark"] .bio-card-media img:not(.bio-media-main):hover,
-:root[data-theme="dark"] .bio-card-media img:not(.bio-media-main).bio-revealed { filter: grayscale(0) brightness(var(--tone-bc, var(--tone-b, 1))) contrast(var(--tone-cc, var(--tone-c, 1))) saturate(var(--tone-sc, 1)); }
+:root[data-theme="dark"] .bio-card-media img:not(.bio-media-main, .quote-art > *) { filter: grayscale(1) brightness(var(--tone-b, 1)) contrast(var(--tone-c, 1)) saturate(1); }
+:root[data-theme="dark"] .bio-card-media img:not(.bio-media-main, .quote-art > *):hover,
+:root[data-theme="dark"] .bio-card-media img:not(.bio-media-main, .quote-art > *).bio-revealed { filter: grayscale(0) brightness(var(--tone-bc, var(--tone-b, 1))) contrast(var(--tone-cc, var(--tone-c, 1))) saturate(var(--tone-sc, 1)); }
 :root[data-theme="dark"] .bio-card-media img:last-child { filter: grayscale(1) brightness(var(--tone-b, 1)) contrast(var(--tone-c, 1)) saturate(1); }
 :root[data-theme="dark"] .bio-card-media img:last-child:hover,
 :root[data-theme="dark"] .bio-card-media img:last-child.bio-revealed { filter: grayscale(0) brightness(var(--tone-bc, var(--tone-b, 1))) contrast(var(--tone-cc, var(--tone-c, 1))) saturate(var(--tone-sc, 1)); }

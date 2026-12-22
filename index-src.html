@@ -1099,6 +1099,8 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
   <!-- (the quotes, in the black sky over the two changing photos: owner, 2026-12-01, "put the quotes in the black section") -->
   <figure class="about-quote" aria-label="A quote">
     <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I&rsquo;ve always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen</span></p></div>
+    <!-- (owner, 2026-12-22: the painting Mia Baker made for Somewhere, Sometime, "just at the end beneath the quote"; credited as Emma Evans is) -->
+    <span class="quote-art"><img loading="lazy" decoding="async" src="Images/embedded/somewhere-sometime-moon-480.webp" srcset="Images/embedded/somewhere-sometime-moon-480.webp 480w, Images/embedded/somewhere-sometime-moon-840.webp 840w" sizes="(max-width: 767px) 240px, 280px" alt="Oil pastel painting of the moon with a rocket in its eye" width="480" height="480"/></span>
   </figure>
         <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=color3" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
         <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=3" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
@@ -6538,7 +6540,7 @@ document.querySelectorAll('.footer-logo').forEach(function(footerLogo) { footerL
    (which have no hover) get the same reveal. Each shot toggles only its
    own state - the two images never affect each other. */
 (function() {
-var shots = document.querySelectorAll('.bio-card-media img:not(.bio-media-main)');
+var shots = document.querySelectorAll('.bio-card-media img:not(.bio-media-main, .quote-art > *)');
 for (var i = 0; i < shots.length; i++) {
 shots[i].addEventListener('click', function() { this.classList.toggle('bio-revealed'); });
 }
@@ -8615,8 +8617,8 @@ new MutationObserver(function(rs){var now=false,any=false,first=new Map();for(va
    itself a link (then the bubble is plain words: one link cannot sit inside another). Pictures too small to carry it (the
    player's little cover) are left alone. The hero photo and the About portrait have theirs written in the page. */
 (function(){
-var WHO={'Emma Evans':'https://www.linkedin.com/in/emma-evans-13835a245/'};
-var BY=[[/epk-ash-stu-performing|epk-ash-stu-singing|headshot-2|keyboard(?!-\d)/i,'Emma Evans']];   /* (any case: the full-screen viewer's copy is named in small letters - ash-stu-keyboard-1.webp - and went uncredited. Owner, 2026-12-03: "credit keyboard-1 in fullscreen also") */
+var WHO={'Emma Evans':'https://www.linkedin.com/in/emma-evans-13835a245/','Mia Baker':'https://miabakerart.myportfolio.com/home-1'},KIND={'Mia Baker':'Painting'};
+var BY=[[/epk-ash-stu-performing|epk-ash-stu-singing|headshot-2|keyboard(?!-\d)/i,'Emma Evans'],[/somewhere-sometime-moon/,'Mia Baker']];   /* (any case: the full-screen viewer's copy is named in small letters - ash-stu-keyboard-1.webp - and went uncredited. Owner, 2026-12-03: "credit keyboard-1 in fullscreen also") */
 function who(src){src=src||'';for(var i=0;i<BY.length;i++)if(BY[i][0].test(src))return BY[i][1];return '';}
 function mark(im){
   if(im.dataset.credit==='shown')return;
@@ -8625,8 +8627,8 @@ function mark(im){
   if(!name||(im.width&&im.width<120)){if(old)old.remove();return;}
   if(old&&old.dataset.who===name)return;if(old)old.remove();
   var link=host.closest('a,button'),b=document.createElement('a');
-  b.className='photo-credit auto-credit';b.dataset.who=name;b.textContent='Photo: '+name;
-  b.href=WHO[name];b.target='_blank';b.rel='noopener noreferrer';b.setAttribute('aria-label','Photo: '+name+(/linkedin/.test(WHO[name])?' (her LinkedIn page)':' (her Facebook page)'));   /* (Emma Evans's link is her LinkedIn: owner, 2026-11-28) */   /* (starts with the words on the label, so voice control users can say what they see) */
+  b.className='photo-credit auto-credit';b.dataset.who=name;var kind=KIND[name]||'Photo';b.textContent=kind+': '+name;
+  b.href=WHO[name];b.target='_blank';b.rel='noopener noreferrer';b.setAttribute('aria-label',kind+': '+name+(/linkedin/.test(WHO[name])?' (her LinkedIn page)':/facebook/.test(WHO[name])?' (her Facebook page)':' (her portfolio)'));   /* (Emma Evans's link is her LinkedIn: owner, 2026-11-28) */   /* (starts with the words on the label, so voice control users can say what they see) */
   if(link){   if(window.ResizeObserver){if(!window._credRO)window._credRO=new ResizeObserver(function(es){es.forEach(function(e){var l=e.target,c=l.nextElementSibling;if(c&&c.classList.contains('credit-beside')){c.style.top=(l.offsetTop+l.offsetHeight-8)+'px';c.style.right=(c.parentElement.clientWidth-l.offsetLeft-l.offsetWidth+8)+'px';}});});window._credRO.observe(link);}
     // (one link cannot sit inside another: the bubble goes just after the photo's link, placed over its bottom right corner)
     var box=link.parentElement;if(getComputedStyle(box).position==='static')box.style.position='relative';
