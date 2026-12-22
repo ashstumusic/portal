@@ -45,3 +45,4 @@ These are the owner's choices for ashstu.art, newest wins. Never reverse one wit
 ## Working
 - **Push every verified change live** without waiting to be asked (2026-12-06).
 - **Copy and creative direction are the owner's**: change them only on request.
+- **About quote** (2026-12-22): only Randy Pausch's "Never lose the childlike wonder..." with his lecture credited; the rotating quotes are gone.

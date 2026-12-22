@@ -22,7 +22,7 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   shift    the pressed control (album, section, lyrics, press kit) stays put opening and shutting; on a phone an album's Listen-on row and buttons keep
            their place against its bar; a shut album never changes while another opens; an album opened and shut is exactly as it was (9 sizes);
            an album open while the window is resized ends exactly as one opened at the new size; streaming logos and names level along each row;
-           a toggle's colour change is one fade, never painted twice under it nor snapping at its end; the About quote box one height on every load and quote; the hero photo's strip the same on every load;
+           a toggle's colour change is one fade, never painted twice under it nor snapping at its end; the About quote box one height on every load; the hero photo's strip the same on every load;
            a song's lyrics open keep the rows' spacing; reduced motion and Effects off end where the glides do; a window resized with lyrics open
            ends as a fresh load
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
@@ -963,8 +963,8 @@ def check_shift(br, url):
             fails += [f'{w}x{h}: {e}' for e in p.errs]
         except Exception as e: fails.append(f'{w}x{h} lyrics rhythm: crashed: {str(e)[:160]}')
         finally: p.close()
-    # (the About quote's box is the height of its tallest quote at the width it is shown, the same on every load and through every change of quote:
-    # measured round whichever quote came first, it was 141 or 177px from one load to the next and pushed everything below it about)
+    # (the About quote's box is the same height on every load, and a tap on it moves nothing: when it rotated, measured round whichever quote
+    # came first, it was 141 or 177px from one load to the next and pushed everything below it about)
     QH = "(() => { const f = document.querySelector('figure.about-quote'), ft = document.querySelector('footer'); return [Math.round(f.getBoundingClientRect().height * 100) / 100, Math.round((ft.getBoundingClientRect().top + scrollY) * 100) / 100]; })()"
     # (and the strip under the hero photo the same on every load: measured on a frame of the hero's wobble, a reading 0.00006px out put its edge
     # a 64th of a pixel out on one load in a few)

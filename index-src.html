@@ -1098,7 +1098,8 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
       <div class="bio-card-media">
   <!-- (the quotes, in the black sky over the two changing photos: owner, 2026-12-01, "put the quotes in the black section") -->
   <figure class="about-quote" aria-label="A quote">
-    <div class="bio-wall bio-wall--bottom"><p class="bio-tagline is-long">&ldquo;I&rsquo;ve always thought that each person invented himself&hellip; that we are each a figment of our own imagination.&rdquo;<span class="bio-tagline-by">&mdash; David Geffen</span></p></div>
+    <div class="bio-wall bio-wall--bottom"><!-- (owner, 2026-12-22: "remove the rotating quotes. stick with only" Randy Pausch's) -->
+    <p class="bio-tagline is-long">&ldquo;Never&nbsp;lose the childlike&nbsp;wonder.<br>It&rsquo;s&nbsp;just too&nbsp;important.<br class="q-br"> It&rsquo;s&nbsp;what drives&nbsp;us.&rdquo;<span class="bio-tagline-by">&mdash; Randy Pausch, <span>&ldquo;Really Achieving Your Childhood Dreams&rdquo;</span></span></p></div>
     <!-- (owner, 2026-12-22: the painting Mia Baker made for Somewhere, Sometime, "just at the end beneath the quote"; credited as Emma Evans is) -->
     <span class="quote-art"><img loading="lazy" decoding="async" src="Images/embedded/somewhere-sometime-moon-480.webp" srcset="Images/embedded/somewhere-sometime-moon-480.webp 480w, Images/embedded/somewhere-sometime-moon-840.webp 840w" sizes="(max-width: 767px) 240px, 280px" alt="Oil pastel painting of the moon with a rocket in its eye" width="480" height="480"/></span>
   </figure>
@@ -1116,7 +1117,7 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
 </section>
 </main>
 <!-- (the quote at the foot of the page, in a footer of its own - the toolbar's dark glass - set apart from the cream photo
-     section above: owner, 2026-11-28. One of the TAGLINES below is chosen on each visit) -->
+     section above: owner, 2026-11-28) -->
 <footer class="site-foot" aria-label="Privacy">
   <p class="foot-privacy"><a href="/privacy/">My Privacy &amp; Safety Promise</a></p>
 </footer>
@@ -7506,108 +7507,6 @@ if('MutationObserver' in window)new MutationObserver(function(ms){ms.forEach(fun
 });}).observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-expanded','hidden','open','class']});
 })();</script>
 
-<script>/* About card: "ash stu" and the tagline, one line each, sized to span the
-   text panel (scaled down if the group would be taller than the photo
-   column beside it); the description follows. Both gradients run in step.
-   (n below can repeat each line in extra decorative rows, hidden from
-   screen readers; it is 1, so there are none.) */
-(function(){var bot=document.querySelector('.about-quote .bio-wall--bottom');
-if(!bot)return;
-/* (the line at the foot of the page is one of these, each as likely as the others: owner, 2026-11-28. A long one wraps
-   onto a few balanced lines at a reading size instead of being shrunk onto one) */
-/* (each verbatim from its source, in quotation marks: owner, 2026-11-28. Geffen - PBS American Masters, "Inventing David
-   Geffen" (2012); Jobs - interview with Steven Levy, late November 1983, transcript in Levy's "Insanely Great"; Johnston -
-   "Story of an Artist", 1982) */
-/* (credits: the name only, first and last - owner, 2026-11-30, "stip all the quotes down to just first name last name nothing else"; the sources stay noted above) */
-var TAGLINES=[{t:"\u2018\u2026you must be oh so smart or oh so pleasant.\u2019 Well, for years I was smart. I recommend pleasant. You may quote me.", by:'Elwood P. Dowd', w:'Harvey', i:1},   /* (James Stewart's Elwood, in Mary Chase's Harvey: owner, 2026-11-28) */
-  {t:"Whether or not the stories are \u2018true\u2019 is not the problem. The only question is whether what I tell is my fable, my truth.", by:'C.G. Jung', w:'Memories, Dreams, Reflections', i:1},   /* (Memories, Dreams, Reflections, the prologue: owner, 2026-11-28) */
-  {t:"…I myself am a question which is addressed to the world, and I must communicate my answer, for otherwise I am dependent upon the world’s answer.", by:'C.G. Jung', w:'Memories, Dreams, Reflections', i:1},   /* (owner, 2026-12-21) */
-  {t:"I don't believe in Beatles, I just believe in me", by:'John Lennon', w:'\u201CGod\u201D'}   /* (a song too: the same quotation marks) */,   /* ("God", 1970: owner, 2026-11-28) */
-  {t:"Publish it. Write it. Sing it. Swing to it. Yodel it. We wrote it, that's all we wanted to do.", by:'Woody Guthrie'},   /* (his songbook's copyright notice, from "anybody caught singin it" on; one quote at a time: owner, 2026-11-28) */
-  {t:"I've always thought that each person invented himself\u2026 that we are each a figment of our own imagination.", by:'David Geffen'},
-  {t:"We're constantly taking things. It's a wonderful ecstatic feeling to create something and put it into the pool of human experience", by:'Steve Jobs'},
-  {t:"…the universe enjoys its elegance being observed.", by:'John Green', w:'The Fault in Our Stars', i:1},   /* (owner, 2026-12-02; it opens with the ellipsis, as given) */
-  {t:"Never lose the childlike wonder.\nIt's just too important. It's what drives us.", by:'Randy Pausch', w:'\u201CReally Achieving Your Childhood Dreams\u201D'},   /* (owner, 2026-12-05 late: "update the quote credit: — Randy Pausch, 'Really Achieving Your Childhood Dreams'" - his last lecture's title, in quotation marks) */   /* (owner, 2026-12-05; and later that day: "wrap the randy quote before \"it's just" - the first sentence has a line to itself) */
-  {t:"The best things in life are truly free", by:'Daniel Johnston', w:'\u201CStory of an Artist\u201D'}   /* (a song title, in quotation marks: owner, 2026-12-05 late) */];   /* (the first line only: owner, 2026-12-01) */   /* (no longer one visit in a hundred: as likely as the others - owner, 2026-11-30) */
-(function(){var tg=bot.querySelector('.bio-tagline');if(!tg)return;
-  /* (owner, 2026-12-05: the Guthrie quote "wraps in the middle of 'Yodel it' so the next line start with just 'it.'", and in the Harvey
-     quote "the I starts on another line then wraps to 'recommend pleasant'" - a sentence never breaks before its last word when
-     the sentence is short, nor after a first word of one or two letters, and a sentence of three words or fewer stays whole) */
-  function glue(t){var N='\u00a0';return t.split(/(?<=[.!?][\u2019\u201D"']?) /).map(function(x){var w=x.split(' ');
-    if(w.length<=3)return w.join(N);
-    w.splice(0,2,w[0]+N+w[1]);   /* (every first word, not only one- and two-letter ones: owner, minutes later, "the randy quote wraps after one word 'It's'") */
-    if(w.length>1){var a=w.pop();w.push(w.pop()+N+a);}return w.join(' ');}).join(' ');}
-  function put(el,q){el.textContent='';('\u201C'+q.t.replace(/'/g,'\u2019')+'\u201D').split('\n').forEach(function(l,i){if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(glue(l)));});   /* (a quote of two lines keeps its line break) */
-    el.classList.toggle('is-long',q.t.length>48);
-    if(q.by){var c=document.createElement('span');c.className='bio-tagline-by';c.textContent='\u2014 '+q.by;if(q.w){c.appendChild(document.createTextNode(', '));var wk=document.createElement(q.i?'cite':'span');wk.textContent=q.w;if(q.i)wk.className='by-book';c.appendChild(wk);}el.appendChild(c);}}   /* (owner, 2026-12-05 late: "make all the books credits italicized" - a book's (or play's) title is set in italics; songs and the lecture keep plain type) */   /* (a quote carries its speaker: owner, 2026-11-28) */
-  /* (owner, 2026-12-05: "better shuffle the order of the quotes" - they were shown in the list's order from a random start; now each round is
-     dealt in a fresh random order, every quote once before any comes again, and a new round never opens with the quote just shown) */
-  var bag=[],deal=function(last){var i,j,x;bag=TAGLINES.map(function(_,k){return k;});for(i=bag.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));x=bag[i];bag[i]=bag[j];bag[j]=x;}
-    if(bag.length>1&&bag[bag.length-1]===last){x=bag[0];bag[0]=bag[bag.length-1];bag[bag.length-1]=x;}},draw=function(){if(!bag.length)deal(at);return bag.pop();};
-  var at=-1;at=draw();put(tg,TAGLINES[at]);
-  /* (after a while the footer fades on to the next quote, and so on round: owner, 2026-11-28. It keeps the height of its
-     tallest quote, so nothing below or around it moves as they change; it waits while the page is hidden, and for reduced
-     motion the words change without the fade. The rare Daniel Johnston lines, once shown, stay) */
-  var foot=tg.closest('.about-quote');if(!foot||TAGLINES.length<2)return;
-  var wall=tg.parentNode;
-  function fit(){var keep=[].slice.call(tg.childNodes),kc=tg.className;put(tg,TAGLINES.reduce(function(a,q){return q.t.length>a.t.length?q:a;}));   /* (measured with the longest quote in the box, which then takes its full width: the box narrows round a short quote, and measured round one, every quote wrapped narrower than it ever is shown - 177px kept where 141 is the tallest, a different height on every load) */
-    var tall=0,cs=TAGLINES.map(function(q){var c=tg.cloneNode(false);c.className=tg.className;c.style.cssText='position:absolute;visibility:hidden;left:0;right:0';put(c,q);wall.appendChild(c);return c;});   /* (all put in, then all measured, then all taken out: one layout, not one per quote) */
-    cs.forEach(function(c){tall=Math.max(tall,Math.ceil(c.getBoundingClientRect().height));});cs.forEach(function(c){c.remove();});tg.textContent='';keep.forEach(function(n){tg.appendChild(n);});tg.className=kc;
-    wall.style.setProperty('min-height',tall+'px','important');wall.style.setProperty('height',tall+'px','important');}   /* (set as important: a later stylesheet rule for the quote above the photos gave the box its own quote's height again, so every change of quote moved the photos and everything under them up or down - owner, 2026-12-02, "when i change the quote the rest of the page below shifts a bunch") */   /* (exactly the tallest quote's height, for every quote: one box, one place to tap, one outline for the pop) */
-  wall.style.position='relative';wall.style.display='flex';wall.style.alignItems='center';wall.style.justifyContent='center';
-  var fitq=0,fitf=function(){if(!fitq)fitq=requestAnimationFrame(function(){fitq=0;fit();});};
-  window.whenIdle(fit);addEventListener('resize',fitf,{passive:true});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
-  var still=function(){return matchMedia('(prefers-reduced-motion: reduce)').matches;};
-  var ghost=null,hand=[],handT=0,handRest=function(){['transition','opacity','translate'].forEach(function(k){tg.style.removeProperty(k);});},handClear=function(){clearTimeout(handT);handRest();hand.forEach(function(x){try{x.cancel();}catch(e){}});hand=[];if(ghost){ghost.remove();ghost=null;}};
-  var nextQ=function(){if(document.hidden)return;var seen=document.documentElement.classList.contains('at-end');if(!seen){var wr=wall.getBoundingClientRect();seen=wr.bottom>0&&wr.top<innerHeight;}   /* (or simply on screen: the quote now sits above the photos, in view well before the page's end) */at=draw();var q=TAGLINES[at];
-    if(!seen||still()||document.documentElement.classList.contains('psy-calm')||!tg.animate){handClear();put(tg,q);return;}   /* (out of sight, or motion not wanted: the next quote is simply set) */
-    /* THE HANDOVER (owner, 2026-12-02: "dont do the ink pop upon click for the quotes. do something more professional like
-       the images below"): as the photos beneath trade places in one movement, so do the quotes. The quote that is leaving
-       rises a little and fades; the next comes up from just below into the same place, its speaker a moment behind it.
-       Nothing is drawn round the box and nothing else moves. A tap in the middle of one starts cleanly from the next. */
-    /* (the quote's own opacity is fixed by the stylesheet, so the one leaving is carried in a plain holder laid over the box
-       and set out as the box is, and the one arriving is moved by its own inline styles) */
-    handClear();var g=document.createElement('span'),old=tg.cloneNode(true);ghost=g;g.setAttribute('aria-hidden','true');
-    g.style.cssText='position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;pointer-events:none!important;margin:0!important;opacity:1!important;translate:0 0!important;transition:none!important';g.appendChild(old);
-    var ease='cubic-bezier(.22,.61,.36,1)',out='380ms cubic-bezier(.4,0,.6,1)',set=function(k,v,el){(el||tg).style.setProperty(k,v,'important');};
-    wall.appendChild(g);put(tg,q);
-    /* (owner, 2026-12-05 night: "get rid of the jitter upon clicking a quote. just fade up in a stable manner" - nothing moves any more: the quote that is leaving fades out where it stands, and the next fades up in the same place) */
-    set('transition','none');set('opacity','0');set('translate','0 0');void tg.offsetWidth;
-    set('transition','opacity 620ms '+ease+' 240ms');set('opacity','1');
-    set('transition','opacity 260ms cubic-bezier(.4,0,.6,1)',g);set('opacity','0',g);
-    /* (each is tidied when its own movement ends, however late the browser began it; the timers are only a net) */
-    handT=setTimeout(handRest,2600);var tgEnd=function(e){if(e.target===tg&&e.propertyName==='opacity'){tg.removeEventListener('transitionend',tgEnd);if(ghost===g||!ghost){clearTimeout(handT);handRest();}}};tg.addEventListener('transitionend',tgEnd);
-    var by=tg.querySelector('.bio-tagline-by');
-    hand=[];
-    var gone=function(){if(ghost===g){g.remove();ghost=null;}else g.remove();};g.addEventListener('transitionend',function(e){if(e.target===g&&e.propertyName==='opacity')gone();});setTimeout(gone,2000);
-  };
-  /* (owner, 2026-12-03: "sometimes a quote will be just about to change, then i click, so two quotes go by" - the quote
-     changing by itself and a tap landing in the same second each brought a new one. A tap within 0.9 s of a change the
-     clock made - while that quote is still arriving - now counts as that change: it only starts the 14 s again.) */
-  /* (owner, 2026-12-03, later: "sometimes a quote will change, then immediately change right after again, so i cant
-     read the other quote" - the clock was a fixed 14 s beat. A beat the browser delivered late (a tab or window it had
-     slowed, a computer just woken) was followed by the next one on the old schedule, moments later. Now every quote is
-     given its own 14 s, counted from the moment it appeared; coming back to the page starts the count again.) */
-  /* (owner, 2026-12-04: "the quote still changes sometimes. one right after the other" - with the quote in view the
-     clock keeps its 14 s, measured; what was left was ARRIVING at a quote part-way through its turn: scrolling down to
-     it, or coming back to the window from another program, and having it change a moment later - one quote glimpsed,
-     the next already there. The 14 s now belongs to the reader, not the quote: the clock runs only while the quote is on
-     screen, and it starts again from nothing each time the quote comes into view and each time the window is come back
-     to. And a tap up to 1.5 s after the clock's own change - it was 0.9 s, shorter than it takes to notice the change
-     and stop a finger - still counts as that change.) */
-  var QS=14000,qShown=Date.now(),qt=0,qAuto=0,qIn=true;
-  var qArm=function(ms){clearTimeout(qt);qt=0;if(!qIn)return;qt=setTimeout(qTick,ms==null?QS:ms);};
-  var qTick=function(){if(document.hidden){qArm();return;}var left=QS-(Date.now()-qShown);if(left>250){qArm(left);return;}qAuto=qShown=Date.now();nextQ();qArm();};
-  var qFresh=function(){qShown=Date.now();qArm();};
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)qFresh();});
-  addEventListener('focus',qFresh);
-  if('IntersectionObserver' in window)new IntersectionObserver(function(es){var on=es[es.length-1].isIntersecting;if(on===qIn)return;qIn=on;if(on)qFresh();else{clearTimeout(qt);qt=0;}},{threshold:.2}).observe(wall);
-  qArm();
-  /* (a tap on the quote brings the next - at most every 0.14 s, owner 2026-12-02: "increease the click rate of the quotes and images" - and the 14 s count starts again: owner, 2026-11-29) */
-  /* (the box every quote sits in is the place to tap - one size for them all, whatever the quote's length: owner, 2026-11-30) */
-  wall.style.cursor='pointer';var qLast=0;wall.addEventListener('click',function(){var n=Date.now();if(n-qLast<140)return;qLast=n;qShown=n;qArm();if(n-qAuto<1500){qAuto=0;return;}nextQ();});
-})();
-})();</script>
 <script>/* Press Kit files (owner's request): the four windows show the press kit as files on a desktop - every photo in
    the kit (IMG_0001.jpg ... IMG_0009.png) and every song in it ("Still Sad.mp3" ...) - each window changing on its
    own at random. One window at a time, at a random moment, pops its file away and a new one pops in from the centre
