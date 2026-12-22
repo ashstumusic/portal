@@ -2468,7 +2468,7 @@ html { overscroll-behavior-y: auto; }   /* (was none: with it Safari would not s
 @media (prefers-reduced-motion: reduce), (forced-colors: active), (max-width: 767px) { .nav .nav-platform::before { display: none; } }
 
 /* About: each of the three photos has all four corners rounded (they used to share the card's outer corners only) */
-:root.psy .bio-card-media img:not(#\##\##\##\##\##\#) { border-radius: 16px !important; }
+:root.psy .bio-card-media img:where(:not(.quote-art > *)):not(#\##\##\##\##\##\#) { border-radius: 16px !important; }
 :root.psy .bio-card:not(#\##\##\##\##\##\#), :root.psy .bio-card-media:not(#\##\##\##\##\##\#) { border-radius: 0 !important; overflow: visible !important; }
 
 /* Release download (makes a ZIP of the release): an icon button of the Button system - 40px square, dark glass,
@@ -5297,7 +5297,7 @@ html.fs-locked .cut-stars { visibility: hidden !important; }   /* (the stars are
 }
 @media (max-width: 767px) { :root.psy #epk .epk-card > .epk-gallery:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { padding: 16px !important; scroll-padding-inline: 16px; } }
 /* Photo credits: a small, quiet line on the photo's corner (hero, About portrait) or under it (press kit) */
-:root.psy .photo-credit:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { position: absolute;; padding: 3px 8px;; border-radius: 999px;; background: rgb(0 0 0 / .45);; color: var(--text-1) !important;; font: 600 11px/1.3 var(--font-ui);; letter-spacing: .02em;; text-decoration: none !important;; -webkit-backdrop-filter: blur(6px);; backdrop-filter: blur(6px);; }
+:root.psy .photo-credit:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { color: var(--text-1) !important;; font: 600 11px/1.3 var(--font-ui);; letter-spacing: .02em;; text-decoration: none !important;; }
 :root.psy .photo-credit:hover:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { background: var(--gold, #F7C549); color: #111 !important; }
 
 :root.psy .hero-split-left:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { position: relative; }
@@ -5435,7 +5435,7 @@ html.fs-locked .cut-stars { visibility: hidden !important; }   /* (the stars are
 :root.psy #vid-lightbox .lb-video-wrap:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { position: relative; }
 /* Credit bubbles: always the bottom right corner of the photo (the hero's too) */
 
-:root.psy .auto-credit:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { bottom: 8px; right: 8px; font-size: 10.5px; padding: 3px 7px; pointer-events: auto; }
+:root.psy .auto-credit:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { margin-left: 10px; pointer-events: auto; }
 :root.psy span.auto-credit:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { pointer-events: none; }
 :root.psy #epk .epk-shot-img:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { position: relative; }
 
@@ -5560,7 +5560,7 @@ html.fs-locked .cut-stars { visibility: hidden !important; }   /* (the stars are
 :root.psy #about .bio-head > .bio-stroke:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { z-index: 1; }
 /* Credit bubbles are always real links: on top of the photo, pressable, with a focus ring */
 :root.psy .photo-credit:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { z-index: 5 !important; pointer-events: auto !important; cursor: pointer; }
-:root.psy .photo-credit.credit-beside:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { position: absolute; bottom: auto !important; transform: translateY(-100%); }
+:root.psy .photo-credit.credit-beside:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { position: absolute; bottom: auto !important; }
 :root.psy .photo-credit:focus-visible:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { outline: 3px solid var(--gold, #F7C549) !important; outline-offset: 2px !important; }
 /* Video cards: the album the song was released on, under the title */
 :root.psy .vid-info > .vid-from:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { margin: 4px 0 0; color: var(--text-2); font: 500 15px/1.35 var(--font-ui); }
@@ -11050,7 +11050,7 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
   :root.psy #music .rel-card.tracks-open > .rel-tracklist:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._) { border-top-color: transparent !important; }
 }
 
-/* (owner, 2026-12-22: Mia Baker's painting for Somewhere, Sometime, beneath the About quote; its credit is the photo credits' own bubble) */
-.about-quote > .quote-art { display: block; position: relative; width: 240px; margin: 28px auto 0; }
-.about-quote > .quote-art > img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+/* (owner, 2026-12-22: Mia Baker's painting for Somewhere, Sometime, beneath the About quote, square-cornered - "dont round the edges of the painting at all"; its credit is the photo credits' own, under it) */
+.about-quote > .quote-art { display: block; position: relative; width: 240px; margin: 28px auto 0; text-align: right; }
+.about-quote > .quote-art > img { display: block; width: 100%; height: auto; margin-bottom: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
 @media (min-width: 768px) { .about-quote > .quote-art { width: 280px; margin-top: 32px; } }

@@ -5339,7 +5339,7 @@ slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-labe
       '<a class="epk-shot-img" href="' + escHtml(kitUrl(f.src)) + '" aria-haspopup="dialog" aria-label="Open ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + ' full size">' +
         '<img src="' + escHtml(encodeURI(f.thumb)) + '" alt="" width="481" height="481" loading="lazy" decoding="async"/></a>' +
       '<p class="epk-shot-name">' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu - /, '')) + '</p>' + (meta ? '<p class="epk-shot-meta">' + escHtml(meta) + '</p>' : '') +
-      /* (the photographer's credit is the bubble on the photo's corner: the photo-credits script) */
+      /* (the photographer's credit is under the photo: the photo-credits script) */
       /* View beside Download (owner, 2026-11-23: "add a view button to the photos in the press kit, like the docs have"): it opens the photo full size, as the photo itself does */
       '<div class="epk-shot-btns"><a class="rel-lyrics-toggle epk-shot-view" href="' + escHtml(kitUrl(f.src)) + '"' + (f.view ? ' data-view="' + escHtml(encodeURI(f.view)) + '"' : '') + ' aria-haspopup="dialog" aria-label="View ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + ' full size"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="btn-word" aria-hidden="true">View</span></a>' +
       '<a class="rel-lyrics-toggle epk-file-dl epk-shot-dl" href="' + escHtml(kitUrl(f.src)) + '" download="' + escHtml(f.name) + '" aria-label="Download ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + '" title="Download ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a></div></div>';
@@ -8613,8 +8613,8 @@ new MutationObserver(function(rs){var now=false,any=false,first=new Map();for(va
 <script>/* PHOTO CREDITS (owner's request: "every single image that has a credit, anytime it's displayed, show a little credit
    bubble down in the bottom right hand corner like the profile image does"). Each photo below is matched by its file name
    wherever it appears (the press kit card and its photos, About's small photos as they change, and any added later); a
-   bubble saying "Photo: <name>" sits in its bottom right corner and links to the photographer's page, unless the photo is
-   itself a link (then the bubble is plain words: one link cannot sit inside another). Pictures too small to carry it (the
+   credit saying "Photo: <name>" (or "Painting: <name>") links to the photographer's page. Since 2026-12-22 (owner: "dont obstruct
+   any image with its credit") it sits under its picture's bottom right corner, never on it. Pictures too small to carry it (the
    player's little cover) are left alone. The hero photo and the About portrait have theirs written in the page. */
 (function(){
 var WHO={'Emma Evans':'https://www.linkedin.com/in/emma-evans-13835a245/','Mia Baker':'https://miabakerart.myportfolio.com/home-1'},KIND={'Mia Baker':'Painting'};
@@ -8623,16 +8623,17 @@ function who(src){src=src||'';for(var i=0;i<BY.length;i++)if(BY[i][0].test(src))
 function mark(im){
   if(im.dataset.credit==='shown')return;
   var name=who(im.getAttribute('src')),host=im.parentElement;if(!host)return;
-  var _l=host.closest('a,button'),old=_l?(_l.nextElementSibling&&_l.nextElementSibling.classList.contains('auto-credit')?_l.nextElementSibling:null):host.querySelector(':scope > .photo-credit.auto-credit');
+  var dl=host.closest('dialog.kit-photo'),slot=dl&&dl.querySelector('.kp-meta');   /* (owner, 2026-12-22: "dont obstruct any image with its credit" - a credit sits under its picture, never on it; in the photo viewer, on the line under the photo beside its size) */
+  var _l=host.closest('a,button'),old=slot?slot.querySelector(':scope > .auto-credit'):_l?(_l.nextElementSibling&&_l.nextElementSibling.classList.contains('auto-credit')?_l.nextElementSibling:null):host.querySelector(':scope > .photo-credit.auto-credit');
   if(!name||(im.width&&im.width<120)){if(old)old.remove();return;}
   if(old&&old.dataset.who===name)return;if(old)old.remove();
   var link=host.closest('a,button'),b=document.createElement('a');
   b.className='photo-credit auto-credit';b.dataset.who=name;var kind=KIND[name]||'Photo';b.textContent=kind+': '+name;
   b.href=WHO[name];b.target='_blank';b.rel='noopener noreferrer';b.setAttribute('aria-label',kind+': '+name+(/linkedin/.test(WHO[name])?' (her LinkedIn page)':/facebook/.test(WHO[name])?' (her Facebook page)':' (her portfolio)'));   /* (Emma Evans's link is her LinkedIn: owner, 2026-11-28) */   /* (starts with the words on the label, so voice control users can say what they see) */
-  if(link){   if(window.ResizeObserver){if(!window._credRO)window._credRO=new ResizeObserver(function(es){es.forEach(function(e){var l=e.target,c=l.nextElementSibling;if(c&&c.classList.contains('credit-beside')){c.style.top=(l.offsetTop+l.offsetHeight-8)+'px';c.style.right=(c.parentElement.clientWidth-l.offsetLeft-l.offsetWidth+8)+'px';}});});window._credRO.observe(link);}
-    // (one link cannot sit inside another: the bubble goes just after the photo's link, placed over its bottom right corner)
+  if(slot){slot.appendChild(b);}else if(link){   if(window.ResizeObserver){if(!window._credRO)window._credRO=new ResizeObserver(function(es){es.forEach(function(e){var l=e.target,c=l.nextElementSibling;if(c&&c.classList.contains('credit-beside')){c.style.top=(l.offsetTop+l.offsetHeight+6)+'px';c.style.right=(c.parentElement.clientWidth-l.offsetLeft-l.offsetWidth)+'px';}});});window._credRO.observe(link);}
+    // (one link cannot sit inside another: the credit goes just after the photo's link, placed under its bottom right corner)
     var box=link.parentElement;if(getComputedStyle(box).position==='static')box.style.position='relative';
-    b.classList.add('credit-beside');b.style.top=(link.offsetTop+link.offsetHeight-8)+'px';b.style.right=(box.clientWidth-link.offsetLeft-link.offsetWidth+8)+'px';
+    b.classList.add('credit-beside');b.style.top=(link.offsetTop+link.offsetHeight+6)+'px';b.style.right=(box.clientWidth-link.offsetLeft-link.offsetWidth)+'px';
     var old2=box.querySelector(':scope > .credit-beside');if(old2)old2.remove();
     link.insertAdjacentElement('afterend',b);
   }else{if(getComputedStyle(host).position==='static')host.style.position='relative';host.appendChild(b);}

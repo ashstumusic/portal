@@ -28,6 +28,7 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
   pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button,
            no axe-core accessibility violation (an open album's line spacing was locked against a reader's own text spacing);
+           no credit over any picture (every page, every photo in the press kit's viewer);
            a page opened at an album or song shown by 2.5s from the tap (4x CPU), its cover the first picture fetched, before the scripts and the unseen home photo;
            a video's page opened 8 times: every viewer header button one 44px tile on one line
 Needs: playwright for Python and Google Chrome.
@@ -39,6 +40,12 @@ GPU = ['--autoplay-policy=no-user-gesture-required', '--enable-gpu', '--ignore-g
        '--disable-renderer-backgrounding', '--disable-background-timer-throttling']
 PHONES = [(320, 568), (360, 740), (375, 667), (390, 844)]
 DESKS = [(1440, 900), (1920, 1080), (2560, 1440)]
+# (owner, 2026-12-22: "dont obstruct any image with its credit": every credit shown clear of every picture shown)
+CREDIT_CLEAR = """() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' ? r : null; };
+  const ims = [...document.images].map(vis).filter(Boolean), bad = [];
+  document.querySelectorAll('.photo-credit').forEach(c => { const r = vis(c); if (!r) return;
+    if (ims.some(i => Math.min(r.right, i.right) - Math.max(r.left, i.left) > .5 && Math.min(r.bottom, i.bottom) - Math.max(r.top, i.top) > .5)) bad.push('a credit covers a picture: ' + c.textContent.trim()); });
+  return bad; }"""
 IGNORE = re.compile(r'favicon|google-analytics|googletagmanager|youtube\.com|ytimg|doubleclick|formsubmit|formspree')
 
 
@@ -1065,12 +1072,26 @@ def check_pages(br, url):
                     p.pg.goto(url + path, wait_until='load', timeout=60000); p.pg.wait_for_timeout(900)
                     r = p.js("""() => ({sw: document.documentElement.scrollWidth, noalt: [...document.images].filter(i => !i.hasAttribute('alt')).map(i => i.src.slice(-40)),
                         noname: [...document.querySelectorAll('button, [role=button]')].filter(b => b.getClientRects().length && !b.closest('[aria-hidden=true]') && !(b.getAttribute('aria-label') || b.getAttribute('aria-labelledby') || b.title || b.textContent.trim())).map(b => b.outerHTML.slice(0, 60))})""")
-                    bad = p.errs[:] + ([f'sideways scroll {r["sw"]}'] if r['sw'] > w + 1 else []) + [f'picture without alt: {x}' for x in r['noalt'][:2]] + [f'button without a name: {x}' for x in r['noname'][:2]]
+                    p.js("document.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager')"); p.pg.wait_for_timeout(300)
+                    bad = p.errs[:] + p.js(CREDIT_CLEAR) + ([f'sideways scroll {r["sw"]}'] if r['sw'] > w + 1 else []) + [f'picture without alt: {x}' for x in r['noalt'][:2]] + [f'button without a name: {x}' for x in r['noname'][:2]]
                     p.pg.wait_for_function("!document.documentElement.classList.contains('deep-landing')", timeout=4000)   # (a page landing on an album or song is unseen by everyone, readers included, for up to 2.5s)
                     p.pg.add_script_tag(content=axe)
                     bad += p.pg.evaluate("async () => (await axe.run(document, {resultTypes: ['violations']})).violations.map(v => v.id + ': ' + v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(' | '))")
                     fails += [f'{w}x{h} /{path}: {e}' for e in bad]
                 except Exception as e: fails.append(f'{w}x{h} /{path}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # (and in the press kit's photo viewer, every photo in turn)
+    for w, h in [(390, 844), (1440, 900)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go(); p.js("openSection('epk')"); p.pg.wait_for_timeout(1200)
+            n = p.js("document.querySelectorAll('#epk .epk-shot img').length")
+            for k in range(n):
+                if not p.js(f"(() => {{ const b = document.querySelectorAll('#epk .epk-shot img')[{k}].closest('a,button'); if (!b) return false; b.click(); return true; }})()"): continue
+                p.pg.wait_for_timeout(1000); fails += [f'{w}x{h} photo viewer {k + 1}: {e}' for e in p.js(CREDIT_CLEAR)]
+                p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
+            fails += [f'{w}x{h} photo viewer: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w}x{h} photo viewer: crashed: {str(e)[:160]}')
         finally: p.close()
     # (a page opened at an album or a song is shown 2.5s at most from the tap, not from when its stylesheet came in - a phone on a slow line saw
     # nothing for 5s - and the cover it lands on is the first picture on the line, ahead of the scripts and of the home photo it does not show)
