@@ -391,13 +391,21 @@ def clone_page(title, description, url, art, alt, jsonld, extra, deep_key, song_
         # Everything above the target is already read and its pictures carry their sizes, so the place is right; the
         # page script lands once more after the fonts arrive. A visitor who has scrolled meanwhile is left alone.
         # (2026-12-09, the owner's "polish the whole site": the page under the toolbar stays unseen until the page script has landed
-        # for the last time - window._deepReveal - or 2.5s at most. The sections fill in as the page loads (About's photos and words,
+        # for the last time - window._deepReveal - or 2.5s at most, counted from the visitor's tap (this script runs only once the stylesheet
+        # is in, nearly 2s on a slow phone, and counted from here it was 5s unseen). The sections fill in as the page loads (About's photos and words,
         # the albums), so a page landed early moved again as they arrived: /about/ jumped 500px in its first second.)
         jump = ('<script>(function(){var t=document.getElementById(' + json.dumps(early) + ');if(!t||scrollY>2)return;'
                 'try{history.scrollRestoration="manual"}catch(e){}var d=document.documentElement,b=d.style.scrollBehavior;'
-                'd.classList.add("deep-landing");window._deepReveal=function(){d.classList.remove("deep-landing")};setTimeout(window._deepReveal,2500);'
+                'd.classList.add("deep-landing");window._deepReveal=function(){d.classList.remove("deep-landing")};setTimeout(window._deepReveal,Math.max(0,2500-performance.now()));'
                 'd.style.scrollBehavior="auto";t.scrollIntoView({block:"start"});d.style.scrollBehavior=b;})()</script>')
         h = re.sub(r'(<section[^>]*\bid="' + re.escape(early) + r'"[^>]*>)', lambda m: m.group(1) + jump, h, count=1)
+        # (the line goes to what the page lands on: the home photo, unseen here, is neither preloaded nor fetched until scrolled to, and the
+        # landed cover is fetched at once - lazy, it waited for the stylesheet and the scripts, and a phone on a slow line saw it at 4s)
+        h = re.sub(r'<link rel="preload" as="image" href="Images/embedded/hero-[^"]*"[^>]*>\n?', '', h, count=1)
+        h = re.sub(r'(<img src="Images/embedded/hero-[^"]*"[^>]*class="hero-split-photo") loading="eager" fetchpriority="high"', r'\1 loading="lazy" fetchpriority="low"', h, count=1)
+        _own = urllib.parse.unquote((page_art or '').replace(SITE + '/', '', 1))
+        if _own:
+            h = re.sub(r'(<img src="' + re.escape(_own) + r'"[^>]*?) loading="lazy"', r'\1 fetchpriority="high"', h, count=1)
     return h
 
 

@@ -22,11 +22,13 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   shift    the pressed control (album, section, lyrics, press kit) stays put opening and shutting; on a phone an album's Listen-on row and buttons keep
            their place against its bar; a shut album never changes while another opens; an album opened and shut is exactly as it was (9 sizes);
            an album open while the window is resized ends exactly as one opened at the new size; streaming logos and names level along each row;
-           a toggle's colour change is one fade, never painted twice under it nor snapping at its end; the About quote box one height on every load and quote;
+           a toggle's colour change is one fade, never painted twice under it nor snapping at its end; the About quote box one height on every load and quote; the hero photo's strip the same on every load;
            a song's lyrics open keep the rows' spacing; reduced motion and Effects off end where the glides do; a window resized with lyrics open
            ends as a fresh load
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
-  pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button;
+  pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button,
+           no axe-core accessibility violation (an open album's line spacing was locked against a reader's own text spacing);
+           a page opened at an album or song shown by 2.5s from the tap (4x CPU), its cover the first picture fetched, before the scripts and the unseen home photo;
            a video's page opened 8 times: every viewer header button one 44px tile on one line
 Needs: playwright for Python and Google Chrome.
 """
@@ -957,12 +959,19 @@ def check_shift(br, url):
     # (the About quote's box is the height of its tallest quote at the width it is shown, the same on every load and through every change of quote:
     # measured round whichever quote came first, it was 141 or 177px from one load to the next and pushed everything below it about)
     QH = "(() => { const f = document.querySelector('figure.about-quote'), ft = document.querySelector('footer'); return [Math.round(f.getBoundingClientRect().height * 100) / 100, Math.round((ft.getBoundingClientRect().top + scrollY) * 100) / 100]; })()"
+    # (and the strip under the hero photo the same on every load: measured on a frame of the hero's wobble, a reading 0.00006px out put its edge
+    # a 64th of a pixel out on one load in a few)
+    STRIP = "(() => { const L = document.querySelector('#latest .hero-split-left'); return L ? ['--strip-top', '--strip-H'].map(k => L.style.getPropertyValue(k)) : null; })()"
     for w, h in [(390, 844), (1100, 800), (1920, 1080)]:
-        seen = set()
+        seen = set(); strips = set()
         for k in range(4):
             p = Page(br, url, w, h)
             try:
                 p.go(wait=2500); a = p.js(QH); seen.add(a[0])
+                for t in range(2):
+                    st = p.js(STRIP); st = tuple(st) if st else None; strips.add(st)
+                    if st and any(abs(float(v[:-2]) * 64 - round(float(v[:-2]) * 64)) > 1e-6 for v in st if v): fails.append(f'{w}x{h}: the hero strip is off the 64ths of a pixel the page is laid out on: {st}')
+                    p.pg.wait_for_timeout(1700)
                 if k == 0:
                     for t in range(5):
                         p.press('.bio-tagline', 400); b = p.js(QH)
@@ -971,6 +980,7 @@ def check_shift(br, url):
             except Exception as e: fails.append(f'{w}x{h} quote: crashed: {str(e)[:160]}')
             finally: p.close()
         if len(seen) > 1: fails.append(f'{w}x{h}: the About quote box is a different height on different loads: {sorted(seen)}')
+        if len(strips) > 1: fails.append(f'{w}x{h}: the hero strip differs from one load or moment to the next: {sorted(map(str, strips))}')
     # (a toggle that changes its word changes its colour as one fade, from the old face to the new: the page wrote the new colour back onto the button
     # under the fading-in face, two see-through colours read brighter than either, and the colour snapped darker as the fade ended - owner, 2026-12-21,
     # "stuff still shifts around a tad and changes color")
@@ -1043,6 +1053,9 @@ def check_pages(br, url):
     fails = []
     pages = sorted(f[:-len('index.html')] for f in subprocess.run(['git', '-C', ROOT, 'ls-files', '-co', '--exclude-standard', '*index.html'], capture_output=True, text=True).stdout.split()
                    if not f.startswith(('shared/', 'node_modules/')))
+    axe_file = os.path.join(ROOT, 'node_modules', 'axe-core', 'axe.min.js')
+    if not os.path.exists(axe_file): return ['axe-core is not installed: run npm install']
+    axe = open(axe_file).read()
     for w, h in [(320, 568), (2560, 1440)]:
         p = Page(br, url, w, h)
         try:
@@ -1053,8 +1066,30 @@ def check_pages(br, url):
                     r = p.js("""() => ({sw: document.documentElement.scrollWidth, noalt: [...document.images].filter(i => !i.hasAttribute('alt')).map(i => i.src.slice(-40)),
                         noname: [...document.querySelectorAll('button, [role=button]')].filter(b => b.getClientRects().length && !b.closest('[aria-hidden=true]') && !(b.getAttribute('aria-label') || b.getAttribute('aria-labelledby') || b.title || b.textContent.trim())).map(b => b.outerHTML.slice(0, 60))})""")
                     bad = p.errs[:] + ([f'sideways scroll {r["sw"]}'] if r['sw'] > w + 1 else []) + [f'picture without alt: {x}' for x in r['noalt'][:2]] + [f'button without a name: {x}' for x in r['noname'][:2]]
+                    p.pg.wait_for_function("!document.documentElement.classList.contains('deep-landing')", timeout=4000)   # (a page landing on an album or song is unseen by everyone, readers included, for up to 2.5s)
+                    p.pg.add_script_tag(content=axe)
+                    bad += p.pg.evaluate("async () => (await axe.run(document, {resultTypes: ['violations']})).violations.map(v => v.id + ': ' + v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(' | '))")
                     fails += [f'{w}x{h} /{path}: {e}' for e in bad]
                 except Exception as e: fails.append(f'{w}x{h} /{path}: crashed: {str(e)[:160]}')
+        finally: p.close()
+    # (a page opened at an album or a song is shown 2.5s at most from the tap, not from when its stylesheet came in - a phone on a slow line saw
+    # nothing for 5s - and the cover it lands on is the first picture on the line, ahead of the scripts and of the home photo it does not show)
+    for path in ['albums/my-anima/', 'lyrics/vcr/']:
+        p = Page(br, url, 390, 844)
+        try:
+            cdp = p.pg.context.new_cdp_session(p.pg); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
+            p.pg.add_init_script("window.__dl=[];new MutationObserver(()=>{const on=document.documentElement.classList.contains('deep-landing');if(!window.__dl.length||window.__dl[window.__dl.length-1][0]!==on)window.__dl.push([on,performance.now()]);}).observe(document,{attributes:true,subtree:true,attributeFilter:['class']});")
+            p.pg.goto(url + path, wait_until='load', timeout=90000); p.pg.wait_for_timeout(4000)
+            dl = p.js("window.__dl"); res = p.js("performance.getEntriesByType('resource').map(r => [decodeURIComponent(r.name), r.startTime])")
+            if dl and dl[-1][0]: fails.append(f'/{path}: still unseen 4s after loading')
+            elif len(dl) >= 2 and dl[1][1] > max(dl[0][1], 2500) + 400: fails.append(f'/{path}: unseen until {dl[1][1]:.0f}ms (2.5s at most from the tap)')
+            imgs = [r for r in sorted(res, key=lambda r: r[1]) if re.search(r'\.(webp|jpe?g|png|avif)', r[0])]
+            main_at = min((r[1] for r in res if '/main.' in r[0]), default=1e9)
+            if not imgs or '/Images/Releases/' not in imgs[0][0] or imgs[0][1] > main_at: fails.append(f'/{path}: the first picture fetched is not its cover, before the scripts: {imgs[:1]}')
+            hero = [r for r in imgs if 'hero-ash-stu-guitar' in r[0]]
+            if hero and hero[0][1] < imgs[0][1]: fails.append(f'/{path}: the unseen home photo was fetched before its cover')
+            fails += [f'/{path}: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'/{path} landing: crashed: {str(e)[:160]}')
         finally: p.close()
     # (a video's own page opens its viewer: every button in the viewer's header is one 44px tile on one line, on every load - painted as a streaming
     # button after the header had shaped it, its YouTube button came out 60px tall with its name wrapped on one phone load in four)
