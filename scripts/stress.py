@@ -25,7 +25,7 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
            a toggle's colour change is one fade, never painted twice under it nor snapping at its end; the About quote box one height on every load; the hero photo's strip the same on every load;
            a song's lyrics open keep the rows' spacing; reduced motion and Effects off end where the glides do; a window resized with lyrics open
            ends as a fresh load
-  scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved
+  scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved; Home (logo, Tools menu) lands at exactly 0 from any moment
   pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button,
            no axe-core accessibility violation (an open album's line spacing was locked against a reader's own text spacing);
            no credit over any picture (every page, every photo in the press kit's viewer);
@@ -877,6 +877,57 @@ def check_scroll(br, url):
                     fails += [f'{w}x{h} {press} {how}: {e}' for e in p.errs]
                 except Exception as e: fails.append(f'{w}x{h} {press} {how}: crashed: {str(e)[:160]}')
                 finally: p.close()
+    fails += home_lands(br, url)
+    return fails
+
+
+# (Home always lands at the very top - owner, 2026-12-22: "sometimes the home button/toolbar logo does not fully return to the very top. ensure this
+# is considered a bug to aggressively fixed". Caught: within a second of opening an album, the press hold scrolled the page back under the album's
+# button on every frame of the glide home, and a script's scroll mid-glide ends the glide: the page rested 553px down on a phone, 1206px on a computer.)
+SETTLED = "() => new Promise(r => { let last = -1, same = 0, n = 0; const t = () => { const y = scrollY; same = y === last ? same + 1 : 0; last = y; if (same >= 20 || ++n > 400) r(y); else requestAnimationFrame(t); }; t(); })"
+def home_lands(br, url):
+    """Home (the toolbar's logo, and the Tools menu's Home on a phone) pressed like a visitor from every kind of moment - scrolled far down, at
+    the page's end, straight after a wheel turn, 60/250/600ms after opening or shutting an album, a song, a section, pressed twice - always comes
+    to rest at exactly 0. Phone, tablet, computer, and a slow phone (4x CPU)."""
+    fails = []
+    ALB, SONG, SEC = '#music .rel-card:nth-of-type(3) .rel-tl-toggle', '#music .rel-card.tracks-open .rel-track', '#videos .sec-toggle'
+    def home(p):
+        xy = p.js("(()=>{for(const s of ['.nav .nav-logo .nav-home','.nav .nav-logo']){const e=document.querySelector(s);const q=e&&e.getBoundingClientRect();if(q&&q.width>4&&q.height>4)return [q.x+Math.min(q.width,44)/2,q.y+q.height/2]}return null})()")
+        (p.pg.touchscreen.tap if p.mob else p.pg.mouse.click)(*xy)
+    def far(p, n=10):
+        p.pg.mouse.move(p.w / 2, p.h / 2)
+        for _ in range(n): p.pg.mouse.wheel(0, 800); p.pg.wait_for_timeout(30)
+    def music(p): p.js("openSection('music')"); p.pg.wait_for_timeout(900)
+    cases = [('scrolled far down', lambda p: (far(p), p.pg.wait_for_timeout(1500))),
+             ('straight after a wheel turn', lambda p: far(p)),
+             ('at the page end', lambda p: (far(p, 30), p.pg.wait_for_timeout(1500))),
+             ('pressed twice', lambda p: (far(p), p.pg.wait_for_timeout(800), home(p), p.pg.wait_for_timeout(120)))]
+    for g in (60, 250, 600):
+        cases += [(f'{g}ms after opening an album', lambda p, g=g: (music(p), p.press(ALB, g))),
+                  (f'{g}ms after shutting an album', lambda p, g=g: (music(p), p.press(ALB, 2500), p.press(ALB, g))),
+                  (f'{g}ms after opening a section', lambda p, g=g: p.press(SEC, g))]
+    cases += [('250ms after a song', lambda p: (music(p), p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 2500), p.press(SONG, 250)))]
+    for w, h, mob, slow in [(1440, 900, False, False), (390, 844, True, False), (768, 1024, True, False), (390, 844, True, True)]:
+        for name, prep in (cases if not slow else cases[:2] + cases[4:7]):
+            p = Page(br, url, w, h, mob=mob, slow=slow)
+            try:
+                p.go()
+                if slow: p.pg.wait_for_function("[...document.styleSheets].some(x => /styles\\.[0-9a-f]+\\.min\\.css/.test(x.href || ''))", timeout=60000); p.pg.wait_for_timeout(800)   # (the whole stylesheet in: before it, only the first screen is laid out)
+                prep(p); y0 = p.js('scrollY'); home(p); y = p.js(SETTLED)
+                if y != 0: fails.append(f'{w}x{h}{" slow" if slow else ""} Home {name}: came to rest at {y}px, not the top (from {round(y0)})')
+                fails += [f'{w}x{h} Home {name}: {e}' for e in p.errs]
+            except Exception as e: fails.append(f'{w}x{h} Home {name}: crashed: {str(e)[:160]}')
+            finally: p.close()
+        if mob and not slow and w < 768:   # (the Tools menu's Home, which presses the logo on the visitor's behalf)
+            p = Page(br, url, w, h, mob=True)
+            try:
+                p.go(); music(p); p.press(ALB, 250); p.press('#nav-toggle', 700); y0 = p.js('scrollY')
+                if not p.press('.k-menu-home', 0): fails.append(f'{w}x{h} menu Home: no Home in the Tools menu')
+                else:
+                    y = p.js(SETTLED)
+                    if y != 0: fails.append(f'{w}x{h} menu Home after an album: came to rest at {y}px, not the top (from {round(y0)})')
+            except Exception as e: fails.append(f'{w}x{h} menu Home: crashed: {str(e)[:160]}')
+            finally: p.close()
     return fails
 
 
