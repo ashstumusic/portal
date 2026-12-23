@@ -40,9 +40,9 @@ These are the owner's choices for ashstu.art, newest wins. Never reverse one wit
 - **ashstu.art/hi** is printed on QR codes: never delete or rename `hi/`.
 - **Nothing below the footer** (2026-12-06/07): pulling past the end shows only the footer colour.
 - **Credits never cover a picture** (2026-12-22): "dont obstruct any image with its credit" - a photo or painting credit sits under its picture (or on the viewer's line under it), never on it.
-- **Mia Baker's painting** (2026-12-22): beneath the About quote only, square corners, credited "Painting: Mia Baker" with a link to her portfolio.
+- **Mia Baker's painting** (2026-12-22): beneath the About quote only, square corners, in a simple wooden frame on a paper mat, credited "Painting: Mia Baker" with a link to her portfolio.
 
 ## Working
 - **Push every verified change live** without waiting to be asked (2026-12-06).
 - **Copy and creative direction are the owner's**: change them only on request.
-- **About quote** (2026-12-22): only Randy Pausch's "Never lose the childlike wonder..." with his lecture credited; the rotating quotes are gone.
+- **About quote** (2026-12-22): ash's own lines from "Somewhere, Sometime" ("Blast away with me, towards the stars / Into the eye, of the man in the moon"), uncredited - "it will be implied i said it". No rotating quotes.
