@@ -1101,15 +1101,8 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
     <div class="bio-wall bio-wall--bottom"><!-- (owner, 2026-12-22: the About quote is ash's own, from "Somewhere, Sometime" (My Anima, unreleased) - "dont credit the quote. it will be implied i said it". It replaced Randy Pausch's, which replaced the rotating quotes) -->
     <p class="bio-tagline is-long">&ldquo;Blast&nbsp;away with me,<br class="q-br"> towards the&nbsp;stars<br>Into&nbsp;the eye,<br class="q-br"> of the man in the&nbsp;moon&rdquo;</p></div>
     <!-- (owner, 2026-12-22: the painting Mia Baker made for Somewhere, Sometime, "just at the end beneath the quote"; credited as Emma Evans is) -->
-    <span class="quote-art"><img loading="lazy" decoding="async" src="Images/embedded/somewhere-sometime-moon-480.webp" srcset="Images/embedded/somewhere-sometime-moon-480.webp 480w, Images/embedded/somewhere-sometime-moon-840.webp 840w" sizes="(max-width: 767px) 236px, 280px" alt="Oil pastel painting of the moon with a rocket in its eye" width="480" height="480"/></span>
+    <span class="quote-art"><img loading="lazy" decoding="async" src="Images/embedded/somewhere-sometime-moon-480.webp" srcset="Images/embedded/somewhere-sometime-moon-480.webp 480w, Images/embedded/somewhere-sometime-moon-840.webp 840w" sizes="(max-width: 767px) 236px, (min-width: 1280px) 336px, 280px" alt="Oil pastel painting of the moon with a rocket in its eye" width="480" height="480"/></span>
   </figure>
-        <img class="bio-media-main" data-credit="shown" loading="lazy" decoding="async" src="Images/ash-stu-headshot.webp?v=color3" alt="ash stu - Outsider singer-songwriter from Guthrie, Oklahoma" width="520" height="520"/>
-        <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=3" alt="ash stu with his guitar in an alley" width="481" height="481"/></span>
-        <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-portrait.webp?v=2" alt="ash stu singing at the piano under a red light" width="481" height="481"/></span>
-        <!-- (a third changing photo, the three in one line: owner, 2026-12-02, "show three photos in a line at once rather than two") -->
-        <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/Profile-6-720.webp" alt="ash stu at the piano" width="481" height="481"/></span>
-        <!-- (and a fourth: owner, 2026-12-02, "show 4 images at once actually" - four in a line on wider screens, two rows of two on phones) -->
-        <span class="bw-shot"><img loading="lazy" decoding="async" src="Images/Profile-4-720.webp" alt="ash stu as a kid with his first guitar" width="481" height="481"/></span>
       </div>
     </div>
   </div>
@@ -3002,36 +2995,12 @@ var _deepDone = false, _deepAt = 0;
      registered as not passed down (@property, inherits: false), so a change restyles just those two: set on the root, every
      change made the browser restyle all thousand-odd elements of the page, the biggest single cost of opening a card.) */
   function sync() {
-    /* (owner, 2026-12-01: "put the two images right on the gradient line" - the fade's middle runs through the middle of the
-       two changing photos, black sky behind their upper half and white behind their lower; the quote, the portrait - the
-       only photo wholly in the white - and the signature follow. Before, the fade's middle was About's top edge.) */
-    var st = Infinity, sb = 0; [].forEach.call(a.querySelectorAll('.bio-card-media .bw-shot'), function(e) { var r = e.getBoundingClientRect(); if (r.height) { st = Math.min(st, r.top + scrollY); sb = Math.max(sb, r.bottom + scrollY); } });
-    var y = Math.round(sb ? (st + sb) / 2 : a.getBoundingClientRect().top + scrollY + (innerWidth >= 768 ? 56 : 36));
-    /* (with the photos in orbit - owner, 2026-12-02, "look after the videos card like a graphic designer, and perfect it":
-       the quote stands in the night sky, white on black with nothing behind it, and day breaks along the top of the ring -
-       the fade's middle runs through the ring's highest photo, and never starts so high that the quote's last line greys) */
-    var pm = a.querySelector('.bio-media-main'), qt = a.querySelector('.about-quote .bio-tagline');
-    if (document.documentElement.classList.contains('orbit-on') && pm) { var mr = pm.getBoundingClientRect();
-      if (mr.height) { y = Math.round(mr.top + scrollY + mr.height / 2 - (mr.width / .345) * .3975); if (qt) { var qr = qt.getBoundingClientRect(); if (qr.height) y = Math.max(y, Math.round(qr.bottom + scrollY + 120)); } } }
+    /* (the fade's middle sits a step below About's top edge; it ran through the photos that stood here until 2026-12-03) */
+    var y = Math.round(a.getBoundingClientRect().top + scrollY + (innerWidth >= 768 ? 56 : 36));
     var v = y + 'px';
     if (!layer || !layer.isConnected) layer = document.querySelector('.cut-stars');
     if (y !== last) { last = y; body.style.setProperty('--about-top', v); }
     if (layer && layer.style.getPropertyValue('--about-top') !== v) layer.style.setProperty('--about-top', v);
-    if (!mq) mq = requestAnimationFrame(function() { mq = 0; mirror(last); });   /* (on the next frame: set inside the size watcher, the padding change re-fired it in the same frame - a loop warning in Safari) */
-  }
-  /* (About's photos sit as far below the middle of the black-to-white fade as the Videos card's foot sits above it - one
-     distance either side, on every screen: owner, 2026-11-30, "as equal distant as the bottom of the video section is to the
-     gradient". About's top edge is the fade's middle. Its top padding is set so the highest photo lands there.) */
-  var vids = document.getElementById('videos'), media = a.querySelector('.bio-card-media'), padSet = -1, mq = 0;
-  function mirror(top) {
-    if (media && media.querySelector('.bw-shot')) return;   /* (not while the two photos sit on the fade itself: there is nothing to mirror, they follow the Videos card at the section's own spacing) */
-    if (!vids || !media) return;
-    var foot = 0; [].forEach.call(vids.querySelectorAll('.section-card, .rel-card, .vid-card-wrap, .sec-peek, .sec-btns, .section-h'), function(e) { var r = e.getBoundingClientRect(); if (r.height) foot = Math.max(foot, r.bottom + scrollY); });
-    var tops = [].map.call(media.children, function(e) { var r = e.getBoundingClientRect(); return r.height ? r.top + scrollY : Infinity; }), first = Math.min.apply(null, tops);
-    if (!foot || first === Infinity) return;
-    var pad = parseFloat(getComputedStyle(a).paddingTop) || 0, inner = first - top - pad, lower = innerWidth >= 768 ? 32 : 20,   /* (and a little lower than the mirror of it: owner, 2026-11-30, "push the top two images ... down a bit") */
-        want = Math.max(0, Math.round((top - foot) + lower - inner));
-    if (want !== padSet) { padSet = want; a.style.setProperty('padding-top', want + 'px', 'important'); }
   }
   setTimeout(sync, 1000); setTimeout(sync, 3000);   /* (the stars' layer is made a moment after the page starts)*/
   sync();
@@ -3547,7 +3516,7 @@ window._faceBar=function(e){var t=e&&e.target;if(!t||!t.closest)return null;var 
     /* (a section's own fold - its Show / Hide, or a click on its header - holds the section's heading still, not the button:
        the button rises as the picture strip above it goes, and holding it scrolled the whole page by the strip's height.
        Owner, 2026-11-28: "make all of the cards expand as smoothly as the epk, without shifting or moving the page") */
-    if (e.target.closest('.epk-kind, .sec-peek, #party, .bio-card-media .bw-shot, .about-quote')) return;   /* (the About photos and the quote change in place: nothing to hold, and holding them nudged the page) */   /* (a press kit tile, a cover in a shut section's strip, or the featured release's Play - it goes down to the album - scrolls on purpose) */
+    if (e.target.closest('.epk-kind, .sec-peek, #party, .about-quote')) return;   /* (the quote changes in place: nothing to hold, and holding them nudged the page) */   /* (a press kit tile, a cover in a shut section's strip, or the featured release's Play - it goes down to the album - scrolls on purpose) */
     var fold = e.target.closest('section.sec-fold, #epk');
     if (fold && !e.target.closest('.section-inner, .rel-tracklist, .epk-gallery, .epk-videos, .epk-sheet-row, .epk-bio')) el = fold.querySelector('.section-h, #epk-h') || el;
     var r = el.getBoundingClientRect(); if (!r.height && !r.width) return;
@@ -6536,16 +6505,6 @@ setTimeout(go, 1200);
 window.__catWall = catRun;
 document.querySelectorAll('.footer-logo').forEach(function(footerLogo) { footerLogo.addEventListener('click', catRun); });
 })();
-/* About-section childhood shots are grayscale at rest, color on hover -
-   a click/tap toggles each photo to color and back, so touch devices
-   (which have no hover) get the same reveal. Each shot toggles only its
-   own state - the two images never affect each other. */
-(function() {
-var shots = document.querySelectorAll('.bio-card-media img:not(.bio-media-main, .quote-art > *)');
-for (var i = 0; i < shots.length; i++) {
-shots[i].addEventListener('click', function() { this.classList.toggle('bio-revealed'); });
-}
-})();
 </script>
 <script>/* Toolbar glider: one black squircle that springs under the current section's link. */
 (function(){var ul=document.querySelector('.nav-links');if(!ul)return;var g=document.createElement('li');g.className='nav-glider instant';g.setAttribute('aria-hidden','true');g.setAttribute('role','presentation');ul.prepend(g);
@@ -6557,73 +6516,9 @@ document.fonts&&document.fonts.ready.then(place);place();requestAnimationFrame(f
    comes near: until then they are not drawn at all, so a visitor who never scrolls that far never downloads them. */
 (function(){var a=document.getElementById('about');if(!a)return;var on=function(){a.classList.add('about-near');};
 if(!('IntersectionObserver' in window)){on();return;}var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){on();o.disconnect();}},{rootMargin:'1200px 0px'});o.observe(a);})();</script>
-<script>/* About's two small photos (owner's request): four photos (owner, 2026-12-02: in a line on wider screens, two rows of two on phones), each taken at random
-   from a pool of Ash's photos; every so often one of them, on its own clock, pops away and another pops in from its
-   centre, like the Press Kit files. No two are ever the same photo at once; otherwise any photo may follow any other. Not the portrait itself, the wooden-door guitar, the singing shot or the logo (owner's
-   choice). Only while About is on screen and the tab is visible; with reduced motion or effects off, two photos chosen
-   at random and no movement. */
-(function(){var slots=[].slice.call(document.querySelectorAll('.bio-card-media .bw-shot img'));if(slots.length<2)return;
-var P='Images/embedded/';
-var pool=[
- {src:P+'epk-ash-stu-alley.webp?v=3',alt:'ash stu with his guitar in an alley'},
- {src:P+'epk-ash-stu-alley-portrait.webp',alt:'ash stu leaning on a brick wall in an alley with his guitar'},
- {src:P+'epk-ash-stu-portrait.webp?v=2',alt:'ash stu singing at the piano under a red light'},
- {src:P+'epk-ash-stu-performing.webp?v=5',alt:'ash stu performing at the keyboard',by:'Emma Evans'},
- /* (the next two are the original frames, not the tight crops of them the page had: owner, 2026-12-03 - scripts/stage_photos.py) */
- {src:P+'epk-ash-stu-piano.webp?v=11',alt:'ash stu at the piano on stage'},
- {src:P+'epk-ash-stu-studio-session.webp?v=2',alt:'ash stu in a studio session'},
- {src:'Images/Profile-4-720.webp',alt:'ash stu as a kid with his first guitar'},
- {src:'Images/Profile-6-720.webp',alt:'ash stu at the piano'}
- /* (the profile photo's alternate "with a wider smirk" was a ninth photo here for a day: taken out at the owner's request, 2026-12-03) */
-];
-window._aboutPool=pool;   /* (the orbit on wider screens shows them all: see the orbit script) */
-var shown=[],held=[];   /* (held: the photo on its way into a place while the old one folds away - not to be dealt to another place meanwhile) */
-/* (any photo of the pool that is not up at this moment - no deck, no groups: owner, 2026-12-02, "allow each photo to be
-   more random, just never show two of the same photo at once". The one leaving is still counted as up, so a place is
-   never refilled with the photo it already shows.) */
-function deal(w){var free=[];for(var k=0;k<pool.length;k++)if(shown.indexOf(k)<0&&held.indexOf(k)<0)free.push(k);var i=free.length?free[Math.floor(Math.random()*free.length)]:-1;if(i>=0)held[w]=i;return i;}
-function put(w,i){shown[w]=i;held[w]=null;var im=slots[w];im.removeAttribute('srcset');im.removeAttribute('sizes');im.src=pool[i].src;im.alt=pool[i].alt;if(pool[i].by)im.title='Photo: '+pool[i].by;else im.removeAttribute('title');}   /* (the photographer's credit, where known, on hover) */
-slots.forEach(function(_,w){put(w,deal(w));});
-// (the rest of the pool is fetched only once About is about to come into view - it is the last section, and many
-// visitors never reach it)
-var warmed=false,warm=function(){if(warmed)return;warmed=true;pool.forEach(function(it){var p=new Image();p.src=it.src;});};
-var _as=document.getElementById('about');if(_as&&'IntersectionObserver' in window){var _ao=new IntersectionObserver(function(e){if(e[0].isIntersecting){warm();_ao.disconnect();}},{rootMargin:'1000px 0px'});_ao.observe(_as);}else warm();
-var still=function(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('psy-calm');};
-var onScreen=false,sec=document.getElementById('about');
-if(sec&&'IntersectionObserver' in window)new IntersectionObserver(function(e){onScreen=e[0].isIntersecting;}).observe(sec);else onScreen=true;
-if(!slots[0].animate)return;
-function pop(el,f,d,e){var a=el.animate(f,{duration:d,easing:e,fill:'forwards'});return a.finished.then(function(){return a;},function(){return a;});}
-/* (each photo changes on its own clock - every 4 to 11 seconds, each wait drawn afresh - so the three never keep time with
-   each other: owner, 2026-12-02, "make each photo change at different times too". Two never change in the same moment:
-   one whose turn comes within a second of another's waits a little.) */
-var stepT=[],lastChange=0;function wait(w,ms){clearTimeout(stepT[w]);stepT[w]=setTimeout(function(){step(w);},ms==null?4000+Math.random()*7000:ms);}
-function step(w){var next=function(){wait(w);};
- if(still()||!onScreen||document.hidden||document.documentElement.classList.contains('end-fade')){next();return;}   /* (faded away at the page's end: no swapping) */
- var tile=slots[w].closest('.bw-shot')||slots[w];
- if(tile._busy||!tile.offsetWidth){next();return;}   /* (not shown - the orbit has their place on wider screens: nothing to swap) */
- var now=Date.now();if(now-lastChange<1000){wait(w,1000+Math.random()*1500);return;}lastChange=now;
- var i=deal(w);if(i<0){next();return;}
- pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],160,'cubic-bezier(.4,0,1,1)').then(function(a){put(w,i);a.cancel();
-  /* (a new photo pops in as a hand-drawn thing would: three drawn frames - squashed small and tilted, overshooting, settling -
-     each held a beat like a flipbook page, and a burst of ink strokes flicks out from its edges and flickers away: owner,
-     2026-11-28, "give a hand drawn animation to show it sort of popping into existence") */
-  return inkPop(tile);}).then(next,next);}
-function inkPop(tile){return window.inkPop?window.inkPop(tile,{settle:true}):Promise.resolve();}
-slots.forEach(function(_,w){wait(w,2500+Math.random()*6500);});
-/* (a tap on one of the two photos folds it away and pops the next in - at most every 0.6 s each, so a burst of taps
-   cannot flicker it: owner, 2026-11-29) */
-slots.forEach(function(im,w){var tile=im.closest('.bw-shot')||im;tile.style.cursor='pointer';
-  tile.addEventListener('click',function(e){e.preventDefault();var now=Date.now();if(tile._busy||now-(tile._last||0)<380)return;tile._last=now;tile._busy=true;
-    var i=deal(w);if(i<0){tile._busy=false;return;}
-    var fin=function(){tile._busy=false;wait(w);};   /* (the natural change waits its full time again after a tap) */
-    if(still()||!tile.animate){put(w,i);fin();return;}
-    pop(tile,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:0}],120,'cubic-bezier(.4,0,1,1)').then(function(a){put(w,i);a.cancel();return inkPop(tile);}).then(fin,fin);});});   /* (quicker to answer a tap: every 0.38 s, the fold 120 ms - owner, 2026-11-30) */
-})();</script>
 <script>/* (No photos at the foot of the page: owner, 2026-12-03, "remove the photos from the bottom of the page. just end on
      the quote". The ring of photos round a black hole (2026-12-02), then a gallery of one large photo over a row of
-     small ones (2026-12-03), stood here; both are in the history. The portrait and the small photos are still in the
-     markup above, hidden by the stylesheet (see "THE PAGE ENDS ON THE QUOTE" in shared/system.css), because other
-     scripts look for them.) */
+     small ones (2026-12-03), stood here; both are in the history, and the photos and the scripts that moved them are gone.) */
 /* A shut section in two shades (owner, 2026-11-28: "separate the collapsed card into sections by shades of grey. the show
    card and the thumbnails is the bottom section"): its heading and words on the card's own grey, and from midway above the
    Show button to the card's foot a lighter band behind the button and the pictures. The band is painted in the card's
@@ -6683,17 +6578,9 @@ new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.added
 /* (the word changes as a song plays and pauses: the rows are renamed then) */
 ['play','pause','ended'].forEach(function(ev){var a=document.getElementById('np-audio');if(a)a.addEventListener(ev,function(){requestAnimationFrame(function(){all(document);});});});
 })();</script>
-<script>/* At the very bottom of the page the About card's two swapping photos fade away, back as soon as the page moves up
-   (owner, 2026-11-28) */
+<script>/* At the very bottom of the page the root carries .at-end (owner, 2026-11-28; the two photos that faded there are gone) */
 (function(){var r=document.documentElement,on=false,q=0;
-/* (the two side photos fade at the end only if they are already passing out of view above: on a big screen the whole section
-   fits at the page's end, and the fade hid them for good - owner, 2026-11-30, "optimize once more for all of the devices") */
-function sides(end){var m=document.querySelector('.bio-card-media');r.classList.toggle('end-fade',!!end&&!!m&&m.getBoundingClientRect().top<60);}
-function look(){q=0;var end=innerHeight+scrollY>=r.scrollHeight-4;sides(end);if(end!==on){on=end;r.classList.toggle('at-end',end);
-  /* (the two photos coming back pop in with the ink pop, as they start to show: owner, 2026-11-28) */
-  if(!end)setTimeout(function(){if(on||!window.inkPop)return;[].forEach.call(document.querySelectorAll('.bio-card-media .bw-shot'),function(e){if(e.getBoundingClientRect().width>20)window.inkPop(e);});},200);
-  /* (no ink pop round the quote at the page's end: owner, 2026-12-02, "remove the ink pop at the bottom of the page too") */
-  }}
+function look(){q=0;var end=innerHeight+scrollY>=r.scrollHeight-4;if(end!==on){on=end;r.classList.toggle('at-end',end);}}
 addEventListener('scroll',function(){if(!q)q=requestAnimationFrame(look);},{passive:true});addEventListener('resize',look);look();})();</script>
 <script>/* The ink pop (owner, 2026-11-28: "anytime something pops into existence across the page, use the ink pop animation").
    A flipbook of three drawn frames, each held a beat: the thing settles in (small and tilted, a touch over, home), while a
