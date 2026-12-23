@@ -17,6 +17,8 @@ These are the owner's choices for ashstu.art, newest wins. Never reverse one wit
 ## Home
 - **Hero photo red box**: the marked area (8.56–99.35% across, 5.53–96.94% down) shows in full at every window size, and the photo never shrinks.
 - **Featured panel**: shows the upcoming release (My Anima) with a gold "Upcoming Release" tag. Its only action is "Expand", which opens the album in Music. **No Play button** (2026-12-18).
+- **How the site describes ash stu** (2026-12-23): one sentence, from the press kit bio - "ash stu is a singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton Stubblefield." The owner chose it "without 'outsider'" over the metadata's "outsider singer-songwriter". The songs' genre tag (MP3s, song schema) is music metadata and stays.
+- **Shows** (2026-12-23): built but dormant - "add the capability for shows to be added in the future. just make it dormant for now". `shows.json` (format in CONTENT.md) is `[]`; with a date to come the build adds a folding Shows section after Videos and a Shows button in the toolbar and menu.
 - **Hero reel** (2026-12-12): a plain 2.7s fade with no slow-down at the end, then a 9s rest on the photo.
 - **Every window size** (2026-12-10): not just device sizes. No sideways scroll, the name never wraps or sits under the toolbar, and the cover is at least 96px.
 

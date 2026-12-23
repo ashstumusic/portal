@@ -1,6 +1,6 @@
 # ashstu.art
 
-Website of Ash Stu, outsider singer-songwriter from Guthrie, Oklahoma.
+Official site of ash stu (ashstu.art). ash stu is a singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton Stubblefield.
 
 ## How it fits together
 

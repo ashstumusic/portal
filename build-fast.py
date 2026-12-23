@@ -203,6 +203,54 @@ print(f"Wrote {css_out}: {len(css_min)//1024}KB")
 
 # ---------- HTML ----------
 html = open("index-src.html").read()
+
+# ---------- SHOWS (dormant: drawn only while shows.json lists a date still to come; the format is in CONTENT.md) ----------
+# With no such date the page carries nothing of it - no section, no toolbar button, no listing - and is exactly as before.
+def _shows(html):
+    import datetime as _dt, html as _h
+    try: rows = json.load(open("shows.json", encoding="utf-8"))
+    except FileNotFoundError: rows = []
+    if not isinstance(rows, list): sys.exit("shows.json: must be a list of shows ([] for none)")
+    today, keep = _dt.date.today(), []
+    for n, r in enumerate(rows, 1):   # (a mistyped show stops the build: never a broken row on the live page)
+        if not isinstance(r, dict): sys.exit(f"shows.json show {n}: not an object")
+        bad = set(r) - {"date", "city", "venue", "time", "tickets", "note"}
+        if bad: sys.exit(f"shows.json show {n}: unknown field(s) {sorted(bad)}")
+        try: d = _dt.date.fromisoformat(str(r.get("date", "")))
+        except ValueError: sys.exit(f"shows.json show {n}: date must be YYYY-MM-DD, got {r.get('date')!r}")
+        for k in ("city", "venue"):
+            if not str(r.get(k, "")).strip(): sys.exit(f"shows.json show {n}: {k} is missing")
+        if r.get("tickets") and not str(r["tickets"]).startswith("https://"): sys.exit(f"shows.json show {n}: tickets must be an https:// link")
+        if d >= today: keep.append((d, r))
+    keep.sort(key=lambda x: x[0])
+    if not keep:
+        print("Shows: none to come (dormant)")
+        return re.sub(r"<!--SHOWS-(NAV|LINK|SECTION)-->", "", html)
+    e = lambda v: _h.escape(str(v), quote=True)
+    TIX = '<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2.5"/></svg>'
+    ICO = lambda c, w: f'<svg class="{c}" aria-hidden="true" focusable="false"{w} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>'
+    li = []
+    for d, r in keep:
+        when = f"{d:%B} {d.day}, {d.year}"
+        where = e(r["venue"]) + (f' · {e(r["time"])}' if r.get("time") else "") + (f' · {e(r["note"])}' if r.get("note") else "")
+        btn = (f'<a class="rel-btn show-tix" href="{e(r["tickets"])}" target="_blank" rel="noopener noreferrer" aria-label="Tickets: {e(r["city"])}, {when}">{TIX}<span class="btn-word" aria-hidden="true">Tickets</span></a>' if r.get("tickets") else "")
+        li.append(f'<li class="show-row" data-date="{d}"><time class="show-date" datetime="{d}"><span class="show-mon">{d:%b}</span><span class="show-day">{d.day}</span><span class="sr-only"> {d.year}</span></time>'
+                  f'<span class="show-where"><span class="show-city">{e(r["city"])}</span><span class="show-venue">{where}</span></span>{btn}</li>')
+    ld = [{"@context": "https://schema.org", "@type": "MusicEvent", "name": "ash stu at " + r["venue"], "startDate": str(d), "eventStatus": "https://schema.org/EventScheduled",
+           "location": {"@type": "Place", "name": r["venue"], "address": r["city"]}, "performer": {"@type": "MusicGroup", "name": "ash stu", "url": "https://ashstu.art/"},
+           **({"offers": {"@type": "Offer", "url": r["tickets"]}} if r.get("tickets") else {})} for d, r in keep]
+    sec = ('<section class="section shows-section sec-fold" id="shows" aria-labelledby="shows-h">\n'
+           f'  <h2 class="section-h" id="shows-h">{ICO("section-ico", "")}Shows</h2>\n'
+           '  <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="shows-body" aria-label="Expand Shows"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Expand</span></button></div>\n'
+           '  <div class="section-inner" id="shows-body"><ul class="shows-list" role="list">' + "".join(li) + '</ul></div>\n'
+           # (a date that passes between builds leaves the page that day; with none left, the section and its buttons go too)
+           "  <script>(function(){var t=new Date(),p=function(n){return(n<10?'0':'')+n},d=t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate()),s=document.getElementById('shows');[].forEach.call(s.querySelectorAll('.show-row'),function(l){if(l.getAttribute('data-date')<d)l.remove()});if(!s.querySelector('.show-row')){s.remove();[].forEach.call(document.querySelectorAll('a[href=\"#shows\"]'),function(a){(a.parentNode.tagName=='LI'?a.parentNode:a).remove()})}})()</script>\n"
+           '  <script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + '</script>\n'
+           '</section>\n')
+    nav = f'    <li><a href="#shows">{ICO("nav-ico", " width=\"16\" height=\"16\"").replace("stroke-width=\"2.2\"", "stroke-width=\"2\"")}<span>Shows</span></a></li>'
+    print(f"Shows: {len(keep)} to come")
+    return html.replace("<!--SHOWS-NAV-->", nav).replace("<!--SHOWS-LINK-->", '  <a href="#shows">Shows</a>').replace("<!--SHOWS-SECTION-->", sec)
+html = _shows(html)
 # (the page's own <style> blocks in the stylesheet's layers: an unlayered rule would outrank every layered one)
 html = re.sub(r"(<style(?![^>]*\bid=)[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + _bucketize(_layerize_inline(minify_css(m.group(2)).replace('#\\#', '#_'))) + m.group(3), html, flags=re.S)
 

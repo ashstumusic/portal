@@ -31,7 +31,10 @@ ICON_V = hashlib.sha256(open(os.path.join(ROOT, 'favicon.svg'), 'rb').read()).he
 SITE = 'https://ashstu.art'
 ARTIST = 'ash stu'
 ARTIST_FULL = 'Ashton Stubblefield'
-GENRE = 'Outsider'
+GENRE = 'Outsider'   # (the songs' genre tag, as in their MP3s: music metadata, never part of the description below)
+# The one sentence that says what ash stu is, word for word on every page that describes the artist (owner, 2026-12-23: from the
+# press kit bio, "without 'outsider'"). CLAUDE.md quotes it; stress.py's pages check fails any page, tag or schema that drifts from it.
+CORE = 'ash stu is a singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton Stubblefield.'
 OUT = os.path.join(ROOT, 'lyrics')
 TODAY = datetime.date.today().isoformat()
 
@@ -266,7 +269,7 @@ ROBOTS_META = '<meta name="robots" content="index, follow, max-snippet:-1, max-i
 
 
 ARTIST_NODE = {'@type': ['MusicGroup', 'Person'], '@id': f'{SITE}/#artist', 'name': ARTIST,
-               'alternateName': ARTIST_FULL, 'url': f'{SITE}/', 'genre': GENRE}
+               'alternateName': ARTIST_FULL, 'url': f'{SITE}/', 'description': CORE}
 
 
 HOME_HTML = None
@@ -949,7 +952,7 @@ def main():
         return ', '.join(names[:-1]) + (' and ' if len(names) > 1 else '') + names[-1] if names else ''
     SECTION_PAGES = [
         ('press-kit', 'epk', 'Electronic Press Kit (EPK)', 'AboutPage',   # (a press kit is a page about the artist)
-         f'Electronic press kit (EPK) for {ARTIST}, outsider singer-songwriter from Guthrie, Oklahoma: songs, lyrics, fact sheet, photos, in one download{kit_mb}.',
+         f'Electronic press kit (EPK) for {ARTIST}, singer-songwriter from Guthrie, Oklahoma, formerly known as {ARTIST_FULL}: songs, lyrics, fact sheet, photos, in one download{kit_mb}.',
          ['<a href="/Images/press-kit/Ash%20Stu%20-%20Fact%20Sheet.txt">The EPK fact sheet</a>']),
         ('contact', 'contact', 'Contact', 'ContactPage',
          f'Contact {ARTIST} ({ARTIST_FULL}) for shows, press or anything else: ashstumusic@gmail.com.',
@@ -961,7 +964,7 @@ def main():
          f'Videos by {ARTIST}: {_join(video_names)}.',
          [f'<a href="/videos/{vslugs[n]}/">{esc(n)}</a>' for n in video_names if n in vslugs]),
         ('about', 'about', 'About', 'AboutPage',
-         f'About {ARTIST}: outsider singer-songwriter from Guthrie, Oklahoma, formerly known as {ARTIST_FULL}.',
+         CORE,
          []),
     ]
     sections_written = []
@@ -992,7 +995,7 @@ def main():
         ]}
         extra = (f'<meta name="section-hash" content="{digest}">\n'
                  f'<meta property="article:modified_time" content="{modified}">\n')
-        html = clone_page(title, description, url, card, f'{ARTIST} ({ARTIST_FULL}) - Outsider singer-songwriter from Guthrie, Oklahoma', jsonld,
+        html = clone_page(title, description, url, card, f'{ARTIST}, singer-songwriter from Guthrie, Oklahoma', jsonld,
                           extra + ('' if 'name="robots"' in (HOME_HTML or open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()) else ROBOTS_META),
                           sec_id, None, article, deep_meta='deep-section', og_type='website', early=sec_id, skip=('#' + sec_id, f'Skip to {name}'))
         if not html:
@@ -1046,7 +1049,7 @@ def main():
          'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(songs), 'itemListElement': [
              {'@type': 'ListItem', 'position': n + 1, 'url': f"{SITE}/lyrics/{s['slug']}/", 'name': s['title']} for n, s in enumerate(songs)]}}]}
     index_body = (f'<main>\n  <h1>{ARTIST} Lyrics</h1>\n  <p class="byline">Full lyrics to every released song by {ARTIST} '
-                  f'({ARTIST_FULL}), outsider singer-songwriter from Guthrie, Oklahoma.</p>\n' + '\n'.join(groups) + '\n</main>')
+                  f'({ARTIST_FULL}), singer-songwriter from Guthrie, Oklahoma.</p>\n' + '\n'.join(groups) + '\n</main>')
     # The all-songs index page (/lyrics/) is NOT published: the owner took it out of public view. Each song
     # still has its own page; they are found through the sitemap and each other's next/previous links.
     _idx = os.path.join(OUT, 'index.html')
@@ -1134,7 +1137,7 @@ def main():
             except OSError: pass
 
     lines = [f'# {ARTIST}', '',
-             f'> Official site of {ARTIST} ({ARTIST_FULL}), outsider singer-songwriter from Guthrie, Oklahoma. '
+             f'> {CORE} This is the official site. '
              'Every song\'s full lyrics are published here by the artist as plain HTML, one page per song.', '',
              'Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashstu.art/<word> opens that song.', '',
              '## Lyrics', '']
@@ -1148,7 +1151,8 @@ def main():
     if videos_written:
         lines += ['', '## Videos', ''] + [f'- [{n}]({u}): the video, with its words' for u, _, n in videos_written]
     if sections_written:
-        lines += ['', '## Sections', ''] + [f'- [{n}]({u})' for u, _, n in sections_written]
+        _sd = {nm: de for _, _, nm, _, de, _ in SECTION_PAGES}   # (each with its line: what it is and what to do there)
+        lines += ['', '## Sections', ''] + [f'- [{n}]({u}): {_sd[n]}' for u, _, n in sections_written]
     lines += ['', '## Site', '', f'- [Home]({SITE}/): music, videos, press kit and contact', f'- [Sitemap]({SITE}/sitemap.xml)', '']
     with open(os.path.join(ROOT, 'llms.txt'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines))

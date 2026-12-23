@@ -79,6 +79,38 @@ Video Files/Thumbnails/My New Video.webp  (optional - custom thumbnail)
 
 ---
 
+## Shows (dormant until you add one)
+
+`shows.json` at the repo root lists upcoming shows. While it is `[]`, or every
+date in it has passed, the page has no Shows section and no Shows button.
+Add a show, rebuild (`python3 build-fast.py && python3 scripts/prerender.py`) and push.
+A Shows section then appears after Videos, with a Shows button in the toolbar and
+the phone menu:
+
+```json
+[
+  {
+    "date": "2027-03-14",
+    "city": "Nashville, TN",
+    "venue": "The Basement",
+    "time": "8 PM",
+    "tickets": "https://example.com/tickets",
+    "note": "with Someone"
+  }
+]
+```
+
+- `date` (YYYY-MM-DD), `city` and `venue` are required. `time`, `tickets` (an
+  `https://` link, shown as a Tickets button) and `note` (for example "Sold out")
+  are optional.
+- Shows are sorted by date. A show leaves the page the day after its date,
+  without a rebuild. When none are left, the section and its buttons go too.
+- If anything in the file is mistyped, the build stops with a message naming
+  the show, so a broken row never reaches the live page.
+- Each show is also listed for search engines (schema.org MusicEvent).
+
+---
+
 ## Things that still need a real edit (not covered by this system)
 
 - **Site design/layout/styling** (colors, fonts, page sections themselves)

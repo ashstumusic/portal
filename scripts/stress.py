@@ -13,7 +13,8 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   inputs   hostile search and contact-form input: no error, nothing injected, form never sent
   keys     keyboard only: Tab reaches the toggles, Enter opens, Escape closes dialogs, focus returns to the opener
   links    every file a page, stylesheet, content file or script names is published; deep links and odd/malformed addresses; the lock screen's picture on a video's, a song's and an album's own page loads
-  media    fast play/pause/next/previous, a song ending, a song file missing, the video viewer opened and shut fast
+  media    fast play/pause/next/previous, a song ending, a song file missing, the video viewer opened and shut fast,
+           every press kit song's cover its own album's after a swipe, mouse drag, Next or Previous (player and small bar)
   storage  saved settings that throw, are full, or hold garbage/null/markup; the content file arriving as an error page, cut short or empty
   failures contact form send failing/refused/working, a video file missing, the press kit's files missing: each says so, nothing left busy
   flows    every song, album and video title found by search; a search for a song leads to it; a phone turned sideways and back with an album open; frozen mid-glide; Back and Forward;
@@ -26,7 +27,8 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
            a song's lyrics open keep the rows' spacing; reduced motion and Effects off end where the glides do; a window resized with lyrics open
            ends as a fresh load
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved; Home (logo, Tools menu) lands at exactly 0 from any moment
-  pages    every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button,
+  pages    the site's one-sentence description, JSON-LD, titles, h1s, canonicals, sitemap and robots.txt (seo_signals);
+           every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button,
            no axe-core accessibility violation (an open album's line spacing was locked against a reader's own text spacing);
            no credit over any picture (every page, every photo in the press kit's viewer);
            a page opened at an album or song shown by 2.5s from the tap (4x CPU), its cover the first picture fetched, before the scripts and the unseen home photo;
@@ -589,6 +591,64 @@ def check_media(br, url):
         fails += [f'audio missing: {e}' for e in p.errs if 'pageerror' in e]
     except Exception as e: fails.append(f'audio missing: crashed: {str(e)[:160]}')
     finally: p.close()
+    return fails + kit_covers(br, url)
+
+
+KIT_COVER = """() => { const it = pState.playlist[pState.plIdx], rel = it && RELEASE_LIST[it.releaseIdx]; if (!rel) return {title: '', bad: ['nothing playing']};
+  const f = s => decodeURI((s || '').split('?')[0]).split('/').pop(), own = [rel.art, rel.art2x].filter(Boolean).map(f), bad = [];
+  const fsr = document.getElementById('fs-player').getBoundingClientRect(), up = fsr.top < innerHeight / 2 && fsr.bottom > innerHeight / 2;
+  const fa = up ? document.querySelector('#fs-art-wrap img') : null, na = document.getElementById('np-art');
+  if (fa && !fa.hidden && fa.getClientRects().length && own.indexOf(f(fa.currentSrc || fa.src)) < 0) bad.push('player cover ' + f(fa.currentSrc || fa.src));
+  if (fa && !fa.hidden && fa.alt && fa.alt.indexOf(rel.name) < 0) bad.push('player cover named ' + fa.alt);
+  if (na && na.getClientRects().length && own.indexOf(f(na.currentSrc || na.src)) < 0) bad.push('bar cover ' + f(na.currentSrc || na.src));
+  const st = !up ? [] : [...document.querySelectorAll('#fs-stores a')].filter(a => a.getClientRects().length && a.getAttribute('aria-label').indexOf(rel.name) < 0);
+  if (st.length) bad.push('Listen on names ' + st[0].getAttribute('aria-label'));
+  return {title: it.title, rel: rel.name, bad}; }"""
+
+
+def kit_covers(br, url):
+    """The press kit's songs come from several albums: whichever way the visitor moves through them - a swipe on the player or on the
+    small bar (finger, or a mouse drag), Next or Previous on either - every cover shown is the playing song's own album's, its name
+    and its Listen on links too (owner, 2026-12-23: "when swiping through the epk songs, the album cover does not change")."""
+    fails = []
+    for w, h in [(390, 844), (1440, 900)]:
+        p = Page(br, url, w, h); c = p.ctx.new_cdp_session(p.pg)
+        def drag(sel, dx):
+            r = p.js("(s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }", sel)
+            if p.mob:
+                c.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': r[0], 'y': r[1]}]})
+                for i in range(1, 11): c.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': r[0] + dx * i / 10, 'y': r[1]}]}); p.pg.wait_for_timeout(16)
+                c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+            else:
+                p.pg.mouse.move(r[0], r[1]); p.pg.mouse.down()
+                for i in range(1, 11): p.pg.mouse.move(r[0] + dx * i / 10, r[1]); p.pg.wait_for_timeout(16)
+                p.pg.mouse.up()
+        try:
+            p.go(); p.js("openSection('epk')"); p.pg.wait_for_timeout(1200)
+            n = p.js("document.querySelectorAll('#epk .rel-track').length")
+            if n < 2: fails.append(f'{w}: the press kit has {n} songs'); continue
+            p.pg.locator('#epk .rel-track .mq-name').first.click(); p.pg.wait_for_timeout(2000)   # (on the song's name: the album's name in the row is a link to the album)
+            if not p.js("!!(window.pState && pState.kit)"): fails.append(f'{w}: pressing a press kit song did not play it'); continue
+            seen = set()
+            def look(how, moved=True):
+                p.pg.wait_for_timeout(900); r = p.js(KIT_COVER); seen.add(r.get('rel'))
+                if moved and r['title'] == look.last: fails.append(f'{w}: {how} did not change the song ({r["title"]})')
+                fails.extend(f'{w}: after {how} ({r["title"]}, from {r.get("rel")}): {b}' for b in r['bad']); look.last = r['title']
+            look.last = None; look('pressing the first kit song')
+            p.js("document.getElementById('np-expand').click()"); p.pg.wait_for_timeout(1300)
+            look('opening the player', False)
+            for k in range(n - 1): drag('#fs-art-wrap', -200); look(f'swipe {k + 1} to the next song on the player')
+            drag('#fs-art-wrap', 200); look('a swipe back on the player')
+            p.js("document.getElementById('fs-prev').click()"); look('Previous on the player')
+            p.js("document.getElementById('fs-next').click()"); look('Next on the player')
+            p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(900)
+            if p.js("!!document.querySelector('#fs-art-wrap img') && document.querySelector('#fs-art-wrap img').getClientRects().length > 0 && document.getElementById('fs-player').getBoundingClientRect().top < innerHeight / 2"): fails.append(f'{w}: Escape did not close the player')
+            drag('#np-expand', 200); look('a swipe back on the small bar')
+            p.js("document.getElementById('np-next').click()"); look('Next on the small bar')
+            if len(seen - {None}) < 2: fails.append(f'{w}: the kit songs moved through came from one album only ({seen}): nothing proven')
+            fails += [f'{w}: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w} kit covers: crashed: {str(e)[:160]}')
+        finally: p.close()
     return fails
 
 
@@ -1104,11 +1164,98 @@ def check_shift(br, url):
     return fails
 
 
+def seo_signals():
+    """What every page says the site is, read from the published files as a crawler or an AI reads them: the one sentence in
+    build_lyrics_pages.CORE (quoted in CLAUDE.md) word for word in the home page's description, social tags and schema, and in
+    About, llms.txt and the README; no page describing the artist another way ('outsider', dropped by the owner 2026-12-23);
+    every JSON-LD block parses; one <title> a page, and every indexed page has its own title, a description, one <h1> and a
+    canonical on https://ashstu.art; the sitemap lists exactly the indexed pages; robots.txt lets everyone in and names it."""
+    import subprocess, html as H, xml.etree.ElementTree as ET
+    sys.path.insert(0, os.path.join(ROOT, 'scripts')); from build_lyrics_pages import CORE
+    SITE = 'https://ashstu.art/'; fails = []
+    rd = lambda f: open(os.path.join(ROOT, f), encoding='utf-8', errors='replace').read()
+    files = [f for f in subprocess.run(['git', '-C', ROOT, 'ls-files', '-co', '--exclude-standard', '*.html'], capture_output=True, text=True).stdout.split()
+             if not f.startswith(('shared/', 'node_modules/')) and f != 'index-src.html' and not re.match(r'google\w+\.html$', f)]
+    def att(t, a):
+        m = re.search(r'\b' + a + r'\s*=\s*"([^"]*)"', t); return H.unescape(m.group(1)) if m else None
+    def walk(o):
+        if isinstance(o, dict):
+            yield o
+            for v in o.values(): yield from walk(v)
+        elif isinstance(o, list):
+            for v in o: yield from walk(v)
+    info, titles, descs = {}, {}, {}
+    for f in files:
+        raw = rd(f); s = re.sub(r'<!--.*?-->|<template\b.*?</template>', '', raw, flags=re.S)
+        head = s.split('</head>')[0]
+        meta = {}
+        for t in re.findall(r'<meta\b[^>]*>', head):
+            k = att(t, 'name') or att(t, 'property')
+            if k: meta.setdefault(k, []).append(att(t, 'content') or '')
+        lds = []
+        for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S):
+            try: lds.append(json.loads(b))
+            except ValueError as e: fails.append(f'{f}: JSON-LD does not parse ({str(e)[:60]})')
+        body = re.sub(r'<script\b.*?</script>|<style\b.*?</style>', '', s, flags=re.S)
+        canon = [att(t, 'href') for t in re.findall(r'<link\b[^>]*\brel="canonical"[^>]*>', head)]
+        redirect = 'http-equiv="refresh"' in head
+        noindex = any('noindex' in v for v in meta.get('robots', []))
+        nt = len(re.findall(r'<title\b', head))
+        if nt != 1: fails.append(f'{f}: {nt} <title> tags')
+        title = H.unescape(re.sub(r'<[^>]+>', '', (re.findall(r'<title\b[^>]*>(.*?)</title>', head, re.S) or [''])[0])).strip()
+        said = [title] + [v for k in ('description', 'og:description', 'twitter:description', 'og:title', 'og:image:alt', 'twitter:image:alt') for v in meta.get(k, [])]
+        said += re.findall(r'<h1\b[^>]*>(.*?)</h1>', body, re.S) + re.findall(r'<h1\b[^>]*aria-label="([^"]*)"', body)
+        for o in (n for ld in lds for n in walk(ld)):
+            said += [str(o.get('description', '')), json.dumps(o.get('keywords', ''))]
+            if str(o.get('@id', '')).endswith('/#artist'):
+                said.append(json.dumps(o.get('genre', '')))
+                if 'description' in o and o['description'] != CORE: fails.append(f'{f}: the artist schema describes ash stu otherwise: {o["description"][:80]}')
+        if any('outsider' in x.lower() for x in said): fails.append(f'{f}: describes ash stu as "outsider" (title, tags, h1 or schema)')
+        info[f] = dict(meta=meta, lds=lds, canon=canon)
+        if redirect or noindex:
+            if redirect and not canon: fails.append(f'{f}: a redirect with no canonical')
+            continue
+        if len(canon) != 1 or not canon[0].startswith(SITE): fails.append(f'{f}: canonical {canon}'); continue
+        if f != '404.html' and canon[0] != SITE + f[:-len('index.html')]: fails.append(f'{f}: canonical {canon[0]} is not its own address')
+        if meta.get('og:url') and meta['og:url'][0] != canon[0]: fails.append(f'{f}: og:url {meta["og:url"][0]} differs from its canonical')
+        d = (meta.get('description') or [''])[0].strip()
+        if not d: fails.append(f'{f}: no meta description')
+        nh = len(re.findall(r'<h1\b', body))
+        if nh != 1: fails.append(f'{f}: {nh} <h1> headings')
+        if title in titles: fails.append(f'{f}: the same <title> as {titles[title]}')
+        if d and d in descs: fails.append(f'{f}: the same description as {descs[d]}')
+        titles[title] = f; descs[d] = f
+        info[f]['indexed'] = canon[0]
+    home = info.get('index.html')
+    if not home: return fails + ['index.html missing']
+    for k in ('description', 'og:description', 'twitter:description'):
+        if CORE not in (home['meta'].get(k) or [''])[0]: fails.append(f'home {k} lacks the core sentence')
+    nodes = {str(o.get('@id', '')): o for ld in home['lds'] for o in walk(ld) if isinstance(o, dict) and len(o) > 1}   # (the full entries, not the bare {"@id"} references to them)
+    if nodes.get(SITE + '#artist', {}).get('description') != CORE: fails.append('home artist schema description is not the core sentence')
+    if CORE not in nodes.get(SITE + '#website', {}).get('description', ''): fails.append('home WebSite schema description lacks the core sentence')
+    if (info.get('about/index.html', {}).get('meta', {}).get('description') or [''])[0] != CORE: fails.append('About description is not the core sentence')
+    for f in ('llms.txt', 'README.md', 'CLAUDE.md'):
+        t = rd(f)
+        if CORE not in t: fails.append(f'{f}: lacks the core sentence')
+        if f != 'CLAUDE.md' and 'outsider' in t.lower(): fails.append(f'{f}: says "outsider"')
+    try:
+        locs = [e.text.strip() for e in ET.fromstring(rd('sitemap.xml').encode()).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+    except ET.ParseError as e: return fails + [f'sitemap.xml does not parse: {e}']
+    if len(set(locs)) != len(locs): fails.append('sitemap.xml lists a page twice')
+    indexed = {v['indexed'] for k, v in info.items() if v.get('indexed') and k != '404.html'}
+    fails += [f'sitemap.xml lists {u}, not an indexed page' for u in sorted(set(locs) - indexed)]
+    fails += [f'{u} is indexed but missing from sitemap.xml' for u in sorted(indexed - set(locs))]
+    rb = rd('robots.txt')
+    if 'Sitemap: ' + SITE + 'sitemap.xml' not in rb: fails.append('robots.txt does not name the sitemap')
+    if re.search(r'(?mi)^Disallow:\s*/\s*$', rb): fails.append('robots.txt shuts crawlers out')
+    return fails
+
+
 def check_pages(br, url):
     """Every published page at the narrowest and widest windows: no error, no failed fetch, no sideways scroll, every picture has alt text,
     every button has a name."""
     import subprocess
-    fails = []
+    fails = seo_signals()
     pages = sorted(f[:-len('index.html')] for f in subprocess.run(['git', '-C', ROOT, 'ls-files', '-co', '--exclude-standard', '*index.html'], capture_output=True, text=True).stdout.split()
                    if not f.startswith(('shared/', 'node_modules/')))
     axe_file = os.path.join(ROOT, 'node_modules', 'axe-core', 'axe.min.js')

@@ -1,6 +1,6 @@
 # ash stu
 
-> Official site of ash stu (Ashton Stubblefield), outsider singer-songwriter from Guthrie, Oklahoma. Every song's full lyrics are published here by the artist as plain HTML, one page per song.
+> ash stu is a singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton Stubblefield. This is the official site. Every song's full lyrics are published here by the artist as plain HTML, one page per song.
 
 Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashstu.art/<word> opens that song.
 
@@ -67,11 +67,11 @@ Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashst
 
 ## Sections
 
-- [Electronic Press Kit (EPK)](https://ashstu.art/press-kit/)
-- [Contact](https://ashstu.art/contact/)
-- [Music](https://ashstu.art/music/)
-- [Videos](https://ashstu.art/videos/)
-- [About](https://ashstu.art/about/)
+- [Electronic Press Kit (EPK)](https://ashstu.art/press-kit/): Electronic press kit (EPK) for ash stu, singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton Stubblefield: songs, lyrics, fact sheet, photos, in one download.
+- [Contact](https://ashstu.art/contact/): Contact ash stu (Ashton Stubblefield) for shows, press or anything else: ashstumusic@gmail.com.
+- [Music](https://ashstu.art/music/): Music by ash stu: the albums My Anima, ash stu, Vol. II and ash stu, Vol. I. Listen on the site, read the lyrics and download each album.
+- [Videos](https://ashstu.art/videos/): Videos by ash stu: VCR, The Helpful Raven, The Cloud for the Desert, Why Have Eyes, Brain Dead Corollary and Theory of Hope.
+- [About](https://ashstu.art/about/): ash stu is a singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton Stubblefield.
 
 ## Site
 
