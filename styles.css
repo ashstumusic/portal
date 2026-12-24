@@ -1065,7 +1065,7 @@ body.player-active { padding-bottom: 68px; }
   flex: 1; height: 100%; background: rgba(8,76,97,.24);
   position: relative; cursor: pointer; touch-action: none;
 }
-#np-fill { height: 100%; background: var(--player-ink); width: 100%; transform: scaleX(0); transform-origin: 0 50%; transition: transform .15s linear; will-change: transform; pointer-events: none; }
+#np-fill { height: 100%; background: var(--player-ink); width: 100%; transform: scaleX(0); transform-origin: 0 50%; will-change: transform; pointer-events: none; }
 /* Seek thumb: a visible grab dot riding the playhead. The element is a
    full-track-width rail, so translateX(n%) of its own width lands the dot
    at n% of the track - same transform-only write that drives the fill,
@@ -1084,15 +1084,13 @@ body.player-active { padding-bottom: 68px; }
   background: var(--player-ink);
   box-shadow: 0 1px 4px rgba(0,0,0,.35);
 }
-/* match each bar's fill transition so dot and fill move as one */
- #np-bar-track .seek-thumb { transition: transform .15s linear; }
-.fs-bar .seek-thumb { transition: transform .15s linear; }
+/* NO GLIDE BETWEEN TIMES (owner, 2026-12-24, iPhone screen recording: the dot flickered back and forth while a song
+   played). Each time update started a .15s transform glide, and an iPhone draws the first frames of a glide on a
+   translateX(n%) from the wrong place: the dot sat far behind for ~4 frames, four times a second. Fill and dot now
+   take each place as written (a quarter second apart, half a pixel or less), so they also always move as one. */
 .fs-bar .seek-thumb::before { width: 18px; height: 18px; box-shadow: 0 0 0 2px rgba(250,252,252,.6), 0 1px 4px rgba(0,0,0,.35); box-shadow: 0 0 0 2px rgb(from var(--cream) r g b / .6), 0 1px 4px rgba(0,0,0,.35); }
 /* While scrubbing (.seeking set on pointerdown, cleared on release):
-   fill + thumb stick to the finger with zero transition lag, and the
-   dot swells like the volume slider's thumb does on hover. */
-.np-bar-track.seeking #np-fill, .fs-bar.seeking .fs-fill,
-.np-bar-track.seeking .seek-thumb, .fs-bar.seeking .seek-thumb { transition: none; }
+   the dot swells like the volume slider's thumb does on hover. */
 .seeking .seek-thumb::before { transform: translate(-50%, -50%) scale(1.3); }
 .np-left {
   display: flex; align-items: center; gap: .65rem;
@@ -2081,7 +2079,7 @@ html.fs-locked, html.fs-locked body { overflow: hidden; }
 .fs-fill {
   height: 100%; background: var(--player-ink); width: 100%;
   transform: scaleX(0); transform-origin: 0 50%;
-  border-radius: 4px; transition: transform .15s linear;
+  border-radius: 4px;
   will-change: transform;
   pointer-events: none;
 }

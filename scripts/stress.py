@@ -14,7 +14,8 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   keys     keyboard only: Tab reaches the toggles, Enter opens, Escape closes dialogs, focus returns to the opener
   links    every file a page, stylesheet, content file or script names is published; deep links and odd/malformed addresses; the lock screen's picture on a video's, a song's and an album's own page loads
   media    fast play/pause/next/previous, a song ending, a song file missing, the video viewer opened and shut fast,
-           every press kit song's cover its own album's after a swipe, mouse drag, Next or Previous (player and small bar)
+           every press kit song's cover its own album's after a swipe, mouse drag, Next or Previous (player and small bar),
+           the progress dot and line on the small bar and in the player follow the song on every frame with no glide
   storage  saved settings that throw, are full, or hold garbage/null/markup; the content file arriving as an error page, cut short or empty
   failures contact form send failing/refused/working, a video file missing, the press kit's files missing: each says so, nothing left busy
   flows    every song, album and video title found by search; a search for a song leads to it; a phone turned sideways and back with an album open; frozen mid-glide; Back and Forward;
@@ -591,7 +592,45 @@ def check_media(br, url):
         fails += [f'audio missing: {e}' for e in p.errs if 'pageerror' in e]
     except Exception as e: fails.append(f'audio missing: crashed: {str(e)[:160]}')
     finally: p.close()
-    return fails + kit_covers(br, url)
+    return fails + kit_covers(br, url) + seek_dot(br, url)
+
+
+SEEK_DOT = """(ids) => new Promise(done => { const a = document.getElementById('np-audio'), bad = [];
+  for (const id of [ids[0], ids[1]]) { const e = document.getElementById(id), cs = getComputedStyle(e), pr = cs.transitionProperty.split(','), du = cs.transitionDuration.split(',');
+    pr.forEach((q, i) => { q = q.trim(); if ((q === 'transform' || q === 'all') && parseFloat(du[i % du.length]) > 0) bad.push('#' + id + ' glides (' + q + ' ' + du[i % du.length].trim() + ')'); }); }
+  const t = document.getElementById(ids[0]), f = document.getElementById(ids[1]); let n = 0, last = null, worst = 0, back = 0, fworst = 0;
+  const step = () => { const w = t.offsetWidth, d = a.duration, x = new DOMMatrix(getComputedStyle(t).transform).m41, sx = new DOMMatrix(getComputedStyle(f).transform).a;
+    if (d && w) { const want = a.currentTime / d * w, slack = w * .35 / d + 1; worst = Math.max(worst, Math.abs(x - want) - slack); fworst = Math.max(fworst, Math.abs(sx * f.offsetWidth - x / w * f.offsetWidth));
+      if (last !== null && x < last - .5) back = Math.max(back, last - x); last = x; }
+    if (++n < 150) requestAnimationFrame(step); else {
+      if (a.paused) bad.push('the song stopped while watching');
+      if (worst > 0) bad.push('#' + ids[0] + ' strays ' + worst.toFixed(1) + 'px from where the song is');
+      if (back > 0) bad.push('#' + ids[0] + ' jumped back ' + back.toFixed(1) + 'px while playing');
+      if (fworst > 1) bad.push('#' + ids[1] + ' and its dot part by ' + fworst.toFixed(1) + 'px');
+      done(bad); } };
+  requestAnimationFrame(step); })"""
+
+
+def seek_dot(br, url):
+    """While a song plays, the progress dot and line on the small bar and in the full player sit where the song is on every
+    frame, never jump back, and take each place as written: an iPhone drew each .15s glide's first frames on the dot's
+    translateX(n%) from the wrong place, so it flickered four times a second (owner, 2026-12-24, screen recording)."""
+    fails = []
+    for w, h in [(390, 844), (1440, 900)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go(); p.js("openSection('music')"); p.pg.wait_for_timeout(900)
+            p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 1800)
+            p.press('#music .rel-card.tracks-open .rel-track', 2500)
+            if p.js("document.getElementById('np-audio').paused"): fails.append(f'{w}: pressing a song did not play it'); continue
+            p.js("(() => { const a = document.getElementById('np-audio'); a.muted = true; a.currentTime = a.duration * .4; })()"); p.pg.wait_for_timeout(1200)
+            fails += [f'{w} small bar: {b}' for b in p.js(SEEK_DOT, ['np-thumb', 'np-fill'])]
+            p.js("document.getElementById('np-expand').click()"); p.pg.wait_for_timeout(1300)
+            fails += [f'{w} player: {b}' for b in p.js(SEEK_DOT, ['fs-thumb', 'fs-fill'])]
+            fails += [f'{w}: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w}: {str(e)[:200]}')
+        finally: p.close()
+    return fails
 
 
 KIT_COVER = """() => { const it = pState.playlist[pState.plIdx], rel = it && RELEASE_LIST[it.releaseIdx]; if (!rel) return {title: '', bad: ['nothing playing']};
