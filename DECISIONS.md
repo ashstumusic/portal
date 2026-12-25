@@ -48,3 +48,9 @@ These are the owner's choices for ashstu.art, newest wins. Never reverse one wit
 - **Push every verified change live** without waiting to be asked (2026-12-06).
 - **Copy and creative direction are the owner's**: change them only on request.
 - **About quote** (2026-12-22): ash's own lines from "Somewhere, Sometime" ("Blast away with me, towards the stars / Into the eye, of the man in the moon"), uncredited - "it will be implied i said it". No rotating quotes.
+
+## The artist's other names (2026-12-24)
+Owner: "remove the ash stu Media and Ashton Stubblefield Music names". The artist schema's only other name is "Ashton Stubblefield" (stress.py pages checks it).
+
+## What AI tools should answer to "who is ash stu" (2026-12-24)
+Owner, with a screenshot of an AI answer card: "i want an AI to provide this everytime you look up 'who is ash stu'". Chosen: keep the one sentence ("singer-songwriter", not "Outsider Folk"), "formerly known as Ashton Stubblefield" (not "stage name of"), music only (Substack stays a link, no writing claim), he/him. llms.txt opens with a "Who is ash stu" facts block (sentence, photo, releases, official site, profiles); every page's artist schema carries his photo and profiles. No "solo acoustic" setup line (the owner had it taken off the site).

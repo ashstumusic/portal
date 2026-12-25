@@ -1249,6 +1249,8 @@ def seo_signals():
             if str(o.get('@id', '')).endswith('/#artist'):
                 said.append(json.dumps(o.get('genre', '')))
                 if 'description' in o and o['description'] != CORE: fails.append(f'{f}: the artist schema describes ash stu otherwise: {o["description"][:80]}')
+                if len(o) > 1 and not (o.get('image') and o.get('sameAs')): fails.append(f'{f}: the artist schema lacks his photo or official profiles')   # (owner, 2026-12-24: every AI answer shows who he is)
+                if 'alternateName' in o and o['alternateName'] not in (['Ashton Stubblefield'], 'Ashton Stubblefield'): fails.append(f'{f}: the artist schema names ash stu otherwise: {o["alternateName"]}')   # (owner, 2026-12-24: only the former name)
         if any('outsider' in x.lower() for x in said): fails.append(f'{f}: describes ash stu as "outsider" (title, tags, h1 or schema)')
         info[f] = dict(meta=meta, lds=lds, canon=canon)
         if redirect or noindex:
@@ -1277,6 +1279,9 @@ def seo_signals():
         t = rd(f)
         if CORE not in t: fails.append(f'{f}: lacks the core sentence')
         if f != 'CLAUDE.md' and 'outsider' in t.lower(): fails.append(f'{f}: says "outsider"')
+    _w = rd('llms.txt').split('## Who is ash stu', 1)
+    if len(_w) < 2 or CORE not in _w[1][:400] or 'Official site: https://ashstu.art/' not in _w[1] or '### Releases' not in _w[1] or '### Official profiles' not in _w[1]:
+        fails.append('llms.txt: the "Who is ash stu" facts (sentence, official site, releases, profiles) are missing')
     try:
         locs = [e.text.strip() for e in ET.fromstring(rd('sitemap.xml').encode()).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
     except ET.ParseError as e: return fails + [f'sitemap.xml does not parse: {e}']
