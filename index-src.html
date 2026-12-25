@@ -1335,16 +1335,6 @@ card was restyled a second time - about a third of a song page's start-up work -
 })();
 var _navToggle = document.getElementById('nav-toggle');
 var _navDrawer = document.getElementById('nav-drawer');
-var _navDebounce = 0;
-function toggleNav() {
-var now = Date.now();
-if (now - _navDebounce < 200) return;
-_navDebounce = now;
-var open = _navDrawer.classList.toggle('open');
-_navToggle.setAttribute('aria-expanded', open);
-_navDrawer.setAttribute('aria-hidden', !open);
-_navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-}
 function closeNav() {
 _navDrawer.classList.remove('open');
 _navDrawer.setAttribute('aria-hidden', 'true');
@@ -1612,10 +1602,6 @@ document.addEventListener('click', function(e) {
   var ri = albumIdxOf(a.getAttribute('href')); if (ri < 0) return;
   if (goAlbum(ri)) e.preventDefault();
 });
-function npTrackLabel() {
-if (pState.releaseIdx >= 0 && RELEASE_LIST[pState.releaseIdx] && RELEASE_LIST[pState.releaseIdx].type === 'Single') return '';
-return (pState.plIdx >= 0 ? (pState.plIdx + 1) + '. ' : '') ;
-}
 var _npMarqueeToken = 0;
 var _npMarqueeTokens = new WeakMap();
 function npMarquee(el) {
@@ -3917,7 +3903,6 @@ function kitDocKind(title) { return /promise|privacy/i.test(title) ? 'PRIVACY' :
 /* (the words at the top right of a document, over its web address: what it is. Owner, 2026-12-10: "update the header, the bit above the web link, PRIVACY" - it now names the promise by its title) */
 function kitDocLabel(title, D) { if (kitDocKind(title) === 'PRIVACY') return 'PRIVACY & SAFETY'; if (D && D.lyric && D.blocks && D.blocks[0] && D.blocks[0].t === 'from') return 'LYRICS'; return 'PRESS KIT'; }   /* (one song's own sheet, downloaded beside the song, says LYRICS: it is not part of the press kit - 2026-12-11) */
 /* (and the page footers name it short too: "Privacy & Safety" - owner, 2026-12-10, "shorten the official title in the header and footer just privacy and safety") */
-function kitFootTitle(title) { return kitDocKind(title) === 'PRIVACY' ? 'Privacy & Safety' : kitFormalTitle(title); }
 function kitFormalTitle(title) { return kitDocKind(title) === 'PRIVACY' ? String(title).replace(/^my\s+/i, '') : title; }
 // The stacked logo drawn as a picture, for Word: the same letters, colours and spacing as the PDF's. -> { png, w, h } in points
 // THE LOGO'S LETTERS (owner, 2026-12-07: "make the letters on the corporate logo the more rounded font from the name on the back
@@ -4402,18 +4387,6 @@ function kitM4a(ab) {
   });
 }
 function kitAudio(u8, to, tag) { return kitDecode(u8).then(function(ab) { return to === 'm4a' ? kitM4a(ab) : kitWav(ab, tag); }); }
-function kitJpeg(u8) {
-  return new Promise(function(ok, no) {
-    var url = URL.createObjectURL(new Blob([u8], { type: 'image/png' })), im = new Image();
-    im.onload = function() {
-      var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
-      var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0); URL.revokeObjectURL(url);
-      cv.toBlob(function(b) { if (!b) return no(); b.arrayBuffer().then(function(x) { ok(new Uint8Array(x)); }, no); }, 'image/jpeg', .95);
-    };
-    im.onerror = function() { URL.revokeObjectURL(url); no(); };
-    im.src = url;
-  });
-}
 var _m4aOk = null;
 function kitCanM4a() {
   if (_m4aOk) return _m4aOk;
@@ -5376,18 +5349,6 @@ var setMore = function(open) {
 setMore(false); card._setMore = setMore;
 var _rb = card.querySelector('.rel-btns'); _rb.insertBefore(more, _rb.firstChild);   /* (Show first, then Download: owner's request; same order for the keyboard) */
 more.addEventListener('click', function(e) { e.stopPropagation(); setMore(card.classList.contains('kit-collapsed')); });
-/* THE KIT AS ONE LIST (owner, 2026-12-04: "make the navigation be restricted to the epk when controlling an epk track, for
-   instance going next just goes to the next track number in the epk. allow one file type to go to another file type. all
-   just files within the same media player"). The kit's files in the order of its rows - songs, live videos, photos,
-   documents. Previous and Next in whichever player is showing one of them go to the file before or after it in this
-   list, whatever its kind: the player on screen closes and the next file's opens. After the last file comes the first. */
-function kitRing() {
-  var r = songs.map(function(x, i) { return { k: 'song', i: i }; });
-  [].forEach.call(card.querySelectorAll('.epk-video'), function(el) { r.push({ k: 'video', el: el }); });
-  [].forEach.call(card.querySelectorAll('.epk-gallery > .epk-shot'), function(el) { r.push({ k: 'photo', el: el }); });
-  [].forEach.call(card.querySelectorAll('.epk-sheet-row .epk-doc-link'), function(el) { r.push({ k: 'doc', el: el }); });
-  return r;
-}
 function kitVideoOf(el) { return VIDEO_LIST.filter(function(x) { return x.title === el.dataset.video; })[0]; }
 /* THE MEDIA PLAYER'S CONTROLLER (owner, 2026-12-04: "make the mediaplayer a fully fleshed out coded independent interface
    that can read and play any filetype"). One object, MediaPlayer, owns the list of files on show and moves through it;
@@ -5451,12 +5412,15 @@ MediaPlayer.onClose(function() { if (_lbOpen) closeLightbox(); });
 MediaPlayer.onClose(function() { if (_kpdlg && _kpdlg.open) _kpdlg.close(); });
 MediaPlayer.onClose(function(n) { if (_kdlg && _kdlg.open && n.kind !== 'file') _kdlg.close(); });
 MediaPlayer.onClose(function(n) { if (n.kind !== 'song' && !npAudio.paused) { npAudio.pause(); npSetPlaying(false); } });
-/* The press kit hands the player its files, in the order of its rows. */
+/* THE KIT AS ONE LIST (owner, 2026-12-04: "make the navigation be restricted to the epk when controlling an epk track, for
+   instance going next just goes to the next track number in the epk. allow one file type to go to another file type. all
+   just files within the same media player"). The press kit hands the player its files in the order of its rows; Previous
+   and Next go to the file before or after, whatever its kind, and after the last file comes the first. */
 MediaPlayer.use(function() {
   var shots = [].slice.call(card.querySelectorAll('.epk-gallery > .epk-shot')), l = [];
   [].forEach.call(card.querySelectorAll('.epk-sheet-row .epk-doc-link'), function(el) {   /* (the documents first, as on the page) */
     var go = function() { kitDoc(el.dataset.doc, el.dataset.name, el); return true; };
-    l.push({ kind: MediaPlayer.kindOf(el.dataset.name) === 'file' ? 'doc' : 'doc', is: function(r) { return r === el; }, stay: go, open: go }); });
+    l.push({ kind: 'doc', is: function(r) { return r === el; }, stay: go, open: go }); });
   songs.forEach(function(x, i) { l.push({ kind: 'song', is: function(r) { return r === i; }, stay: function() { playKit(i); return true; }, open: function() { playKit(i); } }); });
   [].forEach.call(card.querySelectorAll('.epk-video'), function(el) { var v = kitVideoOf(el); if (!v) return;
     l.push({ kind: 'video', is: function(r) { return r === v; }, stay: function() { if (!_lbOpen) return false; _lbIdx = VIDEO_LIST.indexOf(v); _lbShow(_lbIdx); return true; }, open: function() { openLightbox(v, true, true); } }); });

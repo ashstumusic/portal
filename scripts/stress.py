@@ -10,11 +10,12 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   layout   no sideways scroll; toolbar buttons and logo inside the bar; first screen shows the name and Listen; a resize storm mid-glide
   hammer   rapid repeated presses on every kind of toggle and toolbar pop-up: state, labels and layout end consistent, nothing left behind
   network  data, stylesheet, scripts, fonts or images failing or slow; the connection lost after loading: errors said, presses not lost
-  inputs   hostile search and contact-form input: no error, nothing injected, form never sent
+  inputs   hostile search and contact-form input: no error, nothing injected, form never sent; shows.json (dormant): mistakes stop
+           the build, a filled list renders escaped and named at 320 and 1440px, past dates and an empty list leave no trace
   keys     keyboard only: Tab reaches the toggles, Enter opens, Escape closes dialogs, focus returns to the opener
   links    every file a page, stylesheet, content file or script names is published; deep links and odd/malformed addresses; the lock screen's picture on a video's, a song's and an album's own page loads
   media    fast play/pause/next/previous, a song ending, a song file missing, the video viewer opened and shut fast,
-           every press kit song's cover its own album's after a swipe, mouse drag, Next or Previous (player and small bar),
+           every press kit song's cover its own album's after a swipe, mouse drag, Next or Previous (player, small bar, lock screen),
            the progress dot and line on the small bar and in the player follow the song on every frame with no glide
   storage  saved settings that throw, are full, or hold garbage/null/markup; the content file arriving as an error page, cut short or empty
   failures contact form send failing/refused/working, a video file missing, the press kit's files missing: each says so, nothing left busy
@@ -28,7 +29,7 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
            a song's lyrics open keep the rows' spacing; reduced motion and Effects off end where the glides do; a window resized with lyrics open
            ends as a fresh load
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved; Home (logo, Tools menu) lands at exactly 0 from any moment
-  pages    the site's one-sentence description, JSON-LD, titles, h1s, canonicals, sitemap and robots.txt (seo_signals);
+  pages    no function nothing calls; the site's one-sentence description, JSON-LD, titles, h1s, canonicals, sitemap and robots.txt (seo_signals);
            every published page at 320 and 2560px: no error or failed fetch, no sideways scroll, alt on every picture, a name on every button,
            no axe-core accessibility violation (an open album's line spacing was locked against a reader's own text spacing);
            no credit over any picture (every page, every photo in the press kit's viewer);
@@ -365,6 +366,91 @@ def check_network(br, url):
     return fails
 
 
+def _shows_fn():
+    """build-fast.py's own _shows(), run on its own: the Shows section is dormant on the live page, so the check builds one."""
+    import ast, types
+    src = open(os.path.join(ROOT, 'build-fast.py'), encoding='utf-8').read()
+    fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == '_shows')
+    ns = {'json': json, 'sys': sys, 're': re}; exec(compile(ast.Module([fn], []), 'build-fast.py', 'exec'), ns)
+    return ns['_shows']
+
+
+def shows_check(br, url):
+    """Shows (owner, 2026-12-23: "make it dormant for now"): a mistyped show stops the build with its reason; a list of shows
+    renders every coming one escaped, dated and named, with no error, nothing wider than a phone, and the menu's Shows links;
+    a show whose day has passed is gone; no shows leaves no section, button or link behind."""
+    import datetime, tempfile
+    fails, fn = [], _shows_fn()
+    tpl = '<ul><!--SHOWS-NAV--></ul><nav><!--SHOWS-LINK--></nav><!--SHOWS-SECTION-->'
+    d = lambda n: str(datetime.date.today() + datetime.timedelta(days=n))
+    def run(rows):
+        here = os.getcwd(); tmp = tempfile.mkdtemp()
+        try:
+            os.chdir(tmp)
+            if rows is not None: open('shows.json', 'w').write(rows if isinstance(rows, str) else json.dumps(rows))
+            return fn(tpl)
+        finally: os.chdir(here)
+    for why, rows in [('not a list', {'date': d(3)}), ('not JSON', '[{'), ('a date that is no date', [{'date': '2027-02-30', 'city': 'a', 'venue': 'b'}]),
+                      ('no venue', [{'date': d(3), 'city': 'a'}]), ('a blank city', [{'date': d(3), 'city': '  ', 'venue': 'b'}]),
+                      ('tickets not https', [{'date': d(3), 'city': 'a', 'venue': 'b', 'tickets': 'javascript:alert(1)'}]),
+                      ('an unknown field', [{'date': d(3), 'city': 'a', 'venue': 'b', 'price': 5}]), ('a show that is not an object', ['x'])]:
+        try: run(rows); fails.append(f'shows.json with {why} built anyway')
+        except SystemExit: pass
+        except Exception as e: fails.append(f'shows.json with {why}: crashed instead of saying why ({type(e).__name__})')
+    for why, rows in [('missing', None), ('empty', []), ('only past shows', [{'date': d(-1), 'city': 'a', 'venue': 'b'}])]:
+        out = run(rows)
+        if out != '<ul></ul><nav></nav>': fails.append(f'shows.json {why}: left {out[:80]!r}')
+    evil = '<img src=x onerror="window.__pwned=1">'
+    rows = [{'date': d(40), 'city': 'Tulsa, OK', 'venue': 'The Vanguard', 'time': '8 pm', 'tickets': 'https://example.com/t?a=1&b=2', 'note': 'all ages'},
+            {'date': d(2), 'city': evil, 'venue': 'Caf\u00e9 "Quotes" & Co', 'note': 'x' * 300}, {'date': d(-3), 'city': 'Gone', 'venue': 'Past'}]
+    try: out = run(rows)
+    except SystemExit as e: return fails + [f'a good shows.json stopped the build: {e}']
+    sec = re.search(r'<section.*</section>', out, re.S)
+    if not sec: return fails + ['a good shows.json made no Shows section']
+    for ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', out, re.S):
+        try: ev = json.loads(ld)
+        except ValueError as e: fails.append(f'the shows schema does not parse: {e}'); continue
+        if [x['startDate'] for x in ev] != [d(2), d(40)]: fails.append(f'the shows schema lists {[x["startDate"] for x in ev]}, not the coming shows in order')
+    yday = f'<li class="show-row" data-date="{d(-1)}"><span class="show-city">Yesterday</span></li>'   # (a show that passed after the build)
+    navli, link = re.match(r'<ul>(.*?)</ul><nav>(.*?)</nav>', out, re.S).groups()
+    home = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    def page_with(section):
+        h = re.sub(r'(<li><a href="#videos".*?</li>)', lambda m: m.group(1) + navli, home, count=1, flags=re.S)
+        h = h.replace('<a href="#videos">Videos</a>', '<a href="#videos">Videos</a>' + link, 1)
+        return h.replace('<section class="bio-section" id="about"', section + '<section class="bio-section" id="about"', 1)
+    full = page_with(sec.group(0).replace('role="list">', 'role="list">' + yday, 1))
+    none_left = page_with(re.sub(r'<li class="show-row".*?</li>', '', sec.group(0), flags=re.S).replace('role="list">', 'role="list">' + yday, 1))
+    for w, h in [(320, 700), (1440, 900)]:
+        for which, body in (('coming', full), ('passed', none_left)):
+            p = Page(br, url, w, h)
+            try:
+                p.pg.route(url, lambda r, _q, b=body: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=b))
+                p.go()
+                if which == 'passed':
+                    if p.js("!!document.getElementById('shows') || !!document.querySelector('a[href=\"#shows\"]')"): fails.append(f'shows {w}: a page built before its last show passed still shows the section or a Shows link')
+                else:
+                    links = p.js("document.querySelectorAll('a[href=\"#shows\"]').length")
+                    if links < 2: fails.append(f'shows {w}: {links} Shows links (toolbar and menu)')
+                    p.press('#shows .sec-toggle', 1400)
+                    r = p.js("""() => { const s = document.getElementById('shows'), rows = [...s.querySelectorAll('.show-row')], bad = [];
+                      if (s.querySelector('.sec-toggle').getAttribute('aria-expanded') !== 'true') bad.push('Expand did not open Shows');
+                      if (window.__pwned) bad.push('a show name ran as markup');
+                      if (rows.length !== 2) bad.push(rows.length + ' rows, not the 2 coming shows');
+                      const sw = document.documentElement.scrollWidth; if (sw > innerWidth) bad.push('the page is ' + sw + 'px wide');
+                      rows.forEach(r => { const b = r.getBoundingClientRect(); if (b.right > innerWidth + .5 || b.left < -.5 || !b.height) bad.push('a row is off the screen or empty'); });
+                      const tix = s.querySelector('.show-tix'), b = tix.getBoundingClientRect();
+                      if (!tix.getAttribute('aria-label') || !tix.querySelector('svg') || !tix.textContent.trim()) bad.push('Tickets lacks a picture, word or name');
+                      if (innerWidth < 768 && (b.width < 44 || b.height < 44)) bad.push('Tickets is ' + Math.round(b.width) + 'x' + Math.round(b.height) + 'px');
+                      if (tix.getAttribute('href') !== 'https://example.com/t?a=1&b=2') bad.push('Tickets goes to ' + tix.getAttribute('href'));
+                      if ((s.querySelector('.show-city') || {}).textContent.indexOf('<img') < 0) bad.push('a show name was not shown as written');
+                      return bad; }""")
+                    fails += [f'shows {w}: {b}' for b in r]
+                fails += [f'shows {w} {which}: {e}' for e in p.errs]
+            except Exception as e: fails.append(f'shows {w} {which}: {str(e)[:200]}')
+            finally: p.close()
+    return fails
+
+
 def check_inputs(br, url):
     fails = []
     hostile = ['', ' ', 'a' * 5000, '(.*[', '\\', '<img src=x onerror="window.__pwned=1">', '"><script>window.__pwned=1</script>', '${7*7}{{7*7}}',
@@ -398,7 +484,7 @@ def check_inputs(br, url):
             fails += [f'{w}: {e}' for e in p.js(STATE) if 'sideways' in e]
         except Exception as e: fails.append(f'{w}: crashed: {str(e)[:160]}')
         finally: p.close()
-    return fails
+    return fails + shows_check(br, url)
 
 
 def check_keys(br, url):
@@ -642,6 +728,10 @@ KIT_COVER = """() => { const it = pState.playlist[pState.plIdx], rel = it && REL
   if (na && na.getClientRects().length && own.indexOf(f(na.currentSrc || na.src)) < 0) bad.push('bar cover ' + f(na.currentSrc || na.src));
   const st = !up ? [] : [...document.querySelectorAll('#fs-stores a')].filter(a => a.getClientRects().length && a.getAttribute('aria-label').indexOf(rel.name) < 0);
   if (st.length) bad.push('Listen on names ' + st[0].getAttribute('aria-label'));
+  const al = document.getElementById('np-album'); if (al && al.textContent.trim() !== rel.name) bad.push('bar album name ' + al.textContent.trim());
+  const ms = navigator.mediaSession && navigator.mediaSession.metadata;
+  if (ms) { if (ms.album !== rel.name) bad.push('lock screen album ' + ms.album); if (ms.title !== it.title) bad.push('lock screen title ' + ms.title);
+    const aw = (ms.artwork || [])[0]; if (!aw || own.indexOf(f(aw.src)) < 0) bad.push('lock screen cover ' + (aw ? f(aw.src) : 'none')); }
   return {title: it.title, rel: rel.name, bad}; }"""
 
 
@@ -1203,6 +1293,14 @@ def check_shift(br, url):
     return fails
 
 
+def dead_functions():
+    """No function in the page's source that nothing calls (2026-12-24: five were found - a menu toggle, a track label, the
+    press kit's old file list, a PDF footer title and a JPEG encoder - kept and shipped for nothing)."""
+    src = open(os.path.join(ROOT, 'index-src.html'), encoding='utf-8').read()
+    return [f'index-src.html: function {n}() is never called' for n in sorted(set(re.findall(r'\bfunction\s+([A-Za-z_$][\w$]*)\s*\(', src)))
+            if len(re.findall(r'(?<![\w$.])' + re.escape(n) + r'(?![\w$])', src)) < 2]
+
+
 def seo_signals():
     """What every page says the site is, read from the published files as a crawler or an AI reads them: the one sentence in
     build_lyrics_pages.CORE (quoted in CLAUDE.md) word for word in the home page's description, social tags and schema, and in
@@ -1299,7 +1397,7 @@ def check_pages(br, url):
     """Every published page at the narrowest and widest windows: no error, no failed fetch, no sideways scroll, every picture has alt text,
     every button has a name."""
     import subprocess
-    fails = seo_signals()
+    fails = seo_signals() + dead_functions()
     pages = sorted(f[:-len('index.html')] for f in subprocess.run(['git', '-C', ROOT, 'ls-files', '-co', '--exclude-standard', '*index.html'], capture_output=True, text=True).stdout.split()
                    if not f.startswith(('shared/', 'node_modules/')))
     axe_file = os.path.join(ROOT, 'node_modules', 'axe-core', 'axe.min.js')

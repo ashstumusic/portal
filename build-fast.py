@@ -210,6 +210,7 @@ def _shows(html):
     import datetime as _dt, html as _h
     try: rows = json.load(open("shows.json", encoding="utf-8"))
     except FileNotFoundError: rows = []
+    except ValueError as e: sys.exit(f"shows.json: not valid JSON ({e.__class__.__name__}: {e})")
     if not isinstance(rows, list): sys.exit("shows.json: must be a list of shows ([] for none)")
     today, keep = _dt.date.today(), []
     for n, r in enumerate(rows, 1):   # (a mistyped show stops the build: never a broken row on the live page)
