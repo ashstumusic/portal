@@ -537,7 +537,7 @@ KIT_FACTS = {
 # Photo credits: shown on each of these photos on the page and listed in the Fact Sheet.
 PHOTOGRAPHERS = {"Emma Evans": "https://www.linkedin.com/in/emma-evans-13835a245/"}   # (her LinkedIn: owner, 2026-11-28)
 _KIT_CREDIT = {"Ash Stu - Headshot-2.png": "Emma Evans", "Ash Stu - Keyboard.png": "Emma Evans"}
-_KIT_THUMB = {"Ash Stu - Headshot.png": "epk-ash-stu-headshot.webp?v=color3", "Ash Stu - Headshot-2.png": "epk-ash-stu-singing.webp?v=5",
+_KIT_THUMB = {"Ash Stu - Headshot.png": "epk-ash-stu-headshot.webp?v=orig2", "Ash Stu - Headshot-2.png": "epk-ash-stu-singing.webp?v=5",
               "Ash Stu - Headshot-3.png": "epk-ash-stu-guitar-door.webp?v=2", "Ash Stu - Guitar.png": "epk-ash-stu-alley.webp?v=3",
               
               "Ash Stu - Keyboard.png": "epk-ash-stu-performing.webp?v=5",

@@ -26,7 +26,10 @@ SRC = os.path.join(ROOT, 'Unpublished assets', 'Press kit originals')
 I = lambda *p: os.path.join(ROOT, 'Images', *p)
 
 # 1
-head = natural(Image.open(os.path.join(SRC, 'profile photo (as published before 2026-12-03 relight).png')).convert('RGB'))
+# (owner, 2026-12-25: "replace the headshot with this original", then "mimicking that crop pixel for pixel, use this
+#  original high resolution": the full 1196px frame, ungraded, cut to the 400px original's square - found by matching
+#  the two, x 173-1028, y 32-887, every edge within 0.14px, no turn - and kept at its own 855px, unscaled.)
+head = Image.open(os.path.join(SRC, 'profile photo original, full frame (owner, 2026-12-25).jpg')).convert('RGB').crop((173, 32, 1028, 887))
 head.save(I('ash-stu-headshot.png'), 'PNG', optimize=True)
 head.save(I('press-kit', 'Ash Stu - Headshot.png'), 'PNG', optimize=True)
 head.save(I('ash-stu-headshot.webp'), 'WEBP', quality=90, method=6)
