@@ -535,8 +535,12 @@ KIT_FACTS = {
     "site": "https://ashstu.art",
 }
 # Photo credits: shown on each of these photos on the page and listed in the Fact Sheet.
-PHOTOGRAPHERS = {"Emma Evans": "https://www.linkedin.com/in/emma-evans-13835a245/"}   # (her LinkedIn: owner, 2026-11-28)
-_KIT_CREDIT = {"Ash Stu - Headshot-2.png": "Emma Evans", "Ash Stu - Keyboard.png": "Emma Evans"}
+PHOTOGRAPHERS = {"Emma Evans": "https://www.linkedin.com/in/emma-evans-13835a245/", "Jacci Mace": ""}   # (her LinkedIn: owner, 2026-11-28)   # (Jacci Mace has no page to link to)
+_KIT_CREDIT = {"Ash Stu - Headshot.png": "Jacci Mace", "Ash Stu - Keyboard.png": "Emma Evans", "Ash Stu - Guitar.png": "Jacci Mace"}   # (owner, 2026-12-26: "credit Jacci Mace, she took all the rest")
+# Each photo's wall label, as Mia Baker's painting has one (owner, 2026-12-26): photographer, title, year, medium. Neither
+# photographer named a photo, so each is Untitled; a year is given only where it is known (Guitar: its camera's date).
+_KIT_YEAR = {"Ash Stu - Guitar.png": "2022"}
+def _kit_label(f): return ", ".join([_KIT_CREDIT[f], "Untitled"] + ([_KIT_YEAR[f]] if f in _KIT_YEAR else [])) + ". Photograph."
 _KIT_THUMB = {"Ash Stu - Headshot.png": "epk-ash-stu-headshot.webp?v=orig2", "Ash Stu - Headshot-2.png": "epk-ash-stu-singing.webp?v=5",
               "Ash Stu - Headshot-3.png": "epk-ash-stu-guitar-door.webp?v=2", "Ash Stu - Guitar.png": "epk-ash-stu-alley.webp?v=3",
               
@@ -653,9 +657,9 @@ def _press_kit():
            "Documents: " + str(len(_docs)) + " text files (TXT):", *["  " + n.ljust(_dw) + d for n, d in _docs], "",
            "Songs folder: " + str(len(songs)) + " songs (MP3), with the year and length:",
            *["  " + (t["title"] + " - " + r["name"] + ".mp3").ljust(_w) + ", ".join(x for x in (year_of(r) or "", length(t["file"]) or "") if x) for _, _, r, t in songs], ""]
-    _photo_lines = ["Photos folder: " + str(len(photos)) + " photographs (PNG), with photo credits:", *["  " + (f.ljust(max(map(len, photos)) + 3) + ("Photo: " + _KIT_CREDIT[f] if f in _KIT_CREDIT else "")).rstrip() for f in photos], ""]
+    _photo_lines = ["Photos folder: " + str(len(photos)) + " photographs (PNG), with photo credits:", *["  " + (f.ljust(max(map(len, photos)) + 3) + (_kit_label(f) if f in _KIT_CREDIT else "")).rstrip() for f in photos], ""]
     for _who, _url in PHOTOGRAPHERS.items():
-        if any(_KIT_CREDIT.get(f) == _who for f in photos): _photo_lines += [_who + ", photographer: " + _url, ""]
+        if _url and any(_KIT_CREDIT.get(f) == _who for f in photos): _photo_lines += [_who + ", photographer: " + _url, ""]
     vids = []
     _vl = {v["title"]: v for v in _json.load(open(os.path.join(ROOT, "videos.json"), encoding="utf-8"))}
     for title in KIT_VIDEOS:
@@ -694,7 +698,7 @@ def _press_kit():
         with open(os.path.join(KIT_DIR, f), "rb") as fh: hd = fh.read(24)
         if hd[:8] == b"\x89PNG\r\n\x1a\n": dims = [int.from_bytes(hd[16:20], "big"), int.from_bytes(hd[20:24], "big")]
         files.append({"path": KIT_TOP + "Photos/" + f, "src": "Images/press-kit/" + f, "type": "photo", "thumb": ("Images/embedded/" + _KIT_THUMB[f]) if f in _KIT_THUMB else "", "dims": dims, "view": _kit_view_copy(f),
-                      **({"credit": _KIT_CREDIT[f], "creditUrl": PHOTOGRAPHERS.get(_KIT_CREDIT[f], "")} if f in _KIT_CREDIT else {})})
+                      **({"credit": _KIT_CREDIT[f], "creditUrl": PHOTOGRAPHERS.get(_KIT_CREDIT[f], ""), "year": _KIT_YEAR.get(f, "")} if f in _KIT_CREDIT else {})})
     for f in files:
         f["name"] = f["path"].rsplit("/", 1)[1]; f["ext"] = f["name"].rsplit(".", 1)[1].upper()
         n = size(f["src"]); f["bytes"] = n; f["size"] = fmt(n); f["mb"] = round(n / 1048576, 1)

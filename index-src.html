@@ -1107,9 +1107,9 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
     <div class="bio-wall bio-wall--bottom"><!-- (owner, 2026-12-22: the About quote is ash's own, from "Somewhere, Sometime" (My Anima, unreleased) - "dont credit the quote. it will be implied i said it". It replaced Randy Pausch's, which replaced the rotating quotes) -->
     <p class="bio-tagline is-long">&ldquo;Blast&nbsp;away with me,<br class="q-br"> towards the&nbsp;stars<br>Into&nbsp;the eye,<br class="q-br"> of the man in the&nbsp;moon&rdquo;</p></div>
     <!-- (owner, 2026-12-22: the painting Mia Baker made for Somewhere, Sometime, "just at the end beneath the quote") -->
-    <!-- (owner, 2026-12-26: shown as a gallery shows a work - a wider mat weighted at the bottom, a tap opens it full size, and a wall label: artist, title, year, medium. She never named it, so it is "Untitled (Somewhere, Sometime)") -->
-    <figure class="quote-art" data-name="Untitled (Somewhere, Sometime)"><a class="art-view" href="Images/embedded/view/somewhere-sometime-moon.webp" aria-haspopup="dialog" aria-label="Open Untitled (Somewhere, Sometime) by Mia Baker full size"><img loading="lazy" decoding="async" src="Images/embedded/somewhere-sometime-moon-480.webp" srcset="Images/embedded/somewhere-sometime-moon-480.webp 480w, Images/embedded/somewhere-sometime-moon-840.webp 840w" sizes="(max-width: 767px) 238px, (min-width: 1280px) 368px, 288px" alt="Oil pastel painting of the moon with a rocket in its eye" width="480" height="480" data-credit="shown"/></a>
-    <figcaption class="art-label"><a href="https://miabakerart.myportfolio.com/home-1" target="_blank" rel="noopener noreferrer" aria-label="Mia Baker (her portfolio)">Mia Baker</a>, <cite>Untitled (Somewhere, Sometime)</cite>, 2022. Oil pastel.</figcaption></figure>
+    <!-- (owner, 2026-12-26: shown as a gallery shows a work - a wider mat weighted at the bottom, a tap opens it full size, and a wall label: artist, title, year, medium. She never named it; it is after the moon of Georges Méliès's 1902 film, so it is "Untitled (after Méliès's A Trip to the Moon)": owner, 2026-12-26, "do after") -->
+    <figure class="quote-art" data-name="Untitled (after Méliès&#39;s A Trip to the Moon)"><a class="art-view" href="Images/embedded/view/somewhere-sometime-moon.webp" aria-haspopup="dialog" aria-label="Open Untitled (after Méliès&#39;s A Trip to the Moon) by Mia Baker full size"><img loading="lazy" decoding="async" src="Images/embedded/somewhere-sometime-moon-480.webp" srcset="Images/embedded/somewhere-sometime-moon-480.webp 480w, Images/embedded/somewhere-sometime-moon-840.webp 840w" sizes="(max-width: 767px) 238px, (min-width: 1280px) 368px, 288px" alt="Oil pastel painting of the moon with a rocket in its eye" width="480" height="480" data-credit="shown"/></a>
+    <figcaption class="art-label"><a href="https://miabakerart.myportfolio.com/home-1" target="_blank" rel="noopener noreferrer" aria-label="Mia Baker (her portfolio)">Mia Baker</a>, <cite>Untitled (after Méliès's <cite>A Trip to the Moon</cite>)</cite>, 2022. Oil pastel.</figcaption></figure>
   </figure>
       </div>
     </div>
@@ -4250,7 +4250,7 @@ function kitPhoto(shots, at, opener) {
   if (!_kpdlg.open) {
     MP.mount(_kpdlg, { title: _kpdlg.querySelector('.kp-title'), actions: [_kpdlg._dl], prev: _kpdlg.querySelector('.kp-prev'), next: _kpdlg.querySelector('.kp-next'),
       nav: function() { return !_kpdlg.classList.contains('kp-one'); }, shut: function() { if (_kpdlg.open) _kpdlg.close(); } });
-    _kpdlg.show(); document.documentElement.classList.add('kd-open'); _kpdlg.querySelector('.kp-close').focus(); }
+    _kpdlg.show(); document.documentElement.classList.add('kd-open'); var kx = _kpdlg.closest('dialog.mp'); ((kx && kx.querySelector('.mp-close')) || _kpdlg.querySelector('.kp-close')).focus(); }   /* (Close, not the label's link that show() would pick) */
   kitPhotoFit();
 }
 /* (past the kit's first or last photo, Previous and Next go on to the kit's file before or after the photos) */
@@ -4282,10 +4282,16 @@ function kitPhotoShow(i) {
   var name = (shot.querySelector('.epk-shot-name') || {}).textContent || shot.getAttribute('data-name') || '';
   var img = _kpdlg.querySelector('.kp-img'), full = view.getAttribute('data-view') || view.getAttribute('href');   // (the light full-size WebP, so the sharp photo arrives quickly on a phone: owner, 2026-11-25; Download still gives the PNG)
   var kt = _kpdlg.querySelector('.kp-title'); kt.textContent = name;
-  var km = _kpdlg.querySelector('.kp-meta'), sm = shot.querySelector('.epk-shot-meta'); if (km) km.textContent = sm ? sm.textContent : '';   // (the count beside the name, quieter: "3 of 6")
+  var km = _kpdlg.querySelector('.kp-meta'), sm = shot.querySelector('.epk-shot-meta'), lb = shot.querySelector('.epk-shot-label, .art-label');   // (the count beside the name, quieter: "3 of 6")
+  if (km) {   /* (under the photo, its wall label - the same words as on the page - then its size: owner, 2026-12-26) */
+    km.textContent = '';
+    if (lb) { var kl = document.createElement('span'); kl.className = 'kp-label'; [].forEach.call(lb.childNodes, function(c) { kl.appendChild(c.cloneNode(true)); }); km.appendChild(kl); }
+    if (sm) { if (lb) km.appendChild(document.createTextNode(' \u00b7 ')); var ks = document.createElement('span'); ks.className = 'kp-size'; ks.textContent = sm.textContent; km.appendChild(ks); }
+  }
   var _ml = window.MediaPlayer && shot.closest('#epk') ? MediaPlayer.label('photo', shot) : '';   /* (its place among all the kit's files) */
   if (n > 1 || _ml) { var kc = document.createElement('span'); kc.className = 'kp-count'; kc.textContent = _ml || (_kpAt + 1) + ' of ' + n; kt.appendChild(document.createTextNode(' ')); kt.appendChild(kc); }
   img.alt = (small && (small.getAttribute('data-alt') || small.alt)) || 'ash stu - ' + name;
+  if (lb) img.setAttribute('data-credit', 'shown'); else img.removeAttribute('data-credit');   /* (its label already credits it) */
   /* (owner, 2026-12-04: "guitar-1 is a bit glitchy upon first open. it first opens in a square format then adjusts to the
      wide screen format" - while the full photo loads, the card's small picture stands in for it, and Guitar-1's small
      picture is a square cut from a wide photo: it stood as a square in the middle of the wide frame, then the whole photo
@@ -5295,9 +5301,10 @@ slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-labe
     var meta = f.dims ? f.dims[0] + ' × ' + f.dims[1] + ' px' : '';   /* (a photo's size, short: "2301 × 1536 px") */
     return '<div class="epk-shot" role="listitem">' +
       '<a class="epk-shot-img" href="' + escHtml(kitUrl(f.src)) + '" aria-haspopup="dialog" aria-label="Open ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + ' full size">' +
-        '<img src="' + escHtml(encodeURI(f.thumb)) + '" alt="" width="481" height="481" loading="lazy" decoding="async"/></a>' +
+        '<img src="' + escHtml(encodeURI(f.thumb)) + '" alt="" width="481" height="481" loading="lazy" decoding="async"' + (f.credit ? ' data-credit="shown"' : '') + '/></a>' +
       '<p class="epk-shot-name">' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu - /, '')) + '</p>' + (meta ? '<p class="epk-shot-meta">' + escHtml(meta) + '</p>' : '') +
-      /* (the photographer's credit is under the photo: the photo-credits script) */
+      /* (its wall label, as Mia Baker's painting has: photographer, title, year, medium - owner, 2026-12-26) */
+      (f.credit ? '<p class="photo-credit epk-shot-label">' + (f.creditUrl ? '<a href="' + escHtml(f.creditUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escHtml(f.credit) + (/linkedin/.test(f.creditUrl) ? ' (her LinkedIn page)' : ' (her page)') + '">' + escHtml(f.credit) + '</a>' : escHtml(f.credit)) + ', <cite>Untitled</cite>' + (f.year ? ', ' + escHtml(f.year) : '') + '. Photograph.</p>' : '') +
       /* View beside Download (owner, 2026-11-23: "add a view button to the photos in the press kit, like the docs have"): it opens the photo full size, as the photo itself does */
       '<div class="epk-shot-btns"><a class="rel-lyrics-toggle epk-shot-view" href="' + escHtml(kitUrl(f.src)) + '"' + (f.view ? ' data-view="' + escHtml(encodeURI(f.view)) + '"' : '') + ' aria-haspopup="dialog" aria-label="View ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + ' full size"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="btn-word" aria-hidden="true">View</span></a>' +
       '<a class="rel-lyrics-toggle epk-file-dl epk-shot-dl" href="' + escHtml(kitUrl(f.src)) + '" download="' + escHtml(f.name) + '" aria-label="Download ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + '" title="Download ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a></div></div>';

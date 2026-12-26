@@ -54,9 +54,9 @@ Videos folder: 2 live videos (MP4), with the length:
   Theory of Hope - Ash Stu (Live).mp4             5:43
 
 Photos folder: 3 photographs (PNG), with photo credits:
-  Ash Stu - Headshot.png
-  Ash Stu - Keyboard.png   Photo: Emma Evans
-  Ash Stu - Guitar.png
+  Ash Stu - Headshot.png   Jacci Mace, Untitled. Photograph.
+  Ash Stu - Keyboard.png   Emma Evans, Untitled. Photograph.
+  Ash Stu - Guitar.png     Jacci Mace, Untitled, 2022. Photograph.
 
 Emma Evans, photographer: https://www.linkedin.com/in/emma-evans-13835a245/
 
