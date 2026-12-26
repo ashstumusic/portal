@@ -67,6 +67,8 @@
         "https://www.deezer.com/artist/367203012",
         "https://www.youtube.com/channel/UCRHOlAh0BxAYgJGaYuXVrjQ",
         "https://substack.com/@ashstu",
+        "https://ashstu.substack.com",
+        "https://www.facebook.com/ashstu.music",
         "https://www.patreon.com/c/AshStu"
       ]
     },
@@ -1104,8 +1106,10 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
   <figure class="about-quote" aria-label="A quote">
     <div class="bio-wall bio-wall--bottom"><!-- (owner, 2026-12-22: the About quote is ash's own, from "Somewhere, Sometime" (My Anima, unreleased) - "dont credit the quote. it will be implied i said it". It replaced Randy Pausch's, which replaced the rotating quotes) -->
     <p class="bio-tagline is-long">&ldquo;Blast&nbsp;away with me,<br class="q-br"> towards the&nbsp;stars<br>Into&nbsp;the eye,<br class="q-br"> of the man in the&nbsp;moon&rdquo;</p></div>
-    <!-- (owner, 2026-12-22: the painting Mia Baker made for Somewhere, Sometime, "just at the end beneath the quote"; credited as Emma Evans is) -->
-    <span class="quote-art"><img loading="lazy" decoding="async" src="Images/embedded/somewhere-sometime-moon-480.webp" srcset="Images/embedded/somewhere-sometime-moon-480.webp 480w, Images/embedded/somewhere-sometime-moon-840.webp 840w" sizes="(max-width: 767px) 236px, (min-width: 1280px) 336px, 280px" alt="Oil pastel painting of the moon with a rocket in its eye" width="480" height="480"/></span>
+    <!-- (owner, 2026-12-22: the painting Mia Baker made for Somewhere, Sometime, "just at the end beneath the quote") -->
+    <!-- (owner, 2026-12-26: shown as a gallery shows a work - a wider mat weighted at the bottom, a tap opens it full size, and a wall label: artist, title, year, medium. She never named it, so it is "Untitled (Somewhere, Sometime)") -->
+    <figure class="quote-art" data-name="Untitled (Somewhere, Sometime)"><a class="art-view" href="Images/embedded/view/somewhere-sometime-moon.webp" aria-haspopup="dialog" aria-label="Open Untitled (Somewhere, Sometime) by Mia Baker full size"><img loading="lazy" decoding="async" src="Images/embedded/somewhere-sometime-moon-480.webp" srcset="Images/embedded/somewhere-sometime-moon-480.webp 480w, Images/embedded/somewhere-sometime-moon-840.webp 840w" sizes="(max-width: 767px) 238px, (min-width: 1280px) 368px, 288px" alt="Oil pastel painting of the moon with a rocket in its eye" width="480" height="480" data-credit="shown"/></a>
+    <figcaption class="art-label"><a href="https://miabakerart.myportfolio.com/home-1" target="_blank" rel="noopener noreferrer" aria-label="Mia Baker (her portfolio)">Mia Baker</a>, <cite>Untitled (Somewhere, Sometime)</cite>, 2022. Oil pastel.</figcaption></figure>
   </figure>
       </div>
     </div>
@@ -4274,14 +4278,14 @@ function kitPhotoFit() {   // as large as the window allows, whole (the small co
 function kitPhotoShow(i) {
   var n = _kpList.length; if (!n) return;
   _kpAt = (i + n) % n;
-  var shot = _kpList[_kpAt], view = shot.querySelector('.epk-shot-view'), small = shot.querySelector('.epk-shot-img img'), dl = shot.querySelector('.epk-shot-dl');
-  var name = (shot.querySelector('.epk-shot-name') || {}).textContent || '';
+  var shot = _kpList[_kpAt], view = shot.querySelector('.epk-shot-view, .art-view'), small = shot.querySelector('.epk-shot-img img, .art-view img'), dl = shot.querySelector('.epk-shot-dl');
+  var name = (shot.querySelector('.epk-shot-name') || {}).textContent || shot.getAttribute('data-name') || '';
   var img = _kpdlg.querySelector('.kp-img'), full = view.getAttribute('data-view') || view.getAttribute('href');   // (the light full-size WebP, so the sharp photo arrives quickly on a phone: owner, 2026-11-25; Download still gives the PNG)
   var kt = _kpdlg.querySelector('.kp-title'); kt.textContent = name;
   var km = _kpdlg.querySelector('.kp-meta'), sm = shot.querySelector('.epk-shot-meta'); if (km) km.textContent = sm ? sm.textContent : '';   // (the count beside the name, quieter: "3 of 6")
   var _ml = window.MediaPlayer && shot.closest('#epk') ? MediaPlayer.label('photo', shot) : '';   /* (its place among all the kit's files) */
   if (n > 1 || _ml) { var kc = document.createElement('span'); kc.className = 'kp-count'; kc.textContent = _ml || (_kpAt + 1) + ' of ' + n; kt.appendChild(document.createTextNode(' ')); kt.appendChild(kc); }
-  img.alt = (small && small.getAttribute('data-alt')) || 'ash stu - ' + name;
+  img.alt = (small && (small.getAttribute('data-alt') || small.alt)) || 'ash stu - ' + name;
   /* (owner, 2026-12-04: "guitar-1 is a bit glitchy upon first open. it first opens in a square format then adjusts to the
      wide screen format" - while the full photo loads, the card's small picture stands in for it, and Guitar-1's small
      picture is a square cut from a wide photo: it stood as a square in the middle of the wide frame, then the whole photo
@@ -4297,7 +4301,7 @@ function kitPhotoShow(i) {
     img.src = small ? small.currentSrc || small.src : full;
     big.onload = function() { if (_kpList[_kpAt] !== shot) return; img.src = full; img.classList.remove('kp-soft'); };
   }
-  var kd = _kpdlg._dl;
+  var kd = _kpdlg._dl; kd.hidden = !dl; if (!dl) return;   /* (a painting that is not ash's to hand out has no Download) */
   kd.href = dl.getAttribute('href'); kd.setAttribute('download', dl.getAttribute('download')); kd.setAttribute('aria-label', dl.getAttribute('aria-label')); kd.title = dl.getAttribute('aria-label');
 }
 var _crcT = null;
@@ -8377,6 +8381,7 @@ new MutationObserver(function(rs){var now=false,any=false,first=new Map();for(va
    credit saying "Photo: <name>" (or "Painting: <name>") links to the photographer's page. Since 2026-12-22 (owner: "dont obstruct
    any image with its credit") it sits under its picture's bottom right corner, never on it. Pictures too small to carry it (the
    player's little cover) are left alone. The hero photo and the About portrait have theirs written in the page. */
+[].forEach.call(document.querySelectorAll('.quote-art'), function(f) { var a = f.querySelector('.art-view'); if (a) a.addEventListener('click', function(e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); kitPhoto([f], 0, a); }); });   /* (the painting full size in the photo viewer: owner, 2026-12-26) */
 (function(){
 var WHO={'Emma Evans':'https://www.linkedin.com/in/emma-evans-13835a245/','Mia Baker':'https://miabakerart.myportfolio.com/home-1'},KIND={'Mia Baker':'Painting'};
 var BY=[[/epk-ash-stu-performing|epk-ash-stu-singing|headshot-2|keyboard(?!-\d)/i,'Emma Evans'],[/somewhere-sometime-moon/,'Mia Baker']];   /* (any case: the full-screen viewer's copy is named in small letters - ash-stu-keyboard-1.webp - and went uncredited. Owner, 2026-12-03: "credit keyboard-1 in fullscreen also") */

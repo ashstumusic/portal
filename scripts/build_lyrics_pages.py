@@ -1156,7 +1156,8 @@ def main():
         page = f' {SITE}/albums/{sl}/' if os.path.isdir(os.path.join(ROOT, 'albums', sl)) else ''
         return f'- {r["name"]} ({", ".join(x for x in ((r.get("type") or "").lower(), when) if x)}){page}'
     _names = {'open.spotify.com': 'Spotify', 'music.apple.com': 'Apple Music', 'music.youtube.com': 'YouTube Music', 'www.youtube.com': 'YouTube',
-              'www.deezer.com': 'Deezer', 'substack.com': 'Substack', 'www.patreon.com': 'Patreon'}
+              'www.deezer.com': 'Deezer', 'substack.com': 'Substack', 'ashstu.substack.com': 'Substack (publication)',
+              'www.facebook.com': 'Facebook', 'www.patreon.com': 'Patreon'}
     _same = ARTIST_NODE.get('sameAs', [])
     lines = [f'# {ARTIST}', '',
              f'> {CORE} This is the official site. '

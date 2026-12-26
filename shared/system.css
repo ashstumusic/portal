@@ -11011,11 +11011,19 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
   :root.psy #music .rel-card.tracks-open > .rel-tracklist:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._):not(._) { border-top-color: transparent !important; }
 }
 
-/* (owner, 2026-12-22: Mia Baker's painting for Somewhere, Sometime, beneath the About quote, square-cornered - "dont round the edges of the painting at all"; its credit is the photo credits' own, under it) */
-.about-quote > .quote-art { display: block; position: relative; width: 272px; margin: 40px auto 0; text-align: right; }   /* (owner, 2026-12-22, "polish the about section": the quote given room from the frame - it sat 29-32px off it, with 84-152px round the section) */
-/* (owner, 2026-12-22: the painting on a paper mat - "remove the wood frame. leave just the white border", after a wooden frame round the mat; the painting itself stays square and uncovered) */
-.about-quote > .quote-art > img { display: block; box-sizing: border-box; width: 100%; height: auto; margin-bottom: 6px; padding: 18px; background: #efe7d6; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); }
-@media (min-width: 768px) { .about-quote > .quote-art { width: 316px; margin-top: 48px; } }
-@media (min-width: 1280px) { .about-quote > .quote-art { width: 372px; } }   /* (a wide screen's larger quote gets a larger frame under it) */
+/* (owner, 2026-12-22: Mia Baker's painting for Somewhere, Sometime, beneath the About quote, square-cornered - "dont round the edges of the painting at all") */
+/* (owner, 2026-12-26, "does it show the artists work in its best possible manner": hung as a gallery hangs a work - a paper mat about a sixth of the painting's width, weighted at the bottom so the painting sits optically centred; a tap opens it full size; a wall label under it, centred: artist, title, year, medium) */
+.about-quote > .quote-art { display: block; position: relative; width: min(318px, 100%); margin: 40px auto 0; text-align: center; }   /* (owner, 2026-12-22, "polish the about section": the quote given room from the frame) */
+/* (owner, 2026-12-22: the painting on a paper mat - "remove the wood frame. leave just the white border"; the painting itself stays square and uncovered) */
+.about-quote > .quote-art > .art-view { display: block; padding: 32px 32px 40px; background: #efe7d6; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); cursor: zoom-in; }
+.about-quote > .quote-art > .art-view > img { display: block; width: 100%; height: auto; }
+.about-quote > .quote-art > .art-view:focus-visible { outline: 3px solid var(--gold, #F7C549); outline-offset: 4px; }
+.about-quote > .quote-art > .art-label { margin: 14px 0 0; font: 400 14px/1.45 var(--font-ui); letter-spacing: .01em; color: var(--text-2); }
+.about-quote > .quote-art > .art-label cite { font-style: italic; }
+.about-quote > .quote-art > .art-label a { display: inline-block; padding: 12px 2px; margin: -12px -2px; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }   /* (44px tall to a finger, the line's own height to the eye) */
+.about-quote > .quote-art > .art-label a:focus-visible { outline: 3px solid var(--gold, #F7C549); outline-offset: -6px; }
+@media (max-width: 359px) { .about-quote > .quote-art > .art-view { padding: 24px 24px 30px; } }   /* (the smallest phones keep the painting large and the mat narrower) */
+@media (min-width: 768px) { .about-quote > .quote-art { width: 380px; margin-top: 48px; } .about-quote > .quote-art > .art-view { padding: 46px 46px 58px; } }
+@media (min-width: 1280px) { .about-quote > .quote-art { width: 496px; } .about-quote > .quote-art > .art-view { padding: 64px 64px 80px; } }   /* (a wide screen's larger quote gets a larger painting under it) */
 /* (on a phone each of the quote's lines breaks at its comma, as sung; wider, each line is whole) */
 @media (min-width: 768px) { .about-quote .q-br { display: none; } }

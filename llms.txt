@@ -28,6 +28,8 @@ ash stu is a singer-songwriter from Guthrie, Oklahoma, formerly known as Ashton 
 - Deezer: https://www.deezer.com/artist/367203012
 - YouTube (channel address): https://www.youtube.com/channel/UCRHOlAh0BxAYgJGaYuXVrjQ
 - Substack: https://substack.com/@ashstu
+- Substack (publication): https://ashstu.substack.com
+- Facebook: https://www.facebook.com/ashstu.music
 - Patreon: https://www.patreon.com/c/AshStu
 
 Each song has a one-word identifier ("cloud" is The Cloud for the Desert): ashstu.art/<word> opens that song.

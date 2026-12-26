@@ -996,10 +996,6 @@ a { color: inherit; }
   object-position: center 20%;
   display: block;
 }
-/* the piano shot is underexposed - lift it (was an inline style, moved
-   here so the grayscale treatment above can compose with it) */
-.bio-card-media img:last-child { filter: grayscale(100%) brightness(1.4); }
-.bio-card-media img:last-child:hover { filter: none; }
 /* The "figment" line is an aside, not more bio copy - set it as an
    epigraph (gold rule, italic serif)
    instead of letting it run on as a second plain paragraph. */
@@ -2456,8 +2452,6 @@ h3.vid-title { margin: 0; font-size: 1.1rem; font-weight: 600; }
    while keeping the black-and-white shots black and white. Same function
    list in every state (grayscale 1 -> 0) so the hover fade interpolates. */
 :root[data-theme="dark"] .epk-photos img { filter: grayscale(1) brightness(var(--tone-b, 1)) contrast(var(--tone-c, 1)); }
-:root[data-theme="dark"] .bio-card-media img:last-child { filter: grayscale(1) brightness(var(--tone-b, 1)) contrast(var(--tone-c, 1)) saturate(1); }
-:root[data-theme="dark"] .bio-card-media img:last-child:hover { filter: grayscale(0) brightness(var(--tone-bc, var(--tone-b, 1))) contrast(var(--tone-cc, var(--tone-c, 1))) saturate(var(--tone-sc, 1)); }
 
 /* (owner, 2026-12-06: "no dont dim anything" ... "remove the contrast boost too" - the per-photo brightness and contrast settings below were removed: every photo is shown as photographed) */
 /* Black-and-white photos, normalised: each shot gets its own brightness and contrast so the set reads as one roll of
