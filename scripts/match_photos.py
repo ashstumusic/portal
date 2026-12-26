@@ -34,7 +34,7 @@ head.save(I('ash-stu-headshot.png'), 'PNG', optimize=True)
 head.save(I('press-kit', 'Ash Stu - Headshot.png'), 'PNG', optimize=True)
 head.save(I('ash-stu-headshot.webp'), 'WEBP', quality=90, method=6)
 head.resize((481, 481), Image.LANCZOS).save(I('embedded', 'epk-ash-stu-headshot.webp'), 'WEBP', quality=86, method=6)
-natural(Image.open(os.path.join(SRC, 'kit song cover (before 2026-12-03 relight).jpg')).convert('RGB')).save(I('embedded', 'kit-song-cover-headshot.jpg'), 'JPEG', quality=90)
+head.resize((800, 800), Image.LANCZOS).save(I('embedded', 'kit-song-cover-headshot.jpg'), 'JPEG', quality=90)   # (the kit songs' cover is the same original too: it had stayed the relit copy - 2026-12-26)
 print('profile photo relit:', head.size)
 
 # 2

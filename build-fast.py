@@ -524,7 +524,7 @@ KIT_SONGS = ["Drive Me Home", "Still Sad", "Summertime Even on the Moon"]   # (o
 KIT_PHOTO_ORDER = ["Ash Stu - Headshot.png", "Ash Stu - Keyboard.png", "Ash Stu - Guitar.png"]   # (owner, 2026-12-05 night: "remove guitar-2 and rename guitar-1 to just Guitar")
 KIT_VIDEOS = ["The Cloud for the Desert", "Theory of Hope"]   # (owner's choice: live solo acoustic performances, the first leads)
 KIT_VIDEO_NOTE = ""   # (owner's request, 2026-11-23: "remove the live, and solo acoustic")
-KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the black and white stairway portrait, 2026-11-28)   # (Headshot as a JPEG: the picture music apps show for the kit's songs)
+KIT_SONG_COVER = "Images/embedded/kit-song-cover-headshot.jpg"   # (the stairway headshot, the owner's original, 2026-12-26)   # (Headshot as a JPEG: the picture music apps show for the kit's songs)
 # The artist's facts, as the site states them (About section, contact line). One place to change them: the Fact Sheet
 # and the press kit card are both written from here.
 KIT_FACTS = {
@@ -710,7 +710,9 @@ def _press_kit():
     except Exception: _upd = ""
     return {"top": KIT_TOP, "files": files, "bytes": sum(f["bytes"] for f in files), "facts": KIT_FACTS,
             "updated": _upd or time.strftime("%Y-%m-%d"), "videos": vids}
+_sp.run([sys.executable, os.path.join(ROOT, "scripts", "image_credits.py")], cwd=ROOT, check=True)   # (every picture's own details, before the kit counts its files' sizes)
 _kitdata = _press_kit()
+_sp.run([sys.executable, os.path.join(ROOT, "scripts", "image_credits.py")], cwd=ROOT, check=True)   # (and the viewer copies the kit has just made)
 html = html.replace("__KIT_MB__", str(max(1, round(_kitdata["bytes"] / 1048576))))
 html = html.replace("__KIT_JSON__", json.dumps(_kitdata, separators=(",", ":")).replace("</", "<\\/"))
 

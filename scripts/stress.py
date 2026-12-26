@@ -621,6 +621,13 @@ def check_links(br, url):
             fails += [f'{path} lock screen: {e}' for e in p.errs]
         except Exception as e: fails.append(f'{path} lock screen: crashed: {str(e)[:160]}')
         finally: p.close()
+    # every published picture: nothing about where or on what it was made (a phone photo went out with its GPS place), and a
+    # photo whose maker is known names them (owner, 2026-12-26: "ensure all the image metadata is perfect for each image")
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'scripts')); import image_credits
+        for pic, extra, wrong in image_credits.run(check=True):
+            fails.append(f'{pic}: picture details - ' + '; '.join(x for x in ((('carries ' + ', '.join(extra[:6])) if extra else ''), (('lacks ' + ', '.join(wrong[:6])) if wrong else '')) if x))
+    except Exception as e: fails.append(f'picture details: could not read ({str(e)[:160]})')
     return fails
 
 

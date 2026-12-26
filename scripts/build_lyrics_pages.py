@@ -276,7 +276,8 @@ PHOTO_URL = f'{SITE}/Images/ash-stu-headshot.webp'
 try:
     _home_ld = json.loads(re.search(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', open(os.path.join(ROOT, 'index-src.html'), encoding='utf-8').read(), re.S).group(1))
     _home_artist = next(n for n in _home_ld['@graph'] if n.get('@id') == f'{SITE}/#artist')
-    ARTIST_NODE['image'] = PHOTO_URL
+    _photo = next(n for n in _home_ld['@graph'] if n.get('@id') == f'{SITE}/#primary-photo')
+    ARTIST_NODE['image'] = {'@type': 'ImageObject', 'url': PHOTO_URL, 'contentUrl': PHOTO_URL, **{k: _photo[k] for k in ('creator', 'creditText', 'copyrightNotice')}}   # (with its photographer's credit, as on the home page)
     ARTIST_NODE['sameAs'] = _home_artist['sameAs']
 except Exception as e:
     sys.exit(f'build_lyrics_pages: could not read the artist schema in index-src.html ({e})')

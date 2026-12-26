@@ -7912,6 +7912,7 @@ html.fs-locked .cut-stars { visibility: hidden !important; }   /* (the stars are
 @media (max-width: 900px) { dialog.mp:has(> .mp-nav:not([hidden])) { --kp-nav-room: 156px; } }   /* (on phones and iPads Previous and Next stand at the foot beside the photo's label: the label keeps clear of them) */
 @media (max-width: 600px) { dialog.mp:has(> .mp-nav:not([hidden])) { --kp-nav-room: 132px; } }
 dialog.kit-photo .kp-meta > .kp-size { white-space: nowrap; }   /* (a size never breaks between its numbers) */
+dialog.kit-photo .kp-meta > .kp-label { display: block; }   /* (the label, then the size on the line under it) */
 
 /* The contact form, under the address and Send an email: a quiet heading, Name and Email side by side, Message, then
    Send message and a status line. Fields in the site's glass, gold edge on focus, red on a missing field. */
@@ -11022,6 +11023,11 @@ html.press-wait, html.press-wait * { cursor: progress !important; }
 .about-quote > .quote-art > .art-view > img { display: block; width: 100%; height: auto; }
 .about-quote > .quote-art > .art-view:focus-visible { outline: 3px solid var(--gold, #F7C549); outline-offset: 4px; }
 .about-quote > .quote-art > .art-label { margin: 14px 0 0; font: 400 14px/1.45 var(--font-ui); letter-spacing: .01em; color: var(--text-2); }
+#latest .hero-credit { position: absolute; top: 1px; right: 8px; z-index: 3; margin: 0; font: 400 12px/14px var(--font-ui); white-space: nowrap; letter-spacing: .01em; color: var(--text-2); pointer-events: none; transition: opacity 2.7s linear; }   /* (the hero photo's label: under its bottom right corner, in the release's top padding, where the photo sits above the release) */
+@media (min-aspect-ratio: 11/10) and (min-width: 560px) { #latest .hero-credit { top: calc(100% - var(--wz) + 6px); right: auto; left: 8px; } }   /* (just past its bottom right corner, in the foot of the release beside it, where the photo sits beside the release) */
+@media (max-width: 359px) { #latest .hero-credit { font-size: 11px; line-height: 12px; } }   /* (the smallest phones: clear of the badge under it) */
+#latest:has(#hero-reel.is-on) .hero-credit { opacity: 0; }   /* (gone while the reel plays over the photo, back as it fades to the photo) */
+#latest .hero-credit cite { font-style: italic; }
 :is(.about-quote > .quote-art > .art-label, .epk-shot-label, .kp-label) cite { font-style: italic; }
 :is(.about-quote > .quote-art > .art-label, .epk-shot-label, .kp-label) cite cite { font-style: normal; }   /* (a title inside a title is set upright) */
 :is(.about-quote > .quote-art > .art-label, .epk-shot-label, .kp-label) a { display: inline-block; padding: 12px 2px; margin: -12px -2px; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }   /* (44px tall to a finger, the line's own height to the eye) */

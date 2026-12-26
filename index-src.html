@@ -37,6 +37,9 @@
       "name": "ash stu - Official Artist Photo",
       "description": "Official press photo of ash stu, singer-songwriter from Guthrie, Oklahoma.",
       "caption": "ash stu, singer-songwriter from Guthrie, Oklahoma",
+      "creator": { "@type": "Person", "name": "Jacci Mace" },
+      "creditText": "Photo: Jacci Mace",
+      "copyrightNotice": "Photo by Jacci Mace. Used with permission by ash stu.",
       "representativeOfPage": true
     },
     {
@@ -989,6 +992,8 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
     <!-- (no streaming buttons and no Download here: owner, 2026-12-09, "remove the streaming and download button from the featured section. just a
          button to take you to the part of the page that has all that. so the streaming buttons in the toolbar dont clash with the featured section"
          - the button beside Play takes you down to the album in Music, opened, where its streaming links, Download and tracklist are) -->
+    <!-- (owner, 2026-12-26: "credit Jacci Mace on the hero photo too" - the photo's wall label, as the press kit's photos have, under the photo's bottom right corner on a phone and beside it on a wide screen, never on it; last in the panel, so a screen reader hears the release first; shown only while the photo is: the live reel that plays over it is not hers) -->
+    <p class="hero-credit">Jacci Mace, <cite>Untitled</cite>, 2022. Photograph.</p>
   </div>
 </section>
 <section class="section contact-section sec-fold" id="contact" aria-labelledby="contact-h">   <!-- (its own section again, with its own panel: owner's request; always open, not folded: owner, 2026-11-28, "keep contact always open") -->
@@ -4286,7 +4291,7 @@ function kitPhotoShow(i) {
   if (km) {   /* (under the photo, its wall label - the same words as on the page - then its size: owner, 2026-12-26) */
     km.textContent = '';
     if (lb) { var kl = document.createElement('span'); kl.className = 'kp-label'; [].forEach.call(lb.childNodes, function(c) { kl.appendChild(c.cloneNode(true)); }); km.appendChild(kl); }
-    if (sm) { if (lb) km.appendChild(document.createTextNode(' \u00b7 ')); var ks = document.createElement('span'); ks.className = 'kp-size'; ks.textContent = sm.textContent; km.appendChild(ks); }
+    if (sm) { var ks = document.createElement('span'); ks.className = 'kp-size'; ks.textContent = sm.textContent; km.appendChild(ks); }   /* (on the line under the label, as a gallery gives a work's size under its title) */
   }
   var _ml = window.MediaPlayer && shot.closest('#epk') ? MediaPlayer.label('photo', shot) : '';   /* (its place among all the kit's files) */
   if (n > 1 || _ml) { var kc = document.createElement('span'); kc.className = 'kp-count'; kc.textContent = _ml || (_kpAt + 1) + ' of ' + n; kt.appendChild(document.createTextNode(' ')); kt.appendChild(kc); }
@@ -8026,7 +8031,8 @@ function heroBalance(){var p=document.getElementById('party'),sec=document.getEl
   var top=1e9,bot=-1e9;kids.forEach(function(k){var r=k.getBoundingClientRect();top=Math.min(top,r.top);bot=Math.max(bot,r.bottom);});
   var pr=p.getBoundingClientRect(),sr=sec.getBoundingClientRect(),cs=getComputedStyle(sec),wh=parseFloat(cs.maskSize&&cs.maskSize.split(',')[1]?cs.maskSize.split(',')[1].trim().split(' ')[1]:'')||parseFloat(cs.getPropertyValue('--wave-h'))||24;
   var ty=function(e){var t=getComputedStyle(e).translate;return t&&t!=='none'?parseFloat(t.split(' ')[1])||0:0;},waveTop=Math.min(pr.bottom,sr.bottom+ty(p)-wh*.6),a=top-pr.top,b=waveTop-bot;if(a<0||b<0)return;   /* (the section is measured at rest: its wave bobs 20px up and down (wave-up) while the panel bobs the other way (wave-down), so the panel stays put; measured mid-bob, each re-run - every resize, and a phone resizes as its address bar slides away while scrolling - put the contents up to 20px higher or lower. Owner, 2026-12-12: "the featured section content still shifts sizes as the screen scrolls") */   /* (the wave reads as an edge a little below its crests: 60% of its height up) */
-  var want=Math.round((a+b)*(a+b>150?.46:.5)),d=want-Math.round(a);if(Math.abs(d)<3)return;   /* (where there is little room the two gaps are simply equal) */
+  var cr=p.querySelector('.hero-credit'),cq=cr&&cr.getClientRects().length?cr.getBoundingClientRect():null,need=cq&&cq.top-pr.top<a?Math.ceil(cq.bottom-pr.top)+4:0;   /* (the photo's label, where it sits above the release - a phone - keeps its line clear: owner, 2026-12-26) */
+  var want=Math.max(Math.round((a+b)*(a+b>150?.46:.5)),Math.min(need,Math.floor(a+b))),d=want-Math.round(a);if(Math.abs(d)<3&&a>=need)return;   /* (where there is little room the two gaps are simply equal) */
   var pc=getComputedStyle(p),pt=parseFloat(pc.paddingTop)||0,pb=parseFloat(pc.paddingBottom)||0;if(pb-d<0||pt+d<0)return;
   if(p._rowL){['padding-top','padding-bottom'].forEach(function(k){p._rowL.push([p,k,p.style.getPropertyValue(k),p.style.getPropertyPriority(k)]);});}
   p.style.setProperty('padding-top',(pt+d)+'px','important');p.style.setProperty('padding-bottom',(pb-d)+'px','important');}
