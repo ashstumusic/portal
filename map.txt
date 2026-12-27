@@ -92,7 +92,6 @@
 * `ash-stu-headshot.png` / `.webp` (the new close crop, 2026-11-28)
 * `Profile-4.png` / `.webp`
 * `Profile-6.png` / `.webp`
-* `Profile-7.jpg`
 * `Releases` (Folder)
   * `Waste My Time.png` / `.webp`
   * `My Anima.png` / `.webp`
