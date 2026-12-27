@@ -1,25 +1,20 @@
 """Every published picture's own details (owner, 2026-12-26: "ensure all the image metadata is perfect for each image on
 the site"). A picture carries nothing about where or on what it was made (place, camera, phone, editing app, upload
-codes): those are stripped from every one, keeping only its colour profile and any Content Credentials. A picture whose maker is known names them,
-in the words the press kit's downloads already use: creator, credit line ("Photo: Jacci Mace"), copyright ("Photo by
-Jacci Mace. Used with permission by ash stu."), title (Untitled: neither photographer named a photo) and year where
-known. Run by build-fast.py on every build; `python3 scripts/image_credits.py` alone does the same, and
+codes): those are stripped from every one, keeping only its colour profile and any Content Credentials. A picture whose credited maker is known names them,
+in the words the press kit's downloads already use: creator, credit line ("Photo: Emma Evans"), copyright ("Photo by
+Emma Evans. Used with permission by ash stu."), title (Untitled: no photographer named a photo) and year where
+known. The Headshot and Guitar photos, the alley shoot and the share card carry no credit, date or copyright (owner,
+2026-12-27). Run by build-fast.py on every build; `python3 scripts/image_credits.py` alone does the same, and
 `--check` lists what is wrong without writing (stress.py links)."""
 import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXT = re.compile(r"\.(png|jpe?g|webp)$", re.I)
 
-JACCI = ("Jacci Mace", "Photo")
 EMMA = ("Emma Evans", "Photo")
 MIA = ("Mia Baker", "Painting")
-# (path pattern, maker, title, year, description - none: "ash stu. Photo: <maker>."): the alley shoot's camera dates it
-# 27 April 2022 (Profile-6's camera, the day before); the staircase headshot's year is unknown. The site's share card is
-# ash stu's own card around her photo, so it keeps its own title.
+# (path pattern, maker, title, year, description - none: "ash stu. Photo: <maker>.")
 CREDITS = [
-    (r"^Images/social-card\.", JACCI, "ash stu", "2022", None),
-    (r"hero-ash-stu-guitar|epk-ash-stu-alley|epk-ash-stu-guitar-door|/view/ash-stu-guitar\.|/view/ash-stu-headshot-3\.|Headshot-3\.png$|press-kit/Ash Stu - Guitar\.png$|^Images/Guitar\.|^Images/hero-bg\.|^Images/Profile-1\.|^Images/Profile-6", JACCI, "Untitled", "2022", None),
-    (r"^Images/ash-stu-headshot\.|epk-ash-stu-headshot|/view/ash-stu-headshot\.|press-kit/Ash Stu - Headshot\.png$|email/ash-stu-photo(-12)?\.png$|kit-song-cover-headshot", JACCI, "Untitled", "", None),
     (r"epk-ash-stu-performing|epk-ash-stu-singing|press-kit/Ash Stu - Keyboard\.png$|press-kit/Ash Stu - Headshot-2\.png$|/view/ash-stu-keyboard\.|/view/ash-stu-headshot-2\.|^Images/Profile-2\.", EMMA, "Untitled", "", None),
     (r"somewhere-sometime-moon", MIA, "Untitled (after Méliès's A Trip to the Moon)", "2022",
      "Oil pastel painting of the moon with a rocket in its eye, after Georges Méliès's 1902 film A Trip to the Moon. Painting: Mia Baker."),
