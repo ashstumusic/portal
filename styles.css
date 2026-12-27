@@ -887,7 +887,7 @@ a { color: inherit; }
 .lb-close:hover { color: var(--text-1); border-color: var(--gold); background: rgba(247,197,73,.12); background: rgb(from var(--gold) r g b / .12); transform: scale(1.08) rotate(90deg); }
 .lb-video-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #000; border-radius: var(--radius); overflow: hidden; box-shadow: 0 8px 40px rgba(0,0,0,.4); }
 .lb-video-wrap video:fullscreen, .lb-video-wrap video:-webkit-full-screen { position: fixed; top:0;right:0;bottom:0;left:0; width: 100vw; height: 100vh; z-index: 9999; border-radius: 0; }
-.lb-video-wrap video { position: absolute; top:0;right:0;bottom:0;left:0; width: 100%; height: 100%; outline: none; }
+.lb-video-wrap video { position: absolute; top:0;right:0;bottom:0;left:0; width: 100%; height: 100%; outline: none; --ring-offset: -3px; }
 
 /* ════════════════════════════════════════════
    SHOWS - dormant: build-fast.py draws the section only while shows.json lists a date to come

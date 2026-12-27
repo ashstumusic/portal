@@ -5843,7 +5843,7 @@ html.fs-locked .cut-stars { visibility: hidden !important; }   /* (the stars are
 /* (the player bar's buttons once reached 7px past their edges to make a 30px button easier to hit; they are 44px now, and
    that reach covered the neighbouring button and the seek bar, taking taps meant for them) */
 :root #player-bar :is(.np-ctrl, #np-play):not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#)::before, :root #player-bar .np-close:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#)::after { inset: 0 !important; }
-:root :is(.nav .nav-logo, video, .vid-card-wrap video):focus-visible:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { outline: 2px solid var(--gold) !important; outline-offset: 3px !important; }
+:root :is(.nav .nav-logo, video, .vid-card-wrap video):focus-visible:not(#\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\##\#) { outline: 2px solid var(--gold) !important; outline-offset: var(--ring-offset, 3px) !important; }
 /* (the video viewer's title: on phones it shared a row with YouTube, Captions and Close and was squeezed to a sliver -
    a few pixels wide on 360px screens - its words running under the buttons. When the row has no room for at least
    ~10 letters it now takes a line of its own above them) */
