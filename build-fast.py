@@ -274,7 +274,7 @@ _PRELOAD_FONTS = {"Fonts/xperimental/Boiled-Pasta.ttf", "Fonts/sf/SF-Pro.ttf",
 preloads = "\n".join(
     f'<link rel="preload" href="{rel}" as="font" type="font/woff2" crossorigin>'
     for src, rel in FONT_RELPATHS.items() if src in _PRELOAD_FONTS
-) + '\n<link rel="preload" as="image" href="Images/embedded/hero-ash-stu-guitar.webp" imagesrcset="Images/embedded/hero-ash-stu-guitar-1280.webp 1280w, Images/embedded/hero-ash-stu-guitar.webp 1400w, Images/embedded/hero-ash-stu-guitar-2000.webp 2000w" imagesizes="(max-width: 767px) 100vw, 80vw" fetchpriority="high">'
+) + '\n<link rel="preload" as="image" href="Images/embedded/hero-ash-stu-guitar.webp" imagesrcset="Images/embedded/hero-ash-stu-guitar-1280.webp 1280w, Images/embedded/hero-ash-stu-guitar.webp 1400w, Images/embedded/hero-ash-stu-guitar-2000.webp 2000w" imagesizes="(min-aspect-ratio: 11/10) and (min-width: 560px) 80vw, 100vw" fetchpriority="high">'
 # (the chalk stars' sheet, fetched from the start - at low priority, behind the first screen's own files - so the stars
 # are there the moment they are placed: owner, 2026-12-02, "i want the stars to pop up just as instantly as the falling confetti")
 # (2026-12-11, performance: fetched as soon as the home photo is in, not alongside it - on a slow phone the two shared the line and the
