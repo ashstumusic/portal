@@ -414,7 +414,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (owner, 2026-12-05 night, a screenshot of the mini player: "fix" - its Play was a washed, pale green with black content: an old rule
      painted it white underneath and the Play green lay thinly over that. It is the same Play green, with light content, as every other
      Play on the site. On the narrowest phones the five words are a size smaller so "Previous" clears its edges.) */
-  :root.psy #player-bar #np-play:not(:hover):not(:focus-visible):not(.brand-hl) { background-color: #1b1e27 !important; border-color: transparent !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
+  :root.psy #player-bar #np-play:not(:hover):not(:focus-visible):not(.brand-hl) { background-color: transparent !important; border-color: transparent !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
   :root.psy #player-bar #np-play:not(:hover):not(:focus-visible):not(.brand-hl) :is(svg, .btn-word) { color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
   @media (max-width: 350px) { #player-bar :is(#np-play, #np-shuffle, #np-prev, #np-next, #np-repeat) > .btn-word { font-size: 10px !important; letter-spacing: -.01em !important; } }
   /* (owner, 2026-12-05 night: "optimiz and polish the media player" - the full song player.
@@ -457,7 +457,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
     .rel-track-wrap > .rel-track--upcoming > .rel-track-later { height: 26px !important; min-height: 26px !important; flex-direction: row !important; gap: 3px !important; }
     .rel-track-wrap > .rel-track--upcoming > .rel-track-later > svg { width: 12px !important; height: 12px !important; }   /* (a smaller clock: at 16px the clock and "Soon" filled the 52px slot to within 1px of its outline - 2026-12-16) */
   }
-  #player-bar #np-expand > .np-open { flex: none !important; margin-left: auto !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; width: 60px !important; height: 44px !important; border-radius: 12px !important; background: linear-gradient(rgba(148, 163, 184, .58), rgba(148, 163, 184, .36)) !important; box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .62) !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; font: 600 11px/13px "UI", system-ui, sans-serif !important; }
+  #player-bar #np-expand > .np-open { flex: none !important; margin-left: auto !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; width: 60px !important; height: 44px !important; border-radius: 12px !important; background: transparent !important; box-shadow: inset 0 0 0 1.5px #94a3b8 !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; font: 600 11px/13px "UI", system-ui, sans-serif !important; }
   #player-bar #np-expand:is(:hover, :focus-visible) > .np-open { background: #f7c549 !important; color: #111 !important; -webkit-text-fill-color: #111 !important; box-shadow: none !important; }
   #player-bar #np-expand > .np-info { min-width: 0 !important; flex: 1 1 auto !important; }
   #player-bar #np-expand > .np-open > .np-open-word::after { content: "Expand"; }   /* (written by the stylesheet so the page's button-colouring script does not take the whole song strip for an Expand button and paint it orange) */
@@ -475,7 +475,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   }
   /* 5. An open album's Close was pale pink on iPads and desktops (white painted under the Close red, as the players' Play had been);
         it is the same dark red as every other Close. */
-  #releases-grid .rel-tl-toggle:not(:hover):not(:focus-visible):not(.brand-hl) { background-color: #1b1e27 !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
+  #releases-grid .rel-tl-toggle:not(:hover):not(:focus-visible):not(.brand-hl) { background-color: transparent !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
   /* 6. Phones: the page no longer shows in the gap under the floating mini player; the bar's own dark runs down to the screen's edge. */
   @media (max-width: 600px) { #player-bar { box-shadow: 0 14px 0 0 rgb(14, 15, 20), 0 -6px 24px rgba(0, 0, 0, .45) !important; } }
   /* (owner, 2026-12-05 evening: the home screen's Play and Download "the same as the nav buttons style" - picture above word, 12px corners,
@@ -663,16 +663,15 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   @media (max-width: 1279px), (hover: none) and (pointer: coarse) { :root.psy .nav .nav-home { height: 44px !important; min-height: 44px !important; top: 0 !important; bottom: auto !important; margin-top: 0 !important; margin-bottom: 0 !important; translate: none !important; } :root.psy .nav .nav-logo .hero-brand { margin-left: 0 !important; } }   /* (the logo now stands first, at the toolbar's edge, and Home 12px after it: "LOGO FIRST ON EVERY SCREEN" in system.css) */
   /* 10. tablets: the contact form takes the card's full width */
   @media (min-width: 601px) and (max-width: 1099px) { #contact .contact-inner > form { width: 100% !important; max-width: none !important; } }
-  /* 10. Copy and Send an email are slate buttons like every other action */
-  #contact :is(.contact-copy, .contact-email-link) { background: linear-gradient(180deg, rgba(148, 163, 184, .58), rgba(148, 163, 184, .36)) !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border-radius: 12px !important; }
-  #contact :is(.contact-copy, .contact-email-link) * { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  /* 10. Copy and Send an email take their look from the shared button rule (shared/system.css), like every other action */
+  #contact :is(.contact-copy, .contact-email-link) { border: 0 !important; border-radius: 12px !important; }
   /* (refinement sweep, owner's "Staff Design Engineer" brief, 2026-12-06) Shuffle and Repeat that are on carry a small green light (the palette's green) in their
      top-right corner as well as their white fill, so "on" is never shown by colour alone */
   :is(#player-bar, #fs-player) :is(#np-shuffle, #np-repeat, #fs-shuffle, #fs-repeat) { position: relative !important; }
   :is(#player-bar, #fs-player) :is(#np-shuffle, #np-repeat, #fs-shuffle, #fs-repeat)[aria-pressed="true"]::after { content: "" !important; position: absolute !important; top: 6px !important; right: 6px !important; width: 6px !important; height: 6px !important; border-radius: 50% !important; background: #61BB46 !important; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .25) !important; pointer-events: none !important; }
   #releases-grid .rel-stores > .rel-off { justify-content: center !important; padding-top: 9px !important; padding-bottom: 7px !important; }
-  #releases-grid .rel-stores > .rel-off > .st-w { display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.15 !important; }
-  @media (max-width: 900px) { #releases-grid .rel-stores > .rel-off > .st-w { min-height: 2.3em !important; } }
+  #releases-grid .rel-stores > .rel-off > .st-w { display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: round(1.15em, 1px) !important; }
+  @media (max-width: 900px) { #releases-grid .rel-stores > .rel-off > .st-w { min-height: round(2.3em, 1px) !important; } }   /* (whole pixels: at 2.3em the tile was 64.44px, an album card 318.44px, and Music opened by a fraction of a pixel - a button pressed below it moved 0.12px) */
   /* (owner, 2026-12-06: "differentiate between the underline link to a credit like emma evans, and a link to an album") the two kinds of
      underlined link look different at a glance. A link to an album, which stays on this site: a small record before its name and a solid
      gold underline. A credit, which opens someone's page elsewhere: a dotted underline in its own colour and the out-of-site arrow after
@@ -833,11 +832,11 @@ addEventListener('click',function(e){if(!lastTouch||Date.now()-lastTouch>1500||!
   <!-- (the section buttons come first here, then the streaming buttons, as they are shown on a desktop screen since 2026-12-07 - the logo, Home and
        the sections at the left, the streaming buttons in the middle: the keyboard moves through the toolbar left to right) -->
   <ul class="nav-links" role="list">   <!-- (order: the page's own order, top to bottom - Contact, Press Kit, Music, Videos - so the lit button walks left to right as you scroll and Tab, the toolbar and the phone menu all agree with the page; owner, 2026-12-08, "organize the toolbar in the order that makes the most sense". Replaces 2026-12-07's Music, Videos, Press Kit, Contact, which made the lit button jump about) -->
-    <li><a href="#contact"><svg class="nav-ico" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.6 6.4 8.4 6.6 8.4-6.6"/></svg><span>Contact</span></a></li>
-    <li><a href="#epk"><svg class="nav-ico" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="13.5" rx="2.5"/><path d="M9 7V5.2A1.7 1.7 0 0 1 10.7 3.5h2.6A1.7 1.7 0 0 1 15 5.2V7"/></svg><span>Press Kit</span></a></li>
     <li><a href="#music"><svg class="nav-ico" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Music</span></a></li>
     <li><a href="#videos"><svg class="nav-ico" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.4 21.5 7v10l-6-3.4"/></svg><span>Videos</span></a></li>
 <!--SHOWS-NAV-->
+    <li><a href="#epk"><svg class="nav-ico" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="13.5" rx="2.5"/><path d="M9 7V5.2A1.7 1.7 0 0 1 10.7 3.5h2.6A1.7 1.7 0 0 1 15 5.2V7"/></svg><span>Press Kit</span></a></li>
+    <li><a href="#contact"><svg class="nav-ico" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.6 6.4 8.4 6.6 8.4-6.6"/></svg><span>Contact</span></a></li>
   </ul>
   <!-- ONE LISTEN BUTTON (owner, 2026-12-08: "one listen on button is good", after a preview of three directions): the four streaming buttons
        left the bar; this button opens them, as a small panel under it ("NAV: THE LISTEN PANEL" script, below the bar). -->
@@ -937,11 +936,11 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
     <a href="https://youtube.com/@ash_stu" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><span class="pt pt--youtube" aria-hidden="true"></span></a>
     <a href="https://www.deezer.com/artist/367203012" target="_blank" rel="noopener noreferrer" aria-label="Deezer"><span class="pt pt--deezer" aria-hidden="true"></span></a>
   </div>
-  <a href="#contact">Contact</a>
-  <a href="#epk">Press Kit</a>
   <a href="#music">Music</a>
   <a href="#videos">Videos</a>
 <!--SHOWS-LINK-->
+  <a href="#epk">Press Kit</a>
+  <a href="#contact">Contact</a>
   <button type="button" class="drawer-search k-search-btn" aria-label="Search songs, videos, sections and actions" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search</button>
 </nav>
 </header>
@@ -990,76 +989,6 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
          button to take you to the part of the page that has all that. so the streaming buttons in the toolbar dont clash with the featured section"
          - the button beside Play takes you down to the album in Music, opened, where its streaming links, Download and tracklist are) -->
   </div>
-</section>
-<section class="section contact-section sec-fold" id="contact" aria-labelledby="contact-h">   <!-- (its own section again, with its own panel: owner's request; always open, not folded: owner, 2026-11-28, "keep contact always open") -->
-  <h2 class="section-h" id="contact-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.6 6.4 8.4 6.6 8.4-6.6"/></svg>Contact</h2>
-  <!-- (no line of description under the heading: owner, 2026-12-04, "remove the descriptions from the music and videos cards" / "remove the descriptions from the other two section cards too") -->
-  <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="contact-body" aria-label="Expand Contact"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Expand</span></button></div>   <!-- (the email and the message form under a Show: owner, 2026-11-28, "add a expansion to the contact card. put the email and the formspree ui under the expansion") -->
-  <div class="contact-inner" id="contact-body">
-    <!-- (no gold line over the address: owner, 2026-11-25, "remove the yellow line entirely from the contact card"; it read
-         "For shows, press, or anything – message directly.") -->
-    <div class="contact-addr-row">   <!-- (owner's request: Copy right beside the address; Send an email on its own line under them) -->
-      <p class="contact-address"><span class="sr-only">Email address: </span>ashstumusic@gmail.com</p>
-      <!-- Copy (for visitors whose computer has no mail app set up: the email button then does nothing; copying works for everyone) -->
-      <button type="button" class="contact-copy" data-copy="ashstumusic@gmail.com" aria-label="Copy to clipboard: the email address"><svg class="cc-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span class="btn-word">Copy to clipboard</span></button>
-    </div>
-    <!-- (owner's request: a clear, accessible email button - a solid button with a picture and a word that says what it does) -->
-    <a href="mailto:ashstumusic@gmail.com" class="contact-email-link">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
-      <span class="btn-word">Send an email</span><span class="sr-only"> to ashstumusic@gmail.com (opens your email app)</span>
-    </a>
-    <!-- Message form (owner, 2026-11-28: "add formspree ui to the contact card"). Sends through Formspree once its form ID is set
-         in CONTACT_FORM_ID below; until then Send opens the visitor's email app with the message already written. -->
-    <form class="contact-form" id="contact-form" action="https://formspree.io/f/xjgqwpzj" method="POST" novalidate>
-      <p class="contact-form-h" id="contact-form-h">Or write it here</p>
-      <div class="cf-row" style="display:block!important">
-        <label class="cf-field"><span class="cf-label">Name</span><input type="text" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" required maxlength="120" placeholder="Your name"/></label>
-        <!-- (owner, 2026-12-04: "remove the email entry for the built in messenger. i want it to be accesible for those without an
-             email" - a name and a message are all it asks for; anyone who wants an answer can say in the message how to reach them) -->
-      </div>
-      <label class="cf-field"><span class="cf-label">Message</span><textarea name="message" rows="5" required maxlength="5000" placeholder="Your message here"></textarea></label>
-      <input type="text" name="_gotcha" class="cf-trap" tabindex="-1" autocomplete="off" aria-hidden="true"/>
-      <input type="hidden" name="_subject" value="Message from ashstu.art"/>
-      <div class="cf-foot">
-        <button type="submit" class="rel-btn rel-dl cf-send"><span class="cf-spin" aria-hidden="true"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span class="btn-word">Send message</span></button>
-        <p class="cf-status" role="status" aria-live="polite"></p>
-      </div>
-      <!-- (no note about where the details go: owner, 2026-12-05, "just remove the assurance from the contact card altogether"; the privacy promise is still linked in the footer) -->
-    </form>
-    <div class="cf-done" id="cf-done" role="status" tabindex="-1" hidden>   <!-- (what the visitor sees once the message is sent: owner, 2026-11-28, "when the message is sent it should show") -->
-      <svg class="cf-done-ico" aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>
-      <p class="cf-done-h">Message sent</p>
-      <p class="cf-done-p"></p>
-      <button type="button" class="rel-btn rel-dl cf-again"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="btn-word">Write another</span></button>
-    </div>
-  </div>
-</section>
-<section class="epk-section" id="epk" aria-labelledby="epk-h"><script>document.currentScript.parentNode.classList.add('epk-merged')</script>   <!-- (the card layout from the first paint, only with JavaScript: the pre-built card needs it, see render_kit_shell) -->
-  <div class="epk-body">
-    <h2 class="section-h section-h--tight" id="epk-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="13.5" rx="2.5"/><path d="M9 7V5.2A1.7 1.7 0 0 1 10.7 3.5h2.6A1.7 1.7 0 0 1 15 5.2V7"/></svg>Press Kit <span class="section-h-tag">(EPK)</span></h2>
-    <noscript>   <!-- (only without JavaScript: with it, the press kit card below says and does all this from the first paint) -->
-    <p class="epk-text">Songs and photos <br/>for booking and press.</p>
-    <a href="Images/press-kit/Ash%20Stu%20-%20Fact%20Sheet.txt" class="btn btn-epk-dl btn-epk btn--start" title="Open the press kit's fact sheet" aria-label="Open the press kit's fact sheet">   <!-- (shown only without JavaScript, where the kit's ZIP cannot be made: it says what it really opens) -->
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span>Fact <br/>Sheet</span>
-    </a>
-    </noscript>
-  </div>
-  <noscript>
-  <div class="epk-photos epk-photos-top">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=orig2" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot.png</span></span>
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-performing.webp?v=5" alt="ash stu performing at the keyboard"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Keyboard.png</span></span>
-  </div>
-  <div class="epk-photos epk-photos-bottom">
-    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=3" alt="ash stu with his guitar in an alley"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Guitar-1.png</span></span>
-  </div>
-  </noscript>
-  <!-- What is inside the Press Kit ZIP (owner's request): a card built just like an album's, so it looks and works the same:
-       cover, Play (the kit's songs, in the site's player), Download (the ZIP), and a "<n> files" bar opening one row per file.
-       Songs play and have Lyrics; photos open full size or download. The file list (kit-data) is written by build-fast.py
-       from the ZIP itself, so it always matches the download; renderPressKit() below draws the card. -->
-  <div class="epk-card-slot" id="epk-card"></div>
-  <script type="application/json" id="kit-data">__KIT_JSON__</script>
 </section>
 <section class="section releases-section sec-fold" id="music" aria-labelledby="music-h">
   <h2 class="section-h" id="music-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music</h2>   <!-- ("Music" again: owner, 2026-11-28, "rename the audio tracks section back to music"; the press kit still says Audio Tracks) -->
@@ -1115,6 +1044,76 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
     </div>
   </div>
   <!-- (no signature on the home page: owner, 2026-12-02. It stays on the promise page and its letter.) -->
+</section>
+<section class="epk-section" id="epk" aria-labelledby="epk-h"><script>document.currentScript.parentNode.classList.add('epk-merged')</script>   <!-- (the card layout from the first paint, only with JavaScript: the pre-built card needs it, see render_kit_shell) -->
+  <div class="epk-body">
+    <h2 class="section-h section-h--tight" id="epk-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="13.5" rx="2.5"/><path d="M9 7V5.2A1.7 1.7 0 0 1 10.7 3.5h2.6A1.7 1.7 0 0 1 15 5.2V7"/></svg>Press Kit <span class="section-h-tag">(EPK)</span></h2>
+    <noscript>   <!-- (only without JavaScript: with it, the press kit card below says and does all this from the first paint) -->
+    <p class="epk-text">Songs and photos <br/>for booking and press.</p>
+    <a href="Images/press-kit/Ash%20Stu%20-%20Fact%20Sheet.txt" class="btn btn-epk-dl btn-epk btn--start" title="Open the press kit's fact sheet" aria-label="Open the press kit's fact sheet">   <!-- (shown only without JavaScript, where the kit's ZIP cannot be made: it says what it really opens) -->
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Fact <br/>Sheet</span>
+    </a>
+    </noscript>
+  </div>
+  <noscript>
+  <div class="epk-photos epk-photos-top">
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-headshot.webp?v=orig2" alt="ash stu smiling on an outdoor staircase"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Headshot.png</span></span>
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-performing.webp?v=5" alt="ash stu performing at the keyboard"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Keyboard.png</span></span>
+  </div>
+  <div class="epk-photos epk-photos-bottom">
+    <span class="epk-file"><span class="epk-slot"><img width="481" height="481" loading="lazy" decoding="async" src="Images/embedded/epk-ash-stu-alley.webp?v=3" alt="ash stu with his guitar in an alley"/></span><span class="epk-name" aria-hidden="true">Ash Stu - Guitar-1.png</span></span>
+  </div>
+  </noscript>
+  <!-- What is inside the Press Kit ZIP (owner's request): a card built just like an album's, so it looks and works the same:
+       cover, Play (the kit's songs, in the site's player), Download (the ZIP), and a "<n> files" bar opening one row per file.
+       Songs play and have Lyrics; photos open full size or download. The file list (kit-data) is written by build-fast.py
+       from the ZIP itself, so it always matches the download; renderPressKit() below draws the card. -->
+  <div class="epk-card-slot" id="epk-card"></div>
+  <script type="application/json" id="kit-data">__KIT_JSON__</script>
+</section>
+<section class="section contact-section sec-fold" id="contact" aria-labelledby="contact-h">   <!-- (its own section again, with its own panel: owner's request; always open, not folded: owner, 2026-11-28, "keep contact always open") -->
+  <h2 class="section-h" id="contact-h"><svg class="section-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.6 6.4 8.4 6.6 8.4-6.6"/></svg>Contact</h2>
+  <!-- (no line of description under the heading: owner, 2026-12-04, "remove the descriptions from the music and videos cards" / "remove the descriptions from the other two section cards too") -->
+  <div class="rel-btns sec-btns"><button type="button" class="rel-btn rel-dl sec-toggle" aria-expanded="false" aria-controls="contact-body" aria-label="Expand Contact"><svg class="rel-dl-ico sec-chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="btn-word" aria-hidden="true">Expand</span></button></div>   <!-- (the email and the message form under a Show: owner, 2026-11-28, "add a expansion to the contact card. put the email and the formspree ui under the expansion") -->
+  <div class="contact-inner" id="contact-body">
+    <!-- (no gold line over the address: owner, 2026-11-25, "remove the yellow line entirely from the contact card"; it read
+         "For shows, press, or anything – message directly.") -->
+    <div class="contact-addr-row">   <!-- (owner's request: Copy right beside the address; Send an email on its own line under them) -->
+      <p class="contact-address"><span class="sr-only">Email address: </span>ashstumusic@gmail.com</p>
+      <!-- Copy (for visitors whose computer has no mail app set up: the email button then does nothing; copying works for everyone) -->
+      <button type="button" class="contact-copy" data-copy="ashstumusic@gmail.com" aria-label="Copy to clipboard: the email address"><svg class="cc-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span class="btn-word">Copy to clipboard</span></button>
+    </div>
+    <!-- (owner's request: a clear, accessible email button - a solid button with a picture and a word that says what it does) -->
+    <a href="mailto:ashstumusic@gmail.com" class="contact-email-link">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
+      <span class="btn-word">Send an email</span><span class="sr-only"> to ashstumusic@gmail.com (opens your email app)</span>
+    </a>
+    <!-- Message form (owner, 2026-11-28: "add formspree ui to the contact card"). Sends through Formspree once its form ID is set
+         in CONTACT_FORM_ID below; until then Send opens the visitor's email app with the message already written. -->
+    <form class="contact-form" id="contact-form" action="https://formspree.io/f/xjgqwpzj" method="POST" novalidate>
+      <p class="contact-form-h" id="contact-form-h">Or write it here</p>
+      <div class="cf-row" style="display:block!important">
+        <label class="cf-field"><span class="cf-label">Name</span><input type="text" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" required maxlength="120" placeholder="Your name"/></label>
+        <!-- (owner, 2026-12-04: "remove the email entry for the built in messenger. i want it to be accesible for those without an
+             email" - a name and a message are all it asks for; anyone who wants an answer can say in the message how to reach them) -->
+      </div>
+      <label class="cf-field"><span class="cf-label">Message</span><textarea name="message" rows="5" required maxlength="5000" placeholder="Your message here"></textarea></label>
+      <input type="text" name="_gotcha" class="cf-trap" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+      <input type="hidden" name="_subject" value="Message from ashstu.art"/>
+      <div class="cf-foot">
+        <button type="submit" class="rel-btn rel-dl cf-send"><span class="cf-spin" aria-hidden="true"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span class="btn-word">Send message</span></button>
+        <p class="cf-status" role="status" aria-live="polite"></p>
+      </div>
+      <!-- (no note about where the details go: owner, 2026-12-05, "just remove the assurance from the contact card altogether"; the privacy promise is still linked in the footer) -->
+    </form>
+    <div class="cf-done" id="cf-done" role="status" tabindex="-1" hidden>   <!-- (what the visitor sees once the message is sent: owner, 2026-11-28, "when the message is sent it should show") -->
+      <svg class="cf-done-ico" aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>
+      <p class="cf-done-h">Message sent</p>
+      <p class="cf-done-p"></p>
+      <button type="button" class="rel-btn rel-dl cf-again"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="btn-word">Write another</span></button>
+    </div>
+  </div>
 </section>
 </main>
 <!-- (the quote at the foot of the page, in a footer of its own - the toolbar's dark glass - set apart from the cream photo
@@ -1372,7 +1371,7 @@ if (e.key === 'ArrowRight') lbNav(1);
 }
 });
 (function() {
-const ids = ['contact','epk','music','videos','shows'].filter(id => document.getElementById(id));   /* (Contact and Press Kit are their own sections; Shows only while there are dates to come) */
+const ids = ['music','videos','shows','epk','contact'].filter(id => document.getElementById(id));   /* (Contact and Press Kit are their own sections; Shows only while there are dates to come) */
 const links = {};
 ids.forEach(id => { links[id] = document.querySelector(`.nav-links a[href="#${id}"]`); });
 const nav = document.querySelector('.nav');
@@ -1414,9 +1413,11 @@ let cur = '';
 // reach the toolbar, so a section could fill most of the screen while the link for the one above was still lit).
 const mark = _nv.y + Math.max(120, _nv.vh * 0.6);
 for (let i = 0; i < offsets.length; i++) { if (mark >= offsets[i].top) cur = offsets[i].id; }
-// The About section has no toolbar link of its own: once it is the section in view (by the same measure, or the
-// page is scrolled to the very end), no link is marked as current.
-if (aboutTop && (mark >= aboutTop || _nv.vh + _nv.y >= _nv.sh - 2)) cur = '';
+// The quote and painting have no toolbar link of their own: while they are what is in view (by the same measure, with
+// no later section reached yet), no link is marked as current. At the very end of the page the last section is the
+// current one: Contact is short and may never climb 40% of the way up the screen.
+if (aboutTop && mark >= aboutTop) { const co = offsets.find(o => o.id === cur); if (!co || co.top < aboutTop) cur = ''; }
+if (offsets.length && _nv.y > 0 && _nv.vh + _nv.y >= _nv.sh - 2) cur = offsets[offsets.length - 1].id;
 // A section link that was just pressed stays the lit one until the visitor scrolls by hand: a short section (Contact)
 // can share the screen with the next one, and the link pressed must be the one that lights up.
 if (_picked) cur = _picked;
@@ -3156,7 +3157,7 @@ if (!_lbOpen) openLightbox(v);
    line when its font arrives), unless the visitor has moved in the meantime. */
 (function() {
   var m = document.querySelector('meta[name="deep-section"]');
-  var t = (m && m.content && document.getElementById(m.content)) || (location.hash === '#contact' ? document.getElementById('contact') : null);   /* (#contact: the contact line inside Press Kit & Contact; land on the section's heading) */
+  var t = (m && m.content && document.getElementById(m.content)) || (/^#(contact|epk)$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null);   /* (#contact and #epk: the two sections below Music and Videos, whose picture strips fill in after the page has jumped to the address - land again once they have) */
   if (t && t.closest('section')) t = t.closest('section');   /* (/contact/ names the contact line, inside Press Kit & Contact: land on the section) */
   if (!t) return;
   if (window.openSection && t.id) openSection(t.id);   /* (the section named opens: the press kit opens its kit; Music and Videos unfold) */
@@ -6960,7 +6961,7 @@ window._xfSnap=function(el){if(!el||!el.getClientRects().length)return null;var 
     while((n=w.nextNode())){if(n.nodeType===3){var t=n.textContent;if(!t.trim())continue;var rg=document.createRange();rg.selectNodeContents(n);var q=rg.getBoundingClientRect();if(!q.width||!q.height)continue;
         var pc=getComputedStyle(n.parentNode);if(pc.visibility==='hidden'||+pc.opacity===0||hid(n.parentNode,b))continue;bits.push({t:t,q:q,f:F.map(function(k){return pc.getPropertyValue(k);})});}
       else if(n.tagName==='svg'){var c2=getComputedStyle(n),q2=n.getBoundingClientRect();if(!q2.width||c2.visibility==='hidden'||+c2.opacity===0||hid(n,b))continue;bits.push({svg:n.outerHTML,q:q2,rot:turn(n),col:c2.color,fill:c2.fill,stroke:c2.stroke});}}
-    return {txt:b.textContent,img:cs.backgroundImage,bg:cs.backgroundColor,sh:cs.boxShadow,rad:Math.max(0,parseFloat(cs.borderTopLeftRadius)-bw)+'px',x:br.left+bl,y:br.top+bw,bits:bits,
+    return {txt:b.textContent,ex:b.getAttribute('aria-expanded'),img:cs.backgroundImage,bg:cs.backgroundColor,sh:cs.boxShadow,rad:Math.max(0,parseFloat(cs.borderTopLeftRadius)-bw)+'px',x:br.left+bl,y:br.top+bw,bits:bits,
       sv:[].slice.call(b.querySelectorAll('svg')).map(turn)};};
   var put=function(e,list){list.forEach(function(x){var k=x.split(':');e.style.setProperty(k[0],k.slice(1).join(':'),'important');});};
   /* (the old face is taken as the press begins - finger or mouse down, Enter or Space - not at the click: by then part of the change has been made,
@@ -6968,7 +6969,7 @@ window._xfSnap=function(el){if(!el||!el.getClientRects().length)return null;var 
   var early=function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest(SEL);if(!b)return;if(ev.type==='keydown'&&ev.key!=='Enter'&&ev.key!==' ')return;if(b._morphEnd)b._morphEnd();b._was=snap(b);b._wasT=performance.now();};
   document.addEventListener('pointerdown',early,true);document.addEventListener('keydown',early,true);
   document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest(SEL);if(!b||still()||!b.animate)return;if(b._morphEnd)b._morphEnd();var was=(b._was&&performance.now()-b._wasT<2500)?b._was:snap(b);b._was=null;var tok=b._mtok=(b._mtok||0)+1;
-    requestAnimationFrame(function(){if(!b.isConnected||b._mtok!==tok)return;if(b._morphEnd)b._morphEnd();var cs=getComputedStyle(b);if(b.textContent===was.txt&&cs.backgroundImage===was.img&&cs.backgroundColor===was.bg)return;
+    requestAnimationFrame(function(){if(!b.isConnected||b._mtok!==tok)return;if(b._morphEnd)b._morphEnd();var cs=getComputedStyle(b);if(b.textContent===was.txt&&cs.backgroundImage===was.img&&cs.backgroundColor===was.bg&&cs.boxShadow===was.sh&&b.getAttribute('aria-expanded')===was.ex)return;   /* (its outline too: a button's kind now shows in its outline alone) */
       var br=b.getBoundingClientRect(),dx=br.left+(parseFloat(cs.borderLeftWidth)||0)-was.x,dy=br.top+(parseFloat(cs.borderTopWidth)||0)-was.y;   /* (where the button stands now, should it have moved) */
       /* (the two faces' colours are layers under the words, one fading out as the other comes in, and the button's own colour stands aside meanwhile:
          many faces are see-through - a Lyrics button shut is a faint tint over the card - and laid over the new face the old one could not hide it) */
@@ -7739,7 +7740,7 @@ function word(b){var w=b.querySelector('.btn-word:not([hidden]), .rel-tl-word--s
 function kind(b){
   var c=' '+(b.className&&b.className.baseVal!==undefined?b.className.baseVal:b.className||'')+' ',id=b.id||'',h=b.getAttribute('href')||'',t=word(b),ex=b.getAttribute('aria-expanded');
   if(b.closest('.song-page-head, .song-page-nav'))return '';
-  if(/ nav-listen-btn /.test(c))return '';
+  if(/ nav-listen-btn /.test(c)||(b.closest('header nav.nav')&&!/ nav-platform /.test(c)))return '';   /* (the toolbar's buttons take no colour wash: no fill until pointed at, Listen the one filled button. Redesign, owner 2026-12-28: "i think the toolbar for one can be implemented") */
   if(/ (k-search-btn|k-si-input) /.test(c)||/^search/.test(t))return 'tools';   /* (owner, 2026-12-04: "put the search bar in the same category as the tools and make them the same color" - search, Settings and the Tools button are one kind) */
   if(/ nav-logo /.test(c)&&window.matchMedia&&matchMedia('(max-width: 1279px), (hover: none) and (pointer: coarse)').matches)return '';   /* (tablets too since 2026-12-12: the logo is Home there now as well) */   /* (phones: the logo is Home, and the Home link lies over it unseen - no fill, or the logo shows through a grey veil: owner's option B, 2026-12-08) */
   if(id==='featured-play'||id==='featured-open')return '';   /* (the featured Expand keeps its own dark fill: the slate wash measured 1.2:1 against the panel's haze - 2026-12-09) */   /* (the Play pill on the featured cover keeps its own dark backing over the photo: a colour wash read as pale grey there - 2026-12-09) */
@@ -8118,7 +8119,7 @@ function balance(){var cs=document.querySelectorAll('#releases-grid > article.re
      Expand, one above the other, all the same width, the three together centred on the card's height) */
   if(bt&&tl){var BW=136,G=8;I(bt,'grid-column',COL);I(tl,'grid-column',COL);I(bt,'display','flex');I(bt,'flex-direction','column');I(bt,'gap',G+'px');I(bt,'width',BW+'px');I(bt,'margin','0');I(tl,'width',BW+'px');I(tl,'min-width',BW+'px');I(tl,'max-width','none');I(tl,'box-sizing','border-box');I(tl,'margin','0');I(tl,'justify-self','end');I(bt,'justify-self','end');I(bt,'align-self','center');I(tl,'align-self','center');
     [].forEach.call(bt.querySelectorAll('button, a, .rel-btns > *'),function(x){x._st=1;I(x,'width','100%');I(x,'min-width','0');I(x,'max-width','none');I(x,'margin','0');I(x,'box-sizing','border-box');});
-    var pc=bt.querySelector('.rel-play-circle');if(pc){pc._st=1;pc._pc=1;I(pc,'width','100%');I(pc,'height','100%');I(pc,'border','0');I(pc,'box-shadow','none');I(pc,'background','none');I(pc,'margin','0');I(pc,'box-sizing','border-box');}
+    var pc=bt.querySelector('.rel-play-circle');if(pc){pc._st=1;pc._pc=1;I(pc,'width','100%');I(pc,'height','100%');I(pc,'border','0');I(pc,'margin','0');I(pc,'box-sizing','border-box');}
     var hb=bt.offsetHeight,ht=tl.offsetHeight;var cs2=getComputedStyle(c);if(!open)I(c,'min-height',(hb+G+ht+parseFloat(cs2.paddingTop)+parseFloat(cs2.paddingBottom)+(parseFloat(cs2.borderTopWidth)||0)*2)+'px');I(bt,'translate','0 '+(-(ht+G)/2)+'px');I(tl,'translate','0 '+((hb+G)/2)+'px');}}
   /* (and their right edge, which the lines above clear with their margin, set again in the same instant: left to its own step, it came back a moment
      after a fold had aimed the buttons 6px short, so after closing an album they slid in, then hopped 6px left and back - owner, 2026-12-15:
@@ -8323,7 +8324,7 @@ function paint0(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.query
      by the row itself, a picture over a word; the row hands it the same wash and edge through two variables, rule 84) */
   if(b.classList.contains('rel-track')){var pre=b._pre,small=pre?pre.small:(face&&face!==b&&face.offsetHeight>0&&face.offsetHeight<30),ws=b.querySelector(':scope > i.rtk-wash');
     if(small&&c){var bs=pre?pre.bs:getComputedStyle(b,'::before');if(!ws){ws=document.createElement('i');ws.className='rtk-wash';ws.setAttribute('aria-hidden','true');b.insertBefore(ws,b.firstChild);}
-      ws.style.cssText='position:absolute!important;pointer-events:none!important;z-index:0!important;display:block!important;left:'+bs.left+'!important;top:calc(50% - '+(parseFloat(bs.height)/2||0)+'px)!important;width:'+bs.width+'!important;height:'+bs.height+'!important;border-radius:'+bs.borderTopLeftRadius+'!important;transform:'+bs.transform+'!important;background:linear-gradient(180deg,rgba('+c+',.58),rgba('+c+',.36))!important;box-shadow:inset 0 0 0 1px rgba('+c+',.62)!important;';
+      ws.style.cssText='position:absolute!important;pointer-events:none!important;z-index:0!important;display:block!important;left:'+bs.left+'!important;top:calc(50% - '+(parseFloat(bs.height)/2||0)+'px)!important;width:'+bs.width+'!important;height:'+bs.height+'!important;border-radius:'+bs.borderTopLeftRadius+'!important;transform:'+bs.transform+'!important;background:transparent!important;box-shadow:inset 0 0 0 1.5px rgb('+c+')!important;';
       var up=b.querySelectorAll(':scope > svg, :scope > .rel-track-word');for(var u=0;u<up.length;u++){if(pre&&pre.stat.length===up.length?pre.stat[u]:getComputedStyle(up[u]).position==='static')up[u].style.setProperty('position','relative','important');up[u].style.setProperty('z-index','1','important');}}
     else if(ws)ws.remove();}
   if(face&&face!==b&&b.classList.contains('rel-track')&&(b._pre?b._pre.h:face.offsetHeight)<30)face=null;   /* (on a phone a song row's Play is a picture over a word, not a pill: nothing to wash) */
@@ -8352,7 +8353,7 @@ function paint0(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.query
      wash is set on the button itself, so the stylesheet's gold could not show through it and dark words sat on a dark wash) */
   if(c&&!b._hv){b._hv=1;var hin=function(e){if(e.type==='pointerenter'&&e.pointerType&&e.pointerType!=='mouse')return;if(!COL[b.getAttribute('data-kind')||''])return;   /* (only while it still has a kind) */if(e.type==='focus'&&!b.matches(':focus-visible'))return;var f=b._kf;if(f&&f._wash){f.style.setProperty('background-image','linear-gradient(#f7c549,#f7c549)','important');var ks=[f].concat([].slice.call(f.querySelectorAll('span, svg')));if(b.classList.contains('rel-track')){var pi=b.querySelectorAll(':scope > svg');for(var z=0;z<pi.length;z++)ks.push(pi[z]);}for(var z2=0;z2<ks.length;z2++){ks[z2].style.setProperty('color','#111','important');ks[z2].style.setProperty('-webkit-text-fill-color','#111','important');}b._hk=ks;swDraw(b,1);}},hout=function(){swDraw(b,0);var f=b._kf;if(f&&f._wash)f.style.setProperty('background-image',f._wash,'important');if(b._hk){for(var z=0;z<b._hk.length;z++){b._hk[z].style.removeProperty('color');b._hk[z].style.removeProperty('-webkit-text-fill-color');}b._hk=null;}};
     b.addEventListener('pointerenter',hin);b.addEventListener('pointerleave',hout);b.addEventListener('focus',hin);b.addEventListener('blur',hout);}
-  if(c){face._wash='linear-gradient(180deg,rgba('+c+',.58),rgba('+c+',.36))';face.style.setProperty('background-image',face._wash,'important');if(face!==b&&b.classList.contains('rel-track'))face.style.setProperty('box-shadow','inset 0 0 0 1px rgba('+c+',.62)','important');}
+  if(c){face._wash='none';face.style.setProperty('background-image',face._wash,'important');if(face!==b&&b.classList.contains('rel-track'))face.style.setProperty('box-shadow','inset 0 0 0 1.5px rgb('+c+')','important');}
   else{face.style.removeProperty('background-image');face.style.removeProperty('box-shadow');}
   /* (owner, 2026-12-04: "make the button contents all be white, not the surrounding color" - the picture and word keep the button's own white; only the face and edge carry the kind's colour) */
   for(var j=0;j<sv.length;j++)sv[j].style.removeProperty('color');}
@@ -8791,14 +8792,14 @@ Send. Until CONTACT_FORM_ID is set it opens the visitor's email app with the mes
       .then(function() {
         end(); f.reset(); say('');
         if (window.kSound) window.kSound.done(); done.querySelector('.cf-done-p').textContent = 'Thanks, ' + name.split(' ')[0] + (from ? '. Ash will reply to ' + from + '.' : '. Ash has your message.');   /* (no address is asked for any more, so none is promised a reply) */
-        f.hidden = true; done.hidden = false; try { done.focus({ preventScroll: true }); } catch (e) {}
+        var fb = f.getBoundingClientRect().bottom; f.hidden = true; done.hidden = false; done.style.minHeight = '0px'; done.style.minHeight = Math.max(0, Math.round(fb - done.getBoundingClientRect().top)) + 'px'; done._at = performance.now(); try { done.focus({ preventScroll: true }); } catch (e) {}   /* (the panel ends where the form ended, so nothing below or above it moves: Contact is the last section, and a shorter panel shortened the page under the finger) */
         var nb = (document.querySelector('.nav') || { getBoundingClientRect: function() { return { bottom: 0 }; } }).getBoundingClientRect().bottom, dr = done.getBoundingClientRect();
         if (dr.top < nb + 16 || dr.bottom > innerHeight) scrollTo({ top: dr.top + scrollY - nb - 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });   /* (the panel in view, under the toolbar) */
       })
       .catch(function(j) { end(); if (window.kSound) window.kSound.fail(); say('It didn\u2019t send' + (j && j.errors && j.errors[0] && j.errors[0].message ? ' (' + j.errors[0].message + ')' : '') + '. Please try again, or email ashstumusic@gmail.com.', 'err'); });
   });
   f.addEventListener('input', function(e) { var l = e.target.closest('.cf-field'); if (l) l.classList.remove('cf-bad'); });
-  var again = document.querySelector('#cf-done .cf-again'); if (again) again.addEventListener('click', function(e) { e.stopPropagation(); document.getElementById('cf-done').hidden = true; f.hidden = false; f.elements.name.focus(); });
+  var again = document.querySelector('#cf-done .cf-again'); if (again) again.addEventListener('click', function(e) { e.stopPropagation(); var dn = document.getElementById('cf-done'); if (performance.now() - (dn._at || 0) < 700) return;   /* (a press still landing from a hurried Send is not a wish to write another) */ dn.style.minHeight = ''; dn.hidden = true; f.hidden = false; f.elements.name.focus(); });
 })();</script>
 </body>
 </html>

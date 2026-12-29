@@ -969,7 +969,8 @@ def check_flows(br, url):
                 p.js("(h)=>{location.hash=h}", '#' + pre); p.pg.wait_for_timeout(2000)
                 p.js("(h)=>{location.hash=h}", '#' + to); p.pg.wait_for_timeout(2000)
                 d = p.js(TOP, to)
-                if not -40 <= d <= 120: fails.append(f'{w}: #{pre} then #{to}: {to} lands {d}px from the toolbar')
+                end = p.js("()=>scrollY+innerHeight>=document.documentElement.scrollHeight-2")   # (Contact is the last section: the page can end before it reaches the toolbar, and then it must be at its very end)
+                if not (-40 <= d <= 120 or (d > 120 and end)): fails.append(f'{w}: #{pre} then #{to}: {to} lands {d}px from the toolbar')
             p.pg.go_back(); p.pg.wait_for_timeout(2000)
             d = p.js(TOP, 'videos')
             if not -40 <= d <= 120: fails.append(f'{w}: Back to #videos: it lands {d}px from the toolbar')
@@ -1151,6 +1152,7 @@ def check_shift(br, url):
     so a two-line name's logo stood 0.63px above a one-line name's.)"""
     fails, E = [], .05
     far = lambda a, b: any(abs(x - y) > E for x, y in zip(a, b))
+    PAGE_H = "()=>document.documentElement.scrollHeight"
     POS = "(s)=>{const b=document.querySelector(s);if(!b)return null;const r=b.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}"
     for w, h in [(320, 568), (360, 740), (390, 844), (600, 900), (768, 1024), (1024, 768), (1280, 800), (1440, 900), (2560, 1440)]:
         p = Page(br, url, w, h)
@@ -1188,7 +1190,10 @@ def check_shift(br, url):
                 if setup: p.js("openSection('music')"); p.pg.wait_for_timeout(900); p.press(setup, 3200)
                 for step in ('first press', 'second press'):
                     if not p.scroll_to(sel): fails.append(f'{w}x{h}: {sel} not found'); break
-                    p.pg.wait_for_timeout(700); q0 = p.js(POS, sel); p.press(sel, 3200); q1 = p.js(POS, sel)
+                    p.pg.wait_for_timeout(700); q0 = p.js(POS, sel); h0 = p.js(PAGE_H); p.press(sel, 3200); q1 = p.js(POS, sel)
+                    # (owner, 2026-12-28, "Let the button slide": a section shut with the page's end on screen goes down with the page as it shortens -
+                    # the footer never leaves the bottom, 2026-12-04 - and ends with the page at its very end; it never moves sideways, up, or changes size)
+                    if q1 and step == 'second press' and p.js(PAGE_H) < h0 and p.js("()=>scrollY+innerHeight>=document.documentElement.scrollHeight-2") and q1[1] > q0[1] and not far(q0[:1] + q0[2:], q1[:1] + q1[2:]): continue
                     if q1 and far(q0, q1): fails.append(f'{w}x{h} {sel.split(" ")[0]} {sel.split(".")[-1]} {step}: it moved {round(q1[1] - q0[1], 2)}px')
             fails += [f'{w}x{h}: {e}' for e in p.errs + p.js(STATE)]
         except Exception as e: fails.append(f'{w}x{h}: crashed: {str(e)[:160]}')
