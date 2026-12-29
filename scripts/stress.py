@@ -219,6 +219,15 @@ PAINTING_PLAIN = r"""(() => { const bad = [], m = document.querySelector('dialog
   if (!(document.getElementById(m.getAttribute('aria-labelledby')) || {}).textContent) bad.push('the window has no name');
   return bad; })()"""
 
+PAINTING_TURN_SET = r"""(() => { const m = document.querySelector('dialog.mp[open]'); if (m) m.style.setProperty('height', '320px', 'important'); })()"""
+PAINTING_TURN = r"""(() => { const m = document.querySelector('dialog.mp[open]'); if (!m) return ['did not open'];
+  const d = m.getBoundingClientRect(), i = m.querySelector('.kp-img').getBoundingClientRect(), l = m.querySelector('.kp-meta').getBoundingClientRect(), c = m.querySelector('.mp-close').getBoundingClientRect(), bad = [];
+  if (Math.abs(d.height - 320) > 1) return ['the window did not take the height set'];
+  if (i.top < c.bottom - 1) bad.push('the painting runs under Close');
+  if (l.bottom > d.bottom + 1 || i.bottom > l.top + 1) bad.push('the painting and its label do not fit the window (painting ' + Math.round(i.width) + 'x' + Math.round(i.height) + ', label ends ' + Math.round(l.bottom) + ', window ' + Math.round(d.bottom) + ')');
+  if (!(i.height > 60) || Math.abs(i.width - i.height) > 2) bad.push('the painting is not whole (' + Math.round(i.width) + 'x' + Math.round(i.height) + ')');
+  return bad; })()"""
+
 
 def one_look(br, url):
     """Every button at rest is the one outline (owner, 2026-12-28: "i said consistency is important"): no fill, a 1.5px slate edge
@@ -1522,6 +1531,10 @@ def check_pages(br, url):
             # (owner, 2026-12-29: "In full screen the painting shouldn't have rounded corner, and there should be no header as the title is already below")
             p.js("document.querySelector('.quote-art .art-view').click()"); p.pg.wait_for_timeout(1200)
             fails += [f'{w}x{h} painting full screen: {e}' for e in p.js(PAINTING_PLAIN)]
+            # (owner, 2026-12-29: "when looking at the painting in fullscreen verticle, then rotating, the fullscreen's scaling and stuff gets broken" -
+            # a turned phone gives the viewer its new box after the window's resize event: the box changes here with no such event at all)
+            p.js(PAINTING_TURN_SET); p.pg.wait_for_timeout(600)
+            fails += [f'{w}x{h} painting full screen, its box changed with no resize event: {e}' for e in p.js(PAINTING_TURN)]
             p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
             fails += [f'{w}x{h} photo viewer: {e}' for e in p.errs]
         except Exception as e: fails.append(f'{w}x{h} photo viewer: crashed: {str(e)[:160]}')

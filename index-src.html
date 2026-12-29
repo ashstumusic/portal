@@ -4243,7 +4243,12 @@ function kitPhoto(shots, at, opener) {
       else if (e.key === 'ArrowRight') { e.preventDefault(); kitPhotoStep(1); }
     });
     _kpdlg.querySelector('.kp-img').addEventListener('load', kitPhotoFit);
-    addEventListener('resize', function() { if (_kpdlg.open) kitPhotoFit(); }, { passive: true });
+    /* (owner, 2026-12-29: "when looking at the painting in fullscreen verticle, then rotating, the fullscreen's scaling and stuff gets broken" -
+       the picture was fitted again only on the window's resize event, which a turned phone sends before the viewer has its new box: it kept the
+       upright fit on its side. The viewer's own box and its label are watched instead, so it is fitted to the box it has, whenever that changes.) */
+    var _kpRefit = function() { if (_kpdlg.open) kitPhotoFit(); };
+    if ('ResizeObserver' in window) { var _kpRO = new ResizeObserver(_kpRefit); _kpRO.observe(_kpdlg); _kpRO.observe(_kpdlg.querySelector('.kp-meta')); }
+    else addEventListener('resize', _kpRefit, { passive: true });
     _kpdlg.addEventListener('close', function() { MP.left(_kpdlg); document.documentElement.classList.remove('kd-open'); if (_kpdlg._opener && _kpdlg._opener.focus) _kpdlg._opener.focus({ preventScroll: true }); });
   }
   _kpList = shots; _kpdlg._opener = opener;
