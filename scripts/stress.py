@@ -179,8 +179,39 @@ def check_errors(br, url):
     return fails
 
 
-def check_layout(br, url):
+ONE_LOOK = """()=>{const bad=[];const ok=/^rgb\\((148, 163, 184|217, 56, 63)\\) 0px 0px 0px 1\\.5px inset$/;
+for(const e of document.querySelectorAll('button, a.rel-btn, a.rel-lyrics-toggle, a.contact-email-link, .k-menu-link, .nav-links a, a.home-btn, nav:not(.nav) a, .nav-logo[data-home]')){
+  if(e.matches('[data-kind="stream"], .nav-listen-btn, #featured-open, .mp-nav, .fs-lyric, .rel-play-overlay, .vid-card, .settings-row, .k-result, [aria-current], [aria-pressed="true"], [disabled], [aria-disabled="true"], .rel-track, .epk-kind, .about-quote *, .np-left'))continue;
+  const r=e.getBoundingClientRect();if(r.width<8||r.height<8||e.closest('[hidden],[inert]'))continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0)continue;
+  const f=e.querySelector(':scope .nav-home, :scope > .np-open')||e,fs=getComputedStyle(f);
+  if(!/^rgba\\(.*, 0\\)$/.test(fs.backgroundColor)||fs.backgroundImage!=='none'||!ok.test(fs.boxShadow))bad.push(((e.innerText||e.getAttribute('aria-label')||e.className)+'').trim().replace(/\\s+/g,' ').slice(0,24)+' ('+fs.backgroundColor+' / '+fs.boxShadow.slice(0,44)+')');}
+return [...new Set(bad)]}"""
+
+
+def one_look(br, url):
+    """Every button at rest is the one outline (owner, 2026-12-28: "i said consistency is important"): no fill, a 1.5px slate edge
+    (red on Close). Listen, the streaming tiles, the hero's Expand and the arrows over a video are the owner's exceptions."""
     fails = []
+    for w, h in [(1440, 900), (390, 844)]:
+        p = Page(br, url, w, h)
+        try:
+            p.go(); p.pg.mouse.move(2, h - 2)
+            fails += [f'{w}px home: {e} is not the one outline' for e in p.js(ONE_LOOK)]
+            for sec in ('music', 'videos', 'epk', 'contact'): p.js(f"openSection('{sec}')"); p.pg.wait_for_timeout(1200)
+            fails += [f'{w}px sections open: {e} is not the one outline' for e in p.js(ONE_LOOK)]
+            if p.mob:
+                p.go(); p.pg.locator('.nav-toggle').click(); p.pg.wait_for_timeout(900)
+                fails += [f'{w}px menu: {e} is not the one outline' for e in p.js(ONE_LOOK) if not e.startswith('Menu')]
+            for path in ('privacy/', '404.html'):
+                p.go(path, ready=False); p.pg.mouse.move(2, h - 2); p.pg.wait_for_timeout(600)
+                fails += [f'{w}px /{path}: {e} is not the one outline' for e in p.js(ONE_LOOK)]
+        except Exception as e: fails.append(f'one look {w}px: crashed: {str(e)[:160]}')
+        finally: p.close()
+    return fails
+
+
+def check_layout(br, url):
+    fails = one_look(br, url)
     for w, h in PHONES + DESKS + [(1700, 400), (1700, 300), (800, 340), (568, 320)]:
         p = Page(br, url, w, h)
         try:
