@@ -181,11 +181,31 @@ def check_errors(br, url):
 
 ONE_LOOK = """()=>{const bad=[];const ok=/^rgb\\((148, 163, 184|217, 56, 63)\\) 0px 0px 0px 1\\.5px inset$/;
 for(const e of document.querySelectorAll('button, a.rel-btn, a.rel-lyrics-toggle, a.contact-email-link, .k-menu-link, .nav-links a, a.home-btn, nav:not(.nav) a, .nav-logo[data-home]')){
-  if(e.matches('[data-kind="stream"], .nav-listen-btn, #featured-open, .mp-nav, .fs-lyric, .rel-play-overlay, .vid-card, .settings-row, .k-result, [aria-current], [aria-pressed="true"], [disabled], [aria-disabled="true"], .rel-track, .epk-kind, .about-quote *, .np-left'))continue;
+  if(e.matches('[data-kind="stream"], .nav-listen-btn, .mp-nav, .fs-lyric, .rel-play-overlay, .vid-card, .settings-row, .k-result, [aria-current], [aria-pressed="true"], [disabled], [aria-disabled="true"], .rel-track, .epk-kind, .about-quote *, .np-left'))continue;
   const r=e.getBoundingClientRect();if(r.width<8||r.height<8||e.closest('[hidden],[inert]'))continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0)continue;
   const f=e.querySelector(':scope .nav-home, :scope > .np-open')||e,fs=getComputedStyle(f);
   if(!/^rgba\\(.*, 0\\)$/.test(fs.backgroundColor)||fs.backgroundImage!=='none'||!ok.test(fs.boxShadow))bad.push(((e.innerText||e.getAttribute('aria-label')||e.className)+'').trim().replace(/\\s+/g,' ').slice(0,24)+' ('+fs.backgroundColor+' / '+fs.boxShadow.slice(0,44)+')');}
 return [...new Set(bad)]}"""
+
+
+# (owner, 2026-12-29: "The expand /close buttons all need consistency" - one shape: 44px tall, the picture beside the word, 13px/600 lettering, an 18px picture, 14px either side)
+SHAPE_SEL = '.sec-toggle, .epk-show, .rel-tl-toggle, #featured-open, #fs-end, #fs-collapse, .mp-close, #lb-min, .k-palette-close'
+SHAPE_SEEN = """[...document.querySelectorAll('Q')].some(e => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden],[inert]'); })"""
+ONE_SHAPE = """(() => { const bad = [];
+  for (const e of document.querySelectorAll('%s')) { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); if (r.width < 8 || r.height < 8 || cs.visibility === 'hidden' || e.closest('[hidden],[inert]')) continue;
+    const vis = (x) => { const b = x.getBoundingClientRect(); return b.width > 1 && b.height > 1 && getComputedStyle(x).visibility !== 'hidden'; };
+    const ico = [...e.querySelectorAll('svg')].find(vis), word = [...e.querySelectorAll('.btn-word, .f-open-word, .rel-tl-word, .rel-tl-label > span')].find(vis);
+    const name = ((e.innerText || e.getAttribute('aria-label') || '') + '').trim().replace(/\\s+/g, ' ').slice(0, 20) + ' (' + (e.id || e.className.split(' ').pop()) + ')', why = [];
+    if (Math.abs(r.height - 44) > .5) why.push(r.height + 'px tall');
+    if (!ico || !word) { bad.push(name + ': no picture or no word'); continue; }
+    const ib = ico.getBoundingClientRect(), wb = word.getBoundingClientRect(), ws = getComputedStyle(word);
+    if (!(ib.right <= wb.left + .5) || Math.abs((ib.top + ib.bottom) / 2 - (wb.top + wb.bottom) / 2) > 2) why.push('the picture is not beside the word');
+    if (Math.abs(wb.left - ib.right - 6) > 1) why.push('gap ' + (wb.left - ib.right).toFixed(1) + 'px');
+    if (ws.fontSize !== '13px' || ws.fontWeight !== '600') why.push('word ' + ws.fontSize + '/' + ws.fontWeight);
+    if (Math.abs(ib.width - 18) > .5 || Math.abs(ib.height - 18) > .5) why.push('picture ' + ib.width + 'x' + ib.height);
+    if (cs.borderTopLeftRadius !== '12px' || cs.borderBottomRightRadius !== '12px') why.push('corners ' + cs.borderRadius);
+    if (why.length) bad.push(name + ': ' + why.join(', ')); }
+  return [...new Set(bad)]; })()""" % SHAPE_SEL
 
 
 PAINTING_PLAIN = r"""(() => { const bad = [], m = document.querySelector('dialog.mp[open]'); if (!m || !m.querySelector('dialog.kit-photo.kp-art')) return ['did not open'];
@@ -209,8 +229,22 @@ def one_look(br, url):
         try:
             p.go(); p.pg.mouse.move(2, h - 2)
             fails += [f'{w}px home: {e} is not the one outline' for e in p.js(ONE_LOOK)]
-            for sec in ('music', 'videos', 'epk', 'contact'): p.js(f"openSection('{sec}')"); p.pg.wait_for_timeout(1200)
-            fails += [f'{w}px sections open: {e} is not the one outline' for e in p.js(ONE_LOOK)]
+            fails += [f'{w}px home: {e}' for e in p.js(ONE_SHAPE)]
+            for sec in ('music', 'videos', 'epk', 'contact'):   # (each while it is the open one: opening the next may shut it)
+                p.js(f"openSection('{sec}')"); p.pg.wait_for_timeout(1800)
+                fails += [f'{w}px {sec} open: {e} is not the one outline' for e in p.js(ONE_LOOK)]
+                fails += [f'{w}px {sec} open: {e}' for e in p.js(ONE_SHAPE)]
+            p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2200); p.pg.mouse.move(2, h - 2); p.pg.wait_for_timeout(600)
+            fails += [f'{w}px album open: {e} is not the one outline' for e in p.js(ONE_LOOK)]
+            fails += [f'{w}px album open: {e}' for e in p.js(ONE_SHAPE)]
+            # (the Close of each window: the full player, the viewer, a panel)
+            for name, how in (('full player', "document.querySelector('#music .rel-track').click(); setTimeout(() => document.querySelector('.np-open').click(), 1200)"),
+                              ('viewer', "openSection('videos'); setTimeout(() => document.querySelector('#videos .vid-card').click(), 1500)"),
+                              ('search', "document.querySelector('.k-search-btn, .nav-toggle').click()")):
+                p.js(how); p.pg.wait_for_timeout(3600); p.js("document.activeElement && document.activeElement.blur()"); p.pg.mouse.move(2, h - 2); p.pg.wait_for_timeout(700)
+                got = p.js(ONE_SHAPE)
+                if name != 'search' or not p.mob: fails += [f'{w}px {name}: {e}' for e in got] + ([f'{w}px {name}: no Close was shown'] if not p.js(SHAPE_SEEN.replace('Q', '#fs-end, .mp-close, .k-palette-close')) else [])
+                p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(900)
             if p.mob:
                 p.go(); p.pg.locator('.nav-toggle').click(); p.pg.wait_for_timeout(900)
                 fails += [f'{w}px menu: {e} is not the one outline' for e in p.js(ONE_LOOK) if not e.startswith('Menu')]
