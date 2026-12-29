@@ -252,7 +252,7 @@ html.kit-swap #fs-player, html.kit-swap #fs-player *, html.kit-swap dialog, html
 }
 /* (owner, 2026-12-05: "make the media player header have a distinct tone from the lower part" - the top strip of both full players, the
    song one and the video/reader one, is one lighter slate band across the whole width) */
-#fs-player > .fs-head.fs-head, dialog.mp > .mp-bar { background: rgb(40, 44, 58) !important; box-shadow: 0 0 0 100vmax rgb(40, 44, 58) !important; clip-path: inset(-100vmax -100vmax -8px -100vmax) !important; }
+#fs-player > .fs-head.fs-head, dialog.mp > .mp-bar { background: var(--mp-band, rgb(40, 44, 58)) !important; box-shadow: 0 0 0 100vmax var(--mp-band, rgb(40, 44, 58)) !important; clip-path: inset(-100vmax -100vmax -8px -100vmax) !important; }
 #fs-player > .fs-head.fs-head.fs-head { box-shadow: 0 0 0 64px rgb(40, 44, 58) !important; clip-path: inset(-64px -64px -8px -64px) !important; }   /* (the same band, drawn only as far as it shows: the bar is at most 40px from the sides and 59px from the top. Spread 100vmax, it made a layer of about 6000 x 5000 pixels on a phone - past what many phones' graphics chips draw, and iPhone Safari would then leave the bar out now and then. Owner, 2026-12-12: "on mobile sometimes the mediaplayer header dissapears for songs") */
 /* (owner, 2026-12-05, two screenshots: "polish and optimize the ui here" - the video player's header and the rows of the Videos card.
    Rows: Play is the same tile as YouTube beside it - same width, same height, picture above word - where it was a smaller, shorter button.
@@ -4282,6 +4282,7 @@ function kitPhotoShow(i) {
   _kpAt = (i + n) % n;
   var shot = _kpList[_kpAt], view = shot.querySelector('.epk-shot-view, .art-view'), small = shot.querySelector('.epk-shot-img img, .art-view img'), dl = shot.querySelector('.epk-shot-dl');
   var name = (shot.querySelector('.epk-shot-name') || {}).textContent || shot.getAttribute('data-name') || '';
+  _kpdlg.classList.toggle('kp-art', shot.classList.contains('quote-art'));   /* (owner, 2026-12-29: the painting full screen has square corners and no header - its title is on the label under it) */
   var img = _kpdlg.querySelector('.kp-img'), full = view.getAttribute('data-view') || view.getAttribute('href');   // (the light full-size WebP, so the sharp photo arrives quickly on a phone: owner, 2026-11-25; Download still gives the PNG)
   var kt = _kpdlg.querySelector('.kp-title'); kt.textContent = name;
   var km = _kpdlg.querySelector('.kp-meta'), sm = shot.querySelector('.epk-shot-meta'), lb = shot.querySelector('.epk-shot-label, .art-label');   // (the count beside the name, quieter: "3 of 6")

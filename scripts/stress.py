@@ -188,6 +188,18 @@ for(const e of document.querySelectorAll('button, a.rel-btn, a.rel-lyrics-toggle
 return [...new Set(bad)]}"""
 
 
+PAINTING_PLAIN = r"""(() => { const bad = [], m = document.querySelector('dialog.mp[open]'); if (!m || !m.querySelector('dialog.kit-photo.kp-art')) return ['did not open'];
+  const cs = (q) => getComputedStyle(m.querySelector(q)), img = m.querySelector('.kp-img').getBoundingClientRect(), cl = m.querySelector('.mp-close').getBoundingClientRect();
+  if (!(img.width > 100)) bad.push('the painting is not shown');
+  for (const q of ['.kp-frame', '.kp-img']) if (cs(q).borderRadius !== '0px') bad.push(q + ' has rounded corners (' + cs(q).borderRadius + ')');
+  if (cs('.mp-title').visibility !== 'hidden') bad.push('the title shows in the bar');
+  if (!/^rgba\(.*, 0\)$/.test(cs('.mp-bar').backgroundColor) || !/^rgba\([^)]*, 0\) /.test(cs('.mp-bar').boxShadow)) bad.push('the bar has a band');
+  if (!m.querySelector('.kp-meta .kp-label')) bad.push('no label under the painting');
+  if (cl.width < 44 || cl.height < 44) bad.push('Close is under 44px');
+  if (!(document.getElementById(m.getAttribute('aria-labelledby')) || {}).textContent) bad.push('the window has no name');
+  return bad; })()"""
+
+
 def one_look(br, url):
     """Every button at rest is the one outline (owner, 2026-12-28: "i said consistency is important"): no fill, a 1.5px slate edge
     (red on Close). Listen, the streaming tiles, the hero's Expand and the arrows over a video are the owner's exceptions."""
@@ -1473,6 +1485,10 @@ def check_pages(br, url):
                 if not p.js(f"(() => {{ const b = document.querySelectorAll('#epk .epk-shot img')[{k}].closest('a,button'); if (!b) return false; b.click(); return true; }})()"): continue
                 p.pg.wait_for_timeout(1000); fails += [f'{w}x{h} photo viewer {k + 1}: {e}' for e in p.js(CREDIT_CLEAR)]
                 p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
+            # (owner, 2026-12-29: "In full screen the painting shouldn't have rounded corner, and there should be no header as the title is already below")
+            p.js("document.querySelector('.quote-art .art-view').click()"); p.pg.wait_for_timeout(1200)
+            fails += [f'{w}x{h} painting full screen: {e}' for e in p.js(PAINTING_PLAIN)]
+            p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
             fails += [f'{w}x{h} photo viewer: {e}' for e in p.errs]
         except Exception as e: fails.append(f'{w}x{h} photo viewer: crashed: {str(e)[:160]}')
         finally: p.close()
