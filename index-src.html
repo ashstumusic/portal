@@ -3565,7 +3565,7 @@ if (openBtn) { var w = openBtn.closest('.rel-track-wrap'), inner = w && w.queryS
 }
 function _fitLyricType(inner) {
 var lines = inner.querySelectorAll('.rel-lyric-line'); if (!lines.length) return;
-var target = innerWidth >= 900 ? 19 : 16.5, floor = 14;
+var target = 16.5, floor = 12;   /* (16.5px is the size the stylesheet gives a lyric line; a song comes down from it only as far as its longest line needs - owner, 2026-12-30: "id rather the lines not wrap at all. i wish they just fit better") */
 var _cs = getComputedStyle(lines[0]), pad = (parseFloat(_cs.paddingLeft) || 0) + (parseFloat(_cs.paddingRight) || 0);   /* the words shrink, the padding does not */
 inner.classList.remove('lyr-wrap'); inner.style.setProperty('--lyr-fs', target + 'px');
 var worst = 1;

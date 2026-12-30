@@ -242,11 +242,17 @@ KIT_TILES = r"""(() => { const card = document.querySelector('#epk .epk-card'), 
   if (!Object.keys(seen).length) bad.push('no tiles found');
   return bad; })()"""
 
-LYR_WRAP = r"""(() => { const ls = [...document.querySelectorAll('#music .rel-lyric-line')].filter(l => l.getBoundingClientRect().height > 0 && l.textContent.trim());
-  if (!ls.length) return { err: 'no lyric line was shown' };
+LYR_WRAP = r"""(() => { const inner = [...document.querySelectorAll('#music .rel-lyrics-inner')].find(i => !i.closest('.fold-ghost') && i.getBoundingClientRect().height > 40);
+  if (!inner) return { err: 'no lyrics were shown' };
+  const ls = [...inner.querySelectorAll('.rel-lyric-line')].filter(l => l.textContent.trim()), cs = getComputedStyle(ls[0]), fs = parseFloat(cs.fontSize), wrapMode = inner.classList.contains('lyr-wrap'), bad = [];
   const rows = l => { const r = document.createRange(), m = {}; r.selectNodeContents(l); [...r.getClientRects()].forEach(q => { const y = Math.round(q.top); m[y] = (m[y] || 0) + q.width; }); return Object.values(m); };
-  const wrapped = ls.map(l => [l, rows(l)]).filter(x => x[1].length > 1);
-  return { wrapped: wrapped.length, bad: wrapped.filter(x => Math.min(...x[1]) < Math.max(...x[1]) * .45).slice(0, 3).map(x => x[0].textContent.trim().slice(0, 40) + ' (rows ' + x[1].map(Math.round).join('/') + 'px)') }; })()"""
+  const wrapped = ls.map(l => [l, rows(l)]).filter(x => x[1].length > 1), say = l => '"' + l.textContent.trim().slice(0, 40) + '"';
+  if (fs < 12) bad.push('lettered ' + fs + 'px, under 12px');
+  const edge = inner.getBoundingClientRect().right; ls.forEach(l => { const r = document.createRange(); r.selectNodeContents(l); if (r.getBoundingClientRect().right > edge + .5) bad.push(say(l) + ' runs past its panel'); });
+  if (!wrapMode && wrapped.length) bad.push(say(wrapped[0][0]) + ' wraps in a song sized to fit (' + fs + 'px)');
+  if (wrapMode && fs > 12.01) bad.push('lines wrap at ' + fs + 'px, before the song came down to 12px');
+  wrapped.filter(x => Math.min(...x[1]) < Math.max(...x[1]) * .45).slice(0, 3).forEach(x => bad.push(say(x[0]) + ' wraps leaving a short row (' + x[1].map(Math.round).join('/') + 'px)'));
+  return { fs: fs, wrapped: wrapped.length, wrapMode: wrapMode, bad: bad.slice(0, 4) }; })()"""
 def one_look(br, url):
     """Every button at rest is the one outline (owner, 2026-12-28: "i said consistency is important"): no fill, a 1.5px slate edge
     (red on Close). Listen, the streaming tiles, the hero's Expand and the arrows over a video are the owner's exceptions."""
@@ -265,11 +271,16 @@ def one_look(br, url):
             p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2200); p.pg.mouse.move(2, h - 2); p.pg.wait_for_timeout(600)
             fails += [f'{w}px album open: {e} is not the one outline' for e in p.js(ONE_LOOK)]
             fails += [f'{w}px album open: {e}' for e in p.js(ONE_SHAPE)]
-            # (a lyric line too long for its card breaks near its middle - owner, 2026-12-30: "I don't like the look of the wrapping lyrics")
-            p.js("document.querySelector('#music .rel-card.tracks-open button.rel-lyrics-toggle').click()"); p.pg.wait_for_timeout(1800)
-            lw = p.js(LYR_WRAP)
-            fails += [f"{w}px lyrics: {lw['err']}"] if lw.get('err') else [f'{w}px lyrics: a wrapped line leaves a short row: {e}' for e in lw['bad']] + ([f'{w}px lyrics: no line wrapped, so the wrap was not checked'] if p.mob and not lw['wrapped'] else [])
-            p.js("document.querySelector('#music .rel-card.tracks-open button.rel-lyrics-toggle').click()"); p.pg.wait_for_timeout(1200)
+            # (a song's lyric lines are whole: the song is sized so its longest line fits, down to 12px, and only past that do long lines wrap, near
+            #  their middle - owner, 2026-12-30: "id rather the lines not wrap at all. i wish they just fit better")
+            LT = "[...document.querySelectorAll('#music .rel-card.tracks-open .rel-track-wrap')].map(t => [...t.querySelectorAll('button.rel-lyrics-toggle')].find(b => b.getBoundingClientRect().width > 0)).filter(Boolean)"   # (one per song)
+            seen = []
+            for k in range(min(4, p.js(LT + '.length'))):
+                p.js(f"{LT}[{k}].click()"); p.pg.wait_for_timeout(3000)   # (pressing the next song's Lyrics shuts the one before)
+                lw = p.js(LYR_WRAP); seen.append(lw)
+                fails += [f"{w}px lyrics, song {k + 1}: {e}" for e in ([lw['err']] if lw.get('err') else lw['bad'])]
+            p.js("(() => { const b = [...document.querySelectorAll('#music .rel-card.tracks-open button.rel-lyrics-toggle.open')].find(b => !b.closest('.fold-ghost') && b.getBoundingClientRect().width > 0); b && b.click(); })()"); p.pg.wait_for_timeout(3200)
+            if p.mob and not any(x.get('fs', 99) < 16.4 and not x.get('wrapMode') for x in seen): fails.append(f'{w}px lyrics: no song was sized down to fit, so the fit was not checked')
             # (the Close of each window: the full player, the viewer, a panel)
             for name, how in (('full player', "document.querySelector('#music .rel-track').click(); setTimeout(() => document.querySelector('.np-open').click(), 1200)"),
                               ('viewer', "openSection('videos'); setTimeout(() => document.querySelector('#videos .vid-card').click(), 1500)"),
