@@ -242,6 +242,11 @@ KIT_TILES = r"""(() => { const card = document.querySelector('#epk .epk-card'), 
   if (!Object.keys(seen).length) bad.push('no tiles found');
   return bad; })()"""
 
+LYR_WRAP = r"""(() => { const ls = [...document.querySelectorAll('#music .rel-lyric-line')].filter(l => l.getBoundingClientRect().height > 0 && l.textContent.trim());
+  if (!ls.length) return { err: 'no lyric line was shown' };
+  const rows = l => { const r = document.createRange(), m = {}; r.selectNodeContents(l); [...r.getClientRects()].forEach(q => { const y = Math.round(q.top); m[y] = (m[y] || 0) + q.width; }); return Object.values(m); };
+  const wrapped = ls.map(l => [l, rows(l)]).filter(x => x[1].length > 1);
+  return { wrapped: wrapped.length, bad: wrapped.filter(x => Math.min(...x[1]) < Math.max(...x[1]) * .45).slice(0, 3).map(x => x[0].textContent.trim().slice(0, 40) + ' (rows ' + x[1].map(Math.round).join('/') + 'px)') }; })()"""
 def one_look(br, url):
     """Every button at rest is the one outline (owner, 2026-12-28: "i said consistency is important"): no fill, a 1.5px slate edge
     (red on Close). Listen, the streaming tiles, the hero's Expand and the arrows over a video are the owner's exceptions."""
@@ -260,6 +265,11 @@ def one_look(br, url):
             p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2200); p.pg.mouse.move(2, h - 2); p.pg.wait_for_timeout(600)
             fails += [f'{w}px album open: {e} is not the one outline' for e in p.js(ONE_LOOK)]
             fails += [f'{w}px album open: {e}' for e in p.js(ONE_SHAPE)]
+            # (a lyric line too long for its card breaks near its middle - owner, 2026-12-30: "I don't like the look of the wrapping lyrics")
+            p.js("document.querySelector('#music .rel-card.tracks-open button.rel-lyrics-toggle').click()"); p.pg.wait_for_timeout(1800)
+            lw = p.js(LYR_WRAP)
+            fails += [f"{w}px lyrics: {lw['err']}"] if lw.get('err') else [f'{w}px lyrics: a wrapped line leaves a short row: {e}' for e in lw['bad']] + ([f'{w}px lyrics: no line wrapped, so the wrap was not checked'] if p.mob and not lw['wrapped'] else [])
+            p.js("document.querySelector('#music .rel-card.tracks-open button.rel-lyrics-toggle').click()"); p.pg.wait_for_timeout(1200)
             # (the Close of each window: the full player, the viewer, a panel)
             for name, how in (('full player', "document.querySelector('#music .rel-track').click(); setTimeout(() => document.querySelector('.np-open').click(), 1200)"),
                               ('viewer', "openSection('videos'); setTimeout(() => document.querySelector('#videos .vid-card').click(), 1500)"),

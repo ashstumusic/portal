@@ -1124,7 +1124,7 @@ html { overscroll-behavior-y: auto; }   /* (was none: with it Safari would not s
    the card wraps with a hanging indent (its continuation indented, so it
    still reads as one line) and the section grows to hold it. */
 
-:root.psy .rel-track-wrap .rel-lyric-line { white-space: normal !important;; overflow-wrap: break-word;; }
+:root.psy .rel-track-wrap .rel-lyric-line { white-space: normal !important;; overflow-wrap: break-word;; text-wrap: balance; }   /* balance (owner, 2026-12-30: "I don't like the look of the wrapping lyrics"): a line that wraps breaks near its middle, so no row is left holding a single word */
 /* "Distributing Soon": solid white tag, black text. */
 
 /* Lyrics start exactly under the song titles: the hanging indent adds to
