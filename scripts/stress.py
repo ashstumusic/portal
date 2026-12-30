@@ -25,7 +25,7 @@ Checks (each one was written for a bug class the site really had - CLAUDE.md lis
   shift    the pressed control (album, section, lyrics, press kit) stays put opening and shutting; on a phone an album's Listen-on row and buttons keep
            their place against its bar; a shut album never changes while another opens; an album opened and shut is exactly as it was (9 sizes);
            an album open while the window is resized ends exactly as one opened at the new size; streaming logos and names level along each row;
-           a toggle's colour change is one fade, never painted twice under it nor snapping at its end; the About quote box one height on every load; the hero photo's strip the same on every load;
+           a toggle's colour change is one fade, never painted twice under it nor snapping at its end; the hero photo's strip the same on every load;
            a song's lyrics open keep the rows' spacing; reduced motion and Effects off end where the glides do; a window resized with lyrics open
            ends as a fresh load
   scroll   right after a press, PageDown, arrows, End, a wheel and a finger swipe move the page and it stays moved; Home (logo, Tools menu) lands at exactly 0 from any moment
@@ -166,7 +166,7 @@ def check_errors(br, url):
         p = Page(br, url, w, h)
         try:
             p.go()
-            for sec in ['contact', 'epk', 'music', 'videos', 'about']:
+            for sec in ['contact', 'epk', 'music', 'videos']:
                 p.js(f"openSection('{sec}')"); p.pg.wait_for_timeout(700)
             p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 1500)
             p.press('#music .rel-card.tracks-open button.rel-lyrics-toggle', 1200)
@@ -253,6 +253,16 @@ LYR_WRAP = r"""(() => { const inner = [...document.querySelectorAll('#music .rel
   if (wrapMode && fs > 12.01) bad.push('lines wrap at ' + fs + 'px, before the song came down to 12px');
   wrapped.filter(x => Math.min(...x[1]) < Math.max(...x[1]) * .45).slice(0, 3).forEach(x => bad.push(say(x[0]) + ' wraps leaving a short row (' + x[1].map(Math.round).join('/') + 'px)'));
   return { fs: fs, wrapped: wrapped.length, wrapMode: wrapMode, bad: bad.slice(0, 4) }; })()"""
+SONG_ART = r"""(() => { const fs = [...document.querySelectorAll('.quote-art')], bad = [];
+  if (fs.length !== 1) return ['the painting is on the page ' + fs.length + ' times'];
+  const f = fs[0], w = f.parentNode; if (!w.matches('#music .rel-card.tracks-open .rel-track-wrap') || (w.querySelector('.rel-track-title') || {}).textContent !== 'Somewhere, Sometime') return ['the painting is not in the row of Somewhere, Sometime'];
+  const F = f.getBoundingClientRect(), t = w.querySelector('.rel-track-title').getBoundingClientRect(), i = f.querySelector('img').getBoundingClientRect(), l = f.querySelector('.art-label'), L = l.getBoundingClientRect(), c = w.closest('.rel-card').getBoundingClientRect(), r = w.querySelector('.rel-track').getBoundingClientRect();
+  if (Math.abs(F.left - t.left) > 1) bad.push('the painting starts ' + Math.round(F.left - t.left) + 'px from where its song title does');
+  if (i.width < 180 || Math.abs(i.width - i.height) > 1) bad.push('the painting is ' + Math.round(i.width) + 'x' + Math.round(i.height) + ', not a square of 180px or more');
+  if (F.top < r.bottom - 1) bad.push('the painting is not under its song row');
+  if (F.right > c.right + .5 || L.bottom > c.bottom + .5) bad.push('the painting or its label runs out of the album card');
+  if (!l.querySelector('a[href*="miabakerart"]') || !/Mia Baker/.test(l.textContent)) bad.push('the label does not name and link the painter');
+  return bad; })()"""
 def one_look(br, url):
     """Every button at rest is the one outline (owner, 2026-12-28: "i said consistency is important"): no fill, a 1.5px slate edge
     (red on Close). Listen, the streaming tiles, the hero's Expand and the arrows over a video are the owner's exceptions."""
@@ -271,6 +281,7 @@ def one_look(br, url):
             p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2200); p.pg.mouse.move(2, h - 2); p.pg.wait_for_timeout(600)
             fails += [f'{w}px album open: {e} is not the one outline' for e in p.js(ONE_LOOK)]
             fails += [f'{w}px album open: {e}' for e in p.js(ONE_SHAPE)]
+            fails += [f'{w}px album open: {e}' for e in p.js(SONG_ART)]   # (the painting in its song's row: owner, 2026-12-30)
             # (a song's lyric lines are whole: the song is sized so its longest line fits, down to 12px, and only past that do long lines wrap, near
             #  their middle - owner, 2026-12-30: "id rather the lines not wrap at all. i wish they just fit better")
             LT = "[...document.querySelectorAll('#music .rel-card.tracks-open .rel-track-wrap')].map(t => [...t.querySelectorAll('button.rel-lyrics-toggle')].find(b => b.getBoundingClientRect().width > 0)).filter(Boolean)"   # (one per song)
@@ -544,7 +555,7 @@ def shows_check(br, url):
     def page_with(section):
         h = re.sub(r'(<li><a href="#videos".*?</li>)', lambda m: m.group(1) + navli, home, count=1, flags=re.S)
         h = h.replace('<a href="#videos">Videos</a>', '<a href="#videos">Videos</a>' + link, 1)
-        return h.replace('<section class="bio-section" id="about"', section + '<section class="bio-section" id="about"', 1)
+        return h.replace('</main>', section + '</main>', 1)
     full = page_with(sec.group(0).replace('role="list">', 'role="list">' + yday, 1))
     none_left = page_with(re.sub(r'<li class="show-row".*?</li>', '', sec.group(0), flags=re.S).replace('role="list">', 'role="list">' + yday, 1))
     for w, h in [(320, 700), (1440, 900)]:
@@ -872,6 +883,7 @@ def viewer_swipe(br, url):
         there('a video, drawn left', swipe(195, r[0] + r[1] * .3, -200), b); there('the next video, drawn right', swipe(195, r[0] + r[1] * .3, 200), a)
         p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
         # (the painting is alone: nothing to go to)
+        p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2600)   # (the painting is in its song's row in My Anima: owner, 2026-12-30)
         p.js("document.querySelector('.quote-art .art-view').click()"); p.pg.wait_for_timeout(1200); a = p.js(T)
         there('the painting, drawn left', swipe(195, 420, -200), a)
         fails += [f'viewer swipe: {e}' for e in p.errs]
@@ -1391,30 +1403,22 @@ def check_shift(br, url):
             fails += [f'{w}x{h}: {e}' for e in p.errs]
         except Exception as e: fails.append(f'{w}x{h} lyrics rhythm: crashed: {str(e)[:160]}')
         finally: p.close()
-    # (the About quote's box is the same height on every load, and a tap on it moves nothing: when it rotated, measured round whichever quote
-    # came first, it was 141 or 177px from one load to the next and pushed everything below it about)
-    QH = "(() => { const f = document.querySelector('figure.about-quote'), ft = document.querySelector('footer'); return [Math.round(f.getBoundingClientRect().height * 100) / 100, Math.round((ft.getBoundingClientRect().top + scrollY) * 100) / 100]; })()"
-    # (and the strip under the hero photo the same on every load: measured on a frame of the hero's wobble, a reading 0.00006px out put its edge
+    # (the strip under the hero photo is the same on every load: measured on a frame of the hero's wobble, a reading 0.00006px out put its edge
     # a 64th of a pixel out on one load in a few)
     STRIP = "(() => { const L = document.querySelector('#latest .hero-split-left'); return L ? ['--strip-top', '--strip-H'].map(k => L.style.getPropertyValue(k)) : null; })()"
     for w, h in [(390, 844), (1100, 800), (1920, 1080)]:
-        seen = set(); strips = set()
+        strips = set()
         for k in range(4):
             p = Page(br, url, w, h)
             try:
-                p.go(wait=2500); a = p.js(QH); seen.add(a[0])
+                p.go(wait=2500)
                 for t in range(2):
                     st = p.js(STRIP); st = tuple(st) if st else None; strips.add(st)
                     if st and any(abs(float(v[:-2]) * 64 - round(float(v[:-2]) * 64)) > 1e-6 for v in st if v): fails.append(f'{w}x{h}: the hero strip is off the 64ths of a pixel the page is laid out on: {st}')
                     p.pg.wait_for_timeout(1700)
-                if k == 0:
-                    for t in range(5):
-                        p.press('.bio-tagline', 400); b = p.js(QH)
-                        if b != a: fails.append(f'{w}x{h}: the About quote changed and the page moved: box/footer {a} -> {b}'); break
                 fails += [f'{w}x{h}: {e}' for e in p.errs]
-            except Exception as e: fails.append(f'{w}x{h} quote: crashed: {str(e)[:160]}')
+            except Exception as e: fails.append(f'{w}x{h} hero strip: crashed: {str(e)[:160]}')
             finally: p.close()
-        if len(seen) > 1: fails.append(f'{w}x{h}: the About quote box is a different height on different loads: {sorted(seen)}')
         if len(strips) > 1: fails.append(f'{w}x{h}: the hero strip differs from one load or moment to the next: {sorted(map(str, strips))}')
     # (a toggle that changes its word changes its colour as one fade, from the old face to the new: the page wrote the new colour back onto the button
     # under the fading-in face, two see-through colours read brighter than either, and the colour snapped darker as the fade ended - owner, 2026-12-21,
@@ -1619,6 +1623,7 @@ def check_pages(br, url):
                 p.pg.wait_for_timeout(1000); fails += [f'{w}x{h} photo viewer {k + 1}: {e}' for e in p.js(CREDIT_CLEAR)]
                 p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
             # (owner, 2026-12-29: "In full screen the painting shouldn't have rounded corner, and there should be no header as the title is already below")
+            p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2600)   # (the painting is in its song's row in My Anima: owner, 2026-12-30)
             p.js("document.querySelector('.quote-art .art-view').click()"); p.pg.wait_for_timeout(1200)
             fails += [f'{w}x{h} painting full screen: {e}' for e in p.js(PAINTING_PLAIN)]
             # (owner, 2026-12-29: "when looking at the painting in fullscreen verticle, then rotating, the fullscreen's scaling and stuff gets broken" -

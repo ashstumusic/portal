@@ -973,7 +973,7 @@ def main():
         ('videos', 'videos', 'Videos', 'CollectionPage',
          f'Videos by {ARTIST}: {_join(video_names)}.',
          [f'<a href="/videos/{vslugs[n]}/">{esc(n)}</a>' for n in video_names if n in vslugs]),
-        ('about', 'about', 'About', 'AboutPage',
+        ('about', 'epk', 'About', 'AboutPage',   # (the About section is gone - owner, 2026-12-30; the name and bio are in the press kit card, so the page opens there)
          CORE,
          []),
     ]

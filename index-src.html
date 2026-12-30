@@ -461,8 +461,6 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #player-bar #np-expand:is(:hover, :focus-visible) > .np-open { background: #f7c549 !important; color: #111 !important; -webkit-text-fill-color: #111 !important; box-shadow: none !important; }
   #player-bar #np-expand > .np-info { min-width: 0 !important; flex: 1 1 auto !important; }
   #player-bar #np-expand > .np-open > .np-open-word::after { content: "Expand"; }   /* (written by the stylesheet so the page's button-colouring script does not take the whole song strip for an Expand button and paint it orange) */
-  /* (owner, 2026-12-05 night: "cut the jitter from the quotes" - the quote at the foot of the page, and everything in it, stands still) */
-  .about-quote, .about-quote *, .about-quote *::before, .about-quote *::after { animation: none !important; }
   /* (owner, 2026-12-05 night, of the second round of reviews: "fix")
      1. Phones and iPads, the video viewer: Previous and Next stood at mid-height on top of the picture; they stand at the foot of the
         viewer, clear of it. */
@@ -614,7 +612,6 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   }
   #vid-lightbox .lb-video-wrap { position: relative !important; }
   #videos .sec-store.yt-watch::before { content: "Watch on" / ""; display: block !important; font: 700 10px/1 var(--font-ui) !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: currentColor !important; -webkit-text-fill-color: currentColor !important; opacity: .92 !important; margin: 0 0 2px !important; white-space: nowrap !important; }
-  .bio-tagline-by > cite.by-book { font-style: italic !important; font-synthesis: none !important; }
   .hero-name:has(.name-l) { background-image: none !important; animation: none !important; }
   .hero-name .name-l { background: none !important; transition: color .8s ease, -webkit-text-fill-color .8s ease !important; }
   @media (prefers-reduced-motion: reduce) { .hero-name .name-l { transition: none !important; } }
@@ -1082,14 +1079,7 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
     </div>
   </div>
 </section>
-<section class="bio-section" id="about" aria-labelledby="about-h">   <!-- (headerless: owner's request; the name and bio are in the press kit card) -->
-  <h2 class="sr-only" id="about-h">About ash stu</h2>   <!-- (no visible heading - owner's request - but screen readers moving by heading can find the section) -->
-  <div class="bio-body">
-    <!-- One cream split-card, same object language as the contact card:
-         text panel left, portrait right, childhood shots as
-         small thumbnails under the copy. -->
-    <div class="bio-card">
-      <div class="bio-card-text">
+<!-- (the About section - by then one line of a lyric over Mia Baker's painting - is gone: owner, 2026-12-30, "remove the about section altogether". The painting is in its song's row in My Anima: songArt.) -->
         <!-- PINNED (owner, 2026-11-22: "remove the duck and stars for now, put a pin in them, the whole duck animation and
              figment line"): the duck line and the "A figment of my own imagination." tagline (with its 1-in-100 "HI, HOW ARE
              YOU" and the Konami code) are kept here unchanged inside a <template>, which the browser never shows or runs.
@@ -1099,22 +1089,6 @@ place();setTimeout(place,600);setTimeout(place,2000);   /* (at once, as the page
         <template id="pinned-bio-head">
           <div class="bio-stroke" aria-hidden="true"><span class="duck-letters"></span><span class="duck-notes"></span></div>
         </template>
-      </div>
-      <div class="bio-card-media">
-  <!-- (the quotes, in the black sky over the two changing photos: owner, 2026-12-01, "put the quotes in the black section") -->
-  <figure class="about-quote" aria-label="A quote">
-    <div class="bio-wall bio-wall--bottom"><!-- (owner, 2026-12-22: the About quote is ash's own, from "Somewhere, Sometime" (My Anima, unreleased) - "dont credit the quote. it will be implied i said it". It replaced Randy Pausch's, which replaced the rotating quotes) -->
-    <p class="bio-tagline is-long">&ldquo;Into&nbsp;the eye<br class="q-br"> of the man in the&nbsp;moon&rdquo;</p></div>   <!-- (owner, 2026-12-30: the first half - "Blast away with me, towards the stars" - is gone ("the lyric is so cliche"); "what if i just quote the second part" ... "add it without the comma") -->
-    <!-- (owner, 2026-12-22: the painting Mia Baker made for Somewhere, Sometime, "just at the end beneath the quote") -->
-    <!-- (owner, 2026-12-26: shown as a gallery shows a work - a wider mat weighted at the bottom, a tap opens it full size, and a wall label: artist, title, year, medium. She never named it; it is after the moon of Georges Méliès's 1902 film, so it is "Untitled (after Méliès's A Trip to the Moon)": owner, 2026-12-26, "do after") -->
-    <figure class="quote-art" data-name="Untitled"><a class="art-view" href="Images/embedded/view/somewhere-sometime-moon.webp" aria-haspopup="dialog" aria-label="Open Untitled by Mia Baker full size"><img loading="lazy" decoding="async" src="Images/embedded/somewhere-sometime-moon-480.webp" srcset="Images/embedded/somewhere-sometime-moon-480.webp 480w, Images/embedded/somewhere-sometime-moon-840.webp 840w" sizes="(max-width: 767px) 238px, (min-width: 1280px) 368px, 288px" alt="Oil pastel painting of the moon with a rocket in its eye" width="480" height="480" data-credit="shown"/></a>
-    <figcaption class="art-label"><a href="https://miabakerart.myportfolio.com/home-1" target="_blank" rel="noopener noreferrer" aria-label="Mia Baker (her portfolio)">Mia Baker</a>, <cite>Untitled</cite>, 2022. Oil pastel.<br>After Méliès's <cite>A Trip to the Moon</cite>.</figcaption></figure>   <!-- (two lines - what it is, what it is after. A third, 'The original artwork of "Somewhere, Sometime".', was the owner's and the owner took it out the same day: 2026-12-30, "remove this line") -->
-  </figure>
-      </div>
-    </div>
-  </div>
-  <!-- (no signature on the home page: owner, 2026-12-02. It stays on the promise page and its letter.) -->
-</section>
 </main>
 <!-- (the quote at the foot of the page, in a footer of its own - the toolbar's dark glass - set apart from the cream photo
      section above: owner, 2026-11-28) -->
@@ -1379,7 +1353,7 @@ const navLogo = nav.querySelector('.nav-logo .hero-brand') || nav.querySelector(
 const navHome = nav.querySelector('.nav-logo .nav-home');   /* the lettering: it fades; the link around it stays live */
 const heroBrand = document.getElementById('hero-brand');
 const heroSection = document.querySelector('.hero-split-left');
-let offsets = [], ticking = false, heroH = 400, aboutTop = 0, _picked = '';
+let offsets = [], ticking = false, heroH = 400, _picked = '';
 ids.forEach(id => { if (links[id]) links[id].addEventListener('click', () => { _picked = id; }); });
 // Arriving at a section (a section page such as /contact/, or an address ending #contact) counts as picking it, so
 // its link is the lit one: Press Kit and Contact are short, and by position alone the next section was lit instead.
@@ -1387,7 +1361,6 @@ ids.forEach(id => { if (links[id]) links[id].addEventListener('click', () => { _
 ['wheel', 'touchmove', 'keydown'].forEach(ev => window.addEventListener(ev, () => { _picked = ''; }, { passive: true }));
 function cacheOffsets() {
 offsets = ids.map(id => { var el = document.getElementById(id); return { id, top: el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : 0 }; });   /* (measured on the page: the contact line and the press kit card sit inside a section) */
-var ab = document.getElementById('about') || document.querySelector('.bio-section'); aboutTop = ab ? ab.offsetTop : 0;
 heroH = heroSection ? heroSection.offsetHeight : 400;
 }
 /* (not measured here: this runs while the page is still being read in, and measuring now would make the browser lay out a
@@ -1413,12 +1386,8 @@ let cur = '';
 // reach the toolbar, so a section could fill most of the screen while the link for the one above was still lit).
 const mark = _nv.y + Math.max(120, _nv.vh * 0.6);
 for (let i = 0; i < offsets.length; i++) { if (mark >= offsets[i].top) cur = offsets[i].id; }
-// The quote and painting have no toolbar link of their own: while they are what is in view (by the same measure, with
-// no later section reached yet), no link is marked as current. At the very end of the page the last section is the
-// current one unless the quote and painting come after it and are what is in view: Contact is short and may never
-// climb 40% of the way up the screen.
-if (aboutTop && mark >= aboutTop) { const co = offsets.find(o => o.id === cur); if (!co || co.top < aboutTop) cur = ''; }
-if (offsets.length && _nv.y > 0 && _nv.vh + _nv.y >= _nv.sh - 2) { const last = offsets[offsets.length - 1]; if (!(aboutTop > last.top && mark >= aboutTop)) cur = last.id; }
+// At the very end of the page the last section is the current one: Contact is short and may never climb 40% of the way up the screen.
+if (offsets.length && _nv.y > 0 && _nv.vh + _nv.y >= _nv.sh - 2) cur = offsets[offsets.length - 1].id;
 // A section link that was just pressed stays the lit one until the visitor scrolls by hand: a short section (Contact)
 // can share the screen with the next one, and the link pressed must be the one that lights up.
 if (_picked) cur = _picked;
@@ -2978,30 +2947,6 @@ return rows.sort(function(a, b) { return a.num - b.num; });
    the player (and plays, where the browser allows autoplay; otherwise the
    play button is ready). Songs not out yet just open their lyrics. */
 var _deepDone = false, _deepAt = 0;
-// The sky turns from space black to white just above About. The white is painted on the page's own backdrop, under the
-// stars (not on About itself, which sits above them), so a star drifting into the daylight turns dark instead of being
-// covered: CSS draws the fade at --about-top, kept here as About's place on the page whenever the layout moves.
-(function() {
-  var a = document.getElementById('about'), body = document.body;
-  if (!a) return;
-  var last = -1, layer = null;
-  /* (Set on the two things that use it - the page's backdrop (body) and the stars' layer - not on the page's root. It is
-     registered as not passed down (@property, inherits: false), so a change restyles just those two: set on the root, every
-     change made the browser restyle all thousand-odd elements of the page, the biggest single cost of opening a card.) */
-  function sync() {
-    /* (the fade's middle sits a step below About's top edge; it ran through the photos that stood here until 2026-12-03) */
-    var y = Math.round(a.getBoundingClientRect().top + scrollY + (innerWidth >= 768 ? 56 : 36));
-    var v = y + 'px';
-    if (!layer || !layer.isConnected) layer = document.querySelector('.cut-stars');
-    if (y !== last) { last = y; body.style.setProperty('--about-top', v); }
-    if (layer && layer.style.getPropertyValue('--about-top') !== v) layer.style.setProperty('--about-top', v);
-  }
-  setTimeout(sync, 1000); setTimeout(sync, 3000);   /* (the stars' layer is made a moment after the page starts)*/
-  sync();
-  if (window.ResizeObserver) new ResizeObserver(sync).observe(document.body);
-  addEventListener('load', sync); addEventListener('resize', sync);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
-})();
 // A link straight to a section (ashstu.art/#videos): the browser picks where to scroll before the page has finished
 // laying out (the quote above Videos is re-fitted when its font arrives and grows by a line's worth), so the sections
 // below it landed about 30px low. Land once more when things have settled, unless the visitor has moved meanwhile.
@@ -3203,6 +3148,18 @@ wrap.insertBefore(udl, lDiv);
 }
 return wrap;
 }
+/* A song with artwork of its own shows it in its row, under its title (owner, 2026-12-30: the painting Mia Baker made for
+   "Somewhere, Sometime" - "find a way to do both. while showing the painting properly" ... "build it"): on its paper mat, with its wall
+   label, and a tap opens it full size in the photo viewer. It left the foot of the page, where it stood under a quote. */
+var SONG_ART = { 'Audio/My Anima/10. Somewhere, Sometime.mp3': { name: 'Untitled', by: 'Mia Baker', alt: 'Oil pastel painting of the moon with a rocket in its eye',
+  view: 'Images/embedded/view/somewhere-sometime-moon.webp', src: 'Images/embedded/somewhere-sometime-moon-480.webp', set: 'Images/embedded/somewhere-sometime-moon-480.webp 480w, Images/embedded/somewhere-sometime-moon-840.webp 840w',
+  label: '<a href="https://miabakerart.myportfolio.com/home-1" target="_blank" rel="noopener noreferrer" aria-label="Mia Baker (her portfolio)">Mia Baker</a>, <cite>Untitled</cite>, 2022. Oil pastel.<br>After M\u00e9li\u00e8s\'s <cite>A Trip to the Moon</cite>.' } };
+function songArt(a) {
+var f = document.createElement('figure'); f.className = 'quote-art'; f.setAttribute('data-name', a.name);
+f.innerHTML = '<a class="art-view" href="' + a.view + '" aria-haspopup="dialog" aria-label="Open ' + a.name + ' by ' + a.by + ' full size"><img loading="lazy" decoding="async" src="' + a.src + '" srcset="' + a.set + '" sizes="(max-width: 600px) 192px, 216px" alt="' + a.alt + '" width="480" height="480" data-credit="shown"/></a><figcaption class="art-label">' + a.label + '</figcaption>';
+var v = f.firstChild; v.addEventListener('click', function(e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); e.stopPropagation(); kitPhoto([f], 0, v); });
+return f;
+}
 function buildTracklists() {
 RELEASE_LIST.forEach(function(rel, rIdx) {
 if (rel.tracks.length === 1 && !(rel.upcoming && rel.upcoming.length)) { buildSingleLyrics(rel, rIdx); return; }
@@ -3263,6 +3220,7 @@ fillCardLyrics(lInner, lyricsEntry, t.file);
 lDiv.appendChild(lInner);
 wrap.appendChild(lDiv);
 }
+if (SONG_ART[t.file]) wrap.appendChild(songArt(SONG_ART[t.file]));
 frag.appendChild(wrap);
 });
 container.innerHTML = '';
@@ -3519,7 +3477,7 @@ window._faceBar=function(e){var t=e&&e.target;if(!t||!t.closest)return null;var 
     /* (a section's own fold - its Show / Hide, or a click on its header - holds the section's heading still, not the button:
        the button rises as the picture strip above it goes, and holding it scrolled the whole page by the strip's height.
        Owner, 2026-11-28: "make all of the cards expand as smoothly as the epk, without shifting or moving the page") */
-    if (e.target.closest('.epk-kind, .sec-peek, #party, .about-quote')) return;   /* (the quote changes in place: nothing to hold, and holding them nudged the page) */   /* (a press kit tile, a cover in a shut section's strip, or the featured release's Play - it goes down to the album - scrolls on purpose) */
+    if (e.target.closest('.epk-kind, .sec-peek, #party, .quote-art')) return;   /* (the quote changes in place: nothing to hold, and holding them nudged the page) */   /* (a press kit tile, a cover in a shut section's strip, or the featured release's Play - it goes down to the album - scrolls on purpose) */
     var fold = e.target.closest('section.sec-fold, #epk');
     if (fold && !e.target.closest('.section-inner, .rel-tracklist, .epk-gallery, .epk-videos, .epk-sheet-row, .epk-bio')) el = fold.querySelector('.section-h, #epk-h') || el;
     var r = el.getBoundingClientRect(); if (!r.height && !r.width) return;
@@ -6534,10 +6492,6 @@ function place(){var a=ul.querySelector('a[aria-current]');if(!a||!a.offsetWidth
 new MutationObserver(place).observe(ul,{subtree:true,attributes:true,attributeFilter:['aria-current']});
 addEventListener('resize',function(){g.classList.add('instant');place();requestAnimationFrame(function(){g.classList.remove('instant');});});
 document.fonts&&document.fonts.ready.then(place);place();requestAnimationFrame(function(){requestAnimationFrame(function(){g.classList.remove('instant');});});})();</script>
-<script>/* About's drawings (the soup line, the duck and its tune - about 250KB of drawing sheets) are fetched only as About
-   comes near: until then they are not drawn at all, so a visitor who never scrolls that far never downloads them. */
-(function(){var a=document.getElementById('about');if(!a)return;var on=function(){a.classList.add('about-near');};
-if(!('IntersectionObserver' in window)){on();return;}var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){on();o.disconnect();}},{rootMargin:'1200px 0px'});o.observe(a);})();</script>
 <script>/* (No photos at the foot of the page: owner, 2026-12-03, "remove the photos from the bottom of the page. just end on
      the quote". The ring of photos round a black hole (2026-12-02), then a gallery of one large photo over a row of
      small ones (2026-12-03), stood here; both are in the history, and the photos and the scripts that moved them are gone.) */
@@ -8424,7 +8378,6 @@ new MutationObserver(function(rs){var now=false,any=false,first=new Map();for(va
    credit saying "Photo: <name>" (or "Painting: <name>") links to the photographer's page. Since 2026-12-22 (owner: "dont obstruct
    any image with its credit") it sits under its picture's bottom right corner, never on it. Pictures too small to carry it (the
    player's little cover) are left alone. The hero photo and the About portrait have theirs written in the page. */
-[].forEach.call(document.querySelectorAll('.quote-art'), function(f) { var a = f.querySelector('.art-view'); if (a) a.addEventListener('click', function(e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); kitPhoto([f], 0, a); }); });   /* (the painting full size in the photo viewer: owner, 2026-12-26) */
 (function(){
 var WHO={'Emma Evans':'https://www.linkedin.com/in/emma-evans-13835a245/','Mia Baker':'https://miabakerart.myportfolio.com/home-1'},KIND={'Mia Baker':'Painting'};
 var BY=[[/epk-ash-stu-performing|epk-ash-stu-singing|headshot-2|keyboard(?!-\d)/i,'Emma Evans'],[/somewhere-sometime-moon/,'Mia Baker']];   /* (any case: the full-screen viewer's copy is named in small letters - ash-stu-keyboard-1.webp - and went uncredited. Owner, 2026-12-03: "credit keyboard-1 in fullscreen also") */
