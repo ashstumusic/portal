@@ -229,6 +229,19 @@ PAINTING_TURN = r"""(() => { const m = document.querySelector('dialog.mp[open]')
   return bad; })()"""
 
 
+# (owner, 2026-12-30, a screenshot of the open kit on a phone: "Polish ui also" - a song's Download was lettered 13px beside 12px on a video's, a
+# photo's and a document's, and a video's Play was a smaller, bolder triangle than a song's)
+KIT_TILES = r"""(() => { const card = document.querySelector('#epk .epk-card'), bad = [], seen = {};
+  const word = (b) => { const w = [...b.querySelectorAll('.btn-word, .rtw-play')].find((e) => e.getClientRects().length && !e.closest('.sr-only')); if (!w) return null; const c = getComputedStyle(w); return c.fontSize + '/' + c.fontWeight + '/' + c.lineHeight; };
+  const pic = (b) => { const i = b.querySelector('svg'); if (!i) return null; const r = (i.querySelector('path, polygon') || i).getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); };
+  for (const b of card.querySelectorAll('.rel-tracklist .rel-track, .epk-vplay, .epk-shot-view, .epk-sheet-read, .epk-file-dl')) { if (!b.getClientRects().length) continue;
+    const name = (b.textContent.trim().match(/Play|View|Download/) || [''])[0]; if (!name) continue; const k = word(b) + ' ' + pic(b);
+    (seen[name] = seen[name] || {})[k] = (seen[name][k] || 0) + 1; }
+  const words = new Set(); for (const n in seen) { const ks = Object.keys(seen[n]); if (ks.length > 1) bad.push('its ' + n + ' buttons differ: ' + ks.join(' | ')); ks.forEach((k) => words.add(k.split(' ')[0])); }
+  if (words.size > 1) bad.push('its tiles are lettered differently: ' + [...words].join(' | '));
+  if (!Object.keys(seen).length) bad.push('no tiles found');
+  return bad; })()"""
+
 def one_look(br, url):
     """Every button at rest is the one outline (owner, 2026-12-28: "i said consistency is important"): no fill, a 1.5px slate edge
     (red on Close). Listen, the streaming tiles, the hero's Expand and the arrows over a video are the owner's exceptions."""
@@ -243,6 +256,7 @@ def one_look(br, url):
                 p.js(f"openSection('{sec}')"); p.pg.wait_for_timeout(1800)
                 fails += [f'{w}px {sec} open: {e} is not the one outline' for e in p.js(ONE_LOOK)]
                 fails += [f'{w}px {sec} open: {e}' for e in p.js(ONE_SHAPE)]
+                if sec == 'epk': fails += [f'{w}px press kit: {e}' for e in p.js(KIT_TILES)]
             p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2200); p.pg.mouse.move(2, h - 2); p.pg.wait_for_timeout(600)
             fails += [f'{w}px album open: {e} is not the one outline' for e in p.js(ONE_LOOK)]
             fails += [f'{w}px album open: {e}' for e in p.js(ONE_SHAPE)]
@@ -368,6 +382,9 @@ def check_hammer(br, url):
             for i in range(3):
                 if p.js("!!document.querySelector('#music .rel-card.tracks-open')"): p.press('#music .rel-card.tracks-open .rel-tl-toggle', 2200)
             p.js("document.getElementById('releases-grid').scrollIntoView({behavior:'instant'})"); p.pg.wait_for_timeout(1200); now = p.js(PARTS)
+            for _ in range(15):   # (not as it started means it never returns: a glide still running on a busy machine is given up to 7.5s more to end)
+                if now == base: break
+                p.pg.wait_for_timeout(500); now = p.js(PARTS)
             for i, (a1, b1) in enumerate(zip(base, now)):
                 if a1 != b1:
                     d = [f'{x} -> {y}' for x, y in zip(a1.split(';'), b1.split(';')) if x != y][:3]
@@ -376,6 +393,9 @@ def check_hammer(br, url):
             p.press('#music .rel-card:nth-of-type(2) .rel-tl-toggle', 120)
             p.pg.set_viewport_size({'width': 900 if w > 900 else 600, 'height': h}); p.pg.wait_for_timeout(2500)
             p.pg.set_viewport_size({'width': w, 'height': h}); p.pg.wait_for_timeout(2500)
+            for _ in range(15):   # (left behind means never cleared: a glide still running on a busy machine is given up to 7.5s more to end)
+                if not p.js(STATE): break
+                p.pg.wait_for_timeout(500)
             fails += [f'{w}x{h} resize mid-glide: {e}' for e in p.js(STATE)]
             fails += [f'{w}x{h}: {e}' for e in p.errs]
         except Exception as e: fails.append(f'{w}x{h}: crashed: {str(e)[:160]}')
@@ -771,7 +791,7 @@ def check_media(br, url):
         fails += [f'audio missing: {e}' for e in p.errs if 'pageerror' in e]
     except Exception as e: fails.append(f'audio missing: crashed: {str(e)[:160]}')
     finally: p.close()
-    return fails + kit_covers(br, url) + seek_dot(br, url)
+    return fails + kit_covers(br, url) + seek_dot(br, url) + viewer_swipe(br, url)
 
 
 SEEK_DOT = """(ids) => new Promise(done => { const a = document.getElementById('np-audio'), bad = [];
@@ -788,6 +808,55 @@ SEEK_DOT = """(ids) => new Promise(done => { const a = document.getElementById('
       if (fworst > 1) bad.push('#' + ids[1] + ' and its dot part by ' + fworst.toFixed(1) + 'px');
       done(bad); } };
   requestAnimationFrame(step); })"""
+
+
+def viewer_swipe(br, url):
+    """A finger drawn sideways across the viewer goes to the next file (to the left) or the one before (to the right), as its Next and Previous
+    do: the kit's photos, videos and documents, the Videos section's videos (owner, 2026-12-29: "add swipe functionality to the epk items, and
+    all groups of media in a row"). Up and down, a short drag, a drag along a video's time bar and a lone picture change nothing."""
+    fails = []; p = Page(br, url, 390, 844); c = p.ctx.new_cdp_session(p.pg)
+    T = "(() => { const m = document.querySelector('dialog.mp[open]'); return m ? m.querySelector('.mp-title').textContent.trim() : '(shut)'; })()"
+    def swipe(x, y, dx, dy=0):
+        c.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+        for i in range(1, 11): c.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x + dx * i / 10, 'y': y + dy * i / 10}]}); p.pg.wait_for_timeout(16)
+        c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); p.pg.wait_for_timeout(1200)
+        return p.js(T)
+    def there(what, got, want):
+        if got != want: fails.append(f'viewer swipe: {what}: shows "{got}", not "{want}"')
+    try:
+        p.go(); p.js("openSection('epk')"); p.pg.wait_for_timeout(1500)
+        # (the kit's photos: on from the first, back again, and back once more onto the kit's last video - its files are one list)
+        p.js("document.querySelector('#epk .epk-shot img').closest('a,button').click()"); p.pg.wait_for_timeout(1500)
+        a = p.js(T); p.js("document.querySelector('dialog.mp .mp-next').click()"); p.pg.wait_for_timeout(1200); b = p.js(T)
+        p.js("document.querySelector('dialog.mp .mp-prev').click()"); p.pg.wait_for_timeout(1200)
+        p.js("document.querySelector('dialog.mp .mp-prev').click()"); p.pg.wait_for_timeout(1500); v = p.js(T)
+        p.js("document.querySelector('dialog.mp .mp-next').click()"); p.pg.wait_for_timeout(1500)
+        if len({a, b, v}) < 3 or '(shut)' in (a, b, v): fails.append(f'viewer swipe: Next and Previous did not give three files to compare ({a} / {b} / {v})')
+        there('a photo, drawn up', swipe(195, 500, 0, -200), a); there('a photo, drawn 40px', swipe(195, 420, -40), a)
+        there('a photo, drawn left', swipe(195, 420, -200), b); there('the next photo, drawn right', swipe(195, 420, 200), a)
+        there('the first photo, drawn right', swipe(195, 420, 200), v); there('the kit video, drawn left', swipe(195, 420, -200), a)
+        p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
+        # (the kit's documents)
+        p.js("document.querySelector('#epk .epk-sheet-row button, #epk .epk-sheet-row a').click()"); p.pg.wait_for_timeout(2000)
+        a = p.js(T); p.js("document.querySelector('dialog.mp .mp-next').click()"); p.pg.wait_for_timeout(1500); b = p.js(T); p.js("document.querySelector('dialog.mp .mp-prev').click()"); p.pg.wait_for_timeout(1500)
+        if a == b or '(shut)' in (a, b): fails.append(f'viewer swipe: the documents gave nothing to compare ({a} / {b})')
+        there('a document, drawn up', swipe(195, 400, 0, -200), a); there('a document, drawn left', swipe(195, 420, -200), b); there('the next document, drawn right', swipe(195, 420, 200), a)
+        p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
+        # (the Videos section's videos; a drag along the foot of the picture is the time bar's)
+        p.js("openSection('videos')"); p.pg.wait_for_timeout(1200); p.js("document.querySelector('#videos .vid-play').click()"); p.pg.wait_for_timeout(2000)
+        a = p.js(T); p.js("document.querySelector('dialog.mp .mp-next').click()"); p.pg.wait_for_timeout(1500); b = p.js(T); p.js("document.querySelector('dialog.mp .mp-prev').click()"); p.pg.wait_for_timeout(1500)
+        r = p.js("(() => { const r = document.getElementById('lb-video').getBoundingClientRect(); return [r.y, r.height]; })()")
+        if a == b or '(shut)' in (a, b): fails.append(f'viewer swipe: the videos gave nothing to compare ({a} / {b})')
+        there('a video, drawn along its time bar', swipe(195, r[0] + r[1] - 10, -200), a)
+        there('a video, drawn left', swipe(195, r[0] + r[1] * .3, -200), b); there('the next video, drawn right', swipe(195, r[0] + r[1] * .3, 200), a)
+        p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
+        # (the painting is alone: nothing to go to)
+        p.js("document.querySelector('.quote-art .art-view').click()"); p.pg.wait_for_timeout(1200); a = p.js(T)
+        there('the painting, drawn left', swipe(195, 420, -200), a)
+        fails += [f'viewer swipe: {e}' for e in p.errs]
+    except Exception as e: fails.append(f'viewer swipe: crashed: {str(e)[:160]}')
+    finally: p.close()
+    return fails
 
 
 def seek_dot(br, url):
