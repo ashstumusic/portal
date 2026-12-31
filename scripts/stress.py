@@ -232,6 +232,12 @@ PAINTING_TURN = r"""(() => { const m = document.querySelector('dialog.mp[open]')
 # (owner, 2026-12-30, a screenshot of the open kit on a phone: "Polish ui also" - a song's Download was lettered 13px beside 12px on a video's, a
 # photo's and a document's, and a video's Play was a smaller, bolder triangle than a song's)
 KIT_TILES = r"""(() => { const card = document.querySelector('#epk .epk-card'), bad = [], seen = {};
+  for (const l of document.querySelectorAll('.epk-shot .epk-shot-label, .rel-track-wrap .art-label')) if (l.getClientRects().length) bad.push('a picture behind a button shows its label on the page: ' + l.textContent.trim().slice(0, 40));
+  if (!document.querySelector('.epk-shot .epk-shot-label')) bad.push('the photo rows hold no label for the viewer');
+  for (const sh of document.querySelectorAll('.epk-shot')) { const lb = sh.querySelector('.epk-shot-label a'), by = sh.querySelector('.epk-shot-by a'), nm = (sh.querySelector('.epk-shot-name') || {}).textContent;
+    if (!!lb !== !!by) bad.push(nm + ': its maker is ' + (lb ? 'not named on the page' : 'named on the page but not on its label'));
+    if (by) { const r = by.getBoundingClientRect(), R = sh.getBoundingClientRect(); if (!r.width || by.textContent !== lb.textContent || by.href !== lb.href) bad.push(nm + ': the maker on the page is not the label\'s, linked the same'); if (r.right > R.right + .5) bad.push(nm + ': the maker\'s name runs out of its row'); if (innerWidth < 768 && r.height < 44) bad.push(nm + ': the maker\'s link is ' + Math.round(r.height) + 'px tall');
+      for (const o of sh.querySelectorAll('.epk-shot-btns a')) { const O = o.getBoundingClientRect(); if (r.left < O.right - 1 && O.left < r.right - 1 && r.top < O.bottom - 1 && O.top < r.bottom - 1) bad.push(nm + ': the maker\'s link lies over a button'); } } }
   const word = (b) => { const w = [...b.querySelectorAll('.btn-word, .rtw-play')].find((e) => e.getClientRects().length && !e.closest('.sr-only')); if (!w) return null; const c = getComputedStyle(w); return c.fontSize + '/' + c.fontWeight + '/' + c.lineHeight; };
   const pic = (b) => { const i = b.querySelector('svg'); if (!i) return null; const r = (i.querySelector('path, polygon') || i).getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); };
   for (const b of card.querySelectorAll('.rel-tracklist .rel-track, .epk-vplay, .epk-shot-view, .epk-sheet-read, .epk-file-dl')) { if (!b.getClientRects().length) continue;
@@ -258,7 +264,8 @@ SONG_ART = r"""(() => { const bs = [...document.querySelectorAll('.rel-song-art'
   if (bs.length !== 1) return bad.concat(['the Painting button is on the page ' + bs.length + ' times']);
   const b = bs[0], w = b.parentNode; if (!w.matches('#music .rel-card.tracks-open .rel-track-wrap') || (w.querySelector('.rel-track-title') || {}).textContent !== 'Somewhere, Sometime') return ['the Painting button is not in the row of Somewhere, Sometime'];
   const B = b.getBoundingClientRect(), d = w.querySelector('.rel-song-dl:not(.rel-song-art)'), D = d.getBoundingClientRect(), l = w.querySelector('button.rel-lyrics-toggle').getBoundingClientRect(), c = w.closest('.rel-card').getBoundingClientRect(), cs = getComputedStyle(b), ds = getComputedStyle(d);
-  if ((b.innerText || '').trim() !== 'Painting' || !b.querySelector('svg')) bad.push('the Painting button does not show a picture and the word Painting');
+  if ((b.innerText || '').trim() !== 'Painting \u00b7 Mia Baker' || !b.querySelector('svg')) bad.push('the Painting button does not show a picture and "Painting \u00b7 Mia Baker": ' + (b.innerText || '').trim());
+  const bw = b.querySelector('.btn-word').getBoundingClientRect(); if (bw.left < B.left + 4 || bw.right > B.right - 4) bad.push('the Painting button\'s words run to its edges');
   if (Math.abs(B.height - D.height) > .5 || B.height < (innerWidth < 768 ? 44 : 40)) bad.push('the Painting button is ' + Math.round(B.height) + 'px tall, Download ' + Math.round(D.height));
   for (const k of ['boxShadow', 'borderTopWidth', 'borderRadius', 'backgroundColor', 'color', 'fontSize', 'fontWeight']) if (cs[k] !== ds[k]) bad.push('the Painting button\'s ' + k + ' is ' + cs[k] + ', Download\'s ' + ds[k]);
   if (B.top < Math.max(D.bottom, l.bottom) + 4 || Math.abs(B.right - D.right) > 1 || Math.abs(B.left - l.left) > 1) bad.push('the Painting button is not under Lyrics and Download, edge to edge with them');

@@ -3160,8 +3160,8 @@ function songArt(a, title) {
 var f = document.createElement('figure'); f.className = 'quote-art'; f.setAttribute('data-name', a.name);
 f.innerHTML = '<a class="art-view" href="' + a.view + '"><img loading="lazy" src="' + a.view + '" alt="' + a.alt + '" data-credit="shown"/></a><figcaption class="art-label">' + a.label + '</figcaption>';
 var b = document.createElement('a'); b.className = 'rel-lyrics-toggle rel-song-dl rel-song-art'; b.href = a.view; b.setAttribute('aria-haspopup', 'dialog');
-var say = 'Painting for ' + title + ', by ' + a.by; b.setAttribute('aria-label', say); b.title = say;
-b.innerHTML = '<svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>';
+var say = 'Painting \u00b7 ' + a.by + ', for ' + title;   /* (begins with the words on the button, so a voice command that says them presses it) */ b.setAttribute('aria-label', say); b.title = say;
+b.innerHTML = '<svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg><span class="btn-word" aria-hidden="true">Painting \u00b7 ' + a.by + '</span>';   /* (its maker named on the button: owner, 2026-12-30, "ok thats good") */
 b.addEventListener('click', function(e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); e.stopPropagation(); kitPhoto([f], 0, b); });
 return b;
 }
@@ -4262,7 +4262,7 @@ function kitPhotoFit() {   // as large as the window allows, whole (the small co
   // (the room left under the bar: the photo and its bar sit together in the middle of the page, as the video and its bar do)
   var meta = _kpdlg.querySelector('.kp-meta'), mh = meta && meta.offsetHeight ? meta.offsetHeight + (parseFloat(getComputedStyle(meta).marginTop) || 0) + (parseFloat(dc.rowGap) || 0) : 0;   /* (and the size line under the photo: without it a square photo on a wide screen pushed the bar's buttons off the top) */
   var w = st.clientWidth, h = _kpdlg.clientHeight - parseFloat(dc.paddingTop) - parseFloat(dc.paddingBottom) - bar.offsetHeight - (parseFloat(dc.rowGap) || 0) - mh;
-  var shot = _kpList[_kpAt], dims = shot && shot.querySelector('.epk-shot-meta'), m = dims && /(\d+) × (\d+)/.exec(dims.textContent);
+  var shot = _kpList[_kpAt], dims = shot && shot.querySelector('.epk-shot-dims'), m = dims && /(\d+) × (\d+)/.exec(dims.textContent);
   var nw = m ? +m[1] : img.naturalWidth, nh = m ? +m[2] : img.naturalHeight; if (!nw || !nh || w <= 0 || h <= 0) return;
   var k = Math.min(w / nw, h / nh); img.style.width = Math.floor(nw * k) + 'px'; img.style.height = Math.floor(nh * k) + 'px';
   /* (owner, 2026-12-04: "dont make the header of the media player jump around depending on the aspect ratio of the media.
@@ -4281,7 +4281,7 @@ function kitPhotoShow(i) {
   _kpdlg.classList.toggle('kp-art', shot.classList.contains('quote-art'));   /* (owner, 2026-12-29: the painting full screen has square corners and no header - its title is on the label under it) */
   var img = _kpdlg.querySelector('.kp-img'), full = view.getAttribute('data-view') || view.getAttribute('href');   // (the light full-size WebP, so the sharp photo arrives quickly on a phone: owner, 2026-11-25; Download still gives the PNG)
   var kt = _kpdlg.querySelector('.kp-title'); kt.textContent = name;
-  var km = _kpdlg.querySelector('.kp-meta'), sm = shot.querySelector('.epk-shot-meta'), lb = shot.querySelector('.epk-shot-label, .art-label');   // (the count beside the name, quieter: "3 of 6")
+  var km = _kpdlg.querySelector('.kp-meta'), sm = shot.querySelector('.epk-shot-dims'), lb = shot.querySelector('.epk-shot-label, .art-label');   // (the count beside the name, quieter: "3 of 6")
   if (km) {   /* (under the photo, its wall label - the same words as on the page - then its size: owner, 2026-12-26) */
     km.textContent = '';
     if (lb) { var kl = document.createElement('span'); kl.className = 'kp-label'; [].forEach.call(lb.childNodes, function(c) { kl.appendChild(c.cloneNode(true)); }); km.appendChild(kl); }
@@ -5301,9 +5301,13 @@ slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-labe
     return '<div class="epk-shot" role="listitem">' +
       '<a class="epk-shot-img" href="' + escHtml(kitUrl(f.src)) + '" aria-haspopup="dialog" aria-label="Open ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + ' full size">' +
         '<img src="' + escHtml(encodeURI(f.thumb)) + '" alt="" width="481" height="481" loading="lazy" decoding="async"' + (f.credit ? ' data-credit="shown"' : '') + '/></a>' +
-      '<p class="epk-shot-name">' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu - /, '')) + '</p>' + (meta ? '<p class="epk-shot-meta">' + escHtml(meta) + '</p>' : '') +
-      /* (its wall label, as Mia Baker's painting has: photographer, title, year, medium - owner, 2026-12-26) */
-      (f.label ? '<p class="photo-credit epk-shot-label">' + (!f.credit ? '' : f.creditUrl ? '<a href="' + escHtml(f.creditUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escHtml(f.credit) + (/linkedin/.test(f.creditUrl) ? ' (her LinkedIn page)' : ' (her page)') + '">' + escHtml(f.credit) + '</a>' : escHtml(f.credit)) + (f.credit ? ', ' : '') + '<cite>Untitled</cite>' + (f.year ? ', ' + escHtml(f.year) : '') + '. Photograph.</p>' : '') +
+      '<p class="epk-shot-name">' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu - /, '')) + '</p>' + (meta || f.credit ? '<p class="epk-shot-meta">' + (meta ? '<span class="epk-shot-dims">' + escHtml(meta) + '</span>' : '') +
+        /* (who made it, on the page: owner, 2026-12-30, to "show the maker's name on the page wherever there is one, and keep the rest of the label in the viewer": "ok thats good") */
+        (f.credit ? (meta ? ' \u00b7 ' : '') + '<span class="epk-shot-by">' + (f.creditUrl ? '<a href="' + escHtml(f.creditUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escHtml(f.credit) + (/linkedin/.test(f.creditUrl) ? ' (her LinkedIn page)' : ' (her page)') + '">' + escHtml(f.credit) + '</a>' : escHtml(f.credit)) + '</span>' : '') + '</p>' : '') +
+      /* (its wall label, as Mia Baker's painting has: photographer, title, year, medium - owner, 2026-12-26. Owner, 2026-12-30: "the headshot
+         image is hidden behind a button, like the painting, but it has the credit on the outside also, unlike the painting. i consider this
+         inconsistency" - a picture behind a button keeps its label with the picture: the row holds it unseen for the viewer to show) */
+      (f.label ? '<p class="photo-credit epk-shot-label" hidden>' + (!f.credit ? '' : f.creditUrl ? '<a href="' + escHtml(f.creditUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escHtml(f.credit) + (/linkedin/.test(f.creditUrl) ? ' (her LinkedIn page)' : ' (her page)') + '">' + escHtml(f.credit) + '</a>' : escHtml(f.credit)) + (f.credit ? ', ' : '') + '<cite>Untitled</cite>' + (f.year ? ', ' + escHtml(f.year) : '') + '. Photograph.</p>' : '') +
       /* View beside Download (owner, 2026-11-23: "add a view button to the photos in the press kit, like the docs have"): it opens the photo full size, as the photo itself does */
       '<div class="epk-shot-btns"><a class="rel-lyrics-toggle epk-shot-view" href="' + escHtml(kitUrl(f.src)) + '"' + (f.view ? ' data-view="' + escHtml(encodeURI(f.view)) + '"' : '') + ' aria-haspopup="dialog" aria-label="View ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + ' full size"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="btn-word" aria-hidden="true">View</span></a>' +
       '<a class="rel-lyrics-toggle epk-file-dl epk-shot-dl" href="' + escHtml(kitUrl(f.src)) + '" download="' + escHtml(f.name) + '" aria-label="Download ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + '" title="Download ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a></div></div>';
