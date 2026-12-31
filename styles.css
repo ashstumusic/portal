@@ -1280,7 +1280,7 @@ body.player-active { padding-bottom: 68px; }
      ends up. Negative margins bleed it through the bar's own padding
      out to the left/right/bottom edges; overflow:hidden above clips
      it back to the bar's rounded corners. */
-  #player-bar::before { content: "";; grid-row: 4;; grid-column: 1 / -1;; margin: 0 -.75rem -.65rem;; }
+  #player-bar::before { content: "";; grid-row: 3;; grid-column: 1 / -1;; margin: 0 -.75rem -.65rem;; }
   .np-left { grid-area: left; }
   /* align-self:start (not center) puts it near the top edge instead of
      mid-height of the whole title row - combined with the grid area's

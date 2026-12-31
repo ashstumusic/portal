@@ -240,15 +240,17 @@
 .vid-thumb, .vid-thumb img, .epk-video-thumb, .epk-video-thumb img, #videos .sec-peek img, #videos .sec-peek > * { border-radius: 10px !important; }
 .vid-thumb, .epk-video-thumb { overflow: hidden !important; }
 html.kit-swap #fs-player, html.kit-swap #fs-player *, html.kit-swap dialog, html.kit-swap dialog *, html.kit-swap dialog::backdrop, html.kit-swap .mp, html.kit-swap .mp * { animation: none !important; transition: none !important; }
-/* (owner, 2026-12-05, with a picture of the five buttons: "make the mini player have these buttons on mobile. reasonably sized" -
-   on phones the bar is three rows: the song and Close; Shuffle, Previous, Play, Next, Repeat in five equal columns; the time line) */
+/* (owner, 2026-12-05, with a picture of the five buttons: "make the mini player have these buttons on mobile. reasonably sized" - on phones
+   the bar was three rows, 149px. Owner, 2026-12-30, of "the phone player bar is tall ... it could be one row: cover, title, Play/Pause,
+   Expand. Shuffle, Previous, Next and Repeat are already in the full player": "i meant 2 and 5" - on phones the bar is the song with its
+   Expand, Play and Close on one row and the time line under it; the other four are a tap away in the full player, and a swipe on the bar
+   still goes to the next or previous song) */
 @media (max-width: 600px) {
-  #player-bar { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; grid-template-rows: 44px auto 48px !important; grid-template-areas: "left left left left close" "time time time time time" "shuf prev play next rep" !important; }   /* (owner, 2026-12-05 night: "in the music mini player put the runtime tracker line above the navigation controls. just beneath the exit button" - the time line is the middle row; it was the last) */
-  #player-bar > #np-play, #player-bar > .np-right > :is(#np-shuffle, #np-prev, #np-next, #np-repeat) { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; width: 100% !important; min-width: 0 !important; max-width: none !important; height: 48px !important; min-height: 48px !important; margin: 0 !important; padding: 0 2px !important; box-sizing: border-box !important; justify-self: stretch !important; }
-  #player-bar > #np-play { grid-area: play !important; } #player-bar > .np-right > #np-shuffle { grid-area: shuf !important; } #player-bar > .np-right > #np-prev { grid-area: prev !important; } #player-bar > .np-right > #np-next { grid-area: next !important; } #player-bar > .np-right > #np-repeat { grid-area: rep !important; }
+  #player-bar { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; grid-template-rows: 44px auto !important; grid-template-areas: "left left left play close" "time time time time time" !important; }
+  #player-bar > #np-play { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; width: 100% !important; min-width: 0 !important; max-width: none !important; height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 2px !important; box-sizing: border-box !important; justify-self: stretch !important; grid-area: play !important; }
+  #player-bar > .np-right > :is(#np-shuffle, #np-prev, #np-next, #np-repeat) { display: none !important; }
   #player-bar > .np-right > #np-close { justify-self: end !important; }
-  #player-bar > .np-right > :is(#np-shuffle, #np-repeat) > svg { width: 16px !important; height: 16px !important; flex: none !important; }
-  #player-bar :is(#np-play, #np-shuffle, #np-prev, #np-next, #np-repeat) > .btn-word { display: block !important; font: 600 11px/13px "UI", system-ui, sans-serif !important; white-space: nowrap !important; }
+  #player-bar #np-play > .btn-word { display: block !important; font: 600 11px/13px "UI", system-ui, sans-serif !important; white-space: nowrap !important; }
 }
 /* (owner, 2026-12-05: "make the media player header have a distinct tone from the lower part" - the top strip of both full players, the
    song one and the video/reader one, is one lighter slate band across the whole width) */
@@ -8332,7 +8334,9 @@ function paint0(b,k){var c=COL[k],face=b.classList.contains('rel-track')?b.query
      every streaming tile is that cream, #fff3d2, in place of pure white) */
   /* (owner, 2026-12-05 evening: the tiles are now each company's own colour with a white logo and word - see the first-paint layer, which
      holds the colours; a tile whose logo is not one of the five keeps the cream) */
-  if(k==='stream'){var bp=b.querySelector('.pt'),bm=bp&&/pt--(apple|spotify|youtube|ytmusic|deezer)/.exec(bp.className),ink=bm?'var(--bw-ink)':'#111';if(bm)b.setAttribute('data-brand',bm[1]);
+  /* (owner, 2026-12-30, of "in Videos, the red YouTube button outweighs Play ... six solid red blocks down the list": "fix ... 5" - a video row's own
+     YouTube button is an outline like the Play beside it; the section's Watch on YouTube tile keeps its red) */
+  if(k==='stream'&&!b.closest('.vid-btns')){var bp=b.querySelector('.pt'),bm=bp&&/pt--(apple|spotify|youtube|ytmusic|deezer)/.exec(bp.className),ink=bm?'var(--bw-ink)':'#111';if(bm)b.setAttribute('data-brand',bm[1]);
     b.style.setProperty('background',bm?'var(--bw-bg)':'#fff3d2','important');b.style.setProperty('color',ink,'important');b.style.setProperty('-webkit-text-fill-color',ink,'important');b.style.setProperty('opacity','1','important');b.style.setProperty('text-shadow','none','important');
     var ws=b.querySelectorAll('span:not(.pt):not(.sr-only)');for(var w=0;w<ws.length;w++){if(ws[w].closest('.pt'))continue;ws[w].style.setProperty('color',ink,'important');ws[w].style.setProperty('-webkit-text-fill-color',ink,'important');ws[w].style.setProperty('text-shadow','none','important');}
     /* (owner, 2026-12-04: "the white streaming butons should all highlight yellow and turn the text and logo black like the

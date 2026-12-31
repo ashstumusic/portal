@@ -90,3 +90,12 @@ Owner: "actually remove the about section altogether"; of where the painting sho
 
 ## Lettering never goes black on an unfilled button (2026-12-30)
 Owner: "when i click a button on mobile, the highlight holds and turns the text black. since there is no button fill and the background is dark, never make the text black". A phone keeps a tapped button "hovered"; the gold fill is for a mouse only, so the dark lettering that goes with it is too. A button's word and picture turn dark only where a light fill is behind them.
+
+## The Painting row carries no extra gap (2026-12-30)
+Owner, of the desktop row: "vertically tighten the somewhere sometime row". From 601px the row ends 8px sooner: the space under the Painting button is what every other row has under its buttons. The button stays on its own line under Lyrics and Download; putting it on the song's line would move that song's length out of line with the others.
+
+## A video row's YouTube button is an outline (2026-12-30)
+Owner, after my scan said "in Videos, the red YouTube button outweighs Play ... six solid red blocks down the list": "fix ... 5". In the Videos list each row's YouTube button is drawn like the Play beside it (outline, picture over word), its logo still YouTube's red. The section's own "Watch on YouTube" tile, and every other streaming tile, stays filled ("streaming tiles stay filled").
+
+## The phone player bar is one row (2026-12-30)
+Owner, 2026-12-05, with a picture of five buttons: "make the mini player have these buttons on mobile. reasonably sized". Owner, 2026-12-30, after my scan said "the phone player bar is tall ... it could be one row: cover, title, Play/Pause, Expand. Shuffle, Previous, Next and Repeat are already in the full player": "i meant 2 and 5". Up to 600px the bar is the song with Expand, Play and Close on one row and the time line under it (95px; it was 149px). Shuffle, Previous, Next and Repeat are in the full player; a swipe on the bar still changes song. From 601px the bar is unchanged. This reverses the 2026-12-05 five-button phone bar at the owner's word.

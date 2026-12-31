@@ -366,8 +366,35 @@ def held_ink(br, url):
         finally: p.close()
     return fails
 
+PHONE_BAR = r"""(() => { const b = document.getElementById('player-bar'), B = b.getBoundingClientRect(), bad = [], R = e => e.getBoundingClientRect();
+  if (B.height > 100) bad.push('the bar is ' + Math.round(B.height) + 'px tall');
+  for (const id of ['np-shuffle', 'np-prev', 'np-next', 'np-repeat']) if (R(document.getElementById(id)).width) bad.push(id + ' is on the bar');
+  const row = ['np-expand', 'np-play', 'np-close'].map(id => document.getElementById(id));
+  for (const e of row) { const r = R(e); if (r.width < 44 || r.height < 44) bad.push(e.id + ' is ' + Math.round(r.width) + 'x' + Math.round(r.height)); if (Math.abs(r.top - R(row[0]).top) > 1) bad.push(e.id + ' is not on the row of the song'); if (r.left < B.left || r.right > B.right + .5) bad.push(e.id + ' runs out of the bar'); if ((e.id !== 'np-close' && !e.querySelector('svg, .pt, img')) || !((e.innerText || '') + (e.getAttribute('aria-label') || '')).trim()) bad.push(e.id + ' lacks a picture or a name'); }
+  for (let i = 1; i < row.length; i++) if (R(row[i]).left < R(row[i - 1]).right - .5) bad.push(row[i].id + ' lies over ' + row[i - 1].id);
+  const t = R(document.getElementById('np-bar-progress')); if (!t.width || t.top < R(row[0]).bottom - 1 || t.bottom > B.bottom) bad.push('the time line is not under the row, inside the bar');
+  const n = R(document.getElementById('np-track')); if (n.width < 20) bad.push('the song name has ' + Math.round(n.width) + 'px');
+  return bad; })()"""
+def phone_bar(br, url):
+    """(owner, 2026-12-30: the phone player bar was 149px, a sixth of the screen - "i meant 2 and 5") On a phone the bar is one row - the song
+    with its Expand, Play and Close - and the time line: 100px or less, each button 44px with its picture and word, nothing overlapping."""
+    fails = []
+    for w, h in [(320, 568), (390, 844), (600, 900)]:
+        p = Page(br, url, w, h, mob=True)
+        try:
+            p.go(wait=2500); p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2400)
+            p.js("document.querySelector('#music .rel-card.tracks-open button.rel-track').click()"); p.pg.wait_for_timeout(2500)
+            fails += [f'{w}px player bar: {e}' for e in p.js(PHONE_BAR)]
+            p.js("document.getElementById('np-play').click()"); p.pg.wait_for_timeout(700)
+            if not p.js("document.querySelector('audio') ? document.querySelector('audio').paused : (window._audio || {}).paused !== false"): fails.append(f'{w}px player bar: its Play did not pause the song')
+            fails += [f'{w}px player bar paused: {e}' for e in p.js(PHONE_BAR)]
+            fails += [f'{w}px player bar: {e}' for e in p.errs]
+        except Exception as e: fails.append(f'{w}px player bar: crashed: {str(e)[:160]}')
+        finally: p.close()
+    return fails
+
 def check_layout(br, url):
-    fails = one_look(br, url) + held_ink(br, url)
+    fails = one_look(br, url) + held_ink(br, url) + phone_bar(br, url)
     for w, h in PHONES + DESKS + [(1700, 400), (1700, 300), (800, 340), (568, 320)]:
         p = Page(br, url, w, h)
         try:
