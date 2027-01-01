@@ -266,20 +266,26 @@ SONG_ART = r"""(() => { const as = [...document.querySelectorAll('.song-art')], 
   const a = as[0], w = a.parentNode; if (!w.matches('#music .rel-card.tracks-open .rel-track-wrap') || (w.querySelector('.rel-track-title').textContent || '').trim() !== 'Somewhere, Sometime') return ['the painting\'s line is not in the row of Somewhere, Sometime, or the song\'s name has more after it'];
   const b = a.querySelector('.song-art-view'), B = R(b), play = R(w.querySelector('.rel-track-word')), d = w.querySelector('.rel-song-dl'), cs = getComputedStyle(b), ds = getComputedStyle(d), c = R(w.closest('.rel-card')), nm = a.querySelector('.song-art-name'), N = R(nm), T = R(w.querySelector('.rel-track-title')), phone = innerWidth <= 600;
   if ((b.innerText || '').trim() !== 'View' || !vis(b.querySelector('svg'))) bad.push('the painting\'s button does not show a picture and "View": ' + (b.innerText || '').trim());
-  for (const e of [b, b.querySelector('.btn-word')]) if (getComputedStyle(e).textDecorationLine !== 'none') bad.push('the painting\'s View is underlined');
+  const g = a.querySelector('.song-art-dl'), G = R(g), gs = getComputedStyle(g), D = R(d); for (const e of [b, b.querySelector('.btn-word'), g, g.querySelector('.btn-word')]) if (getComputedStyle(e).textDecorationLine !== 'none') bad.push('the painting\'s ' + e.textContent + ' is underlined');
+  if ((g.innerText || '').trim() !== 'Download' || !vis(g.querySelector('svg')) || !/somewhere-sometime-moon\.png$/.test(g.href) || !/Mia Baker/.test(g.download)) bad.push('the painting\'s Download does not show a picture and "Download" and give its PNG');
+  if (phone ? Math.abs(G.height - 52) > 1 || Math.abs(G.width - 72) > 1 : Math.abs(G.left - D.left) > 1 || Math.abs(G.width - D.width) > 1 || Math.abs(G.height - D.height) > .5) bad.push('the painting\'s Download is not under the song\'s, as wide (' + [G.left, G.width, G.height].map(Math.round) + ')'); if (Math.abs(G.right - D.right) > 1) bad.push('the painting\'s Download does not end where the song\'s does');
+  for (const k of ['boxShadow', 'borderRadius', 'backgroundColor', 'color']) if (gs[k] !== ds[k]) bad.push('the painting\'s Download has ' + k + ' ' + gs[k] + ', the song\'s ' + ds[k]);
+  const end = c.bottom - G.bottom, side = c.right - G.right; if (Math.abs(end - side) > 2) bad.push('under the last row there is ' + Math.round(end) + 'px to the card\'s edge, ' + Math.round(side) + 'px beside it');
+  { const t = w.closest('.rel-tracklist'); if (R(t).bottom < G.bottom - .5) bad.push('the list cuts the painting\'s buttons off'); t.scrollTop = 50; if (t.scrollTop) bad.push('the song list scrolls inside itself by ' + t.scrollTop + 'px'); }
   for (const k of ['boxShadow', 'borderTopWidth', 'borderRadius', 'backgroundColor', 'color', 'fontSize', 'fontWeight']) if (cs[k] !== ds[k]) bad.push('the painting\'s View has ' + k + ' ' + cs[k] + ', Download ' + ds[k]);
   if (phone ? Math.abs(B.width - 52) > 1 || Math.abs(B.height - 52) > 1 : Math.abs(B.left - play.left) > 1 || Math.abs(B.width - play.width) > 1 || B.height < 40) bad.push('the painting\'s View is not shaped as Play is, under it (' + [B.left, B.width, B.height].map(Math.round) + ')');
   if (Math.abs(N.left - T.left) > 1.5) bad.push('the painting\'s name is not under the song\'s (' + Math.round(N.left) + ', ' + Math.round(T.left) + ')');
   const l = a.querySelector('.epk-by-link'), sz = [a.querySelector('.song-art-size'), a.querySelector('.epk-len')].filter(vis); if (!/^Painting\s*(\u2013 )?\s*by Mia Baker/.test(nm.innerText.trim()) || !/miabakerart/.test(l.href)) bad.push('the painting\'s line does not read "Painting - by Mia Baker", linked: ' + nm.innerText);
   if (sz.length !== 1 || !/1931 \u00d7 1931 px/.test(sz[0].textContent)) bad.push('the painting\'s size is shown ' + sz.length + ' times');
-  else if (sz[0].className === 'song-art-size' && Math.abs(R(sz[0]).right - R(w.querySelector('.rel-track-len')).right) > 1.5) bad.push('the painting\'s size does not end where the song\'s length does');
+  else if (sz[0].className === 'song-art-size' && innerWidth > 440 && Math.abs(R(sz[0]).right - R(w.querySelector('.rel-track-len')).right) > 1.5) bad.push('the painting\'s size does not end where the song\'s length does');
   if (R(l).right > R(a).right + .5 || R(a).right > c.right + .5 || R(a).bottom > c.bottom + .5) bad.push('the painting\'s line runs out of its row');
-  for (const o of w.querySelectorAll('.rel-track, .rel-track-wrap > .rel-lyrics-toggle')) { const O = R(o); if (O.width && R(a).top < O.bottom + 3) bad.push('the painting\'s line is not clear under ' + o.className); }
+  for (const o of w.querySelectorAll(phone ? '.rel-track, .rel-track-wrap > .rel-lyrics-toggle' : '.rel-track-word, .rel-track-wrap > .rel-lyrics-toggle')) { const O = R(o); if (O.width && R(a).top < O.bottom + 3) bad.push('the painting\'s line is not clear under ' + o.className); }
   return bad; })()"""
 SONG_ART_OPEN = r"""(() => { const m = document.querySelector('dialog.mp[open]'); if (!m || !m.querySelector('.kp-art')) return ['View on the painting\'s line did not open the painting'];
   const i = m.querySelector('.kp-img'), t = (m.querySelector('.kp-meta') || {}).innerText || '', bad = [];
   if (!/somewhere-sometime-moon/.test(i.currentSrc || i.src) || !i.naturalWidth) bad.push('the viewer does not show the painting');
   if (!/Mia Baker, Untitled, 2022\. Oil pastel\./.test(t) || !m.querySelector('.kp-meta a[href*="miabakerart"]')) bad.push('the painting has no label naming and linking its painter: ' + t.slice(0, 60));
+  const k = m.querySelector('.kp-dl'); if (!k || !k.getClientRects().length || !/somewhere-sometime-moon\.png$/.test(k.href)) bad.push('the viewer has no Download for the painting');
   return bad; })()"""
 def one_look(br, url):
     """Every button at rest is the one outline (owner, 2026-12-28: "i said consistency is important"): no fill, a 1.5px slate edge

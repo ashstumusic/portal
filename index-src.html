@@ -3153,7 +3153,7 @@ return wrap;
 /* A song with artwork of its own shows it on a line in its row, under the song: songArt (owner, 2026-12-30, of the painting Mia Baker made for
    "Somewhere, Sometime"). It opens full size in the photo viewer, with its wall label; the figure is never put on the page: it is what the viewer reads. */
 var SONG_ART = { 'Audio/My Anima/10. Somewhere, Sometime.mp3': { name: 'Untitled', by: 'Mia Baker', url: 'https://miabakerart.myportfolio.com/home-1', dims: [1931, 1931], alt: 'Oil pastel painting of the moon with a rocket in its eye',
-  view: 'Images/embedded/view/somewhere-sometime-moon.webp',
+  view: 'Images/embedded/view/somewhere-sometime-moon.webp', file: 'Images/embedded/somewhere-sometime-moon.png', save: 'Mia Baker - Untitled (Somewhere, Sometime).png',
   label: '<a href="https://miabakerart.myportfolio.com/home-1" target="_blank" rel="noopener noreferrer" aria-label="Mia Baker (her portfolio)">Mia Baker</a>, <cite>Untitled</cite>, 2022. Oil pastel.<br>After M\u00e9li\u00e8s\'s <cite>A Trip to the Moon</cite>.' } };
 /* Who made a picture, after the name in its row, as a kit song's album is ("The Cloud for the Desert - from My Anima"): "Keyboard - by Emma Evans",
    "Painting - by Mia Baker" (owner, 2026-12-31, of the two side by side: "notice the design inconsistencies in the two
@@ -3162,15 +3162,19 @@ function byLine(name, url, tail) {
 return '<span class="epk-album epk-by"><span class="epk-dash"> \u2013</span> by <span class="epk-shot-by">' + (!url ? escHtml(name) : '<a class="epk-by-link" href="' + escHtml(url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escHtml(name) + (/linkedin/.test(url) ? ' (her LinkedIn page)' : ' (her page)') + '">' + escHtml(name) + '</a>') + '</span>' + (tail ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(tail) + '</span>' : '') + '</span>';
 }
 /* The painting has a line of its own inside the song's row, set out as the press kit's Headshot is - View, its name, its size (owner,
-   2026-12-31: "make a separate line within the same songs row, formatted just like the headshot in the epk"). No Download: it is hers. */
+   2026-12-31: "make a separate line within the same songs row, formatted just like the headshot in the epk"), and its Download (owner, later the same day: "add a download button to the painting"). */
 function songArt(a, title) {
 var f = document.createElement('figure'); f.className = 'quote-art'; f.setAttribute('data-name', a.name);
 f.innerHTML = '<a class="art-view" href="' + a.view + '"><img loading="lazy" src="' + a.view + '" alt="' + a.alt + '" data-credit="shown"/></a><figcaption class="art-label">' + a.label + '</figcaption>';
+var get = 'href="' + a.file + '" download="' + escHtml(a.save) + '" aria-label="Download the painting for ' + escHtml(title) + '"';
+f.insertAdjacentHTML('beforeend', '<a class="epk-shot-dl" ' + get + '></a>');   /* (what the viewer's own Download saves) */
 var line = document.createElement('div'); line.className = 'song-art';
 var size = a.dims[0] + ' \u00d7 ' + a.dims[1] + ' px', say = 'View the painting for ' + title + ' full size';   /* (begins with the word on the button, so a voice command that says it presses it) */
 line.innerHTML = '<a class="rel-lyrics-toggle song-art-view" href="' + a.view + '" aria-haspopup="dialog" aria-label="' + escHtml(say) + '" title="' + escHtml(say) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="btn-word" aria-hidden="true">View</span></a>' +
-  '<p class="song-art-name"><span class="mq-name">Painting</span>' + byLine(a.by, a.url, size) + '</p><p class="song-art-size">' + size + '</p>';
-var b = line.firstChild;
+  '<p class="song-art-name"><span class="mq-name">Painting</span>' + byLine(a.by, a.url, size) + '</p><p class="song-art-size">' + size + '</p>' +
+  '<a class="rel-lyrics-toggle song-art-dl" ' + get + ' title="Download the painting for ' + escHtml(title) + '"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span class="btn-word" aria-hidden="true">Download</span></a>';
+var b = line.firstChild, d = line.lastChild;
+d.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); kitSaveOne(a.file, a.save, { image: 1 }, d); });   /* (asks its format, as the Headshot's does) */
 b.addEventListener('click', function(e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); e.stopPropagation(); kitPhoto([f], 0, b); });
 line.addEventListener('click', function(e) { if (e.target.closest('a')) return; e.stopPropagation(); b.click(); });   /* (the line itself opens it too, as a kit photo's row does) */
 return line;
@@ -4423,7 +4427,7 @@ var _fdlg = null;
 function savedChoices(key) { try { var v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
 // {audio, image, video, text} or null. The last choice of each kind is remembered.
 function kitPickFormats(what, kinds, opener) {
-  var saved = savedChoices('ash_dl_fmt');
+  var saved = savedChoices('ash_dl_fmt'), art = /somewhere-sometime-moon/.test(((kinds.files || [])[0] || {}).src);   /* (Mia Baker's painting: the window says so, and does not call it his own photograph) */
   var n = ['audio', 'image', 'video', 'text'].filter(function(k) { return kinds[k]; }).length;
   return kitCanM4a().then(function(m4a) {
     return new Promise(function(done) {
@@ -4454,9 +4458,9 @@ function kitPickFormats(what, kinds, opener) {
           opt('video', 'm4v', 'M4V', 'For the Apple TV app, iTunes and older iPods.', vd === 'm4v') + (kinds.parts ? '' :   /* (a video's own Download has "Just the audio" as its own bubble instead) */
           opt('video', 'mp3', 'MP3', 'Sound only. Just the performance, for a radio station or a playlist.', vd === 'mp3') +
           opt('video', 'wav', 'WAV', 'Sound only. Just the performance, for editors and older players.', vd === 'wav'))) : '') +
-        (kinds.image ? set('Photographs',   /* (owner, 2026-12-04: 'extend the word "Photos" everywhere to photographs') */
+        (kinds.image ? set(art ? 'Painting' : 'Photographs',   /* (owner, 2026-12-04: 'extend the word "Photos" everywhere to photographs') */
           opt('image', 'jpg', 'JPEG', 'Opens anywhere: email, Word, older phones.', im === 'jpg') +
-          opt('image', 'png', 'PNG', 'As taken, with no loss.', im === 'png') +
+          opt('image', 'png', 'PNG', art ? 'Full size, with no loss.' : 'As taken, with no loss.', im === 'png') +
           (webp ? opt('image', 'webp', 'WebP', 'Smallest, for websites and social media.', im === 'webp') : optOff('WebP', 'This browser cannot make WebP. Chrome, Edge and Firefox can.'))) : '') +
         (kinds.text ? set('Documents',   /* ("Documents", as the press kit's section and tag are called: owner, 2026-11-25) */
          
@@ -4464,7 +4468,7 @@ function kitPickFormats(what, kinds, opener) {
           opt('text', 'pdf', 'PDF', 'Laid out on the page, ready to print or attach.', tx === 'pdf') +
           opt('text', 'docx', 'Word (DOCX)', 'To edit or quote from in Word, Pages or Google Docs.', tx === 'docx')) : '') +
         /* (a reminder on every download that it is only the artist's own work, linked to the promise: owner, 2026-11-29) */
-        '<p class="kf-safe"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Only my own music, video, photographs and writing - nothing to install, and nothing embedded but each file\u2019s own label (title, cover, credit). <a href="/privacy/">See my privacy &amp; safety promise</a></span></p>' +
+        '<p class="kf-safe"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>' + (art ? 'Mia Baker\u2019s painting, used with permission' : 'Only my own music, video, photographs and writing') + ' - nothing to install, and nothing embedded but each file\u2019s own label (title, cover, credit). <a href="/privacy/">See my privacy &amp; safety promise</a></span></p>' +
         '<div class="kf-btns"><p class="kf-size" aria-live="polite"></p><button type="submit" value="go" class="rel-btn rel-dl kf-go" aria-label="Download"><svg class="rel-dl-ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></button>' +
         '<button type="submit" value="cancel" class="rel-lyrics-toggle kd-close" aria-label="Cancel"><svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></form>';
       var form = _fdlg.querySelector('form');
@@ -4791,8 +4795,9 @@ function kitCanWebp() { if (_webpOk === null) { try { var c = document.createEle
 // written into the converted file as EXIF - Artist, Copyright and ImageDescription - which Windows, macOS, phones,
 // Lightroom and the web all read. JPEG: an APP1 segment after the start marker. WebP: an EXIF chunk, with the file
 // switched to the extended layout (VP8X) that announces it.
+function kitMade(who, by) { var k = who === 'Mia Baker' ? 'Painting' : 'Photo'; return by ? k + ' by ' + who : (k === 'Photo' ? 'ash stu. ' : '') + k + ': ' + who + '.'; }   /* (a painting's file says Painting) */
 function kitExif(credit, title) {
-  var enc = new TextEncoder(), tags = credit ? [[0x010E, 'ash stu. Photo: ' + credit + '.'], [0x013B, credit], [0x8298, 'Photo by ' + credit + '. Used with permission by ash stu.']] : [[0x010E, (title || 'ash stu') + '. Press photo. https://ashstu.art']];
+  var enc = new TextEncoder(), tags = credit ? [[0x010E, kitMade(credit)], [0x013B, credit], [0x8298, kitMade(credit, 1) + '. Used with permission by ash stu.']] : [[0x010E, (title || 'ash stu') + '. Press photo. https://ashstu.art']];
   var vals = tags.map(function(t) { return enc.encode(t[1] + '\0'); }), n = tags.length, ifd = 8, dataAt = ifd + 2 + n * 12 + 4, size = dataAt + vals.reduce(function(a, v) { return a + v.length + (v.length & 1); }, 0);
   var b = new Uint8Array(size), d = new DataView(b.buffer);
   b.set([73, 73, 42, 0]); d.setUint32(4, ifd, true); d.setUint16(ifd, n, true);
@@ -4828,7 +4833,7 @@ function kitTagWebp(u8, credit, w, h, title) {
   chunks.forEach(function(c) { for (var k = 0; k < 4; k++) out[p + k] = c[0].charCodeAt(k); od.setUint32(p + 4, c[1].length, true); out.set(c[1], p + 8); p += 8 + c[1].length + (c[1].length & 1); });
   return out;
 }
-function kitCreditFor(path) { var f = KIT && KIT.files.filter(function(x) { return x.src === path || x.name === String(path).split('/').pop(); })[0]; return f && f.credit || ''; }
+function kitCreditFor(path) { if (/somewhere-sometime-moon/.test(path)) return 'Mia Baker'; var f = KIT && KIT.files.filter(function(x) { return x.src === path || x.name === String(path).split('/').pop(); })[0]; return f && f.credit || ''; }
 function kitImage(u8, to, credit, title) {   // a PNG as JPEG (on white) or WebP (keeps see-through parts), full size, with its credit
   return new Promise(function(ok, no) {
     var url = URL.createObjectURL(new Blob([u8], { type: 'image/png' })), im = new Image();
@@ -4959,14 +4964,14 @@ function kitSig(f, word) {
 // byte); the details are written into the copy as it is saved: a song's title, artist, album, track, year, genre, cover,
 // words, copyright and site (MP3, M4A, WAV); a video's title, artist, album, year and its own still as cover (MP4, MOV,
 // M4V, and its sound alone); a photo's title, credit and site (PNG, JPEG, WebP); a document's title and author (PDF, DOCX).
-function kitPhotoTitle(src) { return String(src).split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu\b/, 'ash stu'); }
+function kitPhotoTitle(src) { return /somewhere-sometime-moon/.test(src) ? 'Untitled' : String(src).split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu\b/, 'ash stu'); }
 // A PNG's details: tEXt notes put after its header (Title, Author, Description, Copyright, Source), any it already has kept
 function kitTagPng(u8, credit, title) {
   try {
     if (u8.length < 33 || u8[0] !== 0x89 || u8[1] !== 0x50) return u8;
     var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), has = {}, o = 8;
     while (o + 12 <= u8.length) { var n = dv.getUint32(o), t = String.fromCharCode(u8[o + 4], u8[o + 5], u8[o + 6], u8[o + 7]); if (t === 'tEXt' || t === 'iTXt') { var k = ''; for (var q = o + 8; q < o + 8 + n && u8[q]; q++) k += String.fromCharCode(u8[q]); has[k] = 1; } if (t === 'IDAT') break; o += 12 + n; }
-    var want = [['Title', title], ['Author', credit], ['Description', credit ? 'ash stu. Photo: ' + credit + '.' : 'ash stu. Press photo.'], ['Copyright', credit ? 'Photo by ' + credit + '. Used with permission by ash stu.' : ''], ['Source', 'https://ashstu.art']].filter(function(x) { return x[1] && !has[x[0]]; });
+    var want = [['Title', title], ['Author', credit], ['Description', credit ? kitMade(credit) : 'ash stu. Press photo.'], ['Copyright', credit ? kitMade(credit, 1) + '. Used with permission by ash stu.' : ''], ['Source', 'https://ashstu.art']].filter(function(x) { return x[1] && !has[x[0]]; });
     if (!want.length) return u8;
     var chunks = want.map(function(x) { var body = x[0] + '\0' + x[1], c = new Uint8Array(12 + body.length), cd = new DataView(c.buffer); cd.setUint32(0, body.length); c.set([116, 69, 88, 116], 4); for (var i = 0; i < body.length; i++) c[8 + i] = body.charCodeAt(i) & 255; cd.setUint32(8 + body.length, kitCrc(c.subarray(4, 8 + body.length))); return c; });
     var add = chunks.reduce(function(a, c) { return a + c.length; }, 0), out = new Uint8Array(u8.length + add), p = 33;
