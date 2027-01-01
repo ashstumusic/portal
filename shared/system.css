@@ -10888,10 +10888,12 @@ dialog.mp:has(> .mp-stage > dialog.kit-photo.kp-art) > .mp-bar > .mp-title { vis
 /* (owner, 2026-12-26, "does it show the artists work in its best possible manner": hung as a gallery hangs a work - a paper mat about a sixth of the painting's width, weighted at the bottom so the painting sits optically centred; a tap opens it full size; a wall label under it, centred: artist, title, year, medium) */
 /* A song's painting: a line of its own under the song, set out as the press kit's Headshot is - View under Play, the name under the song's name,
    its size under the song's length (owner, 2026-12-31: "make a separate line within the same songs row, formatted just like the headshot in
-   the epk"). On a phone it is the kit's phone row: the View tile, and the maker and size under the name. (--lyr-row: the song's lyrics open beneath it.) */
-.song-art { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 92px minmax(0, 1fr) auto 108px; column-gap: 16px; align-items: center; padding-left: 40px; cursor: pointer; }
+   the epk"). On a phone it is the kit's phone row: the View tile, and the maker and size under the name. (--lyr-row: the song's lyrics open beneath it.)
+   It lies in a tray of the song's own, drawn as the song's lyrics panel is (owner, 2026-12-31, a phone screenshot: "not clearly a companion to the
+   song. It kinda looks like it could be just another item in the list"): from Play's edge to Download's, its name a size under the song's. */
+.song-art { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 92px minmax(0, 1fr) auto 108px; column-gap: 10px; align-items: center; margin-left: 40px; padding: 6px; border-radius: 18px; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .13); cursor: pointer; }
 .song-art > p { margin: 0 var(--size-end, 0) 0 0; white-space: nowrap; }
-.song-art-name { font: 600 16px/22px var(--font-ui, system-ui); color: #F5F5F7; }
+.song-art-name { font: 600 15px/22px var(--font-ui, system-ui); color: #F5F5F7; }
 .song-art-size { --size-end: 90px; font: 500 13px/18px var(--font-ui, system-ui); font-variant-numeric: tabular-nums; color: rgb(161 170 176); }
 .song-art .epk-len { display: none; }
 .rel-track-wrap:has(> .song-art) > .rel-lyrics { --lyr-row: 3; }
@@ -10899,9 +10901,9 @@ dialog.mp:has(> .mp-stage > dialog.kit-photo.kp-art) > .mp-bar > .mp-title { vis
    the same space to the card's edge as at the buttons' side: 16px, 12px on a phone. The shut lyrics panel's own row adds one more gap, taken off too) */
 @media (min-width: 601px) { .rel-track-wrap:has(> .song-art) { row-gap: 6px; --tw-gap: 6px; } .rel-track-wrap:has(> .song-art):not(:has(> .rel-lyrics-toggle.open)) { margin-bottom: -6px; } .rel-tracklist:has(> .rel-track-wrap > .song-art):not(:has(> .rel-track-wrap > .rel-lyrics-toggle.open ~ .song-art)) { --tl-end: -16px; margin-bottom: var(--tl-end); } }
 @media (max-width: 899px) { .song-art { grid-template-columns: 92px minmax(0, 1fr) 108px; } .song-art-size, .song-art .epk-dash { display: none; } .song-art .epk-by { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; } .song-art .epk-len { display: inline; font-variant-numeric: tabular-nums; } .song-art-name { line-height: 20px; } }
-@media (max-width: 767px) { .song-art { padding-left: 12px; } }
+@media (max-width: 767px) { .song-art { margin-left: 12px; } }
 @media (min-width: 601px) and (max-width: 767px) { .song-art { margin-top: -5px; } .rel-tracklist:has(> .rel-track-wrap > .song-art):not(:has(> .rel-track-wrap > .rel-lyrics-toggle.open ~ .song-art)) { --tl-end: -15px; } }
-@media (max-width: 600px) { .song-art { grid-row: 3; grid-template-columns: 52px minmax(0, 1fr) 72px; column-gap: 8px; padding-left: 0; margin-top: -2px; } .rel-track-wrap:has(> .song-art) > .rel-lyrics { --lyr-row: 4; } .rel-track-wrap:has(> .song-art):not(:has(> .rel-lyrics-toggle.open)) { margin-bottom: -8px; } .rel-tracklist:has(> .rel-track-wrap > .song-art) { overflow: clip; overflow-clip-margin: 12px; } }   /* (clip, not hidden: her link's reach below the list's end let the list scroll inside itself by up to 18px) */
+@media (max-width: 600px) { .song-art { grid-row: 3; grid-template-columns: 52px minmax(0, 1fr) 72px; column-gap: 8px; margin-left: 0; margin-top: -2px; } .rel-track-wrap:has(> .song-art) > .rel-lyrics { --lyr-row: 4; } .rel-track-wrap:has(> .song-art):not(:has(> .rel-lyrics-toggle.open)) { margin-bottom: -8px; } .rel-tracklist:has(> .rel-track-wrap > .song-art) { overflow: clip; overflow-clip-margin: 12px; } }   /* (clip, not hidden: her link's reach below the list's end let the list scroll inside itself by up to 18px) */
 @media (max-width: 359px) { .song-art { margin-top: 0; } .rel-track-wrap:has(> .song-art):not(:has(> .rel-lyrics-toggle.open)) { margin-bottom: -6px; } }
 /* (beside Download there is no room for the size after her name: it takes the third line, the three as tall as the tiles) */
 @media (max-width: 440px) { .song-art { --len-as: none; } .song-art > a { grid-row: 1 / 3; } .song-art-name { align-self: end; } .song-art-size { --size-end: 0; display: block; grid-area: 2 / 2; align-self: start; font-size: 12px; line-height: 16px; } .song-art .epk-by > .epk-len { display: none; } .song-art .epk-by { margin-top: 0; } }
