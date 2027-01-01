@@ -8671,16 +8671,19 @@ is headerless: owner's request), so it stays open. Without JavaScript nothing fo
      distinction between the header and the lower bit, the collapsed bit and the expanded bit"). An open section is two
      surfaces: its header - the heading, its line, the buttons - stays the card's face, and what opened sits below it in a
      darker tray, sunk under a hairline, as if the lid had lifted. The stylesheet draws both from --head-h, the header's
-     height, measured here; a shut section is all header. Covers Music, Videos and the press kit. */
+     height, measured here; a shut section is all header. Covers Music, Videos and the press kit.
+     Measured where things rest in the layout, not where they show: what opens is drawn shifted up while it glides, and a
+     measure taken then put the hairline 11px under the card's top, where it stayed (owner, 2026-12-31, the Contact card). */
+  function restTop(e, sec) { var y = 0; while (e && e !== sec) { y += e.offsetTop; e = e.offsetParent; if (e) y += e.clientTop; } return y; }
   function headH(sec) {
-    var top = sec.getBoundingClientRect().top, edge = 0, open = false;
+    var edge = 0, open = false;
     if (sec.id === 'epk') {
       var card = sec.querySelector('.epk-card'), g = card && !card.classList.contains('kit-collapsed') && card.querySelector('.epk-group');
-      if (g) { open = true; edge = g.getBoundingClientRect().top - top; }
+      if (g) { open = true; edge = restTop(g, sec); }
     } else if (sec.classList.contains('sec-open')) {
       var btn = sec.querySelector('.sec-btns'), body = btn && btn.nextElementSibling;
       while (body && !body.getClientRects().length) body = body.nextElementSibling;
-      if (btn && body) { open = true; edge = (btn.getBoundingClientRect().bottom + body.getBoundingClientRect().top) / 2 - top; }
+      if (btn && body) { open = true; edge = (restTop(btn, sec) + btn.offsetHeight + restTop(body, sec)) / 2; }
     }
     sec.classList.toggle('has-tray', open);
     if (open) sec.style.setProperty('--head-h', Math.round(edge) + 'px'); else sec.style.removeProperty('--head-h');

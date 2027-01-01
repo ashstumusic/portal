@@ -401,6 +401,28 @@ def phone_bar(br, url):
         finally: p.close()
     return fails
 
+# (owner, 2026-12-31, the Contact card: the hairline under an open section's header sat 11px below the card's top, measured mid-glide)
+TRAY = """() => [...document.querySelectorAll('section.sec-open.has-tray')].map(s => { const b = s.querySelector('.sec-btns'); let y = b.nextElementSibling; while (y && !y.getClientRects().length) y = y.nextElementSibling; if (!y) return '';
+  const want = (b.getBoundingClientRect().bottom + y.getBoundingClientRect().top) / 2 - s.getBoundingClientRect().top, got = parseFloat(s.style.getPropertyValue('--head-h')); return Math.abs(got - want) > 1.5 ? s.id + ': the line under its header is at ' + got + 'px, not ' + Math.round(want) : '' }).filter(Boolean)"""
+
+def tray_line(br, url):
+    fails = []; p = Page(br, url, 1920, 925, mob=False)
+    try:
+        p.go()
+        for seq in (['music', 'contact', 'contact'], ['contact', 'contact'], ['contact', 'videos'], ['videos', 'contact'], ['contact', 'music'], ['music', 'videos', 'contact'], ['contact', 'contact', 'contact'], ['videos', 'music']):
+            for i in seq:
+                for k in range(40):   # (pressed where it is now, once it is on the screen: the page may still be moving, and carry it off again)
+                    if k % 10 == 0: p.pg.query_selector(f'#{i} .sec-toggle').scroll_into_view_if_needed(timeout=2000)
+                    xy = p.js("s => { const r = document.querySelector(s).getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; return y > 70 && y < innerHeight - 5 ? [x, y] : null }", f'#{i} .sec-toggle')
+                    if xy: p.pg.mouse.click(*xy); break
+                    p.pg.wait_for_timeout(50)
+                else: fails.append(f'{i}: its button never came on the screen')
+                p.pg.wait_for_timeout(60)
+            p.pg.wait_for_timeout(1400); fails += [f'1920x925 sections pressed quickly ({", ".join(seq)}): {e}' for e in p.js(TRAY)]
+    except Exception as e: fails.append(f'sections pressed quickly: crashed: {str(e)[:160]}')
+    finally: p.close()
+    return fails
+
 def check_layout(br, url):
     fails = one_look(br, url) + held_ink(br, url) + phone_bar(br, url)
     for w, h in PHONES + DESKS + [(1700, 400), (1700, 300), (800, 340), (568, 320)]:
@@ -457,7 +479,7 @@ def check_layout(br, url):
         fails += [f'resize storm, then closed: {e}' for e in p.js(STATE) + p.errs]
     except Exception as e: fails.append(f'resize storm: crashed: {str(e)[:160]}')
     finally: p.close()
-    return fails
+    return fails + tray_line(br, url)
 
 
 def check_hammer(br, url):
