@@ -259,21 +259,24 @@ LYR_WRAP = r"""(() => { const inner = [...document.querySelectorAll('#music .rel
   if (wrapMode && fs > 12.01) bad.push('lines wrap at ' + fs + 'px, before the song came down to 12px');
   wrapped.filter(x => Math.min(...x[1]) < Math.max(...x[1]) * .45).slice(0, 3).forEach(x => bad.push(say(x[0]) + ' wraps leaving a short row (' + x[1].map(Math.round).join('/') + 'px)'));
   return { fs: fs, wrapped: wrapped.length, wrapMode: wrapMode, bad: bad.slice(0, 4) }; })()"""
-SONG_ART = r"""(() => { const bs = [...document.querySelectorAll('.rel-song-art')], bad = [];
+# (owner, 2026-12-31: "make a separate line within the same songs row, formatted just like the headshot in the epk")
+SONG_ART = r"""(() => { const as = [...document.querySelectorAll('.song-art')], bad = [], R = e => e.getBoundingClientRect(), vis = e => e && e.getClientRects().length > 0;
   if (document.querySelector('.quote-art')) bad.push('the painting itself is on the page, not behind its button');
-  if (bs.length !== 1) return bad.concat(['the Painting button is on the page ' + bs.length + ' times']);
-  const b = bs[0], w = b.parentNode; if (!w.matches('#music .rel-card.tracks-open .rel-track-wrap') || (w.querySelector('.rel-track-title .mq-name') || {}).textContent !== 'Somewhere, Sometime') return ['the Painting button is not in the row of Somewhere, Sometime'];
-  const B = b.getBoundingClientRect(), d = w.querySelector('.rel-song-dl:not(.rel-song-art)'), D = d.getBoundingClientRect(), l = w.querySelector('button.rel-lyrics-toggle').getBoundingClientRect(), c = w.closest('.rel-card').getBoundingClientRect(), cs = getComputedStyle(b), ds = getComputedStyle(d);
-  if ((b.innerText || '').trim() !== 'Painting' || !b.querySelector('svg')) bad.push('the Painting button does not show a picture and "Painting": ' + (b.innerText || '').trim());
-  const by = w.querySelector('.rel-track-title .epk-by'), bl = by && by.querySelector('.epk-by-link'); if (!by || !by.getClientRects().length || !/painting by Mia Baker/.test(by.innerText) || !/miabakerart/.test(bl.dataset.href)) bad.push('the song\'s row does not name the painter after its name, linked'); else { const r = by.getBoundingClientRect(); if (r.right > w.getBoundingClientRect().right) bad.push('the painter\'s name runs out of the row'); }
-  const bw = b.querySelector('.btn-word').getBoundingClientRect(); if (bw.left < B.left + 4 || bw.right > B.right - 4) bad.push('the Painting button\'s words run to its edges');
-  if (Math.abs(B.height - D.height) > .5 || B.height < (innerWidth < 768 ? 44 : 40)) bad.push('the Painting button is ' + Math.round(B.height) + 'px tall, Download ' + Math.round(D.height));
-  for (const k of ['boxShadow', 'borderTopWidth', 'borderRadius', 'backgroundColor', 'color', 'fontSize', 'fontWeight']) if (cs[k] !== ds[k]) bad.push('the Painting button\'s ' + k + ' is ' + cs[k] + ', Download\'s ' + ds[k]);
-  if (B.top < Math.max(D.bottom, l.bottom) + 4 || Math.abs(B.right - D.right) > 1 || Math.abs(B.left - l.left) > 1) bad.push('the Painting button is not under Lyrics and Download, edge to edge with them');
-  if (B.right > c.right + .5 || B.bottom > c.bottom + .5) bad.push('the Painting button runs out of the album card');
-  for (const o of w.querySelectorAll('.rel-track, .rel-lyrics-toggle:not(.rel-song-art)')) { const O = o.getBoundingClientRect(); if (O.width && B.left < O.right - 1 && O.left < B.right - 1 && B.top < O.bottom - 1 && O.top < B.bottom - 1) bad.push('the Painting button lies over ' + o.className); }
+  if (as.length !== 1) return bad.concat(['the painting\'s line is on the page ' + as.length + ' times']);
+  const a = as[0], w = a.parentNode; if (!w.matches('#music .rel-card.tracks-open .rel-track-wrap') || (w.querySelector('.rel-track-title').textContent || '').trim() !== 'Somewhere, Sometime') return ['the painting\'s line is not in the row of Somewhere, Sometime, or the song\'s name has more after it'];
+  const b = a.querySelector('.song-art-view'), B = R(b), play = R(w.querySelector('.rel-track-word')), d = w.querySelector('.rel-song-dl'), cs = getComputedStyle(b), ds = getComputedStyle(d), c = R(w.closest('.rel-card')), nm = a.querySelector('.song-art-name'), N = R(nm), T = R(w.querySelector('.rel-track-title')), phone = innerWidth <= 600;
+  if ((b.innerText || '').trim() !== 'View' || !vis(b.querySelector('svg'))) bad.push('the painting\'s button does not show a picture and "View": ' + (b.innerText || '').trim());
+  for (const e of [b, b.querySelector('.btn-word')]) if (getComputedStyle(e).textDecorationLine !== 'none') bad.push('the painting\'s View is underlined');
+  for (const k of ['boxShadow', 'borderTopWidth', 'borderRadius', 'backgroundColor', 'color', 'fontSize', 'fontWeight']) if (cs[k] !== ds[k]) bad.push('the painting\'s View has ' + k + ' ' + cs[k] + ', Download ' + ds[k]);
+  if (phone ? Math.abs(B.width - 52) > 1 || Math.abs(B.height - 52) > 1 : Math.abs(B.left - play.left) > 1 || Math.abs(B.width - play.width) > 1 || B.height < 40) bad.push('the painting\'s View is not shaped as Play is, under it (' + [B.left, B.width, B.height].map(Math.round) + ')');
+  if (Math.abs(N.left - T.left) > 1.5) bad.push('the painting\'s name is not under the song\'s (' + Math.round(N.left) + ', ' + Math.round(T.left) + ')');
+  const l = a.querySelector('.epk-by-link'), sz = [a.querySelector('.song-art-size'), a.querySelector('.epk-len')].filter(vis); if (!/^Painting\s*(\u2013 )?\s*by Mia Baker/.test(nm.innerText.trim()) || !/miabakerart/.test(l.href)) bad.push('the painting\'s line does not read "Painting - by Mia Baker", linked: ' + nm.innerText);
+  if (sz.length !== 1 || !/1931 \u00d7 1931 px/.test(sz[0].textContent)) bad.push('the painting\'s size is shown ' + sz.length + ' times');
+  else if (sz[0].className === 'song-art-size' && Math.abs(R(sz[0]).right - R(w.querySelector('.rel-track-len')).right) > 1.5) bad.push('the painting\'s size does not end where the song\'s length does');
+  if (R(l).right > R(a).right + .5 || R(a).right > c.right + .5 || R(a).bottom > c.bottom + .5) bad.push('the painting\'s line runs out of its row');
+  for (const o of w.querySelectorAll('.rel-track, .rel-track-wrap > .rel-lyrics-toggle')) { const O = R(o); if (O.width && R(a).top < O.bottom + 3) bad.push('the painting\'s line is not clear under ' + o.className); }
   return bad; })()"""
-SONG_ART_OPEN = r"""(() => { const m = document.querySelector('dialog.mp[open]'); if (!m || !m.querySelector('.kp-art')) return ['the Painting button did not open the painting'];
+SONG_ART_OPEN = r"""(() => { const m = document.querySelector('dialog.mp[open]'); if (!m || !m.querySelector('.kp-art')) return ['View on the painting\'s line did not open the painting'];
   const i = m.querySelector('.kp-img'), t = (m.querySelector('.kp-meta') || {}).innerText || '', bad = [];
   if (!/somewhere-sometime-moon/.test(i.currentSrc || i.src) || !i.naturalWidth) bad.push('the viewer does not show the painting');
   if (!/Mia Baker, Untitled, 2022\. Oil pastel\./.test(t) || !m.querySelector('.kp-meta a[href*="miabakerart"]')) bad.push('the painting has no label naming and linking its painter: ' + t.slice(0, 60));
@@ -298,8 +301,8 @@ def one_look(br, url):
             fails += [f'{w}px album open: {e}' for e in p.js(ONE_SHAPE)]
             fails += [f'{w}px album open: {e}' for e in p.js(SONG_ART)]   # (the painting behind a button in its song's row: owner, 2026-12-30)
             if w in (390, 1440):
-                p.js("document.querySelector('.rel-song-art').click()"); p.pg.wait_for_timeout(2500)
-                fails += [f'{w}px Painting pressed: {e}' for e in p.js(SONG_ART_OPEN)]
+                p.js("document.querySelector('.song-art-view').click()"); p.pg.wait_for_timeout(2500)
+                fails += [f'{w}px painting View pressed: {e}' for e in p.js(SONG_ART_OPEN)]
                 p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(900)
                 if p.js("!!document.querySelector('dialog.mp[open]')"): fails.append(f'{w}px: Escape did not close the painting')
             # (a song's lyric lines are whole: the song is sized so its longest line fits, down to 12px, and only past that do long lines wrap, near
@@ -995,8 +998,8 @@ def viewer_swipe(br, url):
         there('a video, drawn left', swipe(195, r[0] + r[1] * .3, -200), b); there('the next video, drawn right', swipe(195, r[0] + r[1] * .3, 200), a)
         p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
         # (the painting is alone: nothing to go to)
-        p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2600)   # (the painting is behind the Painting button of its song's row in My Anima: owner, 2026-12-30)
-        p.js("document.querySelector('.rel-song-art').click()"); p.pg.wait_for_timeout(1200); a = p.js(T)
+        p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2600)   # (the painting is behind View on its line in its song's row in My Anima: owner, 2026-12-31)
+        p.js("document.querySelector('.song-art-view').click()"); p.pg.wait_for_timeout(1200); a = p.js(T)
         there('the painting, drawn left', swipe(195, 420, -200), a)
         fails += [f'viewer swipe: {e}' for e in p.errs]
     except Exception as e: fails.append(f'viewer swipe: crashed: {str(e)[:160]}')
@@ -1735,8 +1738,8 @@ def check_pages(br, url):
                 p.pg.wait_for_timeout(1000); fails += [f'{w}x{h} photo viewer {k + 1}: {e}' for e in p.js(CREDIT_CLEAR)]
                 p.pg.keyboard.press('Escape'); p.pg.wait_for_timeout(700)
             # (owner, 2026-12-29: "In full screen the painting shouldn't have rounded corner, and there should be no header as the title is already below")
-            p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2600)   # (the painting is behind the Painting button of its song's row in My Anima: owner, 2026-12-30)
-            p.js("document.querySelector('.rel-song-art').click()"); p.pg.wait_for_timeout(1200)
+            p.js("openSection('music')"); p.pg.wait_for_timeout(1500); p.js("document.querySelector('#music .rel-tl-toggle').click()"); p.pg.wait_for_timeout(2600)   # (the painting is behind View on its line in its song's row in My Anima: owner, 2026-12-31)
+            p.js("document.querySelector('.song-art-view').click()"); p.pg.wait_for_timeout(1200)
             fails += [f'{w}x{h} painting full screen: {e}' for e in p.js(PAINTING_PLAIN)]
             # (owner, 2026-12-29: "when looking at the painting in fullscreen verticle, then rotating, the fullscreen's scaling and stuff gets broken" -
             # a turned phone gives the viewer its new box after the window's resize event: the box changes here with no such event at all)
