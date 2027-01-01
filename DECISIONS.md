@@ -114,3 +114,6 @@ Owner: "add a download button to the painting. and vertically tighen and polish 
 
 ## The painting lies in a tray of its song's (2026-12-31)
 Owner, with a phone screenshot of the row: "The paining is not clearly a companion to the song. It kinda looks like it could be just another item in the list". View, the name and Download keep their places (the Headshot's layout), but inside a tray drawn as the song's lyrics panel is - a faint fill and hairline, a step stronger than the panel's so so small a tray shows, 18px corners, the buttons set in 6px - reaching from Play's edge to Download's, with the name a size under the song's (15px to 16px). What opens from a song or belongs to it is in a tray; only songs sit on the card itself.
+
+## Track numbers show at every width (2026-12-31)
+Owner: "If track numbers are on desktop, then they should also be on mobile. Consistency please". Three old rules hid the number below 768px. On phones each song row in Music now keeps a 28px place ahead of Play for its number (`--num-pad` on `#music .rel-tracklist`, read by the row's padding); on small tablets the number simply shows as on desktop, and the painting's tray moved 2px to stay under Play. The press kit's lists have never shown numbers at any width and still don't. Tested in stress.py (SONG_ART: every number ahead of Play).
