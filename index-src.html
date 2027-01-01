@@ -3153,15 +3153,21 @@ return wrap;
 /* A song with artwork of its own has a button for it in its row, beside Lyrics and Download (owner, 2026-12-30, of the painting Mia Baker
    made for "Somewhere, Sometime": "Put the painting behind its own button which would be on the row like the lyrics or download button").
    It opens the painting full size in the photo viewer, with its wall label. The figure is never put on the page: it is what the viewer reads. */
-var SONG_ART = { 'Audio/My Anima/10. Somewhere, Sometime.mp3': { name: 'Untitled', by: 'Mia Baker', alt: 'Oil pastel painting of the moon with a rocket in its eye',
+var SONG_ART = { 'Audio/My Anima/10. Somewhere, Sometime.mp3': { name: 'Untitled', by: 'Mia Baker', url: 'https://miabakerart.myportfolio.com/home-1', alt: 'Oil pastel painting of the moon with a rocket in its eye',
   view: 'Images/embedded/view/somewhere-sometime-moon.webp',
   label: '<a href="https://miabakerart.myportfolio.com/home-1" target="_blank" rel="noopener noreferrer" aria-label="Mia Baker (her portfolio)">Mia Baker</a>, <cite>Untitled</cite>, 2022. Oil pastel.<br>After M\u00e9li\u00e8s\'s <cite>A Trip to the Moon</cite>.' } };
+/* Who made a picture, after the name in its row, as a kit song's album is ("The Cloud for the Desert - from My Anima"): "Keyboard - by Emma Evans",
+   "Somewhere, Sometime - painting by Mia Baker" (owner, 2026-12-31, of the two side by side: "notice the design inconsistencies in the two
+   screenshots"). On a phone it is the line under the name, with the size or length after it. (inButton: see albumLink) */
+function byLine(what, name, url, tail, inButton) {
+return '<span class="epk-album epk-by"><span class="epk-dash"> \u2013</span> ' + what + 'by <span class="epk-shot-by">' + (!url ? escHtml(name) : inButton ? '<span class="epk-by-link" data-href="' + escHtml(url) + '">' + escHtml(name) + '</span>' : '<a class="epk-by-link" href="' + escHtml(url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escHtml(name) + (/linkedin/.test(url) ? ' (her LinkedIn page)' : ' (her page)') + '">' + escHtml(name) + '</a>') + '</span>' + (tail ? '<span class="epk-len">\u00a0\u00b7\u00a0' + escHtml(tail) + '</span>' : '') + '</span>';
+}
 function songArt(a, title) {
 var f = document.createElement('figure'); f.className = 'quote-art'; f.setAttribute('data-name', a.name);
 f.innerHTML = '<a class="art-view" href="' + a.view + '"><img loading="lazy" src="' + a.view + '" alt="' + a.alt + '" data-credit="shown"/></a><figcaption class="art-label">' + a.label + '</figcaption>';
 var b = document.createElement('a'); b.className = 'rel-lyrics-toggle rel-song-dl rel-song-art'; b.href = a.view; b.setAttribute('aria-haspopup', 'dialog');
-var say = 'Painting \u00b7 ' + a.by + ', for ' + title;   /* (begins with the words on the button, so a voice command that says them presses it) */ b.setAttribute('aria-label', say); b.title = say;
-b.innerHTML = '<svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg><span class="btn-word" aria-hidden="true">Painting \u00b7 ' + a.by + '</span>';   /* (its maker named on the button: owner, 2026-12-30, "ok thats good") */
+var say = 'Painting for ' + title + ', by ' + a.by;   /* (begins with the word on the button, so a voice command that says it presses it) */ b.setAttribute('aria-label', say); b.title = say;
+b.innerHTML = '<svg class="lyr-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg><span class="btn-word" aria-hidden="true">Painting</span>';   /* (a button says only what it does; its maker is in the row, after the song's name: owner, 2026-12-31, "notice the design inconsistencies") */
 b.addEventListener('click', function(e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); e.stopPropagation(); kitPhoto([f], 0, b); });
 return b;
 }
@@ -3184,14 +3190,16 @@ row.type = 'button';
 row.className = 'rel-track';
 row.dataset.release = rIdx;
 row.dataset.track = tIdx;
-row.setAttribute('aria-label', 'Play ' + String(t.title).replace(/<[^>]*>/g, '') + ', track ' + r.num);
+var art = SONG_ART[t.file], len = t.secs ? Math.floor(t.secs / 60) + ':' + ('0' + Math.round(t.secs % 60)).slice(-2) : '';
+row.setAttribute('aria-label', 'Play ' + String(t.title).replace(/<[^>]*>/g, '') + (art ? ' \u2013 painting by ' + art.by : '') + ', track ' + r.num);
+if (art) row.classList.add('has-by');
 row.innerHTML =
 '<span class="rel-track-num" aria-hidden="true" style="flex:none;min-width:22px;text-align:right;margin-right:6px">' + trackNum(r.num) + '</span>' +   /* (owner, 2026-12-04: "add a zero in front of the single digit track numbers") */
 '<svg class="rel-track-play" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12z" fill="currentColor"/></svg>' +
 '<svg class="rel-track-eq" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="10" width="3" height="10" rx="1"/><rect x="10.5" y="4" width="3" height="16" rx="1"/><rect x="17" y="7" width="3" height="13" rx="1"/></svg>' +
 '<span class="rel-track-word" aria-hidden="true"><span class="rtw-play">Play</span><span class="rtw-on">Pause</span><span class="rtw-off">Play</span></span>' +   /* (a word with the picture: owner's rule; it follows the song's state) */
-'<span class="rel-track-title">' + escHtml(t.title) + '</span>' +
-(t.secs ? '<span class="rel-track-len" aria-hidden="true" style="text-align:right">' + trackCells(Math.floor(t.secs / 60) + ':' + ('0' + Math.round(t.secs % 60)).slice(-2)) + '</span>'   /* (owner, 2026-12-04, screenshot of the lengths: "line these up too" - each digit in its own cell, like the track numbers) */ : '') +   /* (each song's length, as the press kit's list shows: owner, 2026-11-25, "polish tracklist") */
+'<span class="rel-track-title">' + (art ? '<span class="mq-name">' + escHtml(t.title) + '</span>' + byLine('painting ', art.by, art.url, len, true) : escHtml(t.title)) + '</span>' +
+(t.secs ? '<span class="rel-track-len" aria-hidden="true" style="text-align:right">' + trackCells(len) + '</span>'   /* (owner, 2026-12-04, screenshot of the lengths: "line these up too" - each digit in its own cell, like the track numbers) */ : '') +   /* (each song's length, as the press kit's list shows: owner, 2026-11-25, "polish tracklist") */
 '';
 // The lyrics toggle is a sibling of the row, not inside it: a button
 // nested in a role="button" row is a nested-interactive control that
@@ -3200,7 +3208,10 @@ var lyrBtn = null;
 if (hasLyrics) {
 lyrBtn = makeLyricsBtn(t.title);
 }
-row.addEventListener('click', function() { if (row.classList.contains('active')) { npToggle(); return; } playTrack(rIdx, tIdx); });   /* (owner, 2026-12-04: "allow a track to be paused by clicking the 'playing' button. change the buttons text to 'Pause'" - the song that is on pauses and resumes from its own row) */
+row.addEventListener('click', function(e) {
+  var by = art && row.querySelector('.epk-by-link');   /* (the painter's name goes to her page, as a kit song's album name goes to the album) */
+  if (by && e.clientX) { var q = by.getBoundingClientRect(); if (e.target === by || (e.clientX >= q.left - 3 && e.clientX <= q.right + 3 && e.clientY >= q.top - 4 && e.clientY <= q.bottom + 4)) { e.preventDefault(); window.open(art.url, '_blank', 'noopener'); return; } }
+  if (row.classList.contains('active')) { npToggle(); return; } playTrack(rIdx, tIdx); });   /* (owner, 2026-12-04: "allow a track to be paused by clicking the 'playing' button. change the buttons text to 'Pause'" - the song that is on pauses and resumes from its own row) */
 wrap.appendChild(row);
 if (lyrBtn) wrap.appendChild(lyrBtn);
 // Each song's own Download, as the press kit's songs have (owner, 2026-11-23: "make each track inside an albums
@@ -5298,12 +5309,11 @@ slot.innerHTML = '<article class="rel-card epk-card" data-release="-1" aria-labe
   '<p class="epk-progress" role="status" aria-live="polite"></p></div>' +   /* (no Email button here: the section's contact line, right above the card, is the email) */
   '<p class="epk-group epk-photos-h" id="epk-photos-h">Photographs</p><div class="epk-gallery" role="list" aria-labelledby="epk-photos-h">' + KIT.files.filter(function(f) { return f.type === 'photo' && f.thumb; }).map(function(f) {
     var meta = f.dims ? f.dims[0] + ' × ' + f.dims[1] + ' px' : '';   /* (a photo's size, short: "2301 × 1536 px") */
-    return '<div class="epk-shot" role="listitem">' +
+    return '<div class="epk-shot' + (f.credit ? ' has-by' : '') + '" role="listitem">' +
       '<a class="epk-shot-img" href="' + escHtml(kitUrl(f.src)) + '" aria-haspopup="dialog" aria-label="Open ' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '')) + ' full size">' +
         '<img src="' + escHtml(encodeURI(f.thumb)) + '" alt="" width="481" height="481" loading="lazy" decoding="async"' + (f.credit ? ' data-credit="shown"' : '') + '/></a>' +
-      '<p class="epk-shot-name">' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu - /, '')) + '</p>' + (meta || f.credit ? '<p class="epk-shot-meta">' + (meta ? '<span class="epk-shot-dims">' + escHtml(meta) + '</span>' : '') +
-        /* (who made it, on the page: owner, 2026-12-30, to "show the maker's name on the page wherever there is one, and keep the rest of the label in the viewer": "ok thats good") */
-        (f.credit ? (meta ? ' \u00b7 ' : '') + '<span class="epk-shot-by">' + (f.creditUrl ? '<a href="' + escHtml(f.creditUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escHtml(f.credit) + (/linkedin/.test(f.creditUrl) ? ' (her LinkedIn page)' : ' (her page)') + '">' + escHtml(f.credit) + '</a>' : escHtml(f.credit)) + '</span>' : '') + '</p>' : '') +
+      '<p class="epk-shot-name">' + (f.credit ? '<span class="mq-name">' + escHtml(f.name.replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu - /, '')) + '</span>' + byLine('', f.credit, f.creditUrl, meta) : escHtml(f.name.replace(/\.[a-z0-9]+$/i, '').replace(/^Ash Stu - /, ''))) + '</p>' +
+      (meta ? '<p class="epk-shot-meta"><span class="epk-shot-dims">' + escHtml(meta) + '</span></p>' : '') +
       /* (its wall label, as Mia Baker's painting has: photographer, title, year, medium - owner, 2026-12-26. Owner, 2026-12-30: "the headshot
          image is hidden behind a button, like the painting, but it has the credit on the outside also, unlike the painting. i consider this
          inconsistency" - a picture behind a button keeps its label with the picture: the row holds it unseen for the viewer to show) */
