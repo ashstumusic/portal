@@ -143,7 +143,7 @@ STATE = """() => {
 
 LAYOUT = """() => {
   const bad = [], nav = document.querySelector('.nav'); const nb = nav.getBoundingClientRect();
-  for (const e of nav.querySelectorAll('.nav-logo, .nav-links a, .k-settings-btn, .k-search-btn, .nav-listen-btn, .nav-toggle, .nav-home')) {
+  for (const e of nav.querySelectorAll('.nav-logo, .nav-links a, .k-settings-btn, .k-search-btn, .k-si--bar, .nav-listen-btn, .nav-toggle, .nav-home')) {
     const r = e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).visibility === 'hidden') continue;
     if (r.top < nb.top - 1 || r.bottom > nb.bottom + 1) bad.push('toolbar part outside the bar: ' + (e.className.baseVal ?? e.className).toString().slice(0, 30) + ' ' + Math.round(r.top) + '-' + Math.round(r.bottom) + ' bar ' + Math.round(nb.top) + '-' + Math.round(nb.bottom));
     if (r.left < -1 || r.right > innerWidth + 1) bad.push('toolbar part off screen sideways: ' + (e.className.baseVal ?? e.className).toString().slice(0, 30));

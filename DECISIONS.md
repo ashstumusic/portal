@@ -144,3 +144,10 @@ Owner, 2027-01-02: "make the site 100x smoother and faster". Measured first (liv
 - **The title's sweep of light runs only while it sweeps** (1.35s of each 4.5s), started by the cover's own sweep so the two stay in step; `.toon-sheen.sheen-js`. Without the cover's sweep the stylesheet's endless animation still applies.
 - **The glow no longer measures the film's box on every picture** (a size watcher keeps it). (Measuring a gliding part once before writing to it was tried in `_glideEl` and taken back out: no measurable gain, and the hammer check failed twice with it.)
 - Left alone, because changing them would change the look (the owner's to decide): the name's letters easing between colours every 3s, the wave under the home screen, the number of separate layers the home screen is drawn in, the stars' 9-a-second boil.
+
+## Desktop toolbar: the search field itself, in place of the Search button (2027-01-02)
+Owner, with a screenshot of the desktop bar: "on desktop make the search bar full size and typable before searching. to balance out the currently unbalance toolbar". This replaces the desktop half of 2026-12-08's Search button (the button opened the search panel); phones and tablets are unchanged.
+- From 1280px with a mouse the bar reads Home · Music · Videos · Press Kit · Contact · logo · search field · Settings · Listen. The field is typed into where it stands and lists its results under itself; `/` and Ctrl+K put the caret in it. The Search button is not shown there.
+- **Balance:** the field is as wide as it takes for the field, Settings and Listen together to be exactly as wide as Home and the four pages (370px each side today, so the field is 222px). The page script "THE TOOLBAR'S TAB ORDER FOLLOWS ITS LOOK" measures it (`--nav-si`); do not give the field a width of its own.
+- It is 44px tall like the buttons, with Settings' own edge (the tools' colour, 1.5px). Under the mouse it turns gold; with the caret in it, it is dark with a gold edge and a light magnifier (owner, 2026-11-25).
+- Tab goes pages, field, Settings, Listen.
