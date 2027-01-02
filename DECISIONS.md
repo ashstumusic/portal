@@ -123,3 +123,10 @@ Owner: "Refine the tracklist UI on mobile. I'm not loving it". With the numbers 
 
 ## The painting's buttons lie under the song's (2027-01-01)
 Owner's screenshot of the row on a desktop, "keep polishing": the tray began at Play's edge and ended at Download's, so its own View and Download sat 6px inside the buttons above. Past phones the tray now reaches 6px beyond them on both sides (`--art-in`), as a song row's own wash does: View lies exactly under Play, the tray's Download under the song's, the words keep the title's edge and the size still ends under the song's length. The space under the tray matches the space beside it (10px). On phones the tray is as it was.
+
+## Swiss modernist, wherever it can be (2027-01-01)
+Owner: "make the site swiss modernist wherever you can. think long and hard." - then six books to learn from (Müller-Brockmann's Grid Systems, Tschichold's New Typography, Lars Müller's Pioneer of Swiss Graphic Design, an extract of Gerstner's Designing Programmes, Milton Glaser: Graphic Design, Graphic Design School). This is the creative direction now; where it meets the 2026-11-29 brand principles (squircle corners, glass, soft shadows) it wins. Colours, fonts, stars, copy, the logo and the page order are still the owner's alone.
+- **Pass 1, geometry and ornament**: every corner is square (buttons, cards, trays, tags, menus, the players, the 404 page) and soft drop shadows, glows and the glass bevel (a 1px light line along a top edge) are gone; hairline outlines, focus rings and hard colour fills stay. Done by editing each value where it lives (all four stylesheets, the page's own styles, the scripts that write inline styles), never by an override. A true circle stays a circle (seek handles, the settings knob, spinners, dots).
+- **Left as recorded until the owner says**: video thumbnails keep their 10px corners (2026-12-13) and headings their soft lift (2026-12-28).
+- The press kit's PDF and Word documents and the logo's own blocks are not part of this pass.
+

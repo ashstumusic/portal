@@ -339,7 +339,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (the full player's Minimize and Close stand together at the right of its bar, the same size) */
   /* (owner, 2026-12-05 night: "round the corners of the 'listen on' containers" - every one, 20px: the hero's, each section's, each
      release's and the player's; the 12px tiles sit 8px inside, so the two curves share a centre) */
-  .sec-listen, .rel-listen, #fs-stores { border-radius: 20px !important; corner-shape: round !important; }
+  .sec-listen, .rel-listen, #fs-stores { border-radius: 0 !important; corner-shape: round !important; }
   /* (owner, 2026-12-05 night: "in the home section when the ash stu logo is over the image instead of in the toolbar, realign the hitbox on
      the homebutton to no longer include the logos old space" - while the name is out of the toolbar only the Home pill itself takes the
      press; the empty space where the name will stand does nothing) */
@@ -369,7 +369,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   dialog.kit-fmt .kf-size { flex: 0 0 100% !important; grid-column: 1 / -1 !important; order: -1 !important; margin: 0 0 10px !important; text-align: center !important; font: 600 14px/20px var(--font-ui) !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; font-variant-numeric: tabular-nums !important; }   /* (the download's size: its own line at the top of the Download/Cancel bar, in every download window) */
   dialog.kit-fmt .kf-size:empty { display: none !important; }
   dialog.kit-fmt .kf-btns { position: sticky !important; bottom: -24px !important; z-index: 2 !important; margin: 16px -24px -24px !important; padding: 12px 24px 16px !important;
-    background: #24262f !important; box-shadow: 0 -1px 0 rgba(255,255,255,.1), 0 -14px 16px -10px rgba(0,0,0,.45) !important; }
+    background: #24262f !important; box-shadow: 0 -1px 0 rgba(255,255,255,.1) !important; }
   /* (owner, 2026-12-05 night, a screenshot of a song row under the mouse in a narrow window, its title black on the dark card: "fix".
      On a wide screen the whole row turns gold under the mouse, so its words turn black. In the narrow layout only the row's edge turned
      gold - the words still turned black, on nothing. There the Play square is the button: it turns gold with a black picture and word,
@@ -459,7 +459,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
     .rel-track-wrap > .rel-track--upcoming > .rel-track-later { height: 26px !important; min-height: 26px !important; flex-direction: row !important; gap: 3px !important; }
     .rel-track-wrap > .rel-track--upcoming > .rel-track-later > svg { width: 12px !important; height: 12px !important; }   /* (a smaller clock: at 16px the clock and "Soon" filled the 52px slot to within 1px of its outline - 2026-12-16) */
   }
-  #player-bar #np-expand > .np-open { flex: none !important; margin-left: auto !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; width: 60px !important; height: 44px !important; border-radius: 12px !important; background: transparent !important; box-shadow: inset 0 0 0 1.5px #94a3b8 !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; font: 600 11px/13px "UI", system-ui, sans-serif !important; }
+  #player-bar #np-expand > .np-open { flex: none !important; margin-left: auto !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; width: 60px !important; height: 44px !important; border-radius: 0 !important; background: transparent !important; box-shadow: inset 0 0 0 1.5px #94a3b8 !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; font: 600 11px/13px "UI", system-ui, sans-serif !important; }
   #player-bar #np-expand:is(:hover, :focus-visible) > .np-open { background: #f7c549 !important; color: #111 !important; -webkit-text-fill-color: #111 !important; box-shadow: none !important; }
   #player-bar #np-expand > .np-info { min-width: 0 !important; flex: 1 1 auto !important; }
   #player-bar #np-expand > .np-open > .np-open-word::after { content: "Expand"; }   /* (written by the stylesheet so the page's button-colouring script does not take the whole song strip for an Expand button and paint it orange) */
@@ -477,7 +477,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
         it is the same dark red as every other Close. */
   #releases-grid .rel-tl-toggle:not(:hover):not(:focus-visible):not(.brand-hl) { background-color: transparent !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; }
   /* 6. Phones: the page no longer shows in the gap under the floating mini player; the bar's own dark runs down to the screen's edge. */
-  @media (max-width: 600px) { #player-bar { box-shadow: 0 14px 0 0 rgb(14, 15, 20), 0 -6px 24px rgba(0, 0, 0, .45) !important; } }
+  @media (max-width: 600px) { #player-bar { box-shadow: 0 14px 0 0 rgb(14, 15, 20) !important; } }
   /* (owner, 2026-12-05 evening: the home screen's Play and Download "the same as the nav buttons style" - picture above word, 12px corners,
      the toolbar's bold small word; black picture and word on the toolbar's wash) */
   /* (refinement sweep, owner's pasted "Staff Design Engineer" brief, 2026-12-05: on the narrowest phones (320px) an open album's four
@@ -495,7 +495,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (owner, 2026-12-05 late: "polish the latest release tag. make it more ledgible from a distance") larger, heavier capitals (13px, 800,
      opened to .14em), a brighter red that reads 5.6:1 on the dark pill (it was 4.4:1), the light dot a touch larger, and the pill's padding on
      the 4px grid with even room round the words */
-  #party .featured-badge { font-size: 13px !important; font-weight: 800 !important; letter-spacing: .14em !important; line-height: 16px !important; padding: 6px 14px 6px 12px !important; gap: 8px !important; color: #ff6b6b !important; -webkit-text-fill-color: #ff6b6b !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 2px 8px rgba(0, 0, 0, .35) !important; }
+  #party .featured-badge { font-size: 13px !important; font-weight: 800 !important; letter-spacing: .14em !important; line-height: 16px !important; padding: 6px 14px 6px 12px !important; gap: 8px !important; color: #ff6b6b !important; -webkit-text-fill-color: #ff6b6b !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14) !important; }
   /* (optical centring, measured at 3x - 2026-12-10, "polish every detail": the tag's words sat 1.9px left and 1px high (its wide letter spacing leaves
      space after the last letter), the playing label's 1.5px left, Expand's picture and word 1.5px left. Each pill keeps its size; only its
      inside moves) */
@@ -617,12 +617,12 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   .hero-name:has(.name-l) { background-image: none !important; animation: none !important; }
   .hero-name .name-l { background: none !important; transition: color .8s ease, -webkit-text-fill-color .8s ease !important; }
   @media (prefers-reduced-motion: reduce) { .hero-name .name-l { transition: none !important; } }
-  #releases-grid .rel-stores > .rel-off { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px !important; min-height: 60px !important; padding: 10px 12px 8px !important; box-sizing: border-box !important; border-radius: 12px !important; background: rgba(148, 163, 184, .16) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10) !important; color: rgba(245, 245, 247, .5) !important; -webkit-text-fill-color: rgba(245, 245, 247, .5) !important; font: 600 11px/1.15 var(--font-ui) !important; text-align: center !important; white-space: nowrap !important; pointer-events: none !important; user-select: none !important; cursor: default !important; filter: none !important; }
+  #releases-grid .rel-stores > .rel-off { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px !important; min-height: 60px !important; padding: 10px 12px 8px !important; box-sizing: border-box !important; border-radius: 0 !important; background: rgba(148, 163, 184, .16) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10) !important; color: rgba(245, 245, 247, .5) !important; -webkit-text-fill-color: rgba(245, 245, 247, .5) !important; font: 600 11px/1.15 var(--font-ui) !important; text-align: center !important; white-space: nowrap !important; pointer-events: none !important; user-select: none !important; cursor: default !important; filter: none !important; }
   #releases-grid .rel-stores > .rel-off > .pt { display: block !important; width: 18px !important; height: 18px !important; flex: none !important; color: #8B93A5 !important; background: #8B93A5 !important; -webkit-mask: var(--off-glyph) center / contain no-repeat !important; mask: var(--off-glyph) center / contain no-repeat !important; opacity: 1 !important; }
   .rel-off > .pt--apple { --off-glyph: url('/Icons/glyph/apple.svg?v=4'); } .rel-off > .pt--spotify { --off-glyph: url('/Icons/glyph/spotify.svg?v=4'); } .rel-off > .pt--ytmusic { --off-glyph: url('/Icons/glyph/ytmusic.svg?v=4'); } .rel-off > .pt--deezer { --off-glyph: url('/Icons/glyph/deezer.svg?v=4'); }
   #releases-grid .rel-stores > .rel-off { font-size: 12px !important; white-space: normal !important; }
   @media (min-width: 901px) { #releases-grid .rel-stores > .rel-off { white-space: nowrap !important; font-weight: 700 !important; } }
-  #releases-grid .rel-listen--off { background: linear-gradient(180deg, rgba(70, 78, 104, .72), rgba(44, 50, 70, .72)) !important; -webkit-backdrop-filter: blur(14px) saturate(1.3) !important; backdrop-filter: blur(14px) saturate(1.3) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .22), 0 10px 24px -8px rgba(0, 0, 0, .6), 0 2px 5px rgba(0, 0, 0, .35) !important; border-color: transparent !important; color: rgb(245, 245, 247) !important; }
+  #releases-grid .rel-listen--off { background: linear-gradient(180deg, rgba(70, 78, 104, .72), rgba(44, 50, 70, .72)) !important; -webkit-backdrop-filter: blur(14px) saturate(1.3) !important; backdrop-filter: blur(14px) saturate(1.3) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28) !important; border-color: transparent !important; color: rgb(245, 245, 247) !important; }
   #releases-grid .rel-listen--off .rel-listen-label { opacity: .6 !important; }
   #releases-grid .rel-listen--off { position: relative !important; }
   #releases-grid .rel-listen--off > .rel-tag--in { position: absolute !important; top: 5px !important; right: 8px !important; margin: 0 !important; height: 22px !important; padding: 0 8px 0 6px !important; gap: 5px !important; font-size: 11px !important; line-height: 22px !important; display: inline-flex !important; align-items: center !important; white-space: nowrap !important; }
@@ -637,7 +637,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
      the page's length), so a bounce only shows more footer. (The toolbar is fixed to the top of the window, so a bounce at the top shows no gap.)) */
   html.player-on body { padding-bottom: 0 !important; }
   html.player-on .site-foot { padding-bottom: calc(var(--np-h, 0px) + 10px) !important; }
-  .site-foot { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 100vh 0 100vh rgba(20, 22, 29, .97) !important; }
+  .site-foot { box-shadow: 0 100vh 0 100vh rgba(20, 22, 29, .97) !important; }
   /* (owner, 2026-12-07, the same iPad screenshot again: "this should not be possible but it still is". The footer's shadow never showed:
      body hides what spills sideways (overflow-x: hidden), which also cuts off whatever hangs below its own box, the shadow included, so
      Safari's bounce still showed the fixed rainbow behind. The footer's colour now carries on below the page from body itself - its own
@@ -663,7 +663,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* 10. tablets: the contact form takes the card's full width */
   @media (min-width: 601px) and (max-width: 1099px) { #contact .contact-inner > form { width: 100% !important; max-width: none !important; } }
   /* 10. Copy and Send an email take their look from the shared button rule (shared/system.css), like every other action */
-  #contact :is(.contact-copy, .contact-email-link) { border: 0 !important; border-radius: 12px !important; }
+  #contact :is(.contact-copy, .contact-email-link) { border: 0 !important; border-radius: 0 !important; }
   /* (refinement sweep, owner's "Staff Design Engineer" brief, 2026-12-06) Shuffle and Repeat that are on carry a small green light (the palette's green) in their
      top-right corner as well as their white fill, so "on" is never shown by colour alone */
   :is(#player-bar, #fs-player) :is(#np-shuffle, #np-repeat, #fs-shuffle, #fs-repeat) { position: relative !important; }
@@ -697,11 +697,11 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* THE LATEST RELEASE PANEL, AFTER THE REVIEWS (owner, 2026-12-07, "fix them all"): the cover gets the panel's rounded corners and lifts off the
      background on a soft shadow; the title keeps its colour with a faint shadow so it reads where the background turns light; no red dot in the
      tag (it read as "LIVE"); */
-  #party .featured-art-wrap { border-radius: 0 !important; box-shadow: 0 12px 30px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .25) !important; }
+  #party .featured-art-wrap { border-radius: 0 !important; box-shadow: none !important; }
   #party .featured-art-wrap > :is(img, .art-sheen) { border-radius: 0 !important; }   /* (square: owner, 2026-12-13, "dont round the corners of the artwork at all" - the artwork is square everywhere, see the rule near the top) */
   #party .featured-art-wrap { position: relative !important; }
   #party .featured-art-wrap { container-type: inline-size; }
-  #party #featured-open { order: 5 !important; align-self: center !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 6px !important; height: 44px !important; min-height: 44px !important; width: auto !important; min-width: 0 !important; padding: 0 14px !important; margin: 0 !important; border-radius: 12px !important; cursor: pointer; }
+  #party #featured-open { order: 5 !important; align-self: center !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 6px !important; height: 44px !important; min-height: 44px !important; width: auto !important; min-width: 0 !important; padding: 0 14px !important; margin: 0 !important; border-radius: 0 !important; cursor: pointer; }
   #party #featured-open { background: transparent !important; background-image: none !important; color: #f5f5f7 !important; -webkit-text-fill-color: #f5f5f7 !important; border: 0 !important; box-shadow: inset 0 0 0 1.5px #94a3b8 !important; transition: scale .1s ease !important; -webkit-user-select: none !important; user-select: none !important; -webkit-tap-highlight-color: transparent !important; }   /* (no white words on the gold, ever: the fill and the words change together at once - no fade that showed white on gold for a moment - and the word cannot be selected, which painted it as white highlighted text on a click: owner, 2026-12-09, "dont allow the white text ... upon click or highlight") */
   #party #featured-open *, #party #featured-open::selection, #party #featured-open *::selection { -webkit-user-select: none !important; user-select: none !important; transition: none !important; background: transparent !important; }
   #party #featured-open * { color: inherit !important; -webkit-text-fill-color: inherit !important; }   /* (owner, 2026-12-29: the same slate outline, size and lettering as every other Expand; gold when pointed at, as before) */
@@ -720,7 +720,7 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   #party #featured-play:focus-visible { outline: 2px solid #fff !important; outline-offset: 3px !important; }
   #party #featured-play:active { scale: .96; }
   @media (forced-colors: active) { #party #featured-play { background: ButtonFace !important; color: ButtonText !important; -webkit-text-fill-color: ButtonText !important; border-color: ButtonText !important; } }
-  #party .f-title-link { color: inherit !important; -webkit-text-fill-color: inherit !important; text-decoration: none !important; border-radius: 8px; outline-offset: 4px; }
+  #party .f-title-link { color: inherit !important; -webkit-text-fill-color: inherit !important; text-decoration: none !important; border-radius: 0; outline-offset: 4px; }
   #party .f-title-link:is(:hover, :focus-visible) { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 5px !important; }
   #party .f-title-link:focus-visible { outline: 2px solid #fff !important; }
   #party .featured-title .toon-sheen { text-align: inherit !important; text-box: trim-both cap alphabetic !important; }   /* (the shine lies exactly on the letters: the title is trimmed to its capitals and baseline and the shine was not, so it swept 8px below them - a doubled ghost of the name - since the title became a block on 2026-12-10; and it follows the title's own alignment, so a name on two lines, centred, or left beside the cover, lines up too. Its old left alignment was for a › that is gone. 2026-12-10, "polish the featured section") */   /* (the shine is a copy of the title's words only: centred across the words AND the ›, it ran half an arrow to the right and the title looked doubled as it swept - 2026-12-09) */
@@ -754,15 +754,15 @@ h2.section-h { font-family: "UI", system-ui, -apple-system, "Segoe UI", Roboto, 
   /* (owner, 2026-12-05: "round the corners on the watch on bubbles" - each video's YouTube button, and the Play beside it so the pair
      match, had squircle corners that read as nearly square next to the round-cornered "Watch on" tile at the head of the section;
      they now have the same plain round 12px corner as that tile) */
-  #videos .vid-card-wrap :is(a, button).vid-yt, #videos .vid-card-wrap :is(a, button).vid-yt::before, #videos .vid-card-wrap :is(a, button).vid-yt::after { border-radius: 12px !important; corner-shape: round !important; }
+  #videos .vid-card-wrap :is(a, button).vid-yt, #videos .vid-card-wrap :is(a, button).vid-yt::before, #videos .vid-card-wrap :is(a, button).vid-yt::after { border-radius: 0 !important; corner-shape: round !important; }
 /* (owner, 2026-12-05, screenshot of the Tools panel on an iPad: "fix ipad tools ui" - Settings was the one square-cornered bar in a
    panel of rounded buttons, and its rows ran edge to edge: their words touched the left edge and "On"/"Off" was cut off at the
    right. The Settings bar has the corners and side padding of the search field above it; each row is padded like a button;
    the "Tools" heading starts on the same left edge as everything under it.) */
 #k-menu > .k-menu-title { margin-left: 0 !important; }
-#k-menu > #k-menu-settings.settings-fold { border: 0 !important; border-radius: 12px !important; padding: 0 16px !important; margin-top: 12px !important; box-sizing: border-box !important; }
+#k-menu > #k-menu-settings.settings-fold { border: 0 !important; border-radius: 0 !important; padding: 0 16px !important; margin-top: 12px !important; box-sizing: border-box !important; }
   #k-menu > .k-menu-search + #k-menu-settings.settings-fold { margin-top: -4px !important; }   /* (Search and Site settings together at the top of the Tools menu, 8px apart with the menu's 12px row gap: owner, 2026-12-08, "put search and settings at the top") */
-#k-menu > .k-menu-settings > .settings-row { padding: 8px 16px !important; border-radius: 12px !important; box-sizing: border-box !important; width: 100% !important; gap: 12px !important; }
+#k-menu > .k-menu-settings > .settings-row { padding: 8px 16px !important; border-radius: 0 !important; box-sizing: border-box !important; width: 100% !important; gap: 12px !important; }
 #k-menu > .k-menu-settings > .settings-row + .settings-row { margin-top: 6px !important; }
 #k-menu > .k-menu-settings > .settings-row > .settings-state { flex: none !important; min-width: 24px !important; text-align: right !important; overflow: visible !important; }
 /* (owner, 2026-12-05: "ensure all the content fits on the screen in the music max player" - the page's script, fsFit(), sizes the
@@ -908,7 +908,7 @@ whichever logo is showing, as a child of the bar itself (not of either button, s
 what Home does. It is hidden from screen readers and the Tab key: Home, right beside it, already carries that name for them. */
 (function(){var nav=document.querySelector('nav.nav');if(!nav)return;var home=nav.querySelector('.nav-logo');if(!home)return;
 var t=document.createElement('div');t.className='nav-tv-home';t.setAttribute('aria-hidden','true');t.title='Home';
-var st={position:'absolute',display:'none',margin:'0',padding:'0',border:'0',background:'transparent','z-index':'60',cursor:'pointer','border-radius':'8px','-webkit-tap-highlight-color':'transparent','pointer-events':'auto'};
+var st={position:'absolute',display:'none',margin:'0',padding:'0',border:'0',background:'transparent','z-index':'60',cursor:'pointer','border-radius':'0px','-webkit-tap-highlight-color':'transparent','pointer-events':'auto'};
 for(var k in st)t.style.setProperty(k,st[k],'important');nav.appendChild(t);var cur=null;
 function shown(){var l=nav.querySelectorAll('.nav-tv');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.width>4&&r.height>4&&!l[i].classList.contains('shut')&&getComputedStyle(l[i]).visibility!=='hidden')return l[i];}return null;}
 var last='';function place(){var v=shown();if(cur&&cur!==v)cur.classList.remove('is-home-hover');cur=v;if(!v){if(last!=='none'){last='none';t.style.setProperty('display','none','important');}return;}
@@ -4594,7 +4594,7 @@ function dlFailed(text) {
   var open = document.querySelectorAll('dialog[open]'), host = open.length ? open[open.length - 1] : document.body;
   var n = document.getElementById('dl-failed'); if (n) n.remove();
   n = document.createElement('p'); n.id = 'dl-failed'; n.textContent = text;
-  n.style.cssText = 'position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;box-sizing:border-box;width:max-content;max-width:min(92vw,560px);margin:0;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:#1c1f29;color:#fff;font:600 15px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none';
+  n.style.cssText = 'position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;box-sizing:border-box;width:max-content;max-width:min(92vw,560px);margin:0;padding:12px 16px;border-radius:0;border:1px solid rgba(255,255,255,.3);background:#1c1f29;color:#fff;font:600 15px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none';
   host.appendChild(n);
   clearTimeout(dlFailed.t); dlFailed.t = setTimeout(function() { n.remove(); }, 7000);
 }
@@ -7782,7 +7782,7 @@ function bubble(b){var box=b.closest('.sec-listen, .rel-listen');if(!box)return;
        lighter, bluer glass than the card, a bright hairline all round and a soft shadow under it) */
     box.style.setProperty('background','linear-gradient(180deg, rgba(70,78,104,.72), rgba(44,50,70,.72))','important');box.style.setProperty('backdrop-filter','blur(14px) saturate(1.3)','important');box.style.setProperty('-webkit-backdrop-filter','blur(14px) saturate(1.3)','important');
     /* (owner, screenshot of the dark card: "polish" - its label had no room above it; the card now has even room all round) */
-    box.style.setProperty('padding','12px 8px 8px','important');var lab=box.querySelector('.sec-listen-label');if(lab){lab.style.setProperty('margin','0 0 10px','important');lab.style.setProperty('padding','0','important');lab.style.setProperty('line-height','1');}box.style.setProperty('box-shadow','inset 0 0 0 1px rgba(255,255,255,.28), inset 0 1px 0 rgba(255,255,255,.22), 0 10px 24px -8px rgba(0,0,0,.6), 0 2px 5px rgba(0,0,0,.35)','important');box.style.setProperty('border-color','transparent','important');if(parseFloat(cs.borderTopLeftRadius)<8)/* (owner, 2026-12-05 night: "round the corners of the 'listen on' containers" - 20px true round corners, concentric with the 12px tiles 8px inside; it was 14px in the squarer superellipse shape) */box.style.setProperty('border-radius','20px','important');box.style.setProperty('corner-shape','round','important');box.style.setProperty('color','#f5f5f7','important');
+    box.style.setProperty('padding','12px 8px 8px','important');var lab=box.querySelector('.sec-listen-label');if(lab){lab.style.setProperty('margin','0 0 10px','important');lab.style.setProperty('padding','0','important');lab.style.setProperty('line-height','1');}box.style.setProperty('box-shadow','inset 0 0 0 1px rgba(255,255,255,.28)','important');box.style.setProperty('border-color','transparent','important');if(parseFloat(cs.borderTopLeftRadius)<8)/* (owner, 2026-12-05 night: "round the corners of the 'listen on' containers" - 20px true round corners, concentric with the 12px tiles 8px inside; it was 14px in the squarer superellipse shape) */box.style.setProperty('border-radius','0px','important');box.style.setProperty('corner-shape','round','important');box.style.setProperty('color','#f5f5f7','important');
     var ls=box.querySelectorAll('p, span, div');for(var i=0;i<ls.length;i++){if(ls[i].closest('a, button')||ls[i].querySelector('a, button'))continue;ls[i].style.setProperty('color','#f5f5f7','important');ls[i].style.setProperty('-webkit-text-fill-color','#f5f5f7','important');ls[i].style.setProperty('text-shadow','none','important');}}}
   if(box._w===1)b.style.setProperty('box-shadow','inset 0 0 0 1px rgba(17,17,17,.16)','important');}
 /* RELEASE TITLES IN THE LOGO'S STYLE (owner, 2026-12-04: "make all of the music and video releases titles be drawn in the
@@ -8075,8 +8075,8 @@ var NARROW=matchMedia('(max-width: 600px)');
 function apart(){var on=NARROW.matches,cs=document.querySelectorAll('#releases-grid > article.rel-card, #videos .vid-card-wrap');for(var i=0;i<cs.length;i++){var c=cs[i],vid=c.classList.contains('vid-card-wrap');if(!!c._ap===on)continue;
   if(c._ap){for(var u=0;u<c._ap.length;u++)c._ap[u][0].style.removeProperty(c._ap[u][1]);c._ap=null;}
   if(!on)continue;var L=[],set=function(el,p,v){el.style.setProperty(p,v,'important');L.push([el,p]);};
-  set(c.parentElement,'gap','16px');set(c,'margin-top','0');set(c,'margin-bottom','0');set(c,'border-radius','16px');
-  set(c,'background-color','rgba(255,255,255,.075)');set(c,'box-shadow','inset 0 0 0 1px rgba(255,255,255,.2), 0 8px 20px -8px rgba(0,0,0,.7), 0 2px 4px rgba(0,0,0,.3)');
+  set(c.parentElement,'gap','16px');set(c,'margin-top','0');set(c,'margin-bottom','0');set(c,'border-radius','0px');
+  set(c,'background-color','rgba(255,255,255,.075)');set(c,'box-shadow','inset 0 0 0 1px rgba(255,255,255,.2)');
   /* (owner, later: "when i press the expand button at the bottom of a release card and it highlights ... as it shrinks i can
      see the unhighlighted area beneath it" - the bar along the bottom of a card no longer shrinks when pressed, so its
      colour always reaches the card's edges) */
@@ -8170,14 +8170,14 @@ function tileAlign(){[].forEach.call(document.querySelectorAll('#releases-grid .
       if(!lws.some(function(w){var r=document.createRange();r.selectNodeContents(w);var n=0,y=-1;[].forEach.call(r.getClientRects(),function(q){if(Math.abs(q.top-y)>2){n++;y=q.top;}});return n>1;}))lws.forEach(function(w){w.style.setProperty('min-height','0','important');});}});}
 /* (the names are measured again once the page's own font has arrived: measured in the stand-in font they are narrower, and a name that "fitted" then touched its tile's edges in the real one) */ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(function(){var ts=document.querySelectorAll('[data-kind="stream"]');for(var i=0;i<ts.length;i++)if(ts[i].parentElement)ts[i].parentElement._ta=0;tileAlign();},60);});
 /* (owner, 2026-12-05: "make the download and play buttons be the same width in the featured section of the home section") */
-function heroEq(){var a=document.getElementById('featured-play')||document.querySelector('.featured-play');if(a&&!a.hidden&&a.parentElement&&a.parentElement.classList.contains('featured-art-wrap')){var cw=a.parentElement.getBoundingClientRect().width||300,touch=matchMedia('(pointer: coarse)').matches,sm=cw<330,hh=touch?44:(sm?38:46),fs=sm?14:(cw<420?15:16),ic=sm?13:16,off=Math.round(Math.max(8,Math.min(14,cw*.028))),I=function(k,v){a.style.setProperty(k,v,'important');};I('position','absolute');I('right',off+'px');I('bottom',off+'px');I('left','auto');I('top','auto');I('z-index','4');I('display','inline-flex');I('flex-direction','row');I('align-items','center');I('justify-content','center');I('gap',(sm?6:7)+'px');I('width','auto');I('min-width','0');I('max-width','none');I('flex','none');I('height',hh+'px');I('min-height','0');I('padding','0 '+(sm?13:18)+'px 0 '+(sm?10:14)+'px');I('margin','0');I('border-radius','999px');I('font-size',fs+'px');I('box-shadow','0 4px 14px rgba(0,0,0,.35)');var w=a.querySelector('.btn-word');if(w){w.style.setProperty('font-size',fs+'px','important');w.style.setProperty('line-height','1');}var sv=a.querySelector('svg');if(sv){sv.style.setProperty('width',ic+'px','important');sv.style.setProperty('height',ic+'px','important');}return;}   /* (the pill in proportion to its cover: smaller on a small cover with a mouse; never under 44px tall on a touch screen - 2026-12-09, "polish. keep thinking") */   /* (Play as a pill on the cover's corner, its picture beside its word - 2026-12-09) */
+function heroEq(){var a=document.getElementById('featured-play')||document.querySelector('.featured-play');if(a&&!a.hidden&&a.parentElement&&a.parentElement.classList.contains('featured-art-wrap')){var cw=a.parentElement.getBoundingClientRect().width||300,touch=matchMedia('(pointer: coarse)').matches,sm=cw<330,hh=touch?44:(sm?38:46),fs=sm?14:(cw<420?15:16),ic=sm?13:16,off=Math.round(Math.max(8,Math.min(14,cw*.028))),I=function(k,v){a.style.setProperty(k,v,'important');};I('position','absolute');I('right',off+'px');I('bottom',off+'px');I('left','auto');I('top','auto');I('z-index','4');I('display','inline-flex');I('flex-direction','row');I('align-items','center');I('justify-content','center');I('gap',(sm?6:7)+'px');I('width','auto');I('min-width','0');I('max-width','none');I('flex','none');I('height',hh+'px');I('min-height','0');I('padding','0 '+(sm?13:18)+'px 0 '+(sm?10:14)+'px');I('margin','0');I('border-radius','0px');I('font-size',fs+'px');I('box-shadow','none');var w=a.querySelector('.btn-word');if(w){w.style.setProperty('font-size',fs+'px','important');w.style.setProperty('line-height','1');}var sv=a.querySelector('svg');if(sv){sv.style.setProperty('width',ic+'px','important');sv.style.setProperty('height',ic+'px','important');}return;}   /* (the pill in proportion to its cover: smaller on a small cover with a mouse; never under 44px tall on a touch screen - 2026-12-09, "polish. keep thinking") */   /* (Play as a pill on the cover's corner, its picture beside its word - 2026-12-09) */
 }
 /* (owner, same hour: "make the youtube button the same as the other buttons in the videos of the media player" - in the player's header the
    YouTube button is the others' shape: one line, logo then word, the same height; it keeps its cream fill and its logo's colour) */
 /* (owner, 2026-12-05, screenshot of the video player's header: "ensure all the media player video buttons are rounded. and the minimize
    button is like all the others, and the close button is like all the others, both the same size, both vertically stacked" -
    every button in the header is one tile: the same width and height, 12px corners, picture above word; each keeps its own colour) */
-function mpYt(){var ys=document.querySelectorAll('dialog.mp > .mp-bar > .mp-actions > *, dialog.mp > .mp-bar > .mp-close'),ph=matchMedia('(max-width: 600px)').matches;for(var i=0;i<ys.length;i++){var y=ys[i],P={'display':'flex','flex-direction':'column','align-items':'center','justify-content':'center','height':'44px','min-height':'44px','max-height':'44px','width':'76px','min-width':'76px','padding':'0 4px','gap':'3px','white-space':'nowrap','box-sizing':'border-box','border-radius':'12px','font-size':'11px','line-height':'12px','margin':'0','overflow':'hidden'};if(y.hidden||y.style.display==='none'&&!y._mp)continue;var cl=y.classList.contains('mp-close')||y.id==='lb-min';if(ph&&!cl){P.width='100%';P['min-width']='0';}if(cl){P['flex-direction']='row';P.width='auto';P['min-width']='max-content';P.padding='0 14px';P.gap='6px';}for(var k in P)y.style.setProperty(k,P[k],/^(letter|word)-spacing$|^line-height$/.test(k)?'':'important');y._mp=1;
+function mpYt(){var ys=document.querySelectorAll('dialog.mp > .mp-bar > .mp-actions > *, dialog.mp > .mp-bar > .mp-close'),ph=matchMedia('(max-width: 600px)').matches;for(var i=0;i<ys.length;i++){var y=ys[i],P={'display':'flex','flex-direction':'column','align-items':'center','justify-content':'center','height':'44px','min-height':'44px','max-height':'44px','width':'76px','min-width':'76px','padding':'0 4px','gap':'3px','white-space':'nowrap','box-sizing':'border-box','border-radius':'0px','font-size':'11px','line-height':'12px','margin':'0','overflow':'hidden'};if(y.hidden||y.style.display==='none'&&!y._mp)continue;var cl=y.classList.contains('mp-close')||y.id==='lb-min';if(ph&&!cl){P.width='100%';P['min-width']='0';}if(cl){P['flex-direction']='row';P.width='auto';P['min-width']='max-content';P.padding='0 14px';P.gap='6px';}for(var k in P)y.style.setProperty(k,P[k],/^(letter|word)-spacing$|^line-height$/.test(k)?'':'important');y._mp=1;
     var kids=y.querySelectorAll('svg, img, .btn-word, span');for(var z=0;z<kids.length;z++){var e=kids[z];e.style.setProperty('margin','0','important');if(/^(svg|img)$/i.test(e.tagName)){e.style.setProperty('width',cl?'18px':'16px','important');e.style.setProperty('height',cl?'18px':'16px','important');e.style.setProperty('flex','none','important');}else{e.style.setProperty('font-size',cl?'13px':'11px','important');e.style.setProperty('line-height',cl?'16px':'12px');}}}}
 /* (owner, 2026-12-05 late: "make the watch on bubble around the youtube button in the top of the videos card just one with the youtube bubble.
    all in one") the Videos card's "Watch on" box and its YouTube button are one button: the red YouTube tile carries the words "Watch on"
@@ -8192,14 +8192,14 @@ function livePlate(){var l=document.querySelector('#releases-grid .rel-listen:no
 function plates(){var ph=innerWidth<=600,I=function(e,k,v){if(e)e.style.setProperty(k,v,'important');};
   [].forEach.call(document.querySelectorAll('#music .sec-listen, #releases-grid .rel-listen'),function(box){
     var lab=box.querySelector('.f-listen-label, .sec-listen-label, .rel-listen-label'),grid=box.querySelector('.f-stores, .sec-stores, .rel-stores');if(!grid)return;
-    I(box,'padding','10px 8px 8px');I(box,'border-radius','20px');I(box,'row-gap','0');I(box,'gap','0');
+    I(box,'padding','10px 8px 8px');I(box,'border-radius','0px');I(box,'row-gap','0');I(box,'gap','0');
     /* (owner, 2026-12-06, screenshot of the albums with grey cards: "polish") the "Coming soon to streaming" note moves into the grey card's
        top right, on the "Listen on" line it explains, so every album card is the same height and its card ends level with the cover */
     if(box.classList.contains('rel-listen--off')){var card=box.closest('article'),tg=card&&card.querySelector('.rel-tag');if(tg&&tg.parentNode!==box){box.insertBefore(tg,grid);tg.classList.add('rel-tag--in');}}
     if(lab&&box.classList.contains('rel-listen--off')){I(lab,'width','min-content');I(lab,'min-width','100%');I(lab,'max-width','100%');I(lab,'white-space','nowrap');}   /* (the grey card's label does not widen it) */
     if(lab){I(lab,'margin','0 0 10px');I(lab,'padding','0');I(lab,'text-indent','0');I(lab,'line-height','12px');I(lab,'height','12px');I(lab,'text-align','left');}
     I(grid,'column-gap',ph?'6px':'8px');I(grid,'row-gap',ph?'6px':'8px');I(grid,'margin','0');
-    [].forEach.call(grid.children,function(t){I(t,'border-radius','12px');});
+    [].forEach.call(grid.children,function(t){I(t,'border-radius','0px');});
     /* (a grey card on a wide screen: its buttons take the width of a live album's buttons, and the card closes round them) */
     if(box.classList.contains('rel-listen--off')&&innerWidth>900){var lv=livePlate(),tw=lv?lv.t:0;if(tw>40){var n=grid.children.length,par=box.parentElement,pc=getComputedStyle(par),room=par.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight),c=n;
       /* (owner, 2026-12-06, iPad screenshot of an opened album: Deezer stuck out of the grey card) an opened album has less room beside its
@@ -8292,7 +8292,7 @@ function paintLate(dl){if(LATE)return;var bs=document.querySelectorAll(BTN_SEL),
   LATE=true;}
 function idle(f){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:1000});else setTimeout(f,60);}
 (function(){var go=function(){setTimeout(function(){idle(paintLate);},300);};if(document.readyState==='complete')go();else addEventListener('load',go);})();   /* (this part of the script runs in short turns of its own, often after the page's load has already happened) */
-function markRest(){var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','12px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
+function markRest(){var pp=document.getElementById('party');if(pp&&!pp._td){pp._td=1;requestAnimationFrame(function(){requestAnimationFrame(function(){pp.classList.add('tidy');});});}var vw=document.querySelectorAll('#videos .vid-card-wrap');for(var n=0;n<vw.length;n++)if(!vw[n]._r){vw[n]._r=1;vw[n].style.setProperty('border-radius','0px','important');}   /* (a video's row has round corners so its mouse-over highlight - rule 80 - matches a release's) */
   var bs=document.querySelectorAll(BTN_SEL);var todo=[];
   /* (two passes: every reading first, then every change. Read and written in turn, each song row's reading made the browser restyle the
      whole page, once per row: opening an album's tracklist on a phone froze the page for over two seconds - owner, 2026-12-08, "content

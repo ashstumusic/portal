@@ -17,7 +17,7 @@
   background: rgb(15 27 32 / .58);
   background: rgb(from var(--cream) r g b / .58);
   border-color: rgb(255 255 255 / .14);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 18px 50px -24px rgb(0 0 0 / .8);
+  box-shadow: none;
 }
 .psy :is(.rel-card, .vid-card-wrap):hover { border-color: rgb(198 255 0 / .7); }
 /* Where backdrop blur isn't available, keep surfaces solid enough to read. */

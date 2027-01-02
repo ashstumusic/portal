@@ -203,7 +203,7 @@ ONE_SHAPE = """(() => { const bad = [];
     if (Math.abs(wb.left - ib.right - 6) > 1) why.push('gap ' + (wb.left - ib.right).toFixed(1) + 'px');
     if (ws.fontSize !== '13px' || ws.fontWeight !== '600') why.push('word ' + ws.fontSize + '/' + ws.fontWeight);
     if (Math.abs(ib.width - 18) > .5 || Math.abs(ib.height - 18) > .5) why.push('picture ' + ib.width + 'x' + ib.height);
-    if (cs.borderTopLeftRadius !== '12px' || cs.borderBottomRightRadius !== '12px') why.push('corners ' + cs.borderRadius);
+    if (cs.borderTopLeftRadius !== '0px' || cs.borderBottomRightRadius !== '0px') why.push('corners ' + cs.borderRadius);
     if (why.length) bad.push(name + ': ' + why.join(', ')); }
   return [...new Set(bad)]; })()""" % SHAPE_SEL
 

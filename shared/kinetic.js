@@ -647,12 +647,12 @@
   pin.addEventListener('click', (e) => { e.stopPropagation(); closePalette(); });
   dlg.prepend(pin);
   const pinCss = doc.createElement('style');
-  pinCss.textContent = '.k-menu-pin{position:fixed;z-index:9;margin:0;padding:0;border:0;border-radius:12px;background:#F7C549;color:#111;box-shadow:inset 0 0 0 1px #F7C549,0 0 14px rgba(247,197,73,.45);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}'
+  pinCss.textContent = '.k-menu-pin{position:fixed;z-index:9;margin:0;padding:0;border:0;border-radius:0;background:#F7C549;color:#111;box-shadow:inset 0 0 0 1px #F7C549;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}'
     + '.k-menu-pin[hidden]{display:none}.k-menu-pin:focus{outline:none}.k-menu-pin:focus-visible{outline:2px solid #fff;outline-offset:2px}'
-    + '.k-menu-pin .kmp-bar{position:absolute;left:calc(50% - 8px);width:16px;height:2px;border-radius:2px;background:currentColor}'
+    + '.k-menu-pin .kmp-bar{position:absolute;left:calc(50% - 8px);width:16px;height:2px;background:currentColor}'
     + '.k-menu-pin .kmp-bar:nth-child(1){top:9px}.k-menu-pin .kmp-bar:nth-child(2){top:14px}.k-menu-pin .kmp-bar:nth-child(3){top:19px}'
     + '.k-menu-pin .kmp-word{position:absolute;left:0;right:0;top:29px;text-align:center;white-space:nowrap}'
-    + '.k-menu-notch{position:fixed;z-index:9;width:12px;height:12px;background:rgb(31,34,43);border-top:1px solid rgba(255,255,255,.12);border-left:1px solid rgba(255,255,255,.12);border-radius:2px 0 0;transform:rotate(45deg);pointer-events:none;animation:k-notch-in .22s ease-out both}'
+    + '.k-menu-notch{position:fixed;z-index:9;width:12px;height:12px;background:rgb(31,34,43);border-top:1px solid rgba(255,255,255,.12);border-left:1px solid rgba(255,255,255,.12);transform:rotate(45deg);pointer-events:none;animation:k-notch-in .22s ease-out both}'
     + '.k-menu-notch[hidden]{display:none}@keyframes k-notch-in{0%,40%{opacity:0}100%{opacity:1}}@media (prefers-reduced-motion: reduce){.k-menu-notch{animation:none}}';
   doc.head.append(pinCss);
   const pinBack = doc.createElement('style'); doc.head.append(pinBack);
@@ -661,8 +661,8 @@
   // button, and it grows out of that button. Its "MENU" heading is not shown there (the gold button above already says it; the dialog is
   // still named "Menu" for screen readers), so "Pages" heads the panel as "Listen on" heads Listen's.
   const notch = doc.createElement('span'); notch.className = 'k-menu-notch'; notch.hidden = true; notch.setAttribute('aria-hidden', 'true'); dlg.prepend(notch);
-  const BOX_P = { 'margin-top': '', 'max-height': '', 'overflow-y': 'auto', 'overscroll-behavior': 'contain', 'background': 'rgb(31, 34, 43)', 'border': '0', 'border-radius': '16px',
-    'box-shadow': 'rgba(255, 255, 255, 0.12) 0 0 0 1px, rgba(0, 0, 0, 0.5) 0 16px 40px 0', 'backdrop-filter': 'none', '-webkit-backdrop-filter': 'none', 'transform-origin': '' };
+  const BOX_P = { 'margin-top': '', 'max-height': '', 'overflow-y': 'auto', 'overscroll-behavior': 'contain', 'background': 'rgb(31, 34, 43)', 'border': '0', 'border-radius': '0px',
+    'box-shadow': 'rgba(255, 255, 255, 0.12) 0 0 0 1px', 'backdrop-filter': 'none', '-webkit-backdrop-filter': 'none', 'transform-origin': '' };
   const PHONE_P = { 'width': 'calc(100% - 24px)', 'max-width': 'none', 'margin-left': '12px', 'margin-right': '12px' };
   const MENU_P = { 'max-height': 'none', 'overflow-y': 'visible', 'padding': '16px' };
   function placePin() {
