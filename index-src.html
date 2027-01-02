@@ -7527,7 +7527,11 @@ var root=document.documentElement,rm=window.matchMedia?matchMedia('(prefers-redu
 function off(){return rm.matches||root.classList.contains('psy-calm')||(navigator.connection&&navigator.connection.saveData);}
 /* (owner, 2026-12-06: "allow the hero image to linger a little longer before the video comes back" - the photo rests 9 seconds between runs of the reel, was 5) */
 var seen=true,loaded=false,ready=false,resting=0,OUT=2.7,FADE=2700,REST=9000,t0=-1,ending=0,armed=0;
-var filmWake=[];function wakeFilm(){for(var i=0;i<filmWake.length;i++)filmWake[i]();}   /* (the film's two drawing loops rest when there is nothing to draw - off screen, a hidden tab, effects off - and these wake them: they had asked for every frame for ever, so a phone never had an idle moment, even scrolled far from the hero. 2026-12-12 audit) */
+var filmWake=[];function wakeFilm(){for(var i=0;i<filmWake.length;i++)filmWake[i]();}
+/* (2027-01-02, speed: ONE TICK FOR THE FILM'S LOOPS. The glow and the grain-and-dust loop each draw 20-24 times a second; each asking for its
+   own frame, they landed on different frames and the browser built nearly twice as many. Both wait here and are run together in one frame:
+   a 36ms wait, then the next frame - 50ms on at 60 frames a second, 42ms at 120.) */
+var filmQ=[],filmT=0;function filmNext(f){filmQ.push(f);if(filmT)return;filmT=setTimeout(function(){requestAnimationFrame(function(t){filmT=0;var q=filmQ;filmQ=[];for(var i=0;i<q.length;i++){try{q[i](t);}catch(e){setTimeout(function(){throw e;});}}});},36);}   /* (the film's two drawing loops rest when there is nothing to draw - off screen, a hidden tab, effects off - and these wake them: they had asked for every frame for ever, so a phone never had an idle moment, even scrolled far from the hero. 2026-12-12 audit) */
 /* THE ENDING (owner, 2026-12-04: "at the end of the hero video, slow it down and make the fade out longer and in sync with
    the slow down"): over its last 2.7 s of film the reel eases down from full speed to under a third, which takes 4 s of
    real time, and the fade back to the photo runs over those same 4 s. */
@@ -7605,8 +7609,9 @@ function toonKey(a){var t=toons[0];if(!t||a===tLast)return;tLast=a;t.el.style.se
   /* (owner, an hour later, screenshot of the blue second printing: "im not liking this logo effect" - it is gone. Over the reel
      the name is exactly the name: its own colours, its red block, nothing added and nothing dulled.) */
   if(t.k)t.k.style.setProperty('opacity','0','important');}
-function toonStep(ts){var a=parseFloat(v._opT===ts&&ts!==undefined?v._op:getComputedStyle(v).opacity)||0;   /* (2026-12-11, speed: in a frame where the film's own loop has just read the reel's fade, that reading is used - reading it again after the other loop's changes made the browser work out styles a second time each frame) */
-toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonStep);else{tRun=0;toonKey(0);}}
+/* (2027-01-02, "make the site 100x smoother and faster": the name's colour used to be kept by a loop of its own, toonStep, which asked for every
+   frame for as long as the film showed - 60 a second - only to find nothing had changed. The film's loop below reads the reel's fade once and
+   calls toonKey whenever it changes, so the name's colour still follows the fade frame by frame and nothing runs in between.) */
 (function(){var h=document.querySelector('#hero-brand .hero-name'),n=document.querySelector('.nav-logo .hero-name');
   /* (owner, 2026-12-05 evening, screenshot of the toolbar: "ensure the logo stands out against the background fill of the toolbar" - the
      name's dark ink edge vanished into the dark toolbar and took the purple and blue letters with it. A cream keyline was tried and
@@ -7663,10 +7668,18 @@ toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonSt
     var g=gl?null:halo.getContext('2d',{willReadFrequently:true}),last=0,CW=192,CH=108,ok=true,sc=document.createElement('canvas'),sg=gl?null:sc.getContext('2d'),tg=null;   /* (2026-12-14, speed: with WebGL the film is first drawn into sc at twice the glow's size and only that small picture is sent to the graphics card - sending the whole frame 24 times a second was the largest single cost while the film played) */
     
     function wipe(){try{if(gl){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}else g.clearRect(0,0,halo.width,halo.height);}catch(e){}}   /* (the film is first shrunk on the graphics card, into sc, which is never read, and only that 192 x 108 picture is copied back for the glow: drawing the film straight into a canvas the page reads copied the whole full-size frame back each time - about a quarter of the page's time while the film ran, so taps on the toolbar waited up to 0.8s. Same glow, pixel for pixel. 2026-12-10, "ensure no ghost clicks or other bugs") */
-    var dRun=1;filmWake.push(function(){if(!dRun&&ok){dRun=1;requestAnimationFrame(draw);}});
-    function draw(t){if(!ok||v.ended||!(v.classList.contains('is-on')||box.classList.contains('reel-ending'))||!seen||document.hidden){dRun=0;return;}requestAnimationFrame(draw);if(v.readyState<2||t-last<41)return;last=t;   /* (a glow for every frame: 24 a second) */
-      var r=v.getBoundingClientRect();if(!r.width)return;var ch=Math.max(40,Math.round(CW*r.height/r.width));if(halo.width!==CW||halo.height!==ch){halo.width=CW;halo.height=ch;}CH=ch;
-      var vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;var zs=Math.max(r.width/vw,r.height/vh),sw=r.width/zs,sh=r.height/zs,op=(getComputedStyle(v).objectPosition||'50% 50%').split(' ').map(parseFloat),sx=(vw-sw)*(isNaN(op[0])?.5:op[0]/100),sy=(vh-sh)*(isNaN(op[1])?.5:op[1]/100);
+    var dRun=1,vBox=null;filmWake.push(function(){if(!dRun&&ok){dRun=1;requestAnimationFrame(draw);}});
+    /* (2027-01-02, speed: it asks for a frame when its next picture is due - a short wait, then the next frame - not for every frame. Asking for all 60
+       made the browser put together a whole new frame of the page 60 times a second, each one working out every moving thing's styles again,
+       to draw 20-24 glows. The wait is 36ms: the frame after it is 50ms on at 60 a second and 42ms at 120, as the old 41ms gate gave.) */
+    function draw(t){if(!ok||v.ended||!(v.classList.contains('is-on')||box.classList.contains('reel-ending'))||!seen||document.hidden){dRun=0;return;}filmNext(draw);if(v.readyState<2||t-last<30)return;last=t;   /* (a glow for every frame: 24 a second) */
+      /* (2027-01-02, speed: the film's box and where the picture sits in it are kept by a size watcher, not measured on every glow - measuring here,
+         just after the film's loop had written the fade's strength, made the browser work out the page's styles a second time in the same
+         frame, 20-24 times a second. Only proportions are used below, so the box's own size serves: the 1% the film is drawn larger changes none.) */
+      if(!vBox){vBox={w:0,h:0,op:null};var vMeas=function(){var q=v.getBoundingClientRect();vBox.w=q.width;vBox.h=q.height;vBox.op=(getComputedStyle(v).objectPosition||'50% 50%').split(' ').map(parseFloat);};vMeas();
+        if('ResizeObserver' in window)new ResizeObserver(vMeas).observe(v);addEventListener('resize',function(){requestAnimationFrame(vMeas);});}
+      var r={width:vBox.w,height:vBox.h};if(!r.width)return;var ch=Math.max(40,Math.round(CW*r.height/r.width));if(halo.width!==CW||halo.height!==ch){halo.width=CW;halo.height=ch;}CH=ch;
+      var vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;var zs=Math.max(r.width/vw,r.height/vh),sw=r.width/zs,sh=r.height/zs,op=vBox.op,sx=(vw-sw)*(isNaN(op[0])?.5:op[0]/100),sy=(vh-sh)*(isNaN(op[1])?.5:op[1]/100);
       if(gl){try{gl.viewport(0,0,CW,CH);if(!tg)tg=sc.getContext('2d');var TW=CW*2,TH=CH*2;if(sc.width!==TW||sc.height!==TH){sc.width=TW;sc.height=TH;}tg.drawImage(v,sx,sy,sw,sh,0,0,TW,TH);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,sc);gl.uniform4f(glU.cr,0,0,1,1);gl.uniform2f(glU.fp,1/CW,1/CH);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}catch(e){ok=false;}return;}
       try{if(sc.width!==CW||sc.height!==CH){sc.width=CW;sc.height=CH;}sg.drawImage(v,sx,sy,sw,sh,0,0,CW,CH);g.drawImage(sc,0,0);var im=g.getImageData(0,0,CW,CH),d=im.data;
         for(var i=0;i<d.length;i+=4){var L=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255,k=L>.5?Math.min(1,(L-.5)/.4):0;k*=k;d[i]=Math.min(255,d[i]*k*1.05);d[i+1]=d[i+1]*k*.72;d[i+2]=d[i+2]*k*.45;d[i+3]=255;}
@@ -7701,16 +7714,26 @@ toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonSt
        read and written only when something has changed, and the shade's strength is copied only while the film is fading or showing) */
     var wasOn=null,lastOp='',live=null,lastSeed=0,lastDipF=0,dSz=[0,0];
     if('ResizeObserver' in window)new ResizeObserver(function(es){var r=es[es.length-1].contentRect;dSz=[Math.round(r.width),Math.round(r.height)];}).observe(dust);else{var dr=function(){var r=dust.getBoundingClientRect();dSz=[Math.round(r.width),Math.round(r.height)];};dr();addEventListener('resize',dr);}
-    var fRun=1;filmWake.push(function(){if(!fRun){fRun=1;requestAnimationFrame(frame);}});
+    /* (2027-01-02, speed: every frame only while the reel is fading in or out, when its strength is read and copied frame by frame; at any other
+       time its work is the grain and the dust, 24 a second, and it asks for a frame only when one is due - see the glow's loop above. A change
+       of the reel's class wakes it at once and keeps it on every frame for a quarter of a second, so a fade is followed from its first frame.) */
+    var fRun=1,fFast=1,fTok=0,fSlow=0,fFastTo=0;filmWake.push(function(){fFastTo=performance.now()+250;if(!fRun){fRun=1;fFast=1;fNext();}else if(fSlow){fFast=1;fNext();}});   /* (a turn waiting on the slow tick is passed over: each turn carries a number, and only the newest runs) */
+    function fNext(){var k=++fTok,run=function(t){if(k===fTok)frame(t);};fSlow=!fFast;if(fFast)requestAnimationFrame(run);else filmNext(run);}
     function frame(t){var on=!off()&&v.classList.contains('is-on')&&seen&&!document.hidden;
       var alive=!off()&&seen&&!document.hidden;   /* (the name's own film: always, unless motion is off) */
-      if(alive||(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')))requestAnimationFrame(frame);else fRun=0;   /* (rests once this frame has made its last changes; wakeFilm starts it again) */
-      if(alive!==live){live=alive;if(brand)brand.style.setProperty('animation',alive?'gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite':'none','important');}
-      if(alive&&t-lastSeed>41){lastSeed=t;seed=seed%97+1;turb.setAttribute('seed',seed);}   /* (its grain moves with the film's, 24 times a second) */
+      var wasFast=fFast;fFast=t<fFastTo;var track=!document.hidden&&((seen&&v.classList.contains('is-on'))||lastOp!=='0'),again=alive||track;if(!again)fRun=0;try{   /* (a fade-out is followed to its end even when the home screen has left the window, as the name's own loop used to: the name's colour and the film's layers are never left part-way) */   /* (rests once this frame has made its last changes; wakeFilm starts it again) */
+      /* (2027-01-02, speed: the name carried a second animation, logo-flicker, stepping its brightness with the film's. It never showed: the rule
+         that gives the name its grain (#latest #hero-brand, filter, marked important) outranks any animation of the same property, so the
+         name's filter was the grain alone at every step - yet the browser worked it out on every frame, 60 a second, and could not leave the
+         page's frames to the graphics card while it ran. Taken off; the name looks exactly as it did. The film's flicker over the name is the
+         shade layer's, .hero-film-shade, untouched.) */
+      if(alive!==live){live=alive;if(brand)brand.style.setProperty('animation',alive?'gate-weave 2.2s steps(1,end) infinite':'none','important');}
+      if(alive&&t-lastSeed>(wasFast?41:30)){lastSeed=t;seed=seed%97+1;turb.setAttribute('seed',seed);}   /* (its grain moves with the film's, 24 times a second) */
       if(on!==wasOn){wasOn=on;dust.style.opacity=on?'1':'0';v.style.setProperty('animation',on?'gate-weave 2.2s steps(1,end) infinite':'none','important');if(!on)g.clearRect(0,0,W,H);
-        if(on&&brand&&live){brand.style.setProperty('animation','none','important');void brand.offsetWidth;brand.style.setProperty('animation','gate-weave 2.2s steps(1,end) infinite, logo-flicker 2.4s steps(1,end) infinite','important');}}   /* (the name's weave restarted with the film's, so the two move as one) */
-      if(seen&&!document.hidden&&(v.classList.contains('is-on')||lastOp!=='0')){var op=getComputedStyle(v).opacity;v._op=op;v._opT=t;if(op!==lastOp){lastOp=op;box.style.setProperty('--reel',op);filmName(parseFloat(op)||0);var f=parseFloat(op)||0,up=f>=(parseFloat(lastDipF)||0);lastDipF=f;dip.style.opacity=up?(Math.min(1,4*f*(1-f))*.9).toFixed(3):'0';   /* (owner, 2026-12-06: "when the video is fading out, just fade right into the next photo, dont fade to black" - only the film's coming in dips through black; going out, it dissolves straight into the photo) */}}   /* (the section's film: as strong as the film is showing) */
-      if(!on||t-last<41)return;last=t;   /* (once per frame of film: 24 a second, as the reel runs) */
+        if(on&&brand&&live){brand.style.setProperty('animation','none','important');void brand.offsetWidth;brand.style.setProperty('animation','gate-weave 2.2s steps(1,end) infinite','important');}}   /* (the name's weave restarted with the film's, so the two move as one) */
+      if(track){var op=getComputedStyle(v).opacity;v._op=op;v._opT=t;if(op!==lastOp){fFast=1;lastOp=op;box.style.setProperty('--reel',op);filmName(parseFloat(op)||0);toonKey(parseFloat(op)||0);var f=parseFloat(op)||0,up=f>=(parseFloat(lastDipF)||0);lastDipF=f;dip.style.opacity=up?(Math.min(1,4*f*(1-f))*.9).toFixed(3):'0';   /* (owner, 2026-12-06: "when the video is fading out, just fade right into the next photo, dont fade to black" - only the film's coming in dips through black; going out, it dissolves straight into the photo) */}}   /* (the section's film: as strong as the film is showing) */
+      }finally{if(again)fNext();}   /* (the next frame is asked for here, once this one knows whether the reel is fading - and whatever happened above) */
+      if(!on||t-last<(wasFast?41:30))return;last=t;   /* (once per frame of film: 24 a second, as the reel runs) */
       if(dSz[0]!==W||dSz[1]!==H){W=dust.width=dSz[0];H=dust.height=dSz[1];}   /* (its size from a size watcher, not measured 24 times a second: each measuring made the browser work out the page's styles again - 2026-12-11) */
       g.clearRect(0,0,W,H);if(Math.random()>.14)return;   /* (most frames are clean: dirt on about one frame in seven) */
       var n=1+(Math.random()*2|0);for(var i=0;i<n;i++){var x=Math.random()*W,y=Math.random()*H,dark=Math.random()<.7;
@@ -7729,7 +7752,7 @@ toonKey(a);if(a>.004||v.classList.contains('is-on'))requestAnimationFrame(toonSt
        fine balanced noise is outside the flash rule in any case. It rests with reduced motion and with Effects off, as the hero's does.) */}
   size();boil();addEventListener('resize',size);addEventListener('load',size);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
   setInterval(function(){size();boil();},1500);
-  new MutationObserver(function(){wakeFilm();if(tRun||!v.classList.contains('is-on'))return;tRun=1;requestAnimationFrame(toonStep);}).observe(v,{attributes:true,attributeFilter:['class']});})();
+  new MutationObserver(function(){wakeFilm();}).observe(v,{attributes:true,attributeFilter:['class']});})();
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;sync();},{threshold:.05}).observe(v.parentNode);
 document.addEventListener('visibilitychange',sync);
 new MutationObserver(function(rs){for(var i=0;i<rs.length;i++)if(rs[i].target===root){sync();return;}}).observe(root,{attributes:true,attributeFilter:['class']});
@@ -7808,7 +7831,16 @@ function toonTitles(){var src=document.querySelector('#hero-brand .hero-name');i
     /* (owner, 2026-12-05: "as the flash is flashing over the release title, also in sync flash over the artwork in the same way" - the cover
        gets the same sweep of light, made in the same instant as the title's so the two always cross together) */
     if(el.classList.contains('featured-title')){var aw=document.querySelector('#party .featured-art-wrap');if(aw&&!aw.querySelector('.art-sheen')){var as=document.createElement('span');as.className='art-sheen';as.setAttribute('aria-hidden','true');if(getComputedStyle(aw).position==='static')aw.style.setProperty('position','relative','important');aw.style.setProperty('overflow','hidden','important');aw.appendChild(as);}}
-    if(el.classList.contains('featured-title')){var sh=document.createElement('span');sh.className='toon-sheen';sh.setAttribute('aria-hidden','true');sh.textContent=txt;sh.style.cssText='position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;user-select:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;';w.appendChild(sh);}   /* (the light that used to sweep the badge: owner, 2026-12-04) */
+    if(el.classList.contains('featured-title')){var sh=document.createElement('span');sh.className='toon-sheen';sh.setAttribute('aria-hidden','true');sh.textContent=txt;sh.style.cssText='position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;user-select:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;';w.appendChild(sh);
+      /* (2027-01-02, speed: the sweep moves for 1.35s of every 4.5s, but as one endless animation of a background's position it made the browser
+         build a whole frame of the page 60 times a second for all 4.5 - the largest single cause of the home screen's idle work. Now the
+         cover's own sweep (on the graphics card, same 4.5s clock) says when each round begins, and the title's sweep is played once from
+         there: the same 2.475s wait, the same 1.35s, the same easing, the two in step as before. Between sweeps nothing runs. Without the
+         cover's sweep, or in a browser that cannot play it this way, the stylesheet's endless one stays - .toon-sheen without .sheen-js.) */
+      (function(){var P=document.getElementById('party');if(!P||!sh.animate||!document.querySelector('#party .art-sheen'))return;sh.classList.add('sheen-js');if(P._sheen)return;P._sheen=1;
+        var go=function(e){if(e.animationName!=='artSheenX')return;var x=P.querySelector('.featured-title .toon-sheen.sheen-js');if(!x)return;
+          try{x.animate([{backgroundPosition:'100% 0'},{backgroundPosition:'0% 0'}],{duration:1350,delay:2475,easing:'cubic-bezier(.4,0,.2,1)'});}catch(z){}};
+        P.addEventListener('animationstart',go);P.addEventListener('animationiteration',go);})();}   /* (the light that used to sweep the badge: owner, 2026-12-04) */
     w.style.cssText='position:relative!important;display:inline-block!important;isolation:isolate!important;max-width:100%!important;vertical-align:top!important;';
     if(el.classList.contains('featured-title'))w.style.setProperty('display','block','important');   /* (the featured title is trimmed to its capitals and baseline - text-box - and inside one inline box a name on two lines was trimmed as if it were one: the second line spilled over the Expand button. As a block, each line counts and only the top and bottom are trimmed. 2026-12-10, "polish the featured section more") */
     ink.style.cssText='position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none!important;user-select:none!important;color:#0b0b0d!important;-webkit-text-fill-color:#0b0b0d!important;background:none!important;';ink.style.setProperty('text-shadow',TSH,'important');

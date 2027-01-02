@@ -190,6 +190,15 @@ css_min = _layerize(css_min, extra_levels=[t for b in _PAGE_STYLES for t in _inl
 from css_buckets import bucketize as _bucketize
 css_min = _bucketize(css_min)
 print("  selectors ending in a list: %d rewritten as %d" % _bucketize.last)
+# The mouse-only guard is said BEFORE :hover, not after it (2027-01-02, "make the site 100x smoother and faster"). A browser tests
+# the parts of one compound in the order written, and the moment it tests :hover on an element that is not the rule's own target
+# it notes "what is inside this element depends on its hover". Every tap on a phone sets hover on the tapped element and all its
+# parents; each noted one then had everything inside it restyled - a whole album card, twice (the one left and the one entered),
+# 665 elements, 85ms on a slow phone, before the tap's own work began. With the guard first, a touch screen fails the guard and
+# never reaches :hover, so nothing is noted and a tap restyles nothing for hover. Same selector, same weight, same length: with a
+# mouse every rule matches exactly as before. Last, so the steps above (which look for the old order) are untouched.
+def _guard_first(t): return t.replace(':hover:where(:root:not(.touch) *)', ':where(:root:not(.touch) *):hover')
+css_min = _guard_first(css_min)
 
 # Write external CSS file (audit tools penalize "zero stylesheets" and
 # inline CSS bloats the HTML payload). The browser caches the file across
@@ -253,7 +262,7 @@ def _shows(html):
     return html.replace("<!--SHOWS-NAV-->", nav).replace("<!--SHOWS-LINK-->", '  <a href="#shows">Shows</a>').replace("<!--SHOWS-SECTION-->", sec)
 html = _shows(html)
 # (the page's own <style> blocks in the stylesheet's layers: an unlayered rule would outrank every layered one)
-html = re.sub(r"(<style(?![^>]*\bid=)[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + _bucketize(_layerize_inline(minify_css(m.group(2)).replace('#\\#', '#_'))) + m.group(3), html, flags=re.S)
+html = re.sub(r"(<style(?![^>]*\bid=)[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + _guard_first(_bucketize(_layerize_inline(minify_css(m.group(2)).replace('#\\#', '#_')))) + m.group(3), html, flags=re.S)
 
 # drop stylesheet link, inject external stylesheet + font preloads
 html = re.sub(r'<link rel="stylesheet"[^>]*>', "", html)
