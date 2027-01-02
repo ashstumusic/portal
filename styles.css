@@ -1674,7 +1674,7 @@ body.player-active { padding-bottom: 68px; }
   .rel-btn { height: 44px; font-size: .5rem; border-radius: 0; min-height: 44px; }
   .rel-cat { font-size: .88rem; }
   .rel-name { font-size: 1.45rem; }
-  .vid-card { border-radius: 10px; }
+  .vid-card { border-radius: 0; }
 
   .vid-yt { min-height: 36px;; display: flex;; align-items: center;; }
 }
